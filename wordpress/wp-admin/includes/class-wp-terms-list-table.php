@@ -37,7 +37,10 @@ class WP_Terms_List_Table extends WP_List_Table {
 	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null ) {
 		$this->list_table_state = $list_table_state;
 
-		global $post_type, $taxonomy, $action, $tax;
+		$post_type =& $this->list_table_state()->value( 'post_type' );
+		$taxonomy =& $this->list_table_state()->value( 'taxonomy' );
+		$action =& $this->list_table_state()->value( 'action' );
+		$tax =& $this->list_table_state()->value( 'tax' );
 
 		parent::__construct(
 			array(
@@ -112,7 +115,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 			$tags_per_page = apply_filters( 'edit_categories_per_page', $tags_per_page );
 		}
 
-		$search = ! empty( $_REQUEST['s'] ) ? trim( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) : '';
+		$search = ! empty( $this->list_table_state()->request->data( 'parameters' )['s'] ) ? trim( WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'parameters' )['s'] ) ) : '';
 
 		$args = array(
 			'taxonomy'   => $taxonomy,
@@ -122,12 +125,12 @@ class WP_Terms_List_Table extends WP_List_Table {
 			'hide_empty' => 0,
 		);
 
-		if ( ! empty( $_REQUEST['orderby'] ) ) {
-			$args['orderby'] = trim( WP_Formatting_Functions::wp_unslash( $_REQUEST['orderby'] ) );
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) ) {
+			$args['orderby'] = trim( WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) );
 		}
 
-		if ( ! empty( $_REQUEST['order'] ) ) {
-			$args['order'] = trim( WP_Formatting_Functions::wp_unslash( $_REQUEST['order'] ) );
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['order'] ) ) {
+			$args['order'] = trim( WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'parameters' )['order'] ) );
 		}
 
 		$args['offset'] = ( $args['page'] - 1 ) * $args['number'];
@@ -179,7 +182,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 	 * @return string
 	 */
 	public function current_action() {
-		if ( isset( $_REQUEST['action'] ) && isset( $_REQUEST['delete_tags'] ) && 'delete' === $_REQUEST['action'] ) {
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['action'] ) && isset( $this->list_table_state()->request->data( 'parameters' )['delete_tags'] ) && 'delete' === $this->list_table_state()->request->data( 'parameters' )['action'] ) {
 			return 'bulk-delete';
 		}
 
@@ -212,7 +215,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 	protected function get_sortable_columns() {
 		$taxonomy = $this->screen->taxonomy;
 
-		if ( ! isset( $_GET['orderby'] ) && WP_Taxonomy_Functions::is_taxonomy_hierarchical( $taxonomy ) ) {
+		if ( ! isset( $this->list_table_state()->request->data( 'query' )['orderby'] ) && WP_Taxonomy_Functions::is_taxonomy_hierarchical( $taxonomy ) ) {
 			$name_orderby_text = __( 'Table ordered hierarchically.' );
 		} else {
 			$name_orderby_text = __( 'Table ordered by Name.' );
@@ -284,12 +287,12 @@ class WP_Terms_List_Table extends WP_List_Table {
 				break;
 			}
 
-			if ( $term->parent !== $parent_term && empty( $_REQUEST['s'] ) ) {
+			if ( $term->parent !== $parent_term && empty( $this->list_table_state()->request->data( 'parameters' )['s'] ) ) {
 				continue;
 			}
 
 			// If the page starts in a subtree, print the parents.
-			if ( $count === $start && $term->parent > 0 && empty( $_REQUEST['s'] ) ) {
+			if ( $count === $start && $term->parent > 0 && empty( $this->list_table_state()->request->data( 'parameters' )['s'] ) ) {
 				$my_parents = array();
 				$parent_ids = array();
 				$p          = $term->parent;
@@ -326,7 +329,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 
 			unset( $terms[ $key ] );
 
-			if ( isset( $children[ $term->term_id ] ) && empty( $_REQUEST['s'] ) ) {
+			if ( isset( $children[ $term->term_id ] ) && empty( $this->list_table_state()->request->data( 'parameters' )['s'] ) ) {
 				$this->_rows( $taxonomy, $terms, $children, $start, $per_page, $count, $term->term_id, $level + 1 );
 			}
 		}
@@ -339,7 +342,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 	 * @param int     $level
 	 */
 	public function single_row( $tag, $level = 0 ) {
-		global $taxonomy;
+		$taxonomy =& $this->list_table_state()->value( 'taxonomy' );
 		$tag = WP_Taxonomy_Functions::sanitize_term( $tag, $taxonomy );
 
 		$this->level = $level;
@@ -405,7 +408,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 
 		$qe_data = WP_Taxonomy_Functions::get_term( $tag->term_id, $taxonomy, OBJECT, 'edit' );
 
-		$uri = WP_Load_Functions::wp_doing_ajax() ? \wp_get_referer() : $_SERVER['REQUEST_URI'];
+		$uri = WP_Load_Functions::wp_doing_ajax() ? \wp_get_referer() : $this->list_table_state()->request->data( 'server' )['REQUEST_URI'];
 
 		$edit_link = WP_Link_Template_Functions::get_edit_term_link( $tag, $taxonomy, $this->screen->post_type );
 
@@ -474,7 +477,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 		$tag = $item;
 
 		$taxonomy = $this->screen->taxonomy;
-		$uri      = WP_Load_Functions::wp_doing_ajax() ? \wp_get_referer() : $_SERVER['REQUEST_URI'];
+		$uri      = WP_Load_Functions::wp_doing_ajax() ? \wp_get_referer() : $this->list_table_state()->request->data( 'server' )['REQUEST_URI'];
 
 		$actions = array();
 
