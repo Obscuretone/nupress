@@ -39,6 +39,8 @@ require ABSPATH . WPINC . '/load.php';
 // Check the server requirements.
 wp_check_php_mysql_versions();
 
+require ABSPATH . WPINC . '/autoload.php';
+
 // Include files required for initialization.
 require ABSPATH . WPINC . '/class-wp-paused-extensions-storage.php';
 require ABSPATH . WPINC . '/class-wp-exception.php';
@@ -391,7 +393,6 @@ require ABSPATH . WPINC . '/rest-api/search/class-wp-rest-search-handler.php';
 require ABSPATH . WPINC . '/rest-api/search/class-wp-rest-post-search-handler.php';
 require ABSPATH . WPINC . '/rest-api/search/class-wp-rest-term-search-handler.php';
 require ABSPATH . WPINC . '/rest-api/search/class-wp-rest-post-format-search-handler.php';
-require ABSPATH . WPINC . '/sitemaps/autoload.php';
 require ABSPATH . WPINC . '/sitemaps.php';
 require ABSPATH . WPINC . '/sitemaps/class-wp-sitemaps.php';
 require ABSPATH . WPINC . '/sitemaps/class-wp-sitemaps-index.php';
