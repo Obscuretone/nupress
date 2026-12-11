@@ -102,7 +102,7 @@ class WP_Network {
 	}
 
 	/** @internal Implements get_instance with the supplied database. */
-	private static function get_instance_with_database( $wpdb, $network_id ) {
+	private static function get_instance_with_database( &$wpdb, $network_id ) {
 		$network_id = (int) $network_id;
 		if ( ! $network_id ) {
 			return false;

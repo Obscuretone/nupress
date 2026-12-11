@@ -29,13 +29,14 @@ function _wp_current_query_parameters(): array {
 function _wp_compose_instance_dependencies( array $names ): array {
 	$providers = array_fill_keys( $names, '_wp_instance_global_reference' );
 	$operations = array(
-		'@request' => '_wp_request_environment',
-		'@read'    => '_wp_instance_global_read',
-		'@has'     => '_wp_instance_global_has',
+		'@request'    => '_wp_request_environment',
+		'@read'       => '_wp_instance_global_read',
+		'@has'        => '_wp_instance_global_has',
 		'@key_exists' => '_wp_instance_global_key_exists',
-		'@empty'   => '_wp_instance_global_empty',
-		'@set'     => '_wp_instance_global_set',
-		'@unset'   => '_wp_instance_global_unset',
+		'@empty'      => '_wp_instance_global_empty',
+		'@set'        => '_wp_instance_global_set',
+		'@bind'       => '_wp_instance_global_bind',
+		'@unset'      => '_wp_instance_global_unset',
 	);
 
 	return array_replace( $providers, array_intersect_key( $operations, $providers ) );

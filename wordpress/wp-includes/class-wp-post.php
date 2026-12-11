@@ -276,8 +276,10 @@ final class WP_Post {
 	 *
 	 * @phpstan-param int|decimal-int-string $post_id
 	 */
-	public static function get_instance( $post_id, $wpdb = null ) {
-		$wpdb ??= _wp_current_database();
+	public static function get_instance( $post_id, &$wpdb = null ) {
+		if ( null === $wpdb ) {
+			$wpdb =& _wp_current_database();
+		}
 
 		$post_id = (int) $post_id;
 		if ( $post_id <= 0 ) {

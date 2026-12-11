@@ -248,7 +248,8 @@ final class _WP_Editors {
 		$quicktags_toolbar = '';
 
 		if ( self::$this_quicktags ) {
-			if ( 'content' === $editor_id && 'post' === ( $current_screen ?? '_wp_editor_current_screen' )()?->base ) {
+			$screen = 'content' === $editor_id ? ( $current_screen ?? '_wp_editor_current_screen' )() : null;
+			if ( ! empty( $screen ) && 'post' === $screen->base ) {
 				$toolbar_id = 'ed_toolbar';
 			} else {
 				$toolbar_id = 'qt_' . $editor_id_attr . '_toolbar';
@@ -1070,7 +1071,6 @@ final class _WP_Editors {
 	 * @return array
 	 */
 	private static function default_settings( $tinymce_version ) {
-
 
 		$shortcut_labels = array();
 

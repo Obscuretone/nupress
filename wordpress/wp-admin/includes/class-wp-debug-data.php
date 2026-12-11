@@ -342,7 +342,7 @@ class WP_Debug_Data {
 	 *
 	 * @return array<string, string|array> The server-related debug data.
 	 */
-	private static function get_wp_server( $server ): array {
+	private static function get_wp_server( &$server ): array {
 		// Populate the server debug fields.
 		if ( function_exists( 'php_uname' ) ) {
 			$server_architecture = sprintf( '%s %s %s', php_uname( 's' ), php_uname( 'r' ), php_uname( 'm' ) );
@@ -1114,7 +1114,6 @@ class WP_Debug_Data {
 	 */
 	private static function get_wp_active_theme( $_wp_theme_features ): array {
 
-
 		// Populate the section for the currently active theme.
 		$theme_features = array();
 
@@ -1627,8 +1626,7 @@ class WP_Debug_Data {
 	 *
 	 * @return array<string, string|array> The database debug data.
 	 */
-	private static function get_wp_database( $wpdb ): array {
-
+	private static function get_wp_database( &$wpdb ): array {
 
 		// Populate the database debug fields.
 		if ( is_object( $wpdb->dbh ) ) {
@@ -1789,7 +1787,7 @@ class WP_Debug_Data {
 	}
 
 	/** @internal Implements get_mysql_var with the supplied database. */
-	private static function get_mysql_var_with_database( $wpdb, $mysql_var ) {
+	private static function get_mysql_var_with_database( &$wpdb, $mysql_var ) {
 		$result = $wpdb->get_row(
 			$wpdb->prepare( 'SHOW VARIABLES LIKE %s', $mysql_var ),
 			ARRAY_A
@@ -1885,7 +1883,7 @@ class WP_Debug_Data {
 	}
 
 	/** @internal Implements get_database_size with the supplied database. */
-	private static function get_database_size_with_database( $wpdb ) {
+	private static function get_database_size_with_database( &$wpdb ) {
 		$size = 0;
 		$rows = $wpdb->get_results( 'SHOW TABLE STATUS', ARRAY_A );
 

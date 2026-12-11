@@ -166,8 +166,10 @@ final class WP_Site {
 	 * @param int $site_id The ID of the site to retrieve.
 	 * @return WP_Site|false The site's object if found. False if not.
 	 */
-	public static function get_instance( $site_id, $wpdb = null ) {
-		$wpdb ??= _wp_current_database();
+	public static function get_instance( $site_id, &$wpdb = null ) {
+		if ( null === $wpdb ) {
+			$wpdb =& _wp_current_database();
+		}
 
 		$site_id = (int) $site_id;
 		if ( ! $site_id ) {

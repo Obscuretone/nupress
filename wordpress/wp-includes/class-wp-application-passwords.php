@@ -340,11 +340,11 @@ class WP_Application_Passwords {
 	 * @return true|WP_Error True if the usage was recorded, a WP_Error if an error occurs.
 	 */
 	public static function record_application_password_usage( $user_id, $uuid ) {
-		return self::record_application_password_usage_with_server( $user_id, $uuid, _wp_request_environment()->data( 'server' ) );
+		return self::record_application_password_usage_with_server( $user_id, $uuid, _wp_request_environment() );
 	}
 
 	/** @internal Implements record_application_password_usage with the supplied state. */
-	private static function record_application_password_usage_with_server( $user_id, $uuid, $server ) {
+	private static function record_application_password_usage_with_server( $user_id, $uuid, WP_Request_Environment $request ) {
 		$passwords = static::get_user_application_passwords( $user_id );
 
 		foreach ( $passwords as &$password ) {
@@ -358,7 +358,7 @@ class WP_Application_Passwords {
 			}
 
 			$password['last_used'] = time();
-			$password['last_ip']   = $server['REMOTE_ADDR'];
+			$password['last_ip']   = $request->data( 'server' )['REMOTE_ADDR'];
 
 			$saved = static::set_user_application_passwords( $user_id, $passwords );
 

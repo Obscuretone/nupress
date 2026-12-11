@@ -441,7 +441,7 @@ class WP_Plugin_Dependencies {
 	}
 
 	/** @internal Implements check_plugin_dependencies_during_ajax with the supplied state. */
-	private static function check_ajax_dependencies( $form ) {
+	private static function check_ajax_dependencies( &$form ) {
 		check_ajax_referer( 'updates' );
 
 		if ( empty( $form['slug'] ) ) {
@@ -657,8 +657,7 @@ class WP_Plugin_Dependencies {
 	}
 
 	/** @internal Implements get_dependency_api_data with the supplied state. */
-	private static function get_dependency_data_for_screen( $pagenow ) {
-
+	private static function get_dependency_data_for_screen( &$pagenow ) {
 
 		if ( ! \is_admin() || ( 'plugins.php' !== $pagenow && 'plugin-install.php' !== $pagenow ) ) {
 			return null;

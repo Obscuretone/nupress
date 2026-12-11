@@ -1063,7 +1063,7 @@ class WP_Upgrader {
 	}
 
 	/** @internal Implements create_lock with the supplied database. */
-	private static function create_lock_with_database( $wpdb, $lock_name, $release_timeout = null ) {
+	private static function create_lock_with_database( &$wpdb, $lock_name, $release_timeout = null ) {
 		if ( ! $release_timeout ) {
 			$release_timeout = HOUR_IN_SECONDS;
 		}

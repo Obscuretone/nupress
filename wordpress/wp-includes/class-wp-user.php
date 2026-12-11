@@ -216,7 +216,7 @@ class WP_User {
 	}
 
 	/** @internal Implements get_data_by with the supplied database. */
-	private static function get_data_by_with_database( $wpdb, $field, $value ) {
+	private static function get_data_by_with_database( &$wpdb, $field, $value ) {
 		// 'ID' is an alias of 'id'.
 		if ( 'ID' === $field ) {
 			$field = 'id';
