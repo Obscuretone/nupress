@@ -24,6 +24,17 @@
  * }
  */
 class WP_Script_Modules {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_scripts' ) );
+	}
+
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+	}
+
 	/**
 	 * Holds the registered script modules, keyed by script module identifier.
 	 *
@@ -672,7 +683,7 @@ class WP_Script_Modules {
 	 *                                              identifiers and their respective URLs, including the version query.
 	 */
 	private function get_import_map(): array {
-		global $wp_scripts;
+		$wp_scripts =& ( $this->wp_instance_dependencies()['wp_scripts'] )( 'wp_scripts' );
 
 		$imports = array();
 
