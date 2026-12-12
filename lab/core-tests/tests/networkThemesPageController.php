@@ -58,4 +58,28 @@ class Tests_Nupress_Network_Themes_Page_Controller extends WP_UnitTestCase {
 			revoke_super_admin( $user_id );
 		}
 	}
+
+	public function test_confirmed_delete_forwards_selection_and_preserves_list_filters() {
+		$controller = new WP_Admin_Network_Themes_Page_Controller(
+			static fn () => null,
+			static fn () => null,
+			static fn () => null
+		);
+		$request = array( 'checked' => array( 'one', 'two' ), '_wpnonce' => 'fixture-nonce', 'paged' => 2 );
+		$deleted = array();
+
+		$redirect = $controller->delete_selected(
+			array( 'two' ),
+			$request,
+			'fixture',
+			function ( $theme, $retry ) use ( &$deleted ) {
+				$deleted[] = $theme;
+				$this->assertStringContainsString( 'verify-delete=1', $retry );
+				$this->assertStringContainsString( '_wpnonce=fixture-nonce', $retry );
+			}
+		);
+
+		$this->assertSame( array( 'two' ), $deleted );
+		$this->assertStringContainsString( 'themes.php?deleted=1&paged=2&s=fixture', $redirect );
+	}
 }

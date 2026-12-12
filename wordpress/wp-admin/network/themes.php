@@ -87,34 +87,7 @@ if ( $action ) {
 				exit;
 			} // End if verify-delete.
 
-			foreach ( $themes as $theme ) {
-				$delete_result = \delete_theme(
-					$theme,
-					WP_Formatting_Functions::esc_url(
-						\add_query_arg(
-							array(
-								'verify-delete' => 1,
-								'action'        => 'delete-selected',
-								'checked'       => $_REQUEST['checked'],
-								'_wpnonce'      => $_REQUEST['_wpnonce'],
-							),
-							WP_Link_Template_Functions::network_admin_url( 'themes.php' )
-						)
-					)
-				);
-			}
-
-			$paged = ( $_REQUEST['paged'] ) ? $_REQUEST['paged'] : 1;
-			wp_redirect(
-				\add_query_arg(
-					array(
-						'deleted' => count( $themes ),
-						'paged'   => $paged,
-						's'       => $s,
-					),
-					WP_Link_Template_Functions::network_admin_url( 'themes.php' )
-				)
-			);
+			wp_redirect( $controller->delete_selected( $themes, $_REQUEST, $s, \delete_theme( ... ) ) );
 			exit;
 		case 'enable-auto-update':
 		case 'disable-auto-update':

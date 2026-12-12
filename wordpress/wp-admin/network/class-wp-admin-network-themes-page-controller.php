@@ -103,4 +103,33 @@ class WP_Admin_Network_Themes_Page_Controller {
 			)
 		);
 	}
+
+	public function delete_selected( array $themes, array &$request, $search, Closure $delete_theme ): string {
+		foreach ( $themes as $theme ) {
+			$delete_theme(
+				$theme,
+				WP_Formatting_Functions::esc_url(
+					\add_query_arg(
+						array(
+							'verify-delete' => 1,
+							'action'        => 'delete-selected',
+							'checked'       => $request['checked'],
+							'_wpnonce'      => $request['_wpnonce'],
+						),
+						WP_Link_Template_Functions::network_admin_url( 'themes.php' )
+					)
+				)
+			);
+		}
+
+		$paged = ( $request['paged'] ?? false ) ?: 1;
+		return \add_query_arg(
+			array(
+				'deleted' => count( $themes ),
+				'paged'   => $paged,
+				's'       => $search,
+			),
+			WP_Link_Template_Functions::network_admin_url( 'themes.php' )
+		);
+	}
 }
