@@ -29,18 +29,9 @@ class WP_Admin_Page_Export_Functions {
 
 	/** @see export_date_options() */
 	public static function export_date_options( &$wpdb, &$wp_locale, $post_type = 'post' ) {
-		$months = WP_Post_Gateway::find_export_months( $wpdb, $post_type );
-
-		$month_count = count( $months );
-		if ( ! $month_count || ( 1 === $month_count && 0 === (int) $months[0]->month ) ) {
-			return;
-		}
+		$months = WP_Export_Transaction::find_filter_months( $wpdb, $post_type );
 
 		foreach ( $months as $date ) {
-			if ( 0 === (int) $date->year ) {
-				continue;
-			}
-
 			$month = WP_Formatting_Functions::zeroise( $date->month, 2 );
 
 			printf(
