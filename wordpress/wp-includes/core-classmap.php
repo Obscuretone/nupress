@@ -336,6 +336,7 @@ return array(
 	'wp_error_protection_functions' => 'wp-includes/class-wp-error-protection-functions.php',
 	'wp_exception' => 'wp-includes/class-wp-exception.php',
 	'wp_fatal_error_handler' => 'wp-includes/class-wp-fatal-error-handler.php',
+	'wp_feed_factory' => 'wp-includes/class-wp-feed-factory.php',
 	'wp_feed_functions' => 'wp-includes/class-wp-feed-functions.php',
 	'wp_filesystem_base' => 'wp-admin/includes/class-wp-filesystem-base.php',
 	'wp_filesystem_direct' => 'wp-admin/includes/class-wp-filesystem-direct.php',

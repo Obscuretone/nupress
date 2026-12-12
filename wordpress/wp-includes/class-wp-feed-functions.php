@@ -696,7 +696,12 @@ class WP_Feed_Functions {
 	}
 
 	/** @see fetch_feed() */
-	public static function fetch_feed( $url ) {
+	public static function fetch_feed( $url, ?callable $create_feed = null, ?callable $create_sanitizer = null, ?callable $create_error = null ) {
+		$create_feed      ??= array( WP_Feed_Factory::class, 'create_feed' );
+		$create_sanitizer ??= array( WP_Feed_Factory::class, 'create_sanitizer' );
+		$create_error     ??= array( WP_Error_Factory::class, 'create' );
+
+
 		if ( ! class_exists( 'SimplePie\SimplePie', false ) ) {
 			require_once ABSPATH . WPINC . '/class-simplepie.php';
 		}
@@ -705,7 +710,7 @@ class WP_Feed_Functions {
 		require_once ABSPATH . WPINC . '/class-wp-simplepie-file.php';
 		require_once ABSPATH . WPINC . '/class-wp-simplepie-sanitize-kses.php';
 
-		$feed = new SimplePie\SimplePie();
+		$feed = $create_feed();
 
 		$feed->get_registry()->register( SimplePie\Sanitize::class, 'WP_SimplePie_Sanitize_KSES', true );
 
@@ -713,7 +718,7 @@ class WP_Feed_Functions {
 		 * We must manually overwrite $feed->sanitize because SimplePie's constructor
 		 * sets it before we have a chance to set the sanitization class.
 		 */
-		$feed->sanitize = new WP_SimplePie_Sanitize_KSES();
+		$feed->sanitize = $create_sanitizer();
 
 		// Register the cache handler using the recommended method for SimplePie 1.3 or later.
 		if ( method_exists( 'SimplePie_Cache', 'register' ) ) {
@@ -754,7 +759,7 @@ class WP_Feed_Functions {
 			$feed->set_output_encoding( \get_bloginfo( 'charset' ) );
 
 			if ( $feed->error() ) {
-				return new WP_Error( 'simplepie-error', $feed->error() );
+				return $create_error( 'simplepie-error', $feed->error() );
 			}
 
 			return $feed;
@@ -785,7 +790,7 @@ class WP_Feed_Functions {
 			}
 
 			if ( ! empty( $simplepie_errors ) ) {
-				return new WP_Error( 'simplepie-error', $simplepie_errors );
+				return $create_error( 'simplepie-error', $simplepie_errors );
 			}
 
 			$feed->init();
@@ -798,7 +803,7 @@ class WP_Feed_Functions {
 		$feed->set_output_encoding( \get_bloginfo( 'charset' ) );
 
 		if ( $feed->error() ) {
-			return new WP_Error( 'simplepie-error', $feed->error() );
+			return $create_error( 'simplepie-error', $feed->error() );
 		}
 
 		return $feed;
