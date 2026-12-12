@@ -66,8 +66,8 @@ $privacy_policy_guide = '<p>' . sprintf(
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-// Handle list table actions.
-\_wp_personal_data_handle_actions();
+$controller = new WP_Admin_Privacy_Requests_Page_Controller( check_admin_referer( ... ) );
+$controller->handle( $_POST );
 
 // Cleans up failed and expired requests before displaying the list table.
 WP_Admin_Privacy_Tools_Functions::_wp_personal_data_cleanup_requests();
