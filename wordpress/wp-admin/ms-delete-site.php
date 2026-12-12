@@ -41,10 +41,9 @@ $parent_file = 'tools.php';
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
-echo '<div class="wrap">';
-echo '<h1>' . WP_Formatting_Functions::esc_html( $title ) . '</h1>';
+$confirmation_requested = isset( $_POST['action'] ) && 'deleteblog' === $_POST['action'] && isset( $_POST['confirmdelete'] ) && '1' === $_POST['confirmdelete'];
 
-if ( isset( $_POST['action'] ) && 'deleteblog' === $_POST['action'] && isset( $_POST['confirmdelete'] ) && '1' === $_POST['confirmdelete'] ) {
+if ( $confirmation_requested ) {
 	check_admin_referer( 'delete-blog' );
 
 	$hash = wp_generate_password( 20, false );
@@ -106,40 +105,15 @@ All at ###SITENAME###
 	if ( $switched_locale ) {
 		\restore_previous_locale();
 	}
-	?>
-
-	<p><?php _e( 'Thank you. Please check your email for a link to confirm your action. Your site will not be deleted until this link is clicked.' ); ?></p>
-
-	<?php
-} else {
-	?>
-	<p>
-	<?php
-		printf(
-			/* translators: %s: Network title. */
-			__( 'If you do not want to use your %s site any more, you can delete it using the form below. When you click <strong>Delete My Site Permanently</strong> you will be sent an email with a link in it. Click on this link to delete your site.' ),
-			\get_network()->site_name
-		);
-	?>
-	</p>
-	<p><?php _e( 'Remember, once deleted your site cannot be restored.' ); ?></p>
-
-	<form method="post" name="deletedirect">
-		<?php WP_Functions_Functions::wp_nonce_field( 'delete-blog' ); ?>
-		<input type="hidden" name="action" value="deleteblog" />
-		<p><input id="confirmdelete" type="checkbox" name="confirmdelete" value="1" /> <label for="confirmdelete"><strong>
-		<?php
-			printf(
-				/* translators: %s: Site address. */
-				__( "I'm sure I want to permanently delete my site, and I am aware I can never get it back or use %s again." ),
-				$blog->domain . $blog->path
-			);
-		?>
-		</strong></label></p>
-		<?php WP_Admin_Template_Functions::submit_button( __( 'Delete My Site Permanently' ) ); ?>
-	</form>
-	<?php
 }
-echo '</div>';
 
-require_once ABSPATH . 'wp-admin/admin-footer.php';
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/ms-delete-site.php',
+	array(
+		'title'                  => $title,
+		'confirmation_requested' => $confirmation_requested,
+		'network_name'           => \get_network()->site_name,
+		'site_address'           => $blog->domain . $blog->path,
+	)
+);
+$response->send();
