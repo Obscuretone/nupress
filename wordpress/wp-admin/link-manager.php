@@ -92,58 +92,19 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'manage_links' ) ) {
 	\wp_die( __( 'Sorry, you are not allowed to edit the links for this site.' ) );
 }
 
-?>
 
-<div class="wrap nosubsub">
-<h1 class="wp-heading-inline">
-<?php
-echo WP_Formatting_Functions::esc_html( $title );
-?>
-</h1>
-
-<a href="link-add.php" class="page-title-action"><?php echo esc_html__( 'Add Link' ); ?></a>
-
-<?php
-if ( isset( $_REQUEST['s'] ) && strlen( $_REQUEST['s'] ) ) {
-	echo '<span class="subtitle">';
-	printf(
-		/* translators: %s: Search query. */
-		__( 'Search results for: %s' ),
-		'<strong>' . WP_Formatting_Functions::esc_html( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) . '</strong>'
-	);
-	echo '</span>';
-}
-?>
-
-<hr class="wp-header-end">
-
-<?php
-if ( isset( $_REQUEST['deleted'] ) ) {
-	$deleted = (int) $_REQUEST['deleted'];
-	/* translators: %s: Number of links. */
-	$deleted_message = sprintf( _n( '%s link deleted.', '%s links deleted.', $deleted ), $deleted );
-	WP_Functions_Functions::wp_admin_notice(
-		$deleted_message,
-		array(
-			'id'                 => 'message',
-			'additional_classes' => array( 'updated' ),
-			'dismissible'        => true,
-		)
-	);
+$clear_deleted_notice = static function () {
 	$_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( array( 'deleted' ), $_SERVER['REQUEST_URI'] );
-}
-?>
+};
 
-<form id="posts-filter" method="get">
-
-<?php $wp_list_table->search_box( __( 'Search Links' ), 'link' ); ?>
-
-<?php $wp_list_table->display(); ?>
-
-<div id="ajax-response"></div>
-</form>
-
-</div>
-
-<?php
-require_once ABSPATH . 'wp-admin/admin-footer.php';
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/link-manager.php',
+	array(
+		'title'                => &$title,
+		'search'               => $_REQUEST['s'] ?? '',
+		'deleted'              => isset( $_REQUEST['deleted'] ) ? (int) $_REQUEST['deleted'] : null,
+		'wp_list_table'        => $wp_list_table,
+		'clear_deleted_notice' => $clear_deleted_notice,
+	)
+);
+$response->send();
