@@ -50,7 +50,7 @@ class WP_oEmbed {
 	private $create_error = array( WP_Error_Factory::class, 'create' );
 
 	/** @var callable */
-	private $create_document = array( WP_oEmbed_Factory::class, 'create_document' );
+	private $create_document = array( WP_XML_Factory::class, 'create_document' );
 
 	/** @var callable */
 	private $create_xml_result = array( WP_oEmbed_Factory::class, 'create_xml_result' );

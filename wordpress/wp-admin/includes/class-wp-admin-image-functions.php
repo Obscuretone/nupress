@@ -968,7 +968,10 @@ class WP_Admin_Image_Functions {
 	}
 
 	/** @see wp_get_image_alttext() */
-	public static function wp_get_image_alttext( $file ) {
+	public static function wp_get_image_alttext( $file, ?callable $create_document = null, ?callable $create_xpath = null ) {
+		$create_document ??= array( WP_XML_Factory::class, 'create_document' );
+		$create_xpath    ??= array( WP_XML_Factory::class, 'create_xpath' );
+
 		$alt_text = '';
 
 		if ( ! class_exists( 'DOMDocument', false ) ) {
@@ -994,14 +997,14 @@ class WP_Admin_Image_Functions {
 		$xmp_data = substr( $img_contents, $xmp_start, $xmp_end - $xmp_start + 12 );
 
 		// Parse the XMP metadata using DOMDocument.
-		$doc = new DOMDocument();
+		$doc = $create_document();
 		if ( false === $doc->loadXML( $xmp_data ) ) {
 			// Invalid XML in metadata.
 			return $alt_text;
 		}
 
 		// Instantiate an XPath object, used to extract portions of the XMP.
-		$xpath = new DOMXPath( $doc );
+		$xpath = $create_xpath( $doc );
 
 		// Register the relevant XML namespaces.
 		$xpath->registerNamespace( 'x', 'adobe:ns:meta/' );

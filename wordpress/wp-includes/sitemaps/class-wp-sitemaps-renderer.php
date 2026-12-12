@@ -16,6 +16,9 @@
  */
 #[AllowDynamicProperties]
 class WP_Sitemaps_Renderer {
+
+	/** @var callable */
+	private $create_element = array( WP_XML_Factory::class, 'create_element' );
 	/**
 	 * XSL stylesheet for styling a sitemap for web browsers.
 	 *
@@ -42,7 +45,9 @@ class WP_Sitemaps_Renderer {
 	 * @since 5.5.0
 	 * @since 7.2.0 No longer sets up the stylesheets, which are no longer supported.
 	 */
-	public function __construct() {}
+	public function __construct( ?callable $create_element = null ) {
+		$this->create_element = $create_element ?? $this->create_element;
+	}
 
 	/**
 	 * Gets the URL for the sitemap stylesheet.
@@ -131,7 +136,7 @@ class WP_Sitemaps_Renderer {
 	public function get_sitemap_index_xml( $sitemaps ) {
 		$this->apply_deprecated_stylesheet_filters( 'index' );
 
-		$sitemap_index = new SimpleXMLElement(
+		$sitemap_index = ( $this->create_element )(
 			sprintf(
 				'%1$s%2$s',
 				'<?xml version="1.0" encoding="UTF-8" ?>',
@@ -198,7 +203,7 @@ class WP_Sitemaps_Renderer {
 	public function get_sitemap_xml( $url_list ) {
 		$this->apply_deprecated_stylesheet_filters( 'sitemap' );
 
-		$urlset = new SimpleXMLElement(
+		$urlset = ( $this->create_element )(
 			sprintf(
 				'%1$s%2$s',
 				'<?xml version="1.0" encoding="UTF-8" ?>',

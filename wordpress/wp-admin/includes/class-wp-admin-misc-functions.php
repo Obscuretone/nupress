@@ -489,7 +489,10 @@ Any changes to the directives between these markers will be overwritten.'
 	}
 
 	/** @see iis7_rewrite_rule_exists() */
-	public static function iis7_rewrite_rule_exists( $filename ) {
+	public static function iis7_rewrite_rule_exists( $filename, ?callable $create_document = null, ?callable $create_xpath = null ) {
+		$create_document ??= array( WP_XML_Factory::class, 'create_document' );
+		$create_xpath    ??= array( WP_XML_Factory::class, 'create_xpath' );
+
 		if ( ! file_exists( $filename ) ) {
 			return false;
 		}
@@ -498,12 +501,12 @@ Any changes to the directives between these markers will be overwritten.'
 			return false;
 		}
 
-		$doc = new DOMDocument();
+		$doc = $create_document();
 		if ( $doc->load( $filename ) === false ) {
 			return false;
 		}
 
-		$xpath = new DOMXPath( $doc );
+		$xpath = $create_xpath( $doc );
 		$rules = $xpath->query( '/configuration/system.webServer/rewrite/rules/rule[starts-with(@name,\'wordpress\')] | /configuration/system.webServer/rewrite/rules/rule[starts-with(@name,\'WordPress\')]' );
 
 		if ( 0 === $rules->length ) {
@@ -514,7 +517,10 @@ Any changes to the directives between these markers will be overwritten.'
 	}
 
 	/** @see iis7_delete_rewrite_rule() */
-	public static function iis7_delete_rewrite_rule( $filename ) {
+	public static function iis7_delete_rewrite_rule( $filename, ?callable $create_document = null, ?callable $create_xpath = null ) {
+		$create_document ??= array( WP_XML_Factory::class, 'create_document' );
+		$create_xpath    ??= array( WP_XML_Factory::class, 'create_xpath' );
+
 		// If configuration file does not exist then rules also do not exist, so there is nothing to delete.
 		if ( ! file_exists( $filename ) ) {
 			return true;
@@ -524,14 +530,14 @@ Any changes to the directives between these markers will be overwritten.'
 			return false;
 		}
 
-		$doc                     = new DOMDocument();
+		$doc                     = $create_document();
 		$doc->preserveWhiteSpace = false;
 
 		if ( $doc->load( $filename ) === false ) {
 			return false;
 		}
 
-		$xpath = new DOMXPath( $doc );
+		$xpath = $create_xpath( $doc );
 		$rules = $xpath->query( '/configuration/system.webServer/rewrite/rules/rule[starts-with(@name,\'wordpress\')] | /configuration/system.webServer/rewrite/rules/rule[starts-with(@name,\'WordPress\')]' );
 
 		if ( $rules->length > 0 ) {
@@ -546,7 +552,10 @@ Any changes to the directives between these markers will be overwritten.'
 	}
 
 	/** @see iis7_add_rewrite_rule() */
-	public static function iis7_add_rewrite_rule( $filename, $rewrite_rule ) {
+	public static function iis7_add_rewrite_rule( $filename, $rewrite_rule, ?callable $create_document = null, ?callable $create_xpath = null ) {
+		$create_document ??= array( WP_XML_Factory::class, 'create_document' );
+		$create_xpath    ??= array( WP_XML_Factory::class, 'create_xpath' );
+
 		if ( ! class_exists( 'DOMDocument', false ) ) {
 			return false;
 		}
@@ -558,14 +567,14 @@ Any changes to the directives between these markers will be overwritten.'
 			fclose( $fp );
 		}
 
-		$doc                     = new DOMDocument();
+		$doc                     = $create_document();
 		$doc->preserveWhiteSpace = false;
 
 		if ( $doc->load( $filename ) === false ) {
 			return false;
 		}
 
-		$xpath = new DOMXPath( $doc );
+		$xpath = $create_xpath( $doc );
 
 		// First check if the rule already exists as in that case there is no need to re-add it.
 		$wordpress_rules = $xpath->query( '/configuration/system.webServer/rewrite/rules/rule[starts-with(@name,\'wordpress\')] | /configuration/system.webServer/rewrite/rules/rule[starts-with(@name,\'WordPress\')]' );
