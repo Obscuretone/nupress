@@ -673,6 +673,7 @@ return array(
 	'wp_theme_templates_functions' => 'wp-includes/class-wp-theme-templates-functions.php',
 	'wp_themes_list_table' => 'wp-admin/includes/class-wp-themes-list-table.php',
 	'wp_token_map' => 'wp-includes/class-wp-token-map.php',
+	'wp_trackback_page_controller' => 'class-wp-trackback-page-controller.php',
 	'wp_translation_controller' => 'wp-includes/l10n/class-wp-translation-controller.php',
 	'wp_translation_factory' => 'wp-includes/l10n/class-wp-translation-factory.php',
 	'wp_translation_file' => 'wp-includes/l10n/class-wp-translation-file.php',
