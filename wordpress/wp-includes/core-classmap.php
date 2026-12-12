@@ -613,6 +613,7 @@ return array(
 	'wp_site_health' => 'wp-admin/includes/class-wp-site-health.php',
 	'wp_site_health_auto_updates' => 'wp-admin/includes/class-wp-site-health-auto-updates.php',
 	'wp_site_icon' => 'wp-admin/includes/class-wp-site-icon.php',
+	'wp_site_lifecycle_transaction' => 'wp-includes/class-wp-site-lifecycle-transaction.php',
 	'wp_site_query' => 'wp-includes/class-wp-site-query.php',
 	'wp_sitemaps' => 'wp-includes/sitemaps/class-wp-sitemaps.php',
 	'wp_sitemaps_factory' => 'wp-includes/sitemaps/class-wp-sitemaps-factory.php',
