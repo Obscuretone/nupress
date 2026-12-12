@@ -207,10 +207,11 @@ if ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) || WP_Capabi
 	$help_sidebar_rollback
 );
 
+$controller = new WP_Admin_Update_Core_Page_Controller( check_admin_referer( ... ) );
+
 if ( 'upgrade-core' === $action ) {
 	// Force an update check when requested.
-	$force_check = ! empty( $_GET['force-check'] );
-	\wp_version_check( array(), $force_check );
+	$controller->check_updates( $_GET );
 
 	require_once ABSPATH . 'wp-admin/admin-header.php';
 
@@ -254,29 +255,10 @@ if ( 'upgrade-core' === $action ) {
 
 } elseif ( 'do-core-upgrade' === $action || 'do-core-reinstall' === $action ) {
 
-	if ( ! WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
-		\wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
-	}
-
-	check_admin_referer( 'upgrade-core' );
-
-	// Do the (un)dismiss actions before headers, so that they can redirect.
-	if ( isset( $_POST['dismiss'] ) ) {
-		\do_dismiss_core_update();
-	} elseif ( isset( $_POST['undismiss'] ) ) {
-		\do_undismiss_core_update();
-	}
+	$controller->prepare_core_upgrade( $_POST );
 
 	require_once ABSPATH . 'wp-admin/admin-header.php';
-	if ( 'do-core-reinstall' === $action ) {
-		$reinstall = true;
-	} else {
-		$reinstall = false;
-	}
-
-	if ( isset( $_POST['upgrade'] ) ) {
-		\do_core_upgrade( $reinstall );
-	}
+	$controller->run_core_upgrade( $action, $_POST );
 
 	WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 		'updates',
@@ -290,23 +272,11 @@ if ( 'upgrade-core' === $action ) {
 
 } elseif ( 'do-plugin-upgrade' === $action ) {
 
-	if ( ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
-		\wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
-	}
-
-	check_admin_referer( 'upgrade-core' );
-
-	if ( isset( $_GET['plugins'] ) ) {
-		$plugins = explode( ',', $_GET['plugins'] );
-	} elseif ( isset( $_POST['checked'] ) ) {
-		$plugins = (array) $_POST['checked'];
-	} else {
+	$url = $controller->bulk_upgrade_url( 'plugins', $_GET, $_POST, $plugins );
+	if ( null === $url ) {
 		wp_redirect( WP_Link_Template_Functions::admin_url( 'update-core.php' ) );
 		exit;
 	}
-
-	$url = 'update.php?action=update-selected&plugins=' . urlencode( implode( ',', $plugins ) );
-	$url = WP_Functions_Functions::wp_nonce_url( $url, 'bulk-update-plugins' );
 
 	// Used in the HTML title tag.
 	$title = __( 'Update Plugins' );
@@ -330,23 +300,11 @@ if ( 'upgrade-core' === $action ) {
 
 } elseif ( 'do-theme-upgrade' === $action ) {
 
-	if ( ! WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
-		\wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
-	}
-
-	check_admin_referer( 'upgrade-core' );
-
-	if ( isset( $_GET['themes'] ) ) {
-		$themes = explode( ',', $_GET['themes'] );
-	} elseif ( isset( $_POST['checked'] ) ) {
-		$themes = (array) $_POST['checked'];
-	} else {
+	$url = $controller->bulk_upgrade_url( 'themes', $_GET, $_POST, $themes );
+	if ( null === $url ) {
 		wp_redirect( WP_Link_Template_Functions::admin_url( 'update-core.php' ) );
 		exit;
 	}
-
-	$url = 'update.php?action=update-selected-themes&themes=' . urlencode( implode( ',', $themes ) );
-	$url = WP_Functions_Functions::wp_nonce_url( $url, 'bulk-update-themes' );
 
 	// Used in the HTML title tag.
 	$title = __( 'Update Themes' );
@@ -370,44 +328,7 @@ if ( 'upgrade-core' === $action ) {
 
 } elseif ( 'do-translation-upgrade' === $action ) {
 
-	if ( ! WP_Capabilities_Functions::current_user_can( 'update_languages' ) ) {
-		\wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
-	}
-
-	check_admin_referer( 'upgrade-translations' );
-
-	// Requests without the form's update identifiers must not install all translations.
-	if ( isset( $_POST['translations'] ) ) {
-		$translation_update_ids          = array_unique(
-			array_map(
-				'sanitize_text_field',
-				WP_Formatting_Functions::wp_unslash( (array) $_POST['translations'] )
-			)
-		);
-		$selected_translation_update_ids = array_unique(
-			array_map(
-				'sanitize_text_field',
-				WP_Formatting_Functions::wp_unslash( (array) ( $_POST['checked'] ?? array() ) )
-			)
-		);
-	} elseif ( isset( $_GET['translations'] ) && is_string( $_GET['translations'] ) ) {
-		/*
-		 * The filesystem credentials form posts back to the upgrader URL without the
-		 * fields of the Updates screen form, so the URL carries the selected updates.
-		 */
-		$translation_update_ids          = array_unique(
-			array_map(
-				'sanitize_text_field',
-				explode( ',', WP_Formatting_Functions::wp_unslash( $_GET['translations'] ) )
-			)
-		);
-		$selected_translation_update_ids = $translation_update_ids;
-	} else {
-		$translation_update_ids          = array();
-		$selected_translation_update_ids = array();
-	}
-
-	$selected_translation_updates = WP_Admin_Update_Functions::wp_process_translation_update_selection( $translation_update_ids, $selected_translation_update_ids );
+	$selected_translation_updates = $controller->select_translations( $_GET, $_POST );
 
 	if ( false === $selected_translation_updates ) {
 		wp_redirect( WP_Link_Template_Functions::self_admin_url( 'update-core.php' ) );
@@ -422,15 +343,7 @@ if ( 'upgrade-core' === $action ) {
 	require_once ABSPATH . 'wp-admin/admin-header.php';
 	require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 
-	$url     = 'update-core.php?action=do-translation-upgrade&translations=' . urlencode( implode( ',', array_keys( $selected_translation_updates ) ) );
-	$nonce   = 'upgrade-translations';
-	$title   = __( 'Update Translations' );
-	$context = WP_LANG_DIR;
-
-	$upgrader = WP_Upgrader_Factory::create_language_upgrader(
-		WP_Upgrader_Factory::create_language_skin( compact( 'url', 'nonce', 'title', 'context' ) )
-	);
-	$result   = $upgrader->bulk_upgrade( array_values( $selected_translation_updates ) );
+	$result = $controller->run_translation_upgrade( $selected_translation_updates );
 
 	WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 		'updates',
@@ -444,25 +357,7 @@ if ( 'upgrade-core' === $action ) {
 
 } elseif ( 'core-major-auto-updates-settings' === $action ) {
 
-	if ( ! WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
-		\wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
-	}
-
-	$redirect_url = WP_Link_Template_Functions::self_admin_url( 'update-core.php' );
-
-	if ( isset( $_GET['value'] ) ) {
-		check_admin_referer( 'core-major-auto-updates-nonce' );
-
-		if ( 'enable' === $_GET['value'] ) {
-			WP_Option_Functions::update_site_option( 'auto_update_core_major', 'enabled' );
-			$redirect_url = \add_query_arg( 'core-major-auto-updates-saved', 'enabled', $redirect_url );
-		} elseif ( 'disable' === $_GET['value'] ) {
-			WP_Option_Functions::update_site_option( 'auto_update_core_major', 'disabled' );
-			$redirect_url = \add_query_arg( 'core-major-auto-updates-saved', 'disabled', $redirect_url );
-		}
-	}
-
-	wp_redirect( $redirect_url );
+	wp_redirect( $controller->save_auto_update_setting( $_GET ) );
 	exit;
 } else {
 	/**
