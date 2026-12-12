@@ -40,7 +40,7 @@ class WP_Schema_Gateway {
 	}
 
 	public static function maybe_add_column( &$wpdb, $table_name, $column_name, $create_ddl ) {
-		foreach ( $wpdb->get_col( "DESC $table_name", 0 ) as $column ) {
+		foreach ( self::list_column_names( $wpdb, $table_name ) as $column ) {
 			if ( $column === $column_name ) {
 				return true;
 			}
@@ -50,7 +50,7 @@ class WP_Schema_Gateway {
 		$wpdb->query( $create_ddl );
 
 		// We cannot directly tell that whether this succeeded!
-		foreach ( $wpdb->get_col( "DESC $table_name", 0 ) as $column ) {
+		foreach ( self::list_column_names( $wpdb, $table_name ) as $column ) {
 			if ( $column === $column_name ) {
 				return true;
 			}
@@ -216,5 +216,33 @@ class WP_Schema_Gateway {
 
 	public static function has_legacy_post_category( $wpdb ) {
 		return $wpdb->get_var( "SHOW COLUMNS FROM $wpdb->posts LIKE 'post_category'" );
+	}
+
+	public static function find_matching_table( $wpdb, $table ) {
+		return $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+	}
+
+	public static function list_table_names( $wpdb ) {
+		return $wpdb->get_col( 'SHOW TABLES', 0 );
+	}
+
+	public static function list_column_names( $wpdb, $table ) {
+		return $wpdb->get_col( "DESC $table", 0 );
+	}
+
+	public static function check_table( $wpdb, $table ) {
+		return $wpdb->get_row( $wpdb->prepare( 'CHECK TABLE %i', $table ) );
+	}
+
+	public static function repair_table( $wpdb, $table ) {
+		return $wpdb->get_row( $wpdb->prepare( 'REPAIR TABLE %i', $table ) );
+	}
+
+	public static function analyze_table( $wpdb, $table ) {
+		return $wpdb->get_row( $wpdb->prepare( 'ANALYZE TABLE %i', $table ) );
+	}
+
+	public static function optimize_table( $wpdb, $table ) {
+		return $wpdb->get_row( $wpdb->prepare( 'OPTIMIZE TABLE %i', $table ) );
 	}
 }
