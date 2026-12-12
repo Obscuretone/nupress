@@ -460,6 +460,7 @@ return array(
 	'wp_multisite_query_gateway' => 'wp-includes/class-wp-multisite-query-gateway.php',
 	'wp_nav_menu_functions' => 'wp-includes/class-wp-nav-menu-functions.php',
 	'wp_nav_menu_template_functions' => 'wp-includes/class-wp-nav-menu-template-functions.php',
+	'wp_nav_menu_transaction' => 'wp-admin/includes/class-wp-nav-menu-transaction.php',
 	'wp_nav_menu_widget' => 'wp-includes/widgets/class-wp-nav-menu-widget.php',
 	'wp_navigation_block_renderer' => 'wp-includes/blocks/class-wp-navigation-block-renderer.php',
 	'wp_navigation_fallback' => 'wp-includes/class-wp-navigation-fallback.php',
