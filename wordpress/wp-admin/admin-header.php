@@ -91,9 +91,10 @@ $admin_title = apply_filters( 'admin_title', $admin_title, $title );
 \wp_user_settings();
 
 \_wp_admin_html_begin();
-?>
-<title><?php echo WP_Formatting_Functions::esc_html( $admin_title ); ?></title>
-<?php
+WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/admin-title.php',
+	array( 'admin_title' => $admin_title )
+)->send();
 
 /*
  * The dependencies of `colors` and the `utils` script are prefetched from the login screen by
@@ -273,97 +274,19 @@ if ( $error_get_last && WP_DEBUG && WP_DEBUG_DISPLAY && ini_get( 'display_errors
 
 unset( $error_get_last );
 
-?>
-</head>
-<?php
-/**
- * Filters the CSS classes for the body tag in the admin.
- *
- * This filter differs from the {@see 'post_class'} and {@see 'body_class'} filters
- * in two important ways:
- *
- * 1. `$classes` is a space-separated string of class names instead of an array.
- * 2. Not all core admin classes are filterable, notably: wp-admin, wp-core-ui,
- *    and no-js cannot be removed.
- *
- * @since 2.3.0
- * @since 7.2.0 Also applied in the Customizer context, where the body tag does not
- *              have the wp-admin class.
- *
- * @param string $classes Space-separated list of CSS classes.
- */
-$admin_body_classes = apply_filters( 'admin_body_class', '' );
-$admin_body_classes = ltrim( $admin_body_classes . ' ' . $admin_body_class );
-?>
-<body class="wp-admin wp-core-ui no-js <?php echo WP_Formatting_Functions::esc_attr( $admin_body_classes ); ?>">
-<?php
-WP_Script_Loader_Functions::wp_print_inline_script_tag(
-	<<<'JS'
-	document.body.className = document.body.className.replace( 'no-js', 'js' );
-	JS
-);
+WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/admin-body-opening.php',
+	array( 'admin_body_class' => &$admin_body_class )
+)->send();
 
-// Make sure the customize body classes are correct as early as possible.
-if ( WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
-	WP_Theme_Functions::wp_customize_support_script();
-}
-?>
-
-<div id="wpwrap">
-<?php require ABSPATH . 'wp-admin/menu-header.php'; ?>
-<div id="wpcontent">
-
-<?php
-/**
- * Fires at the beginning of the content section in an admin page.
- *
- * @since 3.0.0
- */
-do_action( 'in_admin_header' );
-?>
-
-<div id="wpbody" role="main">
-<?php
 unset( $blog_name, $total_update_count, $update_title );
 
 $current_screen->set_parentage( $parent_file );
 
-?>
-
-<div id="wpbody-content">
-<?php
-
-$current_screen->render_screen_meta();
-
-if ( \is_network_admin() ) {
-	/**
-	 * Prints network admin screen notices.
-	 *
-	 * @since 3.1.0
-	 */
-	do_action( 'network_admin_notices' );
-} elseif ( \is_user_admin() ) {
-	/**
-	 * Prints user admin screen notices.
-	 *
-	 * @since 3.1.0
-	 */
-	do_action( 'user_admin_notices' );
-} else {
-	/**
-	 * Prints admin screen notices.
-	 *
-	 * @since 3.1.0
-	 */
-	do_action( 'admin_notices' );
-}
-
-/**
- * Prints generic admin screen notices.
- *
- * @since 3.1.0
- */
-do_action( 'all_admin_notices' );
+WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/admin-notices.php',
+	array( 'current_screen' => &$current_screen )
+)->send();
 
 if ( 'options-general.php' === $parent_file ) {
 	require ABSPATH . 'wp-admin/options-head.php';
