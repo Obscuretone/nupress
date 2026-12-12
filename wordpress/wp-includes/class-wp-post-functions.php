@@ -3160,8 +3160,7 @@ class WP_Post_Functions {
 
 		if ( 'attachment' === $post_type ) {
 			// Attachment slugs must be unique across all types.
-			$check_sql       = "SELECT post_name FROM $wpdb->posts WHERE post_name = %s AND ID != %d LIMIT 1";
-			$post_name_check = $wpdb->get_var( $wpdb->prepare( $check_sql, $slug, $post_id ) );
+			$post_name_check = WP_Post_Gateway::find_attachment_slug( $wpdb, $slug, $post_id );
 
 			/**
 			 * Filters whether the post slug would make a bad attachment slug.
@@ -3180,7 +3179,7 @@ class WP_Post_Functions {
 				$suffix = 2;
 				do {
 					$alt_post_name   = WP_Formatting_Functions::wp_truncate_slug( $slug, 200 - ( strlen( $suffix ) + 1 ) ) . "-$suffix";
-					$post_name_check = $wpdb->get_var( $wpdb->prepare( $check_sql, $alt_post_name, $post_id ) );
+					$post_name_check = WP_Post_Gateway::find_attachment_slug( $wpdb, $alt_post_name, $post_id );
 					++$suffix;
 				} while ( $post_name_check );
 				$slug = $alt_post_name;
@@ -3194,8 +3193,7 @@ class WP_Post_Functions {
 			 * Page slugs must be unique within their own trees. Pages are in a separate
 			 * namespace than posts so page slugs are allowed to overlap post slugs.
 			 */
-			$check_sql       = "SELECT post_name FROM $wpdb->posts WHERE post_name = %s AND post_type IN ( %s, 'attachment' ) AND ID != %d AND post_parent = %d LIMIT 1";
-			$post_name_check = $wpdb->get_var( $wpdb->prepare( $check_sql, $slug, $post_type, $post_id, $post_parent ) );
+			$post_name_check = WP_Post_Gateway::find_hierarchical_slug( $wpdb, $slug, $post_type, $post_id, $post_parent );
 
 			/**
 			 * Filters whether the post slug would make a bad hierarchical post slug.
@@ -3217,15 +3215,14 @@ class WP_Post_Functions {
 				$suffix = 2;
 				do {
 					$alt_post_name   = WP_Formatting_Functions::wp_truncate_slug( $slug, 200 - ( strlen( $suffix ) + 1 ) ) . "-$suffix";
-					$post_name_check = $wpdb->get_var( $wpdb->prepare( $check_sql, $alt_post_name, $post_type, $post_id, $post_parent ) );
+					$post_name_check = WP_Post_Gateway::find_hierarchical_slug( $wpdb, $alt_post_name, $post_type, $post_id, $post_parent );
 					++$suffix;
 				} while ( $post_name_check );
 				$slug = $alt_post_name;
 			}
 		} else {
 			// Post slugs must be unique across all posts.
-			$check_sql       = "SELECT post_name FROM $wpdb->posts WHERE post_name = %s AND post_type = %s AND ID != %d LIMIT 1";
-			$post_name_check = $wpdb->get_var( $wpdb->prepare( $check_sql, $slug, $post_type, $post_id ) );
+			$post_name_check = WP_Post_Gateway::find_post_type_slug( $wpdb, $slug, $post_type, $post_id );
 
 			$post = WP_Post_Functions::get_post( $wp_dependency_post, $post_id );
 
@@ -3273,7 +3270,7 @@ class WP_Post_Functions {
 				$suffix = 2;
 				do {
 					$alt_post_name   = WP_Formatting_Functions::wp_truncate_slug( $slug, 200 - ( strlen( $suffix ) + 1 ) ) . "-$suffix";
-					$post_name_check = $wpdb->get_var( $wpdb->prepare( $check_sql, $alt_post_name, $post_type, $post_id ) );
+					$post_name_check = WP_Post_Gateway::find_post_type_slug( $wpdb, $alt_post_name, $post_type, $post_id );
 					++$suffix;
 				} while ( $post_name_check );
 				$slug = $alt_post_name;
@@ -3610,7 +3607,7 @@ class WP_Post_Functions {
 	public static function get_all_page_ids( &$wpdb ) {
 		$page_ids = wp_cache_get( 'all_page_ids', 'posts' );
 		if ( ! is_array( $page_ids ) ) {
-			$page_ids = $wpdb->get_col( "SELECT ID FROM $wpdb->posts WHERE post_type = 'page'" );
+			$page_ids = WP_Post_Gateway::find_page_ids( $wpdb );
 			wp_cache_add( 'all_page_ids', $page_ids, 'posts' );
 		}
 
@@ -3643,30 +3640,14 @@ class WP_Post_Functions {
 		$page_path     = str_replace( '%20', ' ', $page_path );
 		$parts         = explode( '/', trim( $page_path, '/' ) );
 		$parts         = array_map( 'sanitize_title_for_query', $parts );
-		$escaped_parts = \esc_sql( $parts );
-
-		$in_string = "'" . implode( "','", $escaped_parts ) . "'";
-
 		if ( is_array( $post_type ) ) {
 			$post_types = $post_type;
 		} else {
 			$post_types = array( $post_type, 'attachment' );
 		}
 
-		$post_types          = \esc_sql( $post_types );
-		$post_type_in_string = "'" . implode( "','", $post_types ) . "'";
-		$sql                 = "
-		SELECT ID, post_name, post_parent, post_type
-		FROM $wpdb->posts
-		WHERE post_name IN ($in_string)
-		AND post_type IN ($post_type_in_string)
-		ORDER BY
-			post_status = 'publish' DESC,
-			post_status IN ('draft', 'pending', 'auto-draft') ASC, ID ASC
-	";
-
 		/** @var array<object{ ID: string, post_name: string, post_parent: string, post_type: string }> $pages */
-		$pages = $wpdb->get_results( $sql, OBJECT_K ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The escaping has been applied above via esc_sql().
+		$pages = WP_Post_Gateway::find_by_path_parts( $wpdb, $parts, $post_types );
 
 		$revparts = array_reverse( $parts );
 
@@ -4920,7 +4901,7 @@ class WP_Post_Functions {
 	/** @see wp_delete_auto_drafts() */
 	public static function wp_delete_auto_drafts( &$wpdb, &$wp_dependency_post, &$_wp_suspend_cache_invalidation ) {
 		// Cleanup old auto-drafts more than 7 days old.
-		$old_posts = $wpdb->get_col( "SELECT ID FROM $wpdb->posts WHERE post_status = 'auto-draft' AND DATE_SUB( NOW(), INTERVAL 7 DAY ) > post_date" );
+		$old_posts = WP_Post_Gateway::find_expired_auto_draft_ids( $wpdb );
 		foreach ( (array) $old_posts as $delete ) {
 			// Force delete.
 			WP_Post_Functions::wp_delete_post( $wpdb, $wp_dependency_post, $_wp_suspend_cache_invalidation, $delete, true );
@@ -5007,7 +4988,7 @@ class WP_Post_Functions {
 	public static function _prime_post_caches( &$wpdb, $ids, $update_term_cache = true, $update_meta_cache = true ) {
 		$non_cached_ids = WP_Functions_Functions::_get_non_cached_ids( $ids, 'posts' );
 		if ( ! empty( $non_cached_ids ) ) {
-			$fresh_posts = $wpdb->get_results( sprintf( "SELECT $wpdb->posts.* FROM $wpdb->posts WHERE ID IN (%s)", implode( ',', $non_cached_ids ) ) );
+			$fresh_posts = WP_Post_Gateway::find_by_ids( $wpdb, $non_cached_ids );
 
 			if ( $fresh_posts ) {
 				// Despite the name, update_post_cache() expects an array rather than a single post.
@@ -5050,7 +5031,7 @@ class WP_Post_Functions {
 		}
 
 		if ( ! empty( $non_cached_ids ) ) {
-			$fresh_posts = $wpdb->get_results( sprintf( "SELECT $wpdb->posts.ID, $wpdb->posts.post_parent FROM $wpdb->posts WHERE ID IN (%s)", implode( ',', $non_cached_ids ) ) );
+			$fresh_posts = WP_Post_Gateway::find_parent_rows( $wpdb, $non_cached_ids );
 
 			if ( $fresh_posts ) {
 				$post_parent_data = array();
@@ -5114,7 +5095,7 @@ class WP_Post_Functions {
 		$mime_types = apply_filters( 'pre_get_available_post_mime_types', null, $type );
 
 		if ( ! is_array( $mime_types ) ) {
-			$mime_types = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT post_mime_type FROM $wpdb->posts WHERE post_type = %s AND post_mime_type != ''", $type ) );
+			$mime_types = WP_Post_Gateway::find_mime_types( $wpdb, $type );
 		}
 
 		// Remove nulls from returned $mime_types.

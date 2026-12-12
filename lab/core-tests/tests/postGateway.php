@@ -22,4 +22,16 @@ class Tests_Nupress_PostGateway extends WP_UnitTestCase {
 		$this->assertNull( get_comment( $comment_id ) );
 		$this->assertSame( array(), get_post_meta( $parent_id, 'nupress_fixture' ) );
 	}
+
+	public function test_page_slug_conflicts_are_scoped_to_the_parent() {
+		$first  = self::factory()->post->create( array( 'post_type' => 'page', 'post_name' => 'nupress-first' ) );
+		$second = self::factory()->post->create( array( 'post_type' => 'page', 'post_name' => 'nupress-second' ) );
+		$page   = array( 'post_type' => 'page', 'post_name' => 'shared', 'post_parent' => $first );
+		$id     = self::factory()->post->create( $page );
+
+		$this->assertSame( 'shared', wp_unique_post_slug( 'shared', $id, 'publish', 'page', $first ) );
+		$this->assertSame( 'shared-2', wp_unique_post_slug( 'shared', 0, 'publish', 'page', $first ) );
+		$this->assertSame( 'shared', wp_unique_post_slug( 'shared', 0, 'publish', 'page', $second ) );
+		$this->assertSame( $id, get_page_by_path( 'nupress-first/shared' )->ID );
+	}
 }
