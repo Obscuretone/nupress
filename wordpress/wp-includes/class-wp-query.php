@@ -2921,7 +2921,7 @@ class WP_Query {
 			$corderby = ( ! empty( $corderby ) ) ? 'ORDER BY ' . $corderby : '';
 			$climits  = ( ! empty( $climits ) ) ? $climits : '';
 
-			$comments_request = "SELECT $distinct {$wpdb->comments}.comment_ID FROM {$wpdb->comments} $cjoin $cwhere $cgroupby $corderby $climits";
+			$comments_request = WP_Comment_Query_Gateway::build_feed_request( $wpdb, $cjoin, $cwhere, $cgroupby, $corderby, $climits, $distinct );
 
 			$key          = md5( $comments_request );
 			$last_changed = array(
@@ -2932,7 +2932,7 @@ class WP_Query {
 			$cache_key   = "comment_feed:$key";
 			$comment_ids = wp_cache_get_salted( $cache_key, 'comment-queries', $last_changed );
 			if ( false === $comment_ids ) {
-				$comment_ids = $wpdb->get_col( $comments_request );
+				$comment_ids = WP_Comment_Query_Gateway::fetch_feed_ids( $wpdb, $comments_request );
 				wp_cache_set_salted( $cache_key, $comment_ids, 'comment-queries', $last_changed );
 			}
 			\_prime_comment_caches( $comment_ids );
@@ -3216,24 +3216,17 @@ class WP_Query {
 			$found_rows = 'SQL_CALC_FOUND_ROWS';
 		}
 
-		/*
-		 * Beginning of the string is on a new line to prevent leading whitespace.
-		 *
-		 * The additional indentation of subsequent lines is to ensure the SQL
-		 * queries are identical to those generated when splitting queries. This
-		 * improves caching of the query by ensuring the same cache key is
-		 * generated for the same database queries functionally.
-		 *
-		 * See https://core.trac.wordpress.org/ticket/56841.
-		 * See https://github.com/WordPress/wordpress-develop/pull/6393#issuecomment-2088217429
-		 */
-		$old_request =
-			"SELECT $found_rows $distinct $fields
-					 FROM {$wpdb->posts} $join
-					 WHERE 1=1 $where
-					 $groupby
-					 $orderby
-					 $limits";
+		$old_request = WP_Post_Query_Gateway::build_request(
+			$wpdb,
+			$found_rows,
+			$distinct,
+			$fields,
+			$join,
+			$where,
+			$groupby,
+			$orderby,
+			$limits
+		);
 
 		$this->request = $old_request;
 
@@ -3352,7 +3345,7 @@ class WP_Query {
 		}
 
 		if ( 'ids' === $query_vars['fields'] ) {
-			$this->posts ??= $wpdb->get_col( $this->request );
+			$this->posts ??= WP_Post_Query_Gateway::fetch_ids( $wpdb, $this->request );
 
 			/** @var int[] */
 			$this->posts      = array_map( 'intval', $this->posts );
@@ -3373,7 +3366,7 @@ class WP_Query {
 		}
 
 		if ( 'id=>parent' === $query_vars['fields'] ) {
-			$this->posts ??= $wpdb->get_results( $this->request );
+			$this->posts ??= WP_Post_Query_Gateway::fetch_rows( $wpdb, $this->request );
 
 			$this->post_count = count( $this->posts );
 			$this->set_found_posts( $query_vars, $limits );
@@ -3449,14 +3442,17 @@ class WP_Query {
 			if ( $split_the_query ) {
 				// First get the IDs and then fill in the objects.
 
-				// Beginning of the string is on a new line to prevent leading whitespace. See https://core.trac.wordpress.org/ticket/56841.
-				$this->request =
-					"SELECT $found_rows $distinct {$wpdb->posts}.ID
-					 FROM {$wpdb->posts} $join
-					 WHERE 1=1 $where
-					 $groupby
-					 $orderby
-					 $limits";
+				$this->request = WP_Post_Query_Gateway::build_request(
+					$wpdb,
+					$found_rows,
+					$distinct,
+					"{$wpdb->posts}.ID",
+					$join,
+					$where,
+					$groupby,
+					$orderby,
+					$limits
+				);
 
 				/**
 				 * Filters the Post IDs SQL request before sending.
@@ -3468,7 +3464,7 @@ class WP_Query {
 				 */
 				$this->request = apply_filters( 'posts_request_ids', $this->request, $this );
 
-				$post_ids = $wpdb->get_col( $this->request );
+				$post_ids = WP_Post_Query_Gateway::fetch_ids( $wpdb, $this->request );
 
 				if ( $post_ids ) {
 					$this->posts = $post_ids;
@@ -3478,7 +3474,7 @@ class WP_Query {
 					$this->posts = array();
 				}
 			} else {
-				$this->posts = $wpdb->get_results( $this->request );
+				$this->posts = WP_Post_Query_Gateway::fetch_rows( $wpdb, $this->request );
 				$this->set_found_posts( $query_vars, $limits );
 			}
 		}
@@ -3594,7 +3590,7 @@ class WP_Query {
 			/** This filter is documented in wp-includes/class-wp-query.php */
 			$climits = apply_filters_ref_array( 'comment_feed_limits', array( $climits, &$this ) );
 
-			$comments_request = "SELECT {$wpdb->comments}.comment_ID FROM {$wpdb->comments} $cjoin $cwhere $cgroupby $corderby $climits";
+			$comments_request = WP_Comment_Query_Gateway::build_feed_request( $wpdb, $cjoin, $cwhere, $cgroupby, $corderby, $climits );
 
 			$comment_key          = md5( $comments_request );
 			$comment_last_changed = WP_Functions_Functions::wp_cache_get_last_changed( 'comment' );
@@ -3602,7 +3598,7 @@ class WP_Query {
 			$comment_cache_key = "comment_feed:$comment_key";
 			$comment_ids       = wp_cache_get_salted( $comment_cache_key, 'comment-queries', $comment_last_changed );
 			if ( false === $comment_ids ) {
-				$comment_ids = $wpdb->get_col( $comments_request );
+				$comment_ids = WP_Comment_Query_Gateway::fetch_feed_ids( $wpdb, $comments_request );
 				wp_cache_set_salted( $comment_cache_key, $comment_ids, 'comment-queries', $comment_last_changed );
 			}
 			\_prime_comment_caches( $comment_ids );
@@ -3742,9 +3738,9 @@ class WP_Query {
 			 * @param string   $found_posts_query The query to run to find the found posts.
 			 * @param WP_Query $query             The WP_Query instance (passed by reference).
 			 */
-			$found_posts_query = apply_filters_ref_array( 'found_posts_query', array( 'SELECT FOUND_ROWS()', &$this ) );
+			$found_posts_query = apply_filters_ref_array( 'found_posts_query', array( WP_Post_Query_Gateway::FOUND_ROWS_SQL, &$this ) );
 
-			$this->found_posts = max( 0, (int) $wpdb->get_var( $found_posts_query ) );
+			$this->found_posts = WP_Post_Query_Gateway::fetch_found_count( $wpdb, $found_posts_query );
 		} else {
 			if ( is_array( $this->posts ) ) {
 				$this->found_posts = count( $this->posts );

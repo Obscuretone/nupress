@@ -51,4 +51,24 @@ class Tests_Nupress_PostGateway extends WP_UnitTestCase {
 			wp_set_current_user( $previous );
 		}
 	}
+
+	public function test_split_query_preserves_ids_request_and_pagination() {
+		$ids = self::factory()->post->create_many( 2 );
+		$args = array(
+			'post__in'       => $ids,
+			'posts_per_page' => 1,
+			'orderby'        => 'ID',
+			'order'          => 'ASC',
+			'cache_results'  => false,
+		);
+
+		$ids_query  = new WP_Query( $args + array( 'fields' => 'ids' ) );
+		$post_query = new WP_Query( $args );
+
+		$this->assertSame( array( $ids[0] ), $ids_query->posts );
+		$this->assertSame( $ids[0], $post_query->posts[0]->ID );
+		$this->assertSame( $ids_query->request, $post_query->request );
+		$this->assertSame( 2, $post_query->found_posts );
+		$this->assertSame( 2, $post_query->max_num_pages );
+	}
 }

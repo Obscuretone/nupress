@@ -519,4 +519,13 @@ class WP_Comment_Query_Gateway {
 
 		return $parsed;
 	}
+
+	public static function build_feed_request( $wpdb, $join, $where, $groupby, $orderby, $limits, $distinct = null ) {
+		$select = null === $distinct ? 'SELECT' : "SELECT $distinct";
+		return "$select {$wpdb->comments}.comment_ID FROM {$wpdb->comments} $join $where $groupby $orderby $limits";
+	}
+
+	public static function fetch_feed_ids( $wpdb, $request ) {
+		return $wpdb->get_col( $request );
+	}
 }
