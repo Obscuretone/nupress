@@ -65,6 +65,12 @@ $loadable_components = array(
 	'wp-includes/class-wp-text-diff-renderer-table.php',
 	'wp-includes/class-wp-feed-cache.php',
 	'wp-includes/class-wp-simplepie-sanitize-kses.php',
+	'wp-includes/PHPMailer/PHPMailer.php',
+	'wp-includes/PHPMailer/SMTP.php',
+	'wp-includes/PHPMailer/Exception.php',
+	'wp-includes/class-avif-info.php',
+	'wp-includes/class-phpass.php',
+	'wp-admin/includes/class-pclzip.php',
 );
 
 // The runtime class loader starts SimplePie's native autoloader for these adapters.

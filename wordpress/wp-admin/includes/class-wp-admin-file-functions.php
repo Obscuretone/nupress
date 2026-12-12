@@ -1571,7 +1571,7 @@ class WP_Admin_File_Functions {
 		}
 
 		// Fall through to PclZip if ZipArchive is not available, or encountered an error opening the file.
-		require_once ABSPATH . 'wp-admin/includes/class-pclzip.php';
+		class_exists( PclZip::class );
 
 		$archive          = $create_pclzip( $file );
 		$archive_is_valid = is_array( $archive->properties() );
@@ -1586,7 +1586,7 @@ class WP_Admin_File_Functions {
 
 		WP_Functions_Functions::mbstring_binary_safe_encoding();
 
-		require_once ABSPATH . 'wp-admin/includes/class-pclzip.php';
+		class_exists( PclZip::class );
 
 		$archive = $create_pclzip( $file );
 

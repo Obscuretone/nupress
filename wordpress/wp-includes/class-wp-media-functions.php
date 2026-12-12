@@ -4886,7 +4886,7 @@ class WP_Media_Functions {
 		class_exists( 'WP_Image_Editor' );
 		class_exists( 'WP_Image_Editor_GD' );
 		class_exists( 'WP_Image_Editor_Imagick' );
-		require_once ABSPATH . WPINC . '/class-avif-info.php';
+		class_exists( Avifinfo\Parser::class );
 		/**
 		 * Filters the list of image editing library classes.
 		 *
@@ -5359,7 +5359,7 @@ class WP_Media_Functions {
 		}
 
 		// Parse the file using libavifinfo's PHP implementation.
-		require_once ABSPATH . WPINC . '/class-avif-info.php';
+		class_exists( Avifinfo\Parser::class );
 
 		$handle = fopen( $filename, 'rb' );
 		if ( $handle ) {

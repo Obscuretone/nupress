@@ -2000,10 +2000,10 @@ class WP_Pluggable_Functions {
 
 		// (Re)create it, if it's gone missing.
 		if ( ! ( $phpmailer instanceof PHPMailer\PHPMailer\PHPMailer ) ) {
-			require_once ABSPATH . WPINC . '/PHPMailer/PHPMailer.php';
-			require_once ABSPATH . WPINC . '/PHPMailer/SMTP.php';
-			require_once ABSPATH . WPINC . '/PHPMailer/Exception.php';
-			require_once ABSPATH . WPINC . '/class-wp-phpmailer.php';
+			class_exists( PHPMailer\PHPMailer\PHPMailer::class );
+			class_exists( PHPMailer\PHPMailer\SMTP::class );
+			class_exists( PHPMailer\PHPMailer\Exception::class );
+			class_exists( WP_PHPMailer::class );
 			$create_phpmailer ??= array( WP_Mail_Factory::class, 'create_phpmailer' );
 			$phpmailer = $create_phpmailer();
 
