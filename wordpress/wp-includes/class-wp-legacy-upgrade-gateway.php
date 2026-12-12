@@ -272,4 +272,29 @@ class WP_Legacy_Upgrade_Gateway {
 	public static function drop_legacy_option_column( $wpdb, $column ) {
 		return $wpdb->query( "ALTER TABLE $wpdb->options DROP $column" );
 	}
+
+	public static function assign_legacy_term_group( $wpdb, $term_group, $term_id ) {
+		return $wpdb->query( $wpdb->prepare( "UPDATE $wpdb->terms SET term_group = %d WHERE term_id = %d", $term_group, $term_id ) );
+	}
+
+	public static function insert_legacy_term( $wpdb, $term_id, $name, $slug, $term_group ) {
+		return $wpdb->query(
+			$wpdb->prepare(
+				"INSERT INTO $wpdb->terms (term_id, name, slug, term_group) VALUES
+	(%d, %s, %s, %d)",
+				$term_id,
+				$name,
+				$slug,
+				$term_group
+			)
+		);
+	}
+
+	public static function insert_legacy_term_taxonomy( $wpdb, $term_id, $taxonomy, $description, $parent, $count ) {
+		return $wpdb->query( $wpdb->prepare( "INSERT INTO $wpdb->term_taxonomy (term_id, taxonomy, description, parent, count) VALUES ( %d, %s, %s, %d, %d)", $term_id, $taxonomy, $description, $parent, $count ) );
+	}
+
+	public static function count_legacy_published_posts( $wpdb, $tt_id ) {
+		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->term_relationships, $wpdb->posts WHERE $wpdb->posts.ID = $wpdb->term_relationships.object_id AND post_status = 'publish' AND post_type = 'post' AND term_taxonomy_id = %d", $tt_id ) );
+	}
 }
