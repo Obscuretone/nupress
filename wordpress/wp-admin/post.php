@@ -240,7 +240,9 @@ switch ( $action ) {
 
 		// Session cookie flag that the post was saved.
 		if ( isset( $_COOKIE['wp-saving-post'] ) && $_COOKIE['wp-saving-post'] === $post_id . '-check' ) {
-			setcookie( 'wp-saving-post', $post_id . '-saved', time() + DAY_IN_SECONDS, ADMIN_COOKIE_PATH, COOKIE_DOMAIN, \is_ssl() );
+			WP_Page_Response::for_headers(
+				cookies: array( array( 'wp-saving-post', $post_id . '-saved', time() + DAY_IN_SECONDS, ADMIN_COOKIE_PATH, COOKIE_DOMAIN, \is_ssl() ) )
+			)->send();
 		}
 
 		\redirect_post( $post_id ); // Send user on their way while we keep working.

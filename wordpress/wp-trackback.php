@@ -112,7 +112,7 @@ if ( ! empty( $trackback_url ) && ! empty( $title ) ) {
 	 */
 	do_action( 'pre_trackback_post', $post_id, $trackback_url, $charset, $title, $excerpt, $blog_name );
 
-	header( 'Content-Type: text/xml; charset=' . \get_option( 'blog_charset' ) );
+	WP_Page_Response::for_headers( array( 'Content-Type: text/xml; charset=' . \get_option( 'blog_charset' ) ) )->send();
 
 	if ( ! WP_Comment_Template_Functions::pings_open( $post_id ) ) {
 		WP_Page_Wp_Trackback_Functions::trackback_response( 1, __( 'Sorry, trackbacks are closed for this item.' ) );

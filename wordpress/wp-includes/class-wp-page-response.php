@@ -23,7 +23,7 @@ class WP_Page_Response {
 	 * @param string[] $headers HTTP header lines.
 	 * @param array[]  $cookies Argument lists for setcookie().
 	 */
-	public static function for_headers( array $headers, array $cookies = array() ): self {
+	public static function for_headers( array $headers = array(), array $cookies = array() ): self {
 		return new self( null, array(), $headers, $cookies );
 	}
 

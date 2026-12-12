@@ -19,7 +19,7 @@ require_once dirname( __DIR__ ) . '/wp-load.php';
 
 require_once ABSPATH . 'wp-admin/admin.php';
 
-header( 'Content-Type: text/plain; charset=' . \get_option( 'blog_charset' ) );
+WP_Page_Response::for_headers( array( 'Content-Type: text/plain; charset=' . \get_option( 'blog_charset' ) ) )->send();
 
 if ( isset( $_REQUEST['action'] ) && 'upload-attachment' === $_REQUEST['action'] ) {
 	WP_Admin_Ajax_Actions_Functions::register_legacy_functions();

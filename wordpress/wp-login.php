@@ -141,12 +141,11 @@ if ( SITECOOKIEPATH !== COOKIEPATH ) {
 	$login_test_cookies[] = array( TEST_COOKIE, 'WP Cookie check', 0, SITECOOKIEPATH, COOKIE_DOMAIN, $secure, true );
 }
 
-WP_Page_Response::for_headers( array(), $login_test_cookies )->send();
+WP_Page_Response::for_headers( cookies: $login_test_cookies )->send();
 
 if ( isset( $_GET['wp_lang'] ) ) {
 	WP_Page_Response::for_headers(
-		array(),
-		array( array( 'wp_lang', WP_Formatting_Functions::sanitize_text_field( $_GET['wp_lang'] ), 0, COOKIEPATH, COOKIE_DOMAIN, $secure, true ) )
+		cookies: array( array( 'wp_lang', WP_Formatting_Functions::sanitize_text_field( $_GET['wp_lang'] ), 0, COOKIEPATH, COOKIE_DOMAIN, $secure, true ) )
 	)->send();
 }
 
@@ -323,7 +322,9 @@ switch ( $action ) {
 			$secure = false;
 		}
 
-		setcookie( 'wp-postpass_' . COOKIEHASH, $hasher->HashPassword( WP_Formatting_Functions::wp_unslash( $_POST['post_password'] ) ), $expire, COOKIEPATH, COOKIE_DOMAIN, $secure );
+		WP_Page_Response::for_headers(
+			cookies: array( array( 'wp-postpass_' . COOKIEHASH, $hasher->HashPassword( WP_Formatting_Functions::wp_unslash( $_POST['post_password'] ) ), $expire, COOKIEPATH, COOKIE_DOMAIN, $secure ) )
+		)->send();
 
 		wp_safe_redirect( $redirect_to );
 		exit;
@@ -441,7 +442,9 @@ switch ( $action ) {
 
 		if ( isset( $_GET['key'] ) && isset( $_GET['login'] ) ) {
 			$value = sprintf( '%s:%s', WP_Formatting_Functions::wp_unslash( $_GET['login'] ), WP_Formatting_Functions::wp_unslash( $_GET['key'] ) );
-			setcookie( $rp_cookie, $value, 0, $rp_path, COOKIE_DOMAIN, \is_ssl(), true );
+			WP_Page_Response::for_headers(
+				cookies: array( array( $rp_cookie, $value, 0, $rp_path, COOKIE_DOMAIN, \is_ssl(), true ) )
+			)->send();
 
 			wp_safe_redirect( WP_Functions_Functions::remove_query_arg( array( 'key', 'login' ) ) );
 			exit;
@@ -460,7 +463,9 @@ switch ( $action ) {
 		}
 
 		if ( ! $user || WP_Load_Functions::is_wp_error( $user ) ) {
-			setcookie( $rp_cookie, ' ', time() - YEAR_IN_SECONDS, $rp_path, COOKIE_DOMAIN, \is_ssl(), true );
+			WP_Page_Response::for_headers(
+				cookies: array( array( $rp_cookie, ' ', time() - YEAR_IN_SECONDS, $rp_path, COOKIE_DOMAIN, \is_ssl(), true ) )
+			)->send();
 
 			if ( $user && $user->get_error_code() === 'expired_key' ) {
 				wp_redirect( WP_Link_Template_Functions::site_url( 'wp-login.php?action=lostpassword&error=expiredkey' ) );
@@ -900,7 +905,9 @@ switch ( $action ) {
 		if ( isset( $_COOKIE[ $rp_cookie ] ) && is_string( $_COOKIE[ $rp_cookie ] ) ) {
 			$user_login      = WP_Formatting_Functions::sanitize_user( strtok( WP_Formatting_Functions::wp_unslash( $_COOKIE[ $rp_cookie ] ), ':' ) );
 			list( $rp_path ) = explode( '?', WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) );
-			setcookie( $rp_cookie, ' ', time() - YEAR_IN_SECONDS, $rp_path, COOKIE_DOMAIN, \is_ssl(), true );
+			WP_Page_Response::for_headers(
+				cookies: array( array( $rp_cookie, ' ', time() - YEAR_IN_SECONDS, $rp_path, COOKIE_DOMAIN, \is_ssl(), true ) )
+			)->send();
 		}
 
 		\login_header( __( 'Log In' ), '', $errors );

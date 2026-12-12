@@ -97,7 +97,7 @@ if ( isset( $_GET['action'] ) ) {
 
 		if ( ! headers_sent() ) {
 			WP_Functions_Functions::nocache_headers();
-			header( 'Content-Type: text/html; charset=utf-8' );
+			WP_Page_Response::for_headers( array( 'Content-Type: text/html; charset=utf-8' ) )->send();
 		}
 
 		if ( WP_Functions_Functions::is_main_site( $id ) ) {
