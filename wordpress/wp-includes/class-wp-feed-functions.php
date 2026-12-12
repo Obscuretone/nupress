@@ -457,10 +457,12 @@ class WP_Feed_Functions {
 	}
 
 	/** @see get_feed_build_date() */
-	public static function get_feed_build_date( &$wp_query, $format ) {
+	public static function get_feed_build_date( &$wp_query, $format, ?callable $create_timezone = null ) {
+		$create_timezone ??= array( WP_Date_Factory::class, 'create_timezone' );
+
 		$datetime          = false;
 		$max_modified_time = false;
-		$utc               = new DateTimeZone( 'UTC' );
+		$utc               = $create_timezone( 'UTC' );
 
 		if ( $wp_query instanceof WP_Query && is_array( $wp_query->posts ) ) {
 			/*

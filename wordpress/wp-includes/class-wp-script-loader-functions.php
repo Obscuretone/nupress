@@ -181,7 +181,10 @@ class WP_Script_Loader_Functions {
 	}
 
 	/** @see wp_default_packages_inline_scripts() */
-	public static function wp_default_packages_inline_scripts( &$wp_locale, &$wpdb, $scripts ) {
+	public static function wp_default_packages_inline_scripts( &$wp_locale, &$wpdb, $scripts, ?callable $create_timezone = null, ?callable $create_datetime = null ) {
+		$create_timezone ??= array( WP_Date_Factory::class, 'create_timezone' );
+		$create_datetime ??= array( WP_Date_Factory::class, 'create_datetime' );
+
 		if ( isset( $scripts->registered['wp-api-fetch'] ) ) {
 			$scripts->registered['wp-api-fetch']->deps[] = 'wp-hooks';
 		}
@@ -252,7 +255,7 @@ class WP_Script_Loader_Functions {
 		$timezone_abbr   = '';
 
 		if ( ! empty( $timezone_string ) ) {
-			$timezone_date = new DateTime( 'now', new DateTimeZone( $timezone_string ) );
+			$timezone_date = $create_datetime( 'now', $create_timezone( $timezone_string ) );
 			$timezone_abbr = $timezone_date->format( 'T' );
 		}
 

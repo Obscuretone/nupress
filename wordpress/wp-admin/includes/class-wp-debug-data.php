@@ -33,7 +33,7 @@ class WP_Debug_Data {
 	 *
 	 * @return array The debug data for the site.
 	 */
-	public static function debug_data( ?callable $create_query = null, ?callable $create_imagick = null ) {
+	public static function debug_data( ?callable $create_query = null, ?callable $create_imagick = null, ?callable $create_timezone = null, ?callable $create_datetime = null ) {
 		$create_query ??= array( WP_Query_Factory::class, 'create_network_query' );
 
 		/*
@@ -56,7 +56,7 @@ class WP_Debug_Data {
 			'wp-plugins-active'   => self::get_wp_plugins_active(),
 			'wp-plugins-inactive' => self::get_wp_plugins_inactive(),
 			'wp-media'            => self::get_wp_media( $create_imagick ),
-			'wp-server'           => self::get_wp_server( _wp_request_environment()->data( 'server' ) ),
+			'wp-server'           => self::get_wp_server( _wp_request_environment()->data( 'server' ), $create_timezone, $create_datetime ),
 			'wp-database'         => self::get_wp_database( _wp_current_database() ),
 			'wp-constants'        => self::get_wp_constants(),
 			'wp-filesystem'       => self::get_wp_filesystem(),
@@ -344,7 +344,10 @@ class WP_Debug_Data {
 	 *
 	 * @return array<string, string|array> The server-related debug data.
 	 */
-	private static function get_wp_server( &$server ): array {
+	private static function get_wp_server( &$server, ?callable $create_timezone, ?callable $create_datetime ): array {
+		$create_timezone ??= array( WP_Date_Factory::class, 'create_timezone' );
+		$create_datetime ??= array( WP_Date_Factory::class, 'create_datetime' );
+
 		// Populate the server debug fields.
 		if ( function_exists( 'php_uname' ) ) {
 			$server_architecture = sprintf( '%s %s %s', php_uname( 's' ), php_uname( 'r' ), php_uname( 'm' ) );
@@ -599,7 +602,7 @@ class WP_Debug_Data {
 		);
 
 		// Server time.
-		$date = new DateTime( 'now', new DateTimeZone( 'UTC' ) );
+		$date = $create_datetime( 'now', $create_timezone( 'UTC' ) );
 
 		$fields['current']     = array(
 			'label' => __( 'Current time' ),

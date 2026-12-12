@@ -15,6 +15,13 @@
  * @see WP_Customize_Control
  */
 class WP_Customize_Date_Time_Control extends WP_Customize_Control {
+
+	/** @var callable */
+	private $create_timezone = array( WP_Date_Factory::class, 'create_timezone' );
+
+	/** @var callable */
+	private $create_datetime = array( WP_Date_Factory::class, 'create_datetime' );
+
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -22,7 +29,9 @@ class WP_Customize_Date_Time_Control extends WP_Customize_Control {
 		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_locale' ) );
 	}
 
-	public function __construct( $manager, $id, $args = array(), ?array $instance_dependencies = null ) {
+	public function __construct( $manager, $id, $args = array(), ?array $instance_dependencies = null, ?callable $create_timezone = null, ?callable $create_datetime = null ) {
+		$this->create_timezone = $create_timezone ?? $this->create_timezone;
+		$this->create_datetime = $create_datetime ?? $this->create_datetime;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		parent::__construct( $manager, $id, $args );
@@ -270,13 +279,13 @@ class WP_Customize_Date_Time_Control extends WP_Customize_Control {
 
 		if ( $tz_string ) {
 			try {
-				$tz = new DateTimeZone( $tz_string );
+				$tz = ( $this->create_timezone )( $tz_string );
 			} catch ( Exception $e ) {
 				$tz = '';
 			}
 
 			if ( $tz ) {
-				$now                   = new DateTime( 'now', $tz );
+				$now                   = ( $this->create_datetime )( 'now', $tz );
 				$formatted_gmt_offset  = $this->format_gmt_offset( $tz->getOffset( $now ) / HOUR_IN_SECONDS );
 				$tz_name               = str_replace( '_', ' ', $tz->getName() );
 				$timezone_info['abbr'] = $now->format( 'T' );

@@ -1759,7 +1759,9 @@ class WP_General_Template_Functions {
 	}
 
 	/** @see get_post_time() */
-	public static function get_post_time( $format = 'U', $gmt = false, $post = null, $translate = false ) {
+	public static function get_post_time( $format = 'U', $gmt = false, $post = null, $translate = false, ?callable $create_timezone = null ) {
+		$create_timezone ??= array( WP_Date_Factory::class, 'create_timezone' );
+
 		$post = \get_post( $post );
 
 		if ( ! $post ) {
@@ -1767,7 +1769,7 @@ class WP_General_Template_Functions {
 		}
 
 		$source   = ( $gmt ) ? 'gmt' : 'local';
-		$datetime = WP_General_Template_Functions::get_post_datetime( $post, 'date', $source );
+		$datetime = WP_General_Template_Functions::get_post_datetime( $post, 'date', $source, $create_timezone );
 
 		if ( false === $datetime ) {
 			return false;
@@ -1781,10 +1783,10 @@ class WP_General_Template_Functions {
 				$time += $datetime->getOffset();
 			}
 		} elseif ( $translate ) {
-			$time = \wp_date( $format, $datetime->getTimestamp(), $gmt ? new DateTimeZone( 'UTC' ) : null );
+			$time = \wp_date( $format, $datetime->getTimestamp(), $gmt ? $create_timezone( 'UTC' ) : null );
 		} else {
 			if ( $gmt ) {
-				$datetime = $datetime->setTimezone( new DateTimeZone( 'UTC' ) );
+				$datetime = $datetime->setTimezone( $create_timezone( 'UTC' ) );
 			}
 
 			$time = $datetime->format( $format );
@@ -1810,18 +1812,20 @@ class WP_General_Template_Functions {
 	}
 
 	/** @see get_post_datetime() */
-	public static function get_post_datetime( $post = null, $field = 'date', $source = 'local' ) {
+	public static function get_post_datetime( $post = null, $field = 'date', $source = 'local', ?callable $create_timezone = null ) {
+		$create_timezone ??= array( WP_Date_Factory::class, 'create_timezone' );
+
 		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return false;
 		}
 
-		$wp_timezone = WP_Functions_Functions::wp_timezone();
+		$wp_timezone = WP_Functions_Functions::wp_timezone( $create_timezone );
 
 		if ( 'gmt' === $source ) {
 			$time     = ( 'modified' === $field ) ? $post->post_modified_gmt : $post->post_date_gmt;
-			$timezone = new DateTimeZone( 'UTC' );
+			$timezone = $create_timezone( 'UTC' );
 		} else {
 			$time     = ( 'modified' === $field ) ? $post->post_modified : $post->post_date;
 			$timezone = $wp_timezone;
@@ -1893,7 +1897,9 @@ class WP_General_Template_Functions {
 	}
 
 	/** @see get_post_modified_time() */
-	public static function get_post_modified_time( $format = 'U', $gmt = false, $post = null, $translate = false ) {
+	public static function get_post_modified_time( $format = 'U', $gmt = false, $post = null, $translate = false, ?callable $create_timezone = null ) {
+		$create_timezone ??= array( WP_Date_Factory::class, 'create_timezone' );
+
 		$post = \get_post( $post );
 
 		if ( ! $post ) {
@@ -1901,7 +1907,7 @@ class WP_General_Template_Functions {
 		}
 
 		$source   = ( $gmt ) ? 'gmt' : 'local';
-		$datetime = WP_General_Template_Functions::get_post_datetime( $post, 'modified', $source );
+		$datetime = WP_General_Template_Functions::get_post_datetime( $post, 'modified', $source, $create_timezone );
 
 		if ( false === $datetime ) {
 			return false;
@@ -1915,10 +1921,10 @@ class WP_General_Template_Functions {
 				$time += $datetime->getOffset();
 			}
 		} elseif ( $translate ) {
-			$time = \wp_date( $format, $datetime->getTimestamp(), $gmt ? new DateTimeZone( 'UTC' ) : null );
+			$time = \wp_date( $format, $datetime->getTimestamp(), $gmt ? $create_timezone( 'UTC' ) : null );
 		} else {
 			if ( $gmt ) {
-				$datetime = $datetime->setTimezone( new DateTimeZone( 'UTC' ) );
+				$datetime = $datetime->setTimezone( $create_timezone( 'UTC' ) );
 			}
 
 			$time = $datetime->format( $format );

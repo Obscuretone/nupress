@@ -35,6 +35,10 @@ declare( strict_types = 1 );
  */
 final class WP_Abilities_Content {
 
+	/** @var callable */
+	private $create_timezone = array( WP_Date_Factory::class, 'create_timezone' );
+
+
 	/** @var callable Factory for WordPress error objects. */
 	private $wp_ability_error_factory = array( WP_Error_Factory::class, 'create' );
 
@@ -101,7 +105,8 @@ final class WP_Abilities_Content {
 	private $loop_state;
 
 	/** @param array<string, callable>|null $loop_state Loop-state operations. */
-	public function __construct( ?array $loop_state = null, ?callable $create_post_query = null, ?callable $create_error = null ) {
+	public function __construct( ?array $loop_state = null, ?callable $create_post_query = null, ?callable $create_error = null, ?callable $create_timezone = null ) {
+		$this->create_timezone = $create_timezone ?? $this->create_timezone;
 		$this->wp_ability_error_factory = $create_error ?? $this->wp_ability_error_factory;
 		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->loop_state = $loop_state ?? _wp_compose_instance_dependencies( array( '@key_exists', '@read', '@set', '@unset', 'wp_actions' ) );
@@ -1786,7 +1791,7 @@ final class WP_Abilities_Content {
 		 * year. The `date-time` format rejects it, which would fail output validation for
 		 * the whole call, so it is reported as null too.
 		 */
-		$date = ( $gmt ? $datetime->setTimezone( new DateTimeZone( 'UTC' ) ) : $datetime )->format( 'c' );
+		$date = ( $gmt ? $datetime->setTimezone( ( $this->create_timezone )( 'UTC' ) ) : $datetime )->format( 'c' );
 
 		return false !== WP_REST_Api_Functions::rest_parse_date( $date ) ? $date : null;
 	}

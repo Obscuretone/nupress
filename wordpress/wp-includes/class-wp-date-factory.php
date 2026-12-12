@@ -11,7 +11,7 @@ final class WP_Date_Factory {
 		return new DateTimeZone( $timezone );
 	}
 
-	public static function create_datetime( string $time, DateTimeZone $timezone ): DateTime {
+	public static function create_datetime( string $time = 'now', ?DateTimeZone $timezone = null ): DateTime {
 		return new DateTime( $time, $timezone );
 	}
 

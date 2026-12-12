@@ -2633,19 +2633,23 @@ class WP_Formatting_Functions {
 	}
 
 	/** @see get_gmt_from_date() */
-	public static function get_gmt_from_date( $date_string, $format = 'Y-m-d H:i:s' ) {
+	public static function get_gmt_from_date( $date_string, $format = 'Y-m-d H:i:s', ?callable $create_timezone = null ) {
+		$create_timezone ??= array( WP_Date_Factory::class, 'create_timezone' );
+
 		$datetime = date_create( $date_string, WP_Functions_Functions::wp_timezone() );
 
 		if ( false === $datetime ) {
 			return gmdate( $format, 0 );
 		}
 
-		return $datetime->setTimezone( new DateTimeZone( 'UTC' ) )->format( $format );
+		return $datetime->setTimezone( $create_timezone( 'UTC' ) )->format( $format );
 	}
 
 	/** @see get_date_from_gmt() */
-	public static function get_date_from_gmt( $date_string, $format = 'Y-m-d H:i:s' ) {
-		$datetime = date_create( $date_string, new DateTimeZone( 'UTC' ) );
+	public static function get_date_from_gmt( $date_string, $format = 'Y-m-d H:i:s', ?callable $create_timezone = null ) {
+		$create_timezone ??= array( WP_Date_Factory::class, 'create_timezone' );
+
+		$datetime = date_create( $date_string, $create_timezone( 'UTC' ) );
 
 		if ( false === $datetime ) {
 			return gmdate( $format, 0 );
@@ -2669,7 +2673,9 @@ class WP_Formatting_Functions {
 	}
 
 	/** @see iso8601_to_datetime() */
-	public static function iso8601_to_datetime( $date_string, $timezone = 'user' ) {
+	public static function iso8601_to_datetime( $date_string, $timezone = 'user', ?callable $create_timezone = null ) {
+		$create_timezone ??= array( WP_Date_Factory::class, 'create_timezone' );
+
 		$timezone    = strtolower( $timezone );
 		$wp_timezone = WP_Functions_Functions::wp_timezone();
 		$datetime    = date_create( $date_string, $wp_timezone ); // Timezone is ignored if input has one.
@@ -2679,7 +2685,7 @@ class WP_Formatting_Functions {
 		}
 
 		if ( 'gmt' === $timezone ) {
-			return $datetime->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
+			return $datetime->setTimezone( $create_timezone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
 		}
 
 		if ( 'user' === $timezone ) {

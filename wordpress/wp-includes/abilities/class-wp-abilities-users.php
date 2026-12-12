@@ -35,13 +35,18 @@ declare( strict_types = 1 );
  */
 final class WP_Abilities_Users {
 
+	/** @var callable */
+	private $create_timezone = array( WP_Date_Factory::class, 'create_timezone' );
+
+
 	/** @var callable Factory for WordPress error objects. */
 	private $wp_ability_error_factory = array( WP_Error_Factory::class, 'create' );
 
 	/** @var callable Factory for user queries. */
 	private $wp_query_factory = array( WP_Query_Factory::class, 'create_user_query' );
 
-	public function __construct( ?callable $create_query = null, ?callable $create_error = null ) {
+	public function __construct( ?callable $create_query = null, ?callable $create_error = null, ?callable $create_timezone = null ) {
+		$this->create_timezone = $create_timezone ?? $this->create_timezone;
 		$this->wp_ability_error_factory = $create_error ?? $this->wp_ability_error_factory;
 		$this->wp_query_factory = $create_query ?? $this->wp_query_factory;
 	}
@@ -926,7 +931,7 @@ final class WP_Abilities_Users {
 				$registered['site'] = $this->format_registered_date( $user, WP_Functions_Functions::wp_timezone() );
 			}
 			if ( $this->is_field_requested( 'registered.gmt', $fields ) ) {
-				$registered['gmt'] = $this->format_registered_date( $user, new DateTimeZone( 'UTC' ) );
+				$registered['gmt'] = $this->format_registered_date( $user, ( $this->create_timezone )( 'UTC' ) );
 			}
 			if ( ! empty( $registered ) ) {
 				$data['registered'] = $registered;
@@ -960,7 +965,7 @@ final class WP_Abilities_Users {
 	 * @return string|null The ISO 8601 date, or null when the stored date is not a valid date.
 	 */
 	private function format_registered_date( WP_User $user, DateTimeZone $timezone ): ?string {
-		$datetime = date_create_immutable_from_format( 'Y-m-d H:i:s', (string) $user->user_registered, new DateTimeZone( 'UTC' ) );
+		$datetime = date_create_immutable_from_format( 'Y-m-d H:i:s', (string) $user->user_registered, ( $this->create_timezone )( 'UTC' ) );
 		if ( ! $datetime ) {
 			return null;
 		}

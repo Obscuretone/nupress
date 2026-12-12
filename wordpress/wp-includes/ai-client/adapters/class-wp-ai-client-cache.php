@@ -21,6 +21,13 @@ use WordPress\AiClientDependencies\Psr\SimpleCache\CacheInterface;
  */
 class WP_AI_Client_Cache implements CacheInterface {
 
+	/** @var callable */
+	private $create_datetime = array( WP_Date_Factory::class, 'create_datetime' );
+
+	public function __construct( ?callable $create_datetime = null ) {
+		$this->create_datetime = $create_datetime ?? $this->create_datetime;
+	}
+
 	/**
 	 * Cache group used for all cache operations.
 	 *
@@ -211,7 +218,7 @@ class WP_AI_Client_Cache implements CacheInterface {
 		}
 
 		if ( $ttl instanceof DateInterval ) {
-			$now = new DateTime();
+			$now = ( $this->create_datetime )();
 			$end = ( clone $now )->add( $ttl );
 
 			return $end->getTimestamp() - $now->getTimestamp();
