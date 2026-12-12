@@ -3445,7 +3445,7 @@ class WP_Script_Loader_Functions {
 					 * @param string $text Text to insert.
 					 */
 					public function insert_before( string $text ): void {
-						$this->lexical_updates[] = new WP_HTML_Text_Replacement( $this->get_span()->start, 0, $text );
+						$this->lexical_updates[] = ( $this->wp_create_text_replacement )( $this->get_span()->start, 0, $text );
 					}
 
 					/**
@@ -3456,7 +3456,7 @@ class WP_Script_Loader_Functions {
 					public function insert_after( string $text ): void {
 						$span = $this->get_span();
 
-						$this->lexical_updates[] = new WP_HTML_Text_Replacement( $span->start + $span->length, 0, $text );
+						$this->lexical_updates[] = ( $this->wp_create_text_replacement )( $span->start + $span->length, 0, $text );
 					}
 
 					/**
@@ -3465,7 +3465,7 @@ class WP_Script_Loader_Functions {
 					public function remove(): void {
 						$span = $this->get_span();
 
-						$this->lexical_updates[] = new WP_HTML_Text_Replacement( $span->start, $span->length, '' );
+						$this->lexical_updates[] = ( $this->wp_create_text_replacement )( $span->start, $span->length, '' );
 					}
 
 					/**
@@ -3476,7 +3476,7 @@ class WP_Script_Loader_Functions {
 					public function replace( string $text ): void {
 						$span = $this->get_span();
 
-						$this->lexical_updates[] = new WP_HTML_Text_Replacement( $span->start, $span->length, $text );
+						$this->lexical_updates[] = ( $this->wp_create_text_replacement )( $span->start, $span->length, $text );
 					}
 				};
 

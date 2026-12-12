@@ -416,6 +416,12 @@
  * }|non-empty-string|null
  */
 class WP_HTML_Tag_Processor {
+
+	/** @var callable Factory for byte spans. */
+	protected $wp_create_span = array( WP_HTML_Factory::class, 'create_span' );
+
+	/** @var callable Factory for queued text replacements. */
+	protected $wp_create_text_replacement = array( WP_HTML_Factory::class, 'create_text_replacement' );
 	/**
 	 * The maximum number of bookmarks allowed to exist at
 	 * any given time.
@@ -875,7 +881,10 @@ class WP_HTML_Tag_Processor {
 	 *
 	 * @param string $html HTML to process.
 	 */
-	public function __construct( $html ) {
+	public function __construct( $html, ?callable $create_span = null, ?callable $create_text_replacement = null ) {
+		$this->wp_create_span             = $create_span ?? $this->wp_create_span;
+		$this->wp_create_text_replacement = $create_text_replacement ?? $this->wp_create_text_replacement;
+
 		if ( ! is_string( $html ) ) {
 			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
@@ -1398,7 +1407,7 @@ class WP_HTML_Tag_Processor {
 			return false;
 		}
 
-		$this->bookmarks[ $name ] = new WP_HTML_Span( $this->token_starts_at, $this->token_length );
+		$this->bookmarks[ $name ] = ( $this->wp_create_span )( $this->token_starts_at, $this->token_length );
 
 		return true;
 	}
@@ -2378,7 +2387,7 @@ class WP_HTML_Tag_Processor {
 		 * an array when encountering duplicates avoids needless allocations in the
 		 * normative case of parsing tags with no duplicate attributes.
 		 */
-		$duplicate_span = new WP_HTML_Span( $attribute_start, $attribute_end - $attribute_start );
+		$duplicate_span = ( $this->wp_create_span )( $attribute_start, $attribute_end - $attribute_start );
 		if ( null === $this->duplicate_attributes ) {
 			$this->duplicate_attributes = array( $comparable_name => array( $duplicate_span ) );
 		} elseif ( ! isset( $this->duplicate_attributes[ $comparable_name ] ) ) {
@@ -4004,7 +4013,7 @@ class WP_HTML_Tag_Processor {
 	 */
 	public function set_modifiable_text( string $plaintext_content ): bool {
 		if ( self::STATE_TEXT_NODE === $this->parser_state ) {
-			$this->lexical_updates['modifiable text'] = new WP_HTML_Text_Replacement(
+			$this->lexical_updates['modifiable text'] = ( $this->wp_create_text_replacement )(
 				$this->text_starts_at,
 				$this->text_length,
 				strtr(
@@ -4037,7 +4046,7 @@ class WP_HTML_Tag_Processor {
 				return false;
 			}
 
-			$this->lexical_updates['modifiable text'] = new WP_HTML_Text_Replacement(
+			$this->lexical_updates['modifiable text'] = ( $this->wp_create_text_replacement )(
 				$this->text_starts_at,
 				$this->text_length,
 				$plaintext_content
@@ -4086,7 +4095,7 @@ class WP_HTML_Tag_Processor {
 			 */
 			$data_at = $this->tag_name_starts_at + $this->tag_name_length;
 
-			$this->lexical_updates['modifiable text'] = new WP_HTML_Text_Replacement(
+			$this->lexical_updates['modifiable text'] = ( $this->wp_create_text_replacement )(
 				$data_at,
 				$this->token_starts_at + $this->token_length - $data_at,
 				" {$plaintext_content}?>"
@@ -4118,7 +4127,7 @@ class WP_HTML_Tag_Processor {
 				switch ( $script_content_type ) {
 					case 'javascript':
 					case 'json':
-						$this->lexical_updates['modifiable text'] = new WP_HTML_Text_Replacement(
+						$this->lexical_updates['modifiable text'] = ( $this->wp_create_text_replacement )(
 							$this->text_starts_at,
 							$this->text_length,
 							self::escape_javascript_script_contents( $plaintext_content )
@@ -4157,7 +4166,7 @@ class WP_HTML_Tag_Processor {
 					);
 					return false;
 				}
-				$this->lexical_updates['modifiable text'] = new WP_HTML_Text_Replacement(
+				$this->lexical_updates['modifiable text'] = ( $this->wp_create_text_replacement )(
 					$this->text_starts_at,
 					$this->text_length,
 					$plaintext_content
@@ -4189,7 +4198,7 @@ class WP_HTML_Tag_Processor {
 					return false;
 				}
 
-				$this->lexical_updates['modifiable text'] = new WP_HTML_Text_Replacement(
+				$this->lexical_updates['modifiable text'] = ( $this->wp_create_text_replacement )(
 					$this->text_starts_at,
 					$this->text_length,
 					$plaintext_content
@@ -4206,7 +4215,7 @@ class WP_HTML_Tag_Processor {
 					$plaintext_content
 				);
 
-				$this->lexical_updates['modifiable text'] = new WP_HTML_Text_Replacement(
+				$this->lexical_updates['modifiable text'] = ( $this->wp_create_text_replacement )(
 					$this->text_starts_at,
 					$this->text_length,
 					$plaintext_content
@@ -4250,7 +4259,7 @@ class WP_HTML_Tag_Processor {
 				 * @todo It would be useful to prefix a multiline replacement text
 				 *       with a newline, but not necessary. This is for aesthetics.
 				 */
-				$this->lexical_updates['modifiable text'] = new WP_HTML_Text_Replacement(
+				$this->lexical_updates['modifiable text'] = ( $this->wp_create_text_replacement )(
 					$this->text_starts_at,
 					$this->text_length,
 					$plaintext_content
@@ -4752,7 +4761,7 @@ class WP_HTML_Tag_Processor {
 			 *     Result: <div id="new"/>
 			 */
 			$existing_attribute                        = $this->attributes[ $comparable_name ];
-			$this->lexical_updates[ $comparable_name ] = new WP_HTML_Text_Replacement(
+			$this->lexical_updates[ $comparable_name ] = ( $this->wp_create_text_replacement )(
 				$existing_attribute->start,
 				$existing_attribute->length,
 				$updated_attribute
@@ -4770,7 +4779,7 @@ class WP_HTML_Tag_Processor {
 			 *
 			 *     Result: <div id="new"/>
 			 */
-			$this->lexical_updates[ $comparable_name ] = new WP_HTML_Text_Replacement(
+			$this->lexical_updates[ $comparable_name ] = ( $this->wp_create_text_replacement )(
 				$this->tag_name_starts_at + $this->tag_name_length,
 				0,
 				' ' . $updated_attribute
@@ -4848,7 +4857,7 @@ class WP_HTML_Tag_Processor {
 		 *
 		 *    Result: <div />
 		 */
-		$this->lexical_updates[ $name ] = new WP_HTML_Text_Replacement(
+		$this->lexical_updates[ $name ] = ( $this->wp_create_text_replacement )(
 			$this->attributes[ $name ]->start,
 			$this->attributes[ $name ]->length,
 			''
@@ -4856,7 +4865,7 @@ class WP_HTML_Tag_Processor {
 
 		// Removes any duplicated attributes if they were also present.
 		foreach ( $this->duplicate_attributes[ $name ] ?? array() as $attribute_token ) {
-			$this->lexical_updates[] = new WP_HTML_Text_Replacement(
+			$this->lexical_updates[] = ( $this->wp_create_text_replacement )(
 				$attribute_token->start,
 				$attribute_token->length,
 				''

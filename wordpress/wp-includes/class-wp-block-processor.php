@@ -265,6 +265,9 @@
  * @since 6.9.0
  */
 class WP_Block_Processor {
+
+	/** @var callable Factory for byte spans. */
+	private $wp_create_span = array( WP_HTML_Factory::class, 'create_span' );
 	/**
 	 * Indicates if the last operation failed, otherwise
 	 * will be `null` for success.
@@ -561,7 +564,8 @@ class WP_Block_Processor {
 	 *
 	 * @param string $source_text Input document potentially containing block content.
 	 */
-	public function __construct( string $source_text ) {
+	public function __construct( string $source_text, ?callable $create_span = null ) {
+		$this->wp_create_span = $create_span ?? $this->wp_create_span;
 		$this->source_text = $source_text;
 	}
 
@@ -1935,10 +1939,10 @@ class WP_Block_Processor {
 	public function get_span(): ?WP_HTML_Span {
 		switch ( $this->state ) {
 			case self::HTML_SPAN:
-				return new WP_HTML_Span( $this->after_previous_delimiter, $this->matched_delimiter_at - $this->after_previous_delimiter );
+				return ( $this->wp_create_span )( $this->after_previous_delimiter, $this->matched_delimiter_at - $this->after_previous_delimiter );
 
 			case self::MATCHED:
-				return new WP_HTML_Span( $this->matched_delimiter_at, $this->matched_delimiter_length );
+				return ( $this->wp_create_span )( $this->matched_delimiter_at, $this->matched_delimiter_length );
 
 			default:
 				return null;

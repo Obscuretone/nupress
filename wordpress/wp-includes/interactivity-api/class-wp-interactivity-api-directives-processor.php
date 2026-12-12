@@ -77,7 +77,7 @@ final class WP_Interactivity_API_Directives_Processor extends WP_HTML_Tag_Proces
 		}
 		list( $after_opener_tag, $before_closer_tag ) = $positions;
 
-		$this->lexical_updates[] = new WP_HTML_Text_Replacement(
+		$this->lexical_updates[] = ( $this->wp_create_text_replacement )(
 			$after_opener_tag,
 			$before_closer_tag - $after_opener_tag,
 			WP_Formatting_Functions::esc_html( $new_content )
@@ -118,7 +118,7 @@ final class WP_Interactivity_API_Directives_Processor extends WP_HTML_Tag_Proces
 		$this->release_bookmark( $opener_tag );
 		$this->release_bookmark( $closer_tag );
 
-		$this->lexical_updates[] = new WP_HTML_Text_Replacement(
+		$this->lexical_updates[] = ( $this->wp_create_text_replacement )(
 			$after_opener_tag,
 			$before_closer_tag - $after_opener_tag,
 			$new_content
@@ -154,7 +154,7 @@ final class WP_Interactivity_API_Directives_Processor extends WP_HTML_Tag_Proces
 		$this->release_bookmark( $bookmark );
 
 		// Appends the new content.
-		$this->lexical_updates[] = new WP_HTML_Text_Replacement( $after_closing_tag, 0, $new_content );
+		$this->lexical_updates[] = ( $this->wp_create_text_replacement )( $after_closing_tag, 0, $new_content );
 
 		return true;
 	}

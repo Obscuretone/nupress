@@ -327,7 +327,7 @@ class WP_Block_Template_Functions {
 			 */
 			public function insert_before( string $text ) {
 				$this->set_bookmark( 'here' );
-				$this->lexical_updates[] = new WP_HTML_Text_Replacement( $this->bookmarks['here']->start, 0, $text );
+				$this->lexical_updates[] = ( $this->wp_create_text_replacement )( $this->bookmarks['here']->start, 0, $text );
 			}
 		};
 

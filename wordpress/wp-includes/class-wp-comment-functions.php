@@ -3040,7 +3040,7 @@ class WP_Comment_Functions {
 				$this->set_bookmark( 'here' );
 				$span = $this->bookmarks['here'];
 
-				$this->lexical_updates[] = new WP_HTML_Text_Replacement( $span->start, $span->length, '' );
+				$this->lexical_updates[] = ( $this->wp_create_text_replacement )( $span->start, $span->length, '' );
 			}
 		};
 

@@ -67,7 +67,7 @@ final class WP_Block_Bindings_Processor extends WP_HTML_Processor {
 			}
 		}
 
-		$this->lexical_updates[] = new WP_HTML_Text_Replacement(
+		$this->lexical_updates[] = ( $this->wp_create_text_replacement )(
 			$start,
 			$end - $start,
 			$rich_text

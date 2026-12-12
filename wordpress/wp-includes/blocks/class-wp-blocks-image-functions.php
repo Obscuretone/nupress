@@ -39,7 +39,7 @@ class WP_Blocks_Image_Functions {
 				$this->set_bookmark( 'here' );
 				$closer = $this->bookmarks['here'];
 
-				return new WP_HTML_Span( $opener->start, $closer->start + $closer->length - $opener->start );
+				return ( $this->wp_create_span )( $opener->start, $closer->start + $closer->length - $opener->start );
 			}
 		};
 
@@ -290,7 +290,7 @@ class WP_Blocks_Image_Functions {
 				$this->set_bookmark( 'here' );
 				$span = $this->bookmarks['here'];
 
-				$this->lexical_updates[] = new WP_HTML_Text_Replacement( $span->start + $span->length, 0, $html );
+				$this->lexical_updates[] = ( $this->wp_create_text_replacement )( $span->start + $span->length, 0, $html );
 			}
 		};
 

@@ -395,8 +395,8 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 	 * @param string      $html                                  HTML to process.
 	 * @param string|null $use_the_static_create_methods_instead This constructor should not be called manually.
 	 */
-	public function __construct( $html, $use_the_static_create_methods_instead = null ) {
-		parent::__construct( $html );
+	public function __construct( $html, $use_the_static_create_methods_instead = null, ?callable $create_span = null, ?callable $create_text_replacement = null ) {
+		parent::__construct( $html, $create_span, $create_text_replacement );
 
 		if ( self::CONSTRUCTOR_UNLOCK_CODE !== $use_the_static_create_methods_instead ) {
 			WP_Functions_Functions::_doing_it_wrong(
@@ -539,10 +539,13 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 
 		$fragment_processor = new static( $html, self::CONSTRUCTOR_UNLOCK_CODE );
 
+		$fragment_processor->wp_create_span             = $this->wp_create_span;
+		$fragment_processor->wp_create_text_replacement = $this->wp_create_text_replacement;
+
 		$fragment_processor->compat_mode = $this->compat_mode;
 
 		// @todo Create "fake" bookmarks for non-existent but implied nodes.
-		$fragment_processor->bookmarks['root-node'] = new WP_HTML_Span( 0, 0 );
+		$fragment_processor->bookmarks['root-node'] = ( $this->wp_create_span )( 0, 0 );
 		$root_node                                  = new WP_HTML_Token(
 			'root-node',
 			'HTML',
@@ -550,7 +553,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 		);
 		$fragment_processor->state->stack_of_open_elements->push( $root_node );
 
-		$fragment_processor->bookmarks['context-node']   = new WP_HTML_Span( 0, 0 );
+		$fragment_processor->bookmarks['context-node']   = ( $this->wp_create_span )( 0, 0 );
 		$fragment_processor->context_node                = clone $this->current_element->token;
 		$fragment_processor->context_node->bookmark_name = 'context-node';
 		$fragment_processor->context_node->on_destroy    = null;
@@ -5653,7 +5656,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 				$this->state->insertion_mode = WP_HTML_Processor_State::INSERTION_MODE_INITIAL;
 				$this->breadcrumbs           = array();
 
-				$this->bookmarks['initial'] = new WP_HTML_Span( 0, 0 );
+				$this->bookmarks['initial'] = ( $this->wp_create_span )( 0, 0 );
 				parent::seek( 'initial' );
 				unset( $this->bookmarks['initial'] );
 			} else {
@@ -6346,7 +6349,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 		$here = $this->bookmarks[ $this->state->current_token->bookmark_name ];
 		$name = $bookmark_name ?? $this->bookmark_token();
 
-		$this->bookmarks[ $name ] = new WP_HTML_Span( $here->start, 0 );
+		$this->bookmarks[ $name ] = ( $this->wp_create_span )( $here->start, 0 );
 
 		$token = new WP_HTML_Token( $name, $token_name, false );
 		$this->insert_html_element( $token );
