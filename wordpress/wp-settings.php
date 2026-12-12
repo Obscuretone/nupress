@@ -641,7 +641,7 @@ foreach ( WP_Load_Functions::wp_get_active_and_valid_plugins() as $plugin ) {
 unset( $plugin, $_wp_plugin_file, $plugin_data, $textdomain );
 
 // Load pluggable functions.
-require ABSPATH . WPINC . '/pluggable.php';
+WP_Pluggable_Functions::register_legacy_functions();
 require ABSPATH . WPINC . '/pluggable-deprecated.php';
 
 // Set internal encoding.

@@ -1367,7 +1367,7 @@ class WP_Load_Functions {
 		}
 
 		require ABSPATH . WPINC . '/kses.php';
-		require ABSPATH . WPINC . '/pluggable.php';
+		WP_Pluggable_Functions::register_legacy_functions();
 
 		$link = \wp_guess_url() . '/wp-admin/install.php';
 

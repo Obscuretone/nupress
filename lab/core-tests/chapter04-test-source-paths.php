@@ -42,3 +42,15 @@ replace_test_source(
 	"'(?:' . preg_quote( basename( __FILE__ ), '#' ) . '|' . preg_quote( 'class-wp-template-functions.php', '#' ) . ')'",
 	2
 );
+
+replace_test_source(
+	'tests/phpunit/tests/pluggable/signatures.php',
+	"'wp-includes/pluggable.php',",
+	"'wp-includes/class-wp-pluggable-functions.php',"
+);
+
+replace_test_source(
+	'tests/phpunit/tests/pluggable/signatures.php',
+	'#^\t?function (\w+)#m',
+	'#^\t{0,3}function (\w+)#m'
+);

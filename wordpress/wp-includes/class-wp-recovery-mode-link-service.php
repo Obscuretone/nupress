@@ -89,7 +89,7 @@ class WP_Recovery_Mode_Link_Service {
 		}
 
 		if ( ! function_exists( 'wp_generate_password' ) ) {
-			require_once ABSPATH . WPINC . '/pluggable.php';
+			WP_Pluggable_Functions::register_legacy_functions();
 		}
 
 		$validated = $this->key_service->validate_recovery_mode_key( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['rm_token'], ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['rm_key'], $ttl );
