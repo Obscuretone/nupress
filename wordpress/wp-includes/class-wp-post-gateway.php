@@ -818,4 +818,27 @@ class WP_Post_Gateway {
 	public static function build_adjacent_post_order( $order ) {
 		return "ORDER BY p.post_date $order, p.ID $order LIMIT 1";
 	}
+
+	public static function build_random_sample_clause( $wpdb, $post_ids ) {
+		return "{$wpdb->posts}.ID IN (" . implode( ',', array_map( 'intval', $post_ids ) ) . ')';
+	}
+
+	public static function build_random_pool_request( $wpdb, $request, $sample_clause ) {
+		$request = str_replace( $sample_clause, '1=1', $wpdb->remove_placeholder_escape( $request ) );
+
+		/*
+		 * The post password is not indexed, so excluding password protected posts in SQL
+		 * requires the database to read the full row of every eligible post. They are
+		 * excluded when the post is selected from the pool instead, which allows the pool
+		 * to be selected from an index.
+		 */
+		$password_clause = " AND {$wpdb->posts}.post_password = ''";
+
+		if ( 1 === substr_count( $request, $password_clause ) ) {
+			$request = str_replace( $password_clause, '', $request );
+		}
+
+
+		return $request;
+	}
 }

@@ -41,7 +41,41 @@ class WP_Bookmark_Gateway {
 		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->links WHERE link_id = %d LIMIT 1", $bookmark ) );
 	}
 
-	public static function find_bookmarks( $wpdb, $parsed_args, $inclusions, $exclusions ) {
+	public static function find_bookmarks( $wpdb, $parsed_args ) {
+		$inclusions = '';
+		if ( ! empty( $parsed_args['include'] ) ) {
+			$inclinks = WP_Functions_Functions::wp_parse_id_list( $parsed_args['include'] );
+			if ( count( $inclinks ) ) {
+				foreach ( $inclinks as $inclink ) {
+					if ( empty( $inclusions ) ) {
+						$inclusions = ' AND ( link_id = ' . $inclink . ' ';
+					} else {
+						$inclusions .= ' OR link_id = ' . $inclink . ' ';
+					}
+				}
+			}
+		}
+		if ( ! empty( $inclusions ) ) {
+			$inclusions .= ')';
+		}
+
+		$exclusions = '';
+		if ( ! empty( $parsed_args['exclude'] ) ) {
+			$exlinks = WP_Functions_Functions::wp_parse_id_list( $parsed_args['exclude'] );
+			if ( count( $exlinks ) ) {
+				foreach ( $exlinks as $exlink ) {
+					if ( empty( $exclusions ) ) {
+						$exclusions = ' AND ( link_id <> ' . $exlink . ' ';
+					} else {
+						$exclusions .= ' AND link_id <> ' . $exlink . ' ';
+					}
+				}
+			}
+		}
+		if ( ! empty( $exclusions ) ) {
+			$exclusions .= ')';
+		}
+
 		$search = '';
 		if ( ! empty( $parsed_args['search'] ) ) {
 			$like   = '%' . $wpdb->esc_like( $parsed_args['search'] ) . '%';

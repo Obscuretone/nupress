@@ -116,42 +116,10 @@ class WP_Bookmark_Functions {
 			$cache = array();
 		}
 
-		$inclusions = '';
 		if ( ! empty( $parsed_args['include'] ) ) {
 			$parsed_args['exclude']       = '';  // Ignore exclude, category, and category_name params if using include.
 			$parsed_args['category']      = '';
 			$parsed_args['category_name'] = '';
-
-			$inclinks = WP_Functions_Functions::wp_parse_id_list( $parsed_args['include'] );
-			if ( count( $inclinks ) ) {
-				foreach ( $inclinks as $inclink ) {
-					if ( empty( $inclusions ) ) {
-						$inclusions = ' AND ( link_id = ' . $inclink . ' ';
-					} else {
-						$inclusions .= ' OR link_id = ' . $inclink . ' ';
-					}
-				}
-			}
-		}
-		if ( ! empty( $inclusions ) ) {
-			$inclusions .= ')';
-		}
-
-		$exclusions = '';
-		if ( ! empty( $parsed_args['exclude'] ) ) {
-			$exlinks = WP_Functions_Functions::wp_parse_id_list( $parsed_args['exclude'] );
-			if ( count( $exlinks ) ) {
-				foreach ( $exlinks as $exlink ) {
-					if ( empty( $exclusions ) ) {
-						$exclusions = ' AND ( link_id <> ' . $exlink . ' ';
-					} else {
-						$exclusions .= ' AND link_id <> ' . $exlink . ' ';
-					}
-				}
-			}
-		}
-		if ( ! empty( $exclusions ) ) {
-			$exclusions .= ')';
 		}
 
 		if ( ! empty( $parsed_args['category_name'] ) ) {
@@ -166,7 +134,7 @@ class WP_Bookmark_Functions {
 			}
 		}
 
-		list( $results, $orderby ) = WP_Bookmark_Gateway::find_bookmarks( $wpdb, $parsed_args, $inclusions, $exclusions );
+		list( $results, $orderby ) = WP_Bookmark_Gateway::find_bookmarks( $wpdb, $parsed_args );
 
 		if ( 'rand()' !== $orderby ) {
 			$cache[ $key ] = $results;

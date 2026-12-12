@@ -691,7 +691,7 @@ class WP_Query_Functions {
 
 	/** @see _wp_random_content_sample_clause() */
 	public static function _wp_random_content_sample_clause( &$wpdb, array $post_ids ): string {
-		return "{$wpdb->posts}.ID IN (" . implode( ',', array_map( 'intval', $post_ids ) ) . ')';
+		return WP_Post_Gateway::build_random_sample_clause( $wpdb, $post_ids );
 	}
 
 	/** @see wp_random_content_posts_where() */
@@ -843,20 +843,7 @@ class WP_Query_Functions {
 			}
 		}
 
-		$request = str_replace( $sample_clause, '1=1', $wpdb->remove_placeholder_escape( $query->request ) );
-
-		/*
-		 * The post password is not indexed, so excluding password protected posts in SQL
-		 * requires the database to read the full row of every eligible post. They are
-		 * excluded when the post is selected from the pool instead, which allows the pool
-		 * to be selected from an index.
-		 */
-		$password_clause = " AND {$wpdb->posts}.post_password = ''";
-
-		if ( 1 === substr_count( $request, $password_clause ) ) {
-			$request = str_replace( $password_clause, '', $request );
-		}
-
+		$request = WP_Post_Gateway::build_random_pool_request( $wpdb, $query->request, $sample_clause );
 		$pool = WP_Post_Gateway::fetch_random_post_pool( $wpdb, $request );
 		$post = $select_post( $pool );
 
