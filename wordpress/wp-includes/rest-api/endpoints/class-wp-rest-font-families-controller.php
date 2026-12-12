@@ -42,7 +42,7 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 		$post_type = \get_post_type_object( $this->post_type );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->read ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_read',
 				__( 'Sorry, you are not allowed to access font families.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -67,7 +67,7 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'read_post', $post->ID ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_read',
 				__( 'Sorry, you are not allowed to access this font family.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -99,7 +99,7 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 
 		// Check settings string is valid JSON.
 		if ( null === $settings ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_invalid_param',
 				/* translators: %s: Parameter name: "font_family_settings". */
 				sprintf( __( '%s parameter must be a valid JSON string.' ), 'font_family_settings' ),
@@ -116,7 +116,7 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 
 			// But don't allow updating the slug, since it is used as a unique identifier.
 			if ( isset( $settings['slug'] ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_invalid_param',
 					/* translators: %s: Name of parameter being updated: font_family_settings[slug]". */
 					sprintf( __( '%s cannot be updated.' ), 'font_family_settings[slug]' ),
@@ -136,7 +136,7 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 		// Check that none of the required settings are empty values.
 		foreach ( $required as $key ) {
 			if ( isset( $settings[ $key ] ) && ! $settings[ $key ] ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_invalid_param',
 					/* translators: %s: Name of the empty font family setting parameter, e.g. "font_family_settings[slug]". */
 					sprintf( __( '%s cannot be empty.' ), "font_family_settings[ $key ]" ),
@@ -192,7 +192,7 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 			)
 		);
 		if ( ! empty( $query->posts ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_duplicate_font_family',
 				/* translators: %s: Font family slug. */
 				sprintf( __( 'A font family with slug "%s" already exists.' ), $settings['slug'] ),
@@ -216,7 +216,7 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 
 		// We don't support trashing for font families.
 		if ( ! $force ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_trash_not_supported',
 				/* translators: %s: force=true */
 				sprintf( __( 'Font faces do not support trashing. Set "%s" to delete.' ), 'force=true' ),

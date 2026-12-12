@@ -31,9 +31,9 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 	 *
 	 * @param string $post_type Post type.
 	 */
-	public function __construct( $post_type = 'wp_global_styles', ?callable $create_theme_json = null ) {
+	public function __construct( $post_type = 'wp_global_styles', ?callable $create_theme_json = null, ?callable $create_error = null ) {
 		$this->create_theme_json = $create_theme_json ?? $this->create_theme_json;
-		parent::__construct( $post_type );
+		parent::__construct( $post_type, create_error: $create_error );
 	}
 
 	/**
@@ -142,7 +142,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 	 * @return WP_Post|WP_Error Post object if ID is valid, WP_Error otherwise.
 	 */
 	protected function get_post( $id ) {
-		$error = new WP_Error(
+		$error = ( $this->wp_rest_error_factory )(
 			'rest_global_styles_not_found',
 			__( 'No global styles config exists with that ID.' ),
 			array( 'status' => 404 )
@@ -176,7 +176,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( 'edit' === $request['context'] && $post && ! $this->check_update_permission( $post ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit this global style.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -184,7 +184,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( ! $this->check_read_permission( $post ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_view',
 				__( 'Sorry, you are not allowed to view this global style.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -221,7 +221,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( $post && ! $this->check_update_permission( $post ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_edit',
 				__( 'Sorry, you are not allowed to edit this global style.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -557,7 +557,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 			return true;
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_cannot_read_global_styles',
 			__( 'Sorry, you are not allowed to access the global styles on this site.' ),
 			array(
@@ -578,7 +578,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 	public function get_theme_item( $request ) {
 		if ( WP_Theme_Functions::get_stylesheet() !== $request['stylesheet'] ) {
 			// This endpoint only supports the active theme for now.
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_theme_not_found',
 				__( 'Theme not found.' ),
 				array( 'status' => 404 )
@@ -646,7 +646,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 	public function get_theme_items( $request ) {
 		if ( WP_Theme_Functions::get_stylesheet() !== $request['stylesheet'] ) {
 			// This endpoint only supports the active theme for now.
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_theme_not_found',
 				__( 'Theme not found.' ),
 				array( 'status' => 404 )
@@ -696,7 +696,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 	 */
 	protected function validate_custom_css( $css ) {
 		if ( ! is_string( $css ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_custom_css_invalid_type',
 				__( 'CSS must be a string.' ),
 				array( 'status' => 400 )
@@ -747,7 +747,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 			);
 			if ( $possible_style_close_tag ) {
 				if ( $remaining_strlen < 8 ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_custom_css_illegal_markup',
 						sprintf(
 							/* translators: %s is the CSS that was provided. */
@@ -759,7 +759,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 				}
 
 				if ( 1 === strspn( $css, " \t\f\r\n/>", $at + 7, 1 ) ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_custom_css_illegal_markup',
 						sprintf(
 							/* translators: %s is the CSS that was provided. */

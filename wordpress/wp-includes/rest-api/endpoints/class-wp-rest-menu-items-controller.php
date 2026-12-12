@@ -109,7 +109,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 			}
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_cannot_view',
 			__( 'Sorry, you are not allowed to view menu items.' ),
 			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -126,7 +126,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 	 */
 	public function create_item( $request ) {
 		if ( ! empty( $request['id'] ) ) {
-			return new WP_Error( 'rest_post_exists', __( 'Cannot create existing post.' ), array( 'status' => 400 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_post_exists', __( 'Cannot create existing post.' ), array( 'status' => 400 ) );
 		}
 
 		$prepared_nav_item = $this->prepare_item_for_database( $request );
@@ -298,7 +298,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 		// We don't support trashing for menu items.
 		if ( ! $request['force'] ) {
 			/* translators: %s: force=true */
-			return new WP_Error( 'rest_trash_not_supported', sprintf( __( "Menu items do not support trashing. Set '%s' to delete." ), 'force=true' ), array( 'status' => 501 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_trash_not_supported', sprintf( __( "Menu items do not support trashing. Set '%s' to delete." ), 'force=true' ), array( 'status' => 501 ) );
 		}
 
 		$previous = $this->prepare_item_for_response( \get_post( $request['id'] ), $request );
@@ -306,7 +306,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 		$result = \wp_delete_post( $request['id'], true );
 
 		if ( ! $result ) {
-			return new WP_Error( 'rest_cannot_delete', __( 'The post cannot be deleted.' ), array( 'status' => 500 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_cannot_delete', __( 'The post cannot be deleted.' ), array( 'status' => 500 ) );
 		}
 
 		$response = ( $this->wp_rest_response_factory )();
@@ -425,7 +425,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 			}
 		}
 
-		$error = new WP_Error();
+		$error = ( $this->wp_rest_error_factory )();
 
 		// Check if object id exists before saving.
 		if ( ! $prepared_nav_item['menu-item-object'] ) {
@@ -886,7 +886,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 			'format'      => 'uri',
 			'context'     => array( 'view', 'edit', 'embed' ),
 			'arg_options' => array(
-				'validate_callback' => static function ( $url ) {
+				'validate_callback' => function ( $url ) {
 					if ( '' === $url ) {
 						return true;
 					}
@@ -895,7 +895,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 						return true;
 					}
 
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_invalid_url',
 						__( 'Invalid URL.' )
 					);

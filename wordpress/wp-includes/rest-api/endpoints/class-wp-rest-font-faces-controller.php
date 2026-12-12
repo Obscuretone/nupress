@@ -118,7 +118,7 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 		$post_type = \get_post_type_object( $this->post_type );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->read ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_read',
 				__( 'Sorry, you are not allowed to access font faces.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -143,7 +143,7 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'read_post', $post->ID ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_read',
 				__( 'Sorry, you are not allowed to access this font face.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -175,7 +175,7 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 
 		// Check settings string is valid JSON.
 		if ( null === $settings ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_invalid_param',
 				__( 'font_face_settings parameter must be a valid JSON string.' ),
 				array( 'status' => 400 )
@@ -195,7 +195,7 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 		$required = $schema['required'];
 		foreach ( $required as $key ) {
 			if ( isset( $settings[ $key ] ) && ! $settings[ $key ] ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_invalid_param',
 					/* translators: %s: Name of the missing font face settings parameter, e.g. "font_face_settings[src]". */
 					sprintf( __( '%s cannot be empty.' ), "font_face_setting[ $key ]" ),
@@ -211,7 +211,7 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 			// Check that each src is a non-empty string.
 			$src = ltrim( $src );
 			if ( empty( $src ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_invalid_param',
 					/* translators: %s: Font face source parameter name: "font_face_settings[src]". */
 					sprintf( __( '%s values must be non-empty strings.' ), 'font_face_settings[src]' ),
@@ -221,7 +221,7 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 
 			// Check that srcs are valid URLs or file references.
 			if ( false === WP_HTTP_Functions::wp_http_validate_url( $src ) && ! isset( $files[ $src ] ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_invalid_param',
 					/* translators: 1: Font face source parameter name: "font_face_settings[src]", 2: The invalid src value. */
 					sprintf( __( '%1$s value "%2$s" must be a valid URL or file reference.' ), 'font_face_settings[src]', $src ),
@@ -233,7 +233,7 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 		// Check that each file in the request references a src in the settings.
 		foreach ( array_keys( $files ) as $file ) {
 			if ( ! in_array( $file, $srcs, true ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_invalid_param',
 					/* translators: 1: File key (e.g. "file-0") in the request data, 2: Font face source parameter name: "font_face_settings[src]". */
 					sprintf( __( 'File %1$s must be used in %2$s.' ), $file, 'font_face_settings[src]' ),
@@ -305,7 +305,7 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( (int) $font_family->ID !== (int) $post->post_parent ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_font_face_parent_id_mismatch',
 				/* translators: %d: A post id. */
 				sprintf( __( 'The font face does not belong to the specified font family with id of "%d".' ), $font_family->ID ),
@@ -345,7 +345,7 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 			)
 		);
 		if ( ! empty( $query->posts ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_duplicate_font_face',
 				__( 'A font face matching those settings already exists.' ),
 				array( 'status' => 400 )
@@ -419,7 +419,7 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( (int) $font_family->ID !== (int) $post->post_parent ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_font_face_parent_id_mismatch',
 				/* translators: %d: A post id. */
 				sprintf( __( 'The font face does not belong to the specified font family with id of "%d".' ), $font_family->ID ),
@@ -431,7 +431,7 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 
 		// We don't support trashing for font faces.
 		if ( ! $force ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_trash_not_supported',
 				/* translators: %s: force=true */
 				sprintf( __( 'Font faces do not support trashing. Set "%s" to delete.' ), 'force=true' ),
@@ -771,7 +771,7 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 	 * @return WP_Post|WP_Error Post object if ID is valid, WP_Error otherwise.
 	 */
 	protected function get_parent_font_family_post( $font_family_id ) {
-		$error = new WP_Error(
+		$error = ( $this->wp_rest_error_factory )(
 			'rest_post_invalid_parent',
 			__( 'Invalid post parent ID.', 'default' ),
 			array( 'status' => 404 )
@@ -908,7 +908,7 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 			$code   = 'rest_font_upload_invalid_file_type';
 		}
 
-		return new WP_Error( $code, $message, array( 'status' => $status ) );
+		return ( $this->wp_rest_error_factory )( $code, $message, array( 'status' => $status ) );
 	}
 
 	/**

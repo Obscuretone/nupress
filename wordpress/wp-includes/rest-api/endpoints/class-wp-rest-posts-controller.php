@@ -16,6 +16,9 @@
  */
 class WP_REST_Posts_Controller extends WP_REST_Controller {
 
+	/** @var callable Factory for WordPress error objects. */
+	protected $wp_rest_error_factory = array( WP_Error_Factory::class, 'create' );
+
 	/** @var callable Factory for post queries. */
 	protected $wp_post_query_factory = array( WP_Query_Factory::class, 'create_post_query' );
 	/** @var array<string, callable>|null The configured dependencies. */
@@ -64,7 +67,8 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 *
 	 * @param string $post_type Post type.
 	 */
-	public function __construct( $post_type, ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_response = null ) {
+	public function __construct( $post_type, ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
@@ -176,7 +180,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		$post_type = \get_post_type_object( $this->post_type );
 
 		if ( 'edit' === $request['context'] && ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit posts in this post type.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -230,7 +234,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		// Ensure a search string is set in case the orderby is set to 'relevance'.
 		if ( ! empty( $request['orderby'] ) && 'relevance' === $request['orderby'] && empty( $request['search'] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_no_search_term_defined',
 				__( 'You need to define a search term to order by relevance.' ),
 				array( 'status' => 400 )
@@ -239,7 +243,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		// Ensure an include parameter is set in case the orderby is set to 'include'.
 		if ( ! empty( $request['orderby'] ) && 'include' === $request['orderby'] && empty( $request['include'] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_orderby_include_missing_include',
 				__( 'You need to define an include parameter to order by include.' ),
 				array( 'status' => 400 )
@@ -519,7 +523,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		$max_pages = (int) ceil( $total_posts / (int) $posts_query->query_vars['posts_per_page'] );
 
 		if ( $page > $max_pages && $total_posts > 0 ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_post_invalid_page_number',
 				__( 'The page number requested is larger than the number of pages available.' ),
 				array( 'status' => 400 )
@@ -564,7 +568,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 * @return WP_Post|WP_Error Post object if ID is valid, WP_Error otherwise.
 	 */
 	protected function get_post( $id ) {
-		$error = new WP_Error(
+		$error = ( $this->wp_rest_error_factory )(
 			'rest_post_invalid_id',
 			__( 'Invalid post ID.' ),
 			array( 'status' => 404 )
@@ -597,7 +601,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		if ( 'edit' === $request['context'] && $post && ! $this->check_update_permission( $post ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit this post.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -607,7 +611,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		if ( $post && ! empty( $request->get_query_params()['password'] ) ) {
 			// Check post password, and return error if invalid.
 			if ( ! hash_equals( $post->post_password, $request->get_query_params()['password'] ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_post_incorrect_password',
 					__( 'Incorrect post password.' ),
 					array( 'status' => 403 )
@@ -699,7 +703,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 */
 	public function create_item_permissions_check( $request ) {
 		if ( ! empty( $request['id'] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_post_exists',
 				__( 'Cannot create existing post.' ),
 				array( 'status' => 400 )
@@ -709,7 +713,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		$post_type = \get_post_type_object( $this->post_type );
 
 		if ( ! empty( $request['author'] ) && WP_User_Functions::get_current_user_id() !== $request['author'] && ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_others_posts ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_edit_others',
 				__( 'Sorry, you are not allowed to create posts as this user.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -717,7 +721,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! empty( $request['sticky'] ) && ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_others_posts ) || ! WP_Capabilities_Functions::current_user_can( $post_type->cap->publish_posts ) ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_assign_sticky',
 				__( 'Sorry, you are not allowed to make posts sticky.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -725,7 +729,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->create_posts ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_create',
 				__( 'Sorry, you are not allowed to create posts as this user.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -733,7 +737,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! $this->check_assign_terms_permission( $request ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_assign_term',
 				__( 'Sorry, you are not allowed to assign the provided terms.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -753,7 +757,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 */
 	public function create_item( $request ) {
 		if ( ! empty( $request['id'] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_post_exists',
 				__( 'Cannot create existing post.' ),
 				array( 'status' => 400 )
@@ -912,7 +916,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		$post_type = \get_post_type_object( $this->post_type );
 
 		if ( $post && ! $this->check_update_permission( $post ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_edit',
 				__( 'Sorry, you are not allowed to edit this post.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -920,7 +924,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! empty( $request['author'] ) && WP_User_Functions::get_current_user_id() !== $request['author'] && ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_others_posts ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_edit_others',
 				__( 'Sorry, you are not allowed to update posts as this user.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -928,7 +932,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		if ( isset( $request['sticky'] ) && WP_Post_Functions::is_sticky( $post->ID ) !== (bool) $request['sticky'] && ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_others_posts ) || ! WP_Capabilities_Functions::current_user_can( $post_type->cap->publish_posts ) ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_assign_sticky',
 				__( 'Sorry, you are not allowed to make posts sticky.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -936,7 +940,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! $this->check_assign_terms_permission( $request ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_assign_term',
 				__( 'Sorry, you are not allowed to assign the provided terms.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -1082,7 +1086,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		if ( $post && ! $this->check_delete_permission( $post ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_delete',
 				__( 'Sorry, you are not allowed to delete this post.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -1136,7 +1140,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		$supports_trash = apply_filters( "rest_{$this->post_type}_trashable", $supports_trash, $post );
 
 		if ( ! $this->check_delete_permission( $post ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_user_cannot_delete_post',
 				__( 'Sorry, you are not allowed to delete this post.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -1159,7 +1163,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		} else {
 			// If we don't support trashing for this type, error out.
 			if ( ! $supports_trash ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_trash_not_supported',
 					/* translators: %s: force=true */
 					sprintf( __( "The post does not support trashing. Set '%s' to delete." ), 'force=true' ),
@@ -1169,7 +1173,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 			// Otherwise, only trash if we haven't already.
 			if ( 'trash' === $post->post_status ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_already_trashed',
 					__( 'The post has already been deleted.' ),
 					array( 'status' => 410 )
@@ -1186,7 +1190,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! $result ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_delete',
 				__( 'The post cannot be deleted.' ),
 				array( 'status' => 500 )
@@ -1411,7 +1415,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 			if ( WP_User_Functions::get_current_user_id() !== $post_author && $current_author !== $post_author ) {
 				if ( ! \is_user_member_of_blog( $post_author ) ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_invalid_author',
 						__( 'Invalid author ID.' ),
 						array( 'status' => 400 )
@@ -1428,7 +1432,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 			if ( '' !== $request['password'] ) {
 				if ( ! empty( $schema['properties']['sticky'] ) && ! empty( $request['sticky'] ) ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_invalid_field',
 						__( 'A post can not be sticky and have a password.' ),
 						array( 'status' => 400 )
@@ -1436,7 +1440,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 				}
 
 				if ( ! empty( $prepared_post->ID ) && WP_Post_Functions::is_sticky( $prepared_post->ID ) ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_invalid_field',
 						__( 'A sticky post can not be password protected.' ),
 						array( 'status' => 400 )
@@ -1447,7 +1451,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		if ( ! empty( $schema['properties']['sticky'] ) && ! empty( $request['sticky'] ) ) {
 			if ( ! empty( $prepared_post->ID ) && \post_password_required( $prepared_post->ID ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_invalid_field',
 					__( 'A password protected post can not be set to sticky.' ),
 					array( 'status' => 400 )
@@ -1463,7 +1467,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 				$parent = \get_post( (int) $request['parent'] );
 
 				if ( empty( $parent ) ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_post_invalid_id',
 						__( 'Invalid post parent ID.' ),
 						array( 'status' => 400 )
@@ -1586,7 +1590,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 				break;
 			case 'private':
 				if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->publish_posts ) ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_cannot_publish',
 						__( 'Sorry, you are not allowed to create private posts in this post type.' ),
 						array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -1596,7 +1600,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			case 'publish':
 			case 'future':
 				if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->publish_posts ) ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_cannot_publish',
 						__( 'Sorry, you are not allowed to publish posts in this post type.' ),
 						array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -1630,7 +1634,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			if ( $result ) {
 				return true;
 			} else {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_invalid_featured_media',
 					__( 'Invalid featured media ID.' ),
 					array( 'status' => 400 )
@@ -1676,7 +1680,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			return true;
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_invalid_param',
 			/* translators: 1: Parameter, 2: List of valid values. */
 			sprintf( __( '%1$s is not one of %2$s.' ), 'template', implode( ', ', array_keys( $allowed_templates ) ) )
@@ -3272,7 +3276,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 					return $result;
 				}
 			} else {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_forbidden_status',
 					__( 'Status is forbidden.' ),
 					array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )

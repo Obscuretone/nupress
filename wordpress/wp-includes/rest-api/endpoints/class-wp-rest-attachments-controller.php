@@ -29,9 +29,9 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	/** @var callable Factory for the response request used during finalization. */
 	private $wp_rest_request_factory = array( WP_REST_Request_Factory::class, 'create' );
 
-	public function __construct( $post_type, ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_response = null, ?callable $create_request = null ) {
+	public function __construct( $post_type, ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_response = null, ?callable $create_request = null, ?callable $create_error = null ) {
 		$this->wp_rest_request_factory = $create_request ?? $this->wp_rest_request_factory;
-		parent::__construct( $post_type, $instance_dependencies, $create_post_query, $create_response );
+		parent::__construct( $post_type, $instance_dependencies, $create_post_query, $create_response, $create_error );
 	}
 
 	/**
@@ -152,7 +152,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 								 * the current list of registered sizes, which reflects sizes added
 								 * after route registration (e.g. via add_image_size()).
 								 */
-								'validate_callback' => static function ( $value, WP_REST_Request $request, string $param ) {
+								'validate_callback' => function ( $value, WP_REST_Request $request, string $param ) {
 									/*
 									 * Providing a custom callback replaces the default schema
 									 * validation, so apply the declared schema (type, minLength,
@@ -163,7 +163,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 										return $schema_validity;
 									}
 
-									return self::validate_image_size_names( $value, $param );
+									return $this->validate_image_size_names( $value, $param );
 								},
 							),
 							'convert_format' => array(
@@ -208,7 +208,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 								 * registered when the request runs. The callback sits on
 								 * sub_sizes because a nested property cannot carry one.
 								 */
-								'validate_callback' => static function ( $value, WP_REST_Request $request, string $param ) {
+								'validate_callback' => function ( $value, WP_REST_Request $request, string $param ) {
 									/*
 									 * Providing a custom callback replaces the default schema
 									 * validation, so apply the declared schema first. That is what
@@ -223,7 +223,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 									foreach ( (array) $value as $index => $sub_size ) {
 										$sub_size = (array) $sub_size;
 
-										$validity = self::validate_image_size_names(
+										$validity = $this->validate_image_size_names(
 											$sub_size['image_size'] ?? null,
 											sprintf( '%s[%s][image_size]', $param, $index )
 										);
@@ -320,7 +320,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			'format'            => 'uri',
 			'description'       => __( 'URL of an external image to sideload into the media library, instead of uploading a file.' ),
 			'sanitize_callback' => 'sanitize_url',
-			'validate_callback' => static function ( $url, $request, $param ) {
+			'validate_callback' => function ( $url, $request, $param ) {
 				/*
 				 * A custom validate_callback replaces the default
 				 * rest_validate_request_arg(), so re-apply it first to keep
@@ -337,7 +337,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				 * disallowed hosts, guarding the sideload against SSRF.
 				 */
 				if ( false === WP_HTTP_Functions::wp_http_validate_url( $url ) ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_invalid_url',
 						__( 'Invalid URL. Provide a valid, publicly reachable HTTP or HTTPS image URL.' ),
 						array( 'status' => 400 )
@@ -417,7 +417,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_create',
 				__( 'Sorry, you are not allowed to upload media on this site.' ),
 				array( 'status' => 400 )
@@ -426,7 +426,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
 		// Attaching media to a post requires ability to edit said post.
 		if ( ! empty( $request['post'] ) && ! WP_Capabilities_Functions::current_user_can( 'edit_post', (int) $request['post'] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_edit',
 				__( 'Sorry, you are not allowed to upload media to this post.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -495,7 +495,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				! in_array( $files['file']['type'], $editor_non_resizable_formats, true ) &&
 				! WP_Media_Functions::wp_image_editor_supports( array( 'mime_type' => $files['file']['type'] ) )
 			) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_upload_image_type_not_supported',
 					__( 'The web server cannot generate responsive image sizes for this image. Convert it to JPEG or PNG before uploading.' ),
 					array( 'status' => 400 )
@@ -517,7 +517,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 */
 	public function create_item( $request ) {
 		if ( ! empty( $request['post'] ) && in_array( WP_Post_Functions::get_post_type( $request['post'] ), array( 'revision', 'attachment' ), true ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_invalid_param',
 				__( 'Invalid parent type.' ),
 				array( 'status' => 400 )
@@ -539,7 +539,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				: self::get_filename_from_disposition( $headers['content_disposition'] );
 
 			if ( ! empty( $request->get_file_params() ) || ! empty( $disposition ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_invalid_param',
 					__( 'The url parameter cannot be combined with an uploaded file.' ),
 					array( 'status' => 400 )
@@ -681,7 +681,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$url_path = WP_HTTP_Functions::wp_parse_url( $url, PHP_URL_PATH );
 		$filename = $url_path ? WP_Formatting_Functions::wp_basename( $url_path ) : '';
 		if ( '' === $filename ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_invalid_url',
 				__( 'Could not determine a filename from the provided URL.' ),
 				array( 'status' => 400 )
@@ -696,7 +696,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 */
 		$filetype = WP_Functions_Functions::wp_check_filetype( $filename );
 		if ( ! $filetype['type'] || ! str_starts_with( $filetype['type'], 'image/' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_invalid_url',
 				__( 'The provided URL does not point to a supported image file.' ),
 				array( 'status' => 400 )
@@ -760,7 +760,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				WP_Functions_Functions::wp_delete_file( $tmp_file );
 			}
 
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_file_too_big',
 				/* translators: %s: Maximum allowed file size in kilobytes. */
 				sprintf( __( 'This file is too big. Files must be less than %s KB in size.' ), number_format( $max_size / KB_IN_BYTES ) ),
@@ -781,14 +781,14 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
 			// Content that does not match an allowed type is a client error, not a server one.
 			if ( __( 'Sorry, you are not allowed to upload this file type.' ) === $sideloaded['error'] ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_upload_invalid_file_type',
 					$sideloaded['error'],
 					array( 'status' => 400 )
 				);
 			}
 
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_sideload_error',
 				$sideloaded['error'],
 				array( 'status' => 500 )
@@ -970,7 +970,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			return parent::handle_featured_media( $featured_media, $post_id );
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_no_featured_media',
 			sprintf(
 				/* translators: %s: attachment mime type */
@@ -991,7 +991,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 */
 	public function update_item( $request ) {
 		if ( ! empty( $request['post'] ) && in_array( WP_Post_Functions::get_post_type( $request['post'] ), array( 'revision', 'attachment' ), true ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_invalid_param',
 				__( 'Invalid parent type.' ),
 				array( 'status' => 400 )
@@ -1076,7 +1076,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 */
 	public function edit_media_item_permissions_check( $request ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_edit_image',
 				__( 'Sorry, you are not allowed to upload media on this site.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -1110,7 +1110,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			! $image_file ||
 			! WP_Media_Functions::wp_image_file_matches_image_meta( $request['src'], $image_meta, $attachment_id )
 		) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_unknown_attachment',
 				__( 'Unable to get meta information for file.' ),
 				array( 'status' => 404 )
@@ -1120,7 +1120,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$supported_types = array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif', 'image/heic' );
 		$mime_type       = WP_Post_Functions::get_post_mime_type( $attachment_id );
 		if ( ! in_array( $mime_type, $supported_types, true ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_edit_file_type',
 				__( 'This type of file cannot be edited.' ),
 				array( 'status' => 400 )
@@ -1169,7 +1169,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			}
 
 			if ( 0 === count( $modifiers ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_image_not_edited',
 					__( 'The image was not edited. Edit the image before applying the changes.' ),
 					array( 'status' => 400 )
@@ -1190,7 +1190,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$image_editor = WP_Media_Functions::wp_get_image_editor( $image_file_to_edit );
 
 		if ( WP_Load_Functions::is_wp_error( $image_editor ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_unknown_image_file_type',
 				__( 'Unable to edit this image.' ),
 				array( 'status' => 500 )
@@ -1211,7 +1211,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 					 */
 					$result = $image_editor->flip( $args['flip']['vertical'], $args['flip']['horizontal'] );
 					if ( WP_Load_Functions::is_wp_error( $result ) ) {
-						return new WP_Error(
+						return ( $this->wp_rest_error_factory )(
 							'rest_image_flip_failed',
 							__( 'Unable to flip this image.' ),
 							array( 'status' => 500 )
@@ -1226,7 +1226,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 						$result = $image_editor->rotate( $rotate );
 
 						if ( WP_Load_Functions::is_wp_error( $result ) ) {
-							return new WP_Error(
+							return ( $this->wp_rest_error_factory )(
 								'rest_image_rotation_failed',
 								__( 'Unable to rotate this image.' ),
 								array( 'status' => 500 )
@@ -1248,7 +1248,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 						$result = $image_editor->crop( $crop_x, $crop_y, $width, $height );
 
 						if ( WP_Load_Functions::is_wp_error( $result ) ) {
-							return new WP_Error(
+							return ( $this->wp_rest_error_factory )(
 								'rest_image_crop_failed',
 								__( 'Unable to crop this image.' ),
 								array( 'status' => 500 )
@@ -1961,7 +1961,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 */
 	protected function upload_from_data( $data, $headers, $time = null ) {
 		if ( empty( $data ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_no_data',
 				__( 'No data supplied.' ),
 				array( 'status' => 400 )
@@ -1969,7 +1969,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( empty( $headers['content_type'] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_no_content_type',
 				__( 'No Content-Type supplied.' ),
 				array( 'status' => 400 )
@@ -1977,7 +1977,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( empty( $headers['content_disposition'] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_no_content_disposition',
 				__( 'No Content-Disposition supplied.' ),
 				array( 'status' => 400 )
@@ -1987,7 +1987,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$filename = self::get_filename_from_disposition( $headers['content_disposition'] );
 
 		if ( empty( $filename ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_invalid_disposition',
 				__( 'Invalid Content-Disposition supplied. Content-Disposition needs to be formatted as `attachment; filename="image.png"` or similar.' ),
 				array( 'status' => 400 )
@@ -2000,7 +2000,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			$actual      = md5( $data );
 
 			if ( $expected !== $actual ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_upload_hash_mismatch',
 					__( 'Content hash did not match expected.' ),
 					array( 'status' => 412 )
@@ -2020,7 +2020,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$fp = fopen( $tmpfname, 'w+' );
 
 		if ( ! $fp ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_file_error',
 				__( 'Could not open file handle.' ),
 				array( 'status' => 500 )
@@ -2052,7 +2052,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		if ( isset( $sideloaded['error'] ) ) {
 			@unlink( $tmpfname );
 
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_sideload_error',
 				$sideloaded['error'],
 				array( 'status' => 500 )
@@ -2181,7 +2181,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 */
 	protected function upload_from_file( $files, $headers, $time = null ) {
 		if ( empty( $files ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_no_data',
 				__( 'No data supplied.' ),
 				array( 'status' => 400 )
@@ -2195,7 +2195,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			$actual      = md5_file( $files['file']['tmp_name'] );
 
 			if ( $expected !== $actual ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_upload_hash_mismatch',
 					__( 'Content hash did not match expected.' ),
 					array( 'status' => 412 )
@@ -2224,7 +2224,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$file = WP_Admin_File_Functions::wp_handle_upload( $files['file'], $overrides, $time );
 
 		if ( isset( $file['error'] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_unknown_error',
 				$file['error'],
 				array( 'status' => 500 )
@@ -2281,7 +2281,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$file_size = filesize( $file['tmp_name'] );
 
 		if ( $space_left < $file_size ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_limited_space',
 				/* translators: %s: Required disk space in kilobytes. */
 				sprintf( __( 'Not enough space to upload. %s KB needed.' ), number_format( ( $file_size - $space_left ) / KB_IN_BYTES ) ),
@@ -2290,7 +2290,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( $file_size > ( KB_IN_BYTES * WP_Option_Functions::get_site_option( 'fileupload_maxk', 1500 ) ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_file_too_big',
 				/* translators: %s: Maximum allowed file size in kilobytes. */
 				sprintf( __( 'This file is too big. Files must be less than %s KB in size.' ), WP_Option_Functions::get_site_option( 'fileupload_maxk', 1500 ) ),
@@ -2302,7 +2302,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		WP_Admin_MS_Functions::register_legacy_functions();
 
 		if ( WP_Admin_MS_Functions::upload_is_user_over_quota( false ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_user_quota_exceeded',
 				__( 'You have used your space quota. Please delete files before uploading.' ),
 				array( 'status' => 400 )
@@ -2586,7 +2586,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 * @param string $param Parameter name, used in the error messages.
 	 * @return true|WP_Error True when every name is valid, WP_Error otherwise.
 	 */
-	private static function validate_image_size_names( $value, string $param ) {
+	private function validate_image_size_names( $value, string $param ) {
 		$special_sizes = self::get_special_image_sizes();
 		$regular_sizes = array_values(
 			array_diff(
@@ -2615,7 +2615,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			$items       = $value;
 			$valid_sizes = $regular_sizes;
 		} else {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_invalid_type',
 				/* translators: %s: Parameter name. */
 				sprintf( __( '%s must be a string or an array of strings.' ), $param )
@@ -2624,7 +2624,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
 		foreach ( $items as $item ) {
 			if ( ! in_array( $item, $valid_sizes, true ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_not_in_enum',
 					/* translators: %s: Parameter name. */
 					sprintf( __( '%s contains an invalid image size.' ), $param )
@@ -2674,7 +2674,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	private function validate_image_dimensions( int $width, int $height, string $image_size, int $attachment_id ) {
 		// All image sizes require positive dimensions.
 		if ( $width <= 0 || $height <= 0 ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_invalid_dimensions',
 				__( 'Uploaded image must have positive dimensions.' ),
 				array( 'status' => 400 )
@@ -2698,7 +2698,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				$transposes_dimensions = $width === $expected_height && $height === $expected_width;
 
 				if ( ! $matches_dimensions && ! $transposes_dimensions ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_upload_dimension_mismatch',
 						sprintf(
 							/* translators: 1: Actual width, 2: actual height, 3: expected width, 4: expected height. */
@@ -2733,7 +2733,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$registered_sizes = WP_Media_Functions::wp_get_registered_image_subsizes();
 
 		if ( ! isset( $registered_sizes[ $image_size ] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_unknown_size',
 				__( 'Unknown image size.' ),
 				array( 'status' => 400 )
@@ -2749,7 +2749,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$tolerance = 1;
 
 		if ( $this->dimension_exceeds_max( $width, $max_width, $tolerance ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_dimension_mismatch',
 				sprintf(
 					/* translators: 1: Image size name, 2: maximum width, 3: actual width. */
@@ -2763,7 +2763,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( $this->dimension_exceeds_max( $height, $max_height, $tolerance ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_upload_dimension_mismatch',
 				sprintf(
 					/* translators: 1: Image size name, 2: maximum height, 3: actual height. */
@@ -2844,7 +2844,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			! WP_Post_Functions::wp_attachment_is_image( $post ) &&
 			! WP_Post_Functions::wp_attachment_is( 'pdf', $post )
 		) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_post_invalid_id',
 				__( 'Invalid post ID. Only images and PDFs can be sideloaded.' ),
 				array( 'status' => 400 )
@@ -2864,7 +2864,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			: null;
 
 		if ( ! is_string( $attached_file ) || '' === $attached_file || null === $subdir ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_sideload_attachment_not_in_uploads',
 				__( 'The attachment is not stored in the uploads directory, so a file cannot be sideloaded for it.' ),
 				array( 'status' => 403 )
@@ -2981,7 +2981,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			if ( ! $size ) {
 				// Clean up the uploaded file.
 				WP_Functions_Functions::wp_delete_file( $path );
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_upload_invalid_image',
 					__( 'Could not read image dimensions. The file may be corrupted or an unsupported format.' ),
 					array( 'status' => 400 )
@@ -3060,7 +3060,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			if ( ! $size || ! $filesize ) {
 				// Clean up the uploaded file, which nothing references yet.
 				WP_Functions_Functions::wp_delete_file( $path );
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_sideload_invalid_image',
 					__( 'Unable to read the sideloaded image file.' ),
 					array( 'status' => 500 )
@@ -3075,7 +3075,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			) {
 				// Clean up the uploaded file, which nothing references yet.
 				WP_Functions_Functions::wp_delete_file( $path );
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_sideload_update_attached_file_failed',
 					__( 'Unable to update the attached file for this attachment.' ),
 					array( 'status' => 500 )
@@ -3209,7 +3209,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				}
 
 				if ( ! is_string( $sub_size[ $key ] ) || ! in_array( $sub_size[ $key ], $allowed, true ) ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_invalid_sub_size_file',
 						__( 'Invalid sub-size file name. File names must have been produced by a prior sideload for this attachment.' ),
 						array( 'status' => 400 )
@@ -3392,7 +3392,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				 * would write it to the wrong place; reject rather than guess.
 				 */
 				if ( array_intersect( $image_size, self::get_special_image_sizes() ) ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_invalid_sub_size_name',
 						__( 'A grouped sub-size entry may only name regular image sizes.' ),
 						array( 'status' => 400 )
