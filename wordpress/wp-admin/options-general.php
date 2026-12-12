@@ -471,7 +471,7 @@ if ( empty( $tzstring ) ) { // Create a UTC+- zone if no timezone string exists.
 <p class="timezone-info">
 <span>
 	<?php
-	$now = new DateTime( 'now', new DateTimeZone( $tzstring ) );
+	$now = WP_Date_Factory::create_datetime( 'now', WP_Date_Factory::create_timezone( $tzstring ) );
 	$dst = (bool) $now->format( 'I' );
 
 	if ( $dst ) {
