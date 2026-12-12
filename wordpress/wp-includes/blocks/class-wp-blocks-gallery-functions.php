@@ -345,7 +345,7 @@ class WP_Blocks_Gallery_Functions {
 			'innerContent' => array( $figure ),
 		);
 
-		return ( new WP_Block( $image_block, $context, null, _wp_compose_instance_dependencies( array( 'post' ) ) ) )->render();
+		return WP_Block_Factory::create_block( $image_block, $context )->render();
 	}
 
 	/** @see block_core_gallery_render() */

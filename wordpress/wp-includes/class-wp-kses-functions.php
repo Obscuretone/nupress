@@ -523,7 +523,7 @@ class WP_Kses_Functions {
 					return false;
 				}
 
-				$processor = new WP_Block_Processor( $text );
+				$processor = WP_Block_Factory::create_processor( $text );
 
 				return $processor->next_delimiter();
 			}
@@ -864,7 +864,7 @@ class WP_Kses_Functions {
 								break;
 							}
 
-							$block_processor = new WP_Block_Processor( $comment );
+							$block_processor = WP_Block_Factory::create_processor( $comment );
 							if ( $block_processor->next_token() && ! $block_processor->is_html() ) {
 								$block_type          = $block_processor->get_block_type();
 								$implicit_block_type = str_starts_with( $block_type, 'core/' )

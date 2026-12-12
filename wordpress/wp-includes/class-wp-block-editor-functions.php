@@ -845,7 +845,7 @@ class WP_Block_Editor_Functions {
 			return WP_Block_Editor_Functions::_wp_get_iframed_editor_assets(
 				$wp_styles,
 				$wp_scripts,
-				static fn() => new WP_Styles(),
+				array( WP_Bootstrap_Factory::class, 'create_styles' ),
 				static fn() => WP_Bootstrap_Factory::create_scripts()
 			);
 		}

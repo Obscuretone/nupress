@@ -9,7 +9,7 @@ class WP_Plugin_Functions {
 	/** @see add_filter() */
 	public static function add_filter( &$wp_filter, $hook_name, $callback, $priority = 10, $accepted_args = 1 ) {
 		if ( ! isset( $wp_filter[ $hook_name ] ) ) {
-			$wp_filter[ $hook_name ] = new WP_Hook();
+			$wp_filter[ $hook_name ] = WP_Bootstrap_Factory::create_hook();
 		}
 
 		$wp_filter[ $hook_name ]->add_filter( $hook_name, $callback, $priority, $accepted_args );

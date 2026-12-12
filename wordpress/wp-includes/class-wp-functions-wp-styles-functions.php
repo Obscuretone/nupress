@@ -9,7 +9,7 @@ class WP_Functions_Wp_Styles_Functions {
 	/** @see wp_styles() */
 	public static function wp_styles( &$wp_styles ) {
 		if ( ! ( $wp_styles instanceof WP_Styles ) ) {
-			$wp_styles = new WP_Styles();
+			$wp_styles = WP_Bootstrap_Factory::create_styles();
 		}
 
 		return $wp_styles;

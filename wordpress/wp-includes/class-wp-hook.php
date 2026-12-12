@@ -477,7 +477,8 @@ final class WP_Hook implements Iterator, ArrayAccess {
 				continue;
 			}
 
-			$hook = new WP_Hook();
+			require_once __DIR__ . '/class-wp-bootstrap-factory.php';
+			$hook = WP_Bootstrap_Factory::create_hook();
 
 			// Loop through callback groups.
 			foreach ( $callback_groups as $priority => $callbacks ) {

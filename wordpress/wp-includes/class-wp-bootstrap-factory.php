@@ -46,4 +46,12 @@ final class WP_Bootstrap_Factory {
 	public static function create_locale_switcher(): WP_Locale_Switcher {
 		return new WP_Locale_Switcher( _wp_compose_instance_dependencies( array( 'l10n', 'phpmailer', 'wp_locale' ) ) );
 	}
+
+	public static function create_styles(): WP_Styles {
+		return new WP_Styles();
+	}
+
+	public static function create_hook(): WP_Hook {
+		return new WP_Hook();
+	}
 }

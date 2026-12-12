@@ -355,12 +355,12 @@ class WP_Abilities_Functions {
 		);
 
 		// Register the settings abilities (currently the read-only `core/settings-get`).
-		( new WP_Abilities_Settings() )->register();
+		WP_Abilities_Factory::create_settings_abilities()->register();
 
 		// Register the user abilities (currently the read-only `core/users-query`).
-		( new WP_Abilities_Users() )->register();
+		WP_Abilities_Factory::create_user_abilities()->register();
 
 		// Register the content abilities (currently the read-only `core/content-query`).
-		( new WP_Abilities_Content( _wp_compose_instance_dependencies( array( '@key_exists', '@read', '@set', '@unset', 'wp_actions' ) ) ) )->register();
+		WP_Abilities_Factory::create_content_abilities()->register();
 	}
 }
