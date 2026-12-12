@@ -132,4 +132,66 @@ class WP_Admin_Network_Themes_Page_Controller {
 			WP_Link_Template_Functions::network_admin_url( 'themes.php' )
 		);
 	}
+
+	public function auto_update( string $action, $referer, array &$query, array &$post ): string {
+		if ( ! ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) && WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'theme' ) ) ) {
+			\wp_die( __( 'Sorry, you are not allowed to change themes automatic update settings.' ) );
+		}
+
+		if ( 'enable-auto-update' === $action || 'disable-auto-update' === $action ) {
+			($this->check_referer)( 'updates' );
+		} else {
+			if ( empty( $post['checked'] ) ) {
+				// Nothing to do.
+				return \add_query_arg( 'error', 'none', $referer );
+			}
+
+			($this->check_referer)( 'bulk-themes' );
+		}
+
+		$auto_updates = (array) WP_Option_Functions::get_site_option( 'auto_update_themes', array() );
+
+		if ( 'enable-auto-update' === $action ) {
+			$auto_updates[] = $query['theme'];
+			$auto_updates   = array_unique( $auto_updates );
+			$referer        = \add_query_arg( 'enabled-auto-update', 1, $referer );
+		} elseif ( 'disable-auto-update' === $action ) {
+			$auto_updates = array_diff( $auto_updates, array( $query['theme'] ) );
+			$referer      = \add_query_arg( 'disabled-auto-update', 1, $referer );
+		} else {
+			// Bulk enable/disable.
+			$themes = (array) WP_Formatting_Functions::wp_unslash( $post['checked'] );
+
+			if ( 'enable-auto-update-selected' === $action ) {
+				$auto_updates = array_merge( $auto_updates, $themes );
+				$auto_updates = array_unique( $auto_updates );
+				$referer      = \add_query_arg( 'enabled-auto-update', count( $themes ), $referer );
+			} else {
+				$auto_updates = array_diff( $auto_updates, $themes );
+				$referer      = \add_query_arg( 'disabled-auto-update', count( $themes ), $referer );
+			}
+		}
+
+		$all_items = \wp_get_themes();
+
+		// Remove themes that don't exist or have been deleted since the option was last updated.
+		$auto_updates = array_intersect( $auto_updates, array_keys( $all_items ) );
+
+		WP_Option_Functions::update_site_option( 'auto_update_themes', $auto_updates );
+
+		return $referer;
+	}
+
+	public function custom_bulk_action( $action, $referer, array &$post ) {
+		$themes = isset( $post['checked'] ) ? (array) $post['checked'] : array();
+		if ( empty( $themes ) ) {
+			return \add_query_arg( 'error', 'none', $referer );
+		}
+		($this->check_referer)( 'bulk-themes' );
+
+		/** This action is documented in wp-admin/network/site-themes.php */
+		$referer = apply_filters( 'handle_network_bulk_actions-' . \get_current_screen()->id, $referer, $action, $themes, 0 ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+
+		return $referer;
+	}
 }

@@ -82,4 +82,17 @@ class Tests_Nupress_Network_Themes_Page_Controller extends WP_UnitTestCase {
 		$this->assertSame( array( 'two' ), $deleted );
 		$this->assertStringContainsString( 'themes.php?deleted=1&paged=2&s=fixture', $redirect );
 	}
+
+	public function test_custom_bulk_action_without_selection_returns_the_existing_error() {
+		$controller = new WP_Admin_Network_Themes_Page_Controller(
+			static function () {
+				throw new LogicException( 'An empty selection must not dispatch a bulk action.' );
+			},
+			static fn () => null,
+			static fn () => null
+		);
+		$post = array();
+
+		$this->assertSame( 'themes.php?error=none', $controller->custom_bulk_action( 'fixture-action', 'themes.php', $post ) );
+	}
 }
