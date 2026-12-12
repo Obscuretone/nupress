@@ -38,7 +38,8 @@ class WP_L10n_Functions {
 			if ( WP_Load_Functions::wp_installing() ) {
 				$ms_locale = WP_Option_Functions::get_site_option( 'WPLANG' );
 			} else {
-				$ms_locale = \get_option( 'WPLANG' );
+				// A registered settings default must not mask the network locale.
+				$ms_locale = \get_option( 'WPLANG', false );
 				if ( false === $ms_locale ) {
 					$ms_locale = WP_Option_Functions::get_site_option( 'WPLANG' );
 				}
