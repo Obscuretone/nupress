@@ -364,6 +364,7 @@ return array(
 	'wp_html_tag_processor' => 'wp-includes/html-api/class-wp-html-tag-processor.php',
 	'wp_html_text_replacement' => 'wp-includes/html-api/class-wp-html-text-replacement.php',
 	'wp_html_token' => 'wp-includes/html-api/class-wp-html-token.php',
+	'wp_html_token_editor' => 'wp-includes/html-api/class-wp-html-token-editor.php',
 	'wp_html_unsupported_exception' => 'wp-includes/html-api/class-wp-html-unsupported-exception.php',
 	'wp_http' => 'wp-includes/http/class-wp-http.php',
 	'wp_http_cookie' => 'wp-includes/class-wp-http-cookie.php',

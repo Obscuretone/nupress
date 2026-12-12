@@ -3020,29 +3020,13 @@ class WP_Comment_Functions {
 	}
 
 	/** @see wp_strip_inline_note_markers() */
-	public static function wp_strip_inline_note_markers( $block_content ) {
+	public static function wp_strip_inline_note_markers( $block_content, ?callable $create_editor = null ) {
 		if ( ! str_contains( $block_content, 'wp-note' ) ) {
 			return $block_content;
 		}
 
-		/*
-		 * Anonymous subclass exposing token removal, which WP_HTML_Tag_Processor
-		 * does not provide publicly yet. Removing the current token via its bookmark
-		 * span unwraps the `<mark>` (opener or closer) while keeping the text it
-		 * wraps.
-		 */
-		$processor = new class( $block_content ) extends WP_HTML_Tag_Processor {
-			/**
-			 * Removes the current token, keeping any text it wraps.
-			 */
-			public function remove_token(): void {
-				// Always called after next_tag() returned true, so the bookmark is set.
-				$this->set_bookmark( 'here' );
-				$span = $this->bookmarks['here'];
-
-				$this->lexical_updates[] = ( $this->wp_create_text_replacement )( $span->start, $span->length, '' );
-			}
-		};
+		$create_editor ??= array( WP_HTML_Factory::class, 'create_token_editor' );
+		$processor = $create_editor( $block_content );
 
 		/*
 		 * Walk every `<mark>`, tracking note nesting on a stack so each note opener
@@ -3062,7 +3046,7 @@ class WP_Comment_Functions {
 			}
 
 			if ( true === $is_note ) {
-				$processor->remove_token();
+				$processor->remove();
 			}
 		}
 

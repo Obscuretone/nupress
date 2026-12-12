@@ -147,7 +147,7 @@ class WP_Blocks_Image_Functions {
 	}
 
 	/** @see block_core_image_render_lightbox() */
-	public static function block_core_image_render_lightbox( $block_content, array $block, WP_Block $block_instance, ?callable $create_processor = null ) {
+	public static function block_core_image_render_lightbox( $block_content, array $block, WP_Block $block_instance, ?callable $create_processor = null, ?callable $create_editor = null ) {
 		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		/*
@@ -278,24 +278,11 @@ class WP_Blocks_Image_Functions {
 			</svg>
 		</button>';
 
-		$button_processor = new class( $body_content ) extends WP_HTML_Tag_Processor {
-			/**
-			 * Inserts HTML immediately after the current token.
-			 *
-			 * @since 7.1.4
-			 *
-			 * @param string $html HTML to insert.
-			 */
-			public function block_core_image_insert_after( string $html ) {
-				$this->set_bookmark( 'here' );
-				$span = $this->bookmarks['here'];
-
-				$this->lexical_updates[] = ( $this->wp_create_text_replacement )( $span->start + $span->length, 0, $html );
-			}
-		};
+		$create_editor ??= array( WP_HTML_Factory::class, 'create_token_editor' );
+		$button_processor = $create_editor( $body_content );
 
 		if ( $button_processor->next_tag( 'img' ) ) {
-			$button_processor->block_core_image_insert_after( $button );
+			$button_processor->insert_after( $button );
 		}
 		$body_content = $button_processor->get_updated_html();
 

@@ -317,19 +317,9 @@ class WP_Block_Template_Functions {
 	}
 
 	/** @see _block_template_add_skip_link() */
-	public static function _block_template_add_skip_link( string $template_html ): string {
-		// Anonymous subclass of WP_HTML_Tag_Processor to access protected bookmark spans.
-		$processor = new class( $template_html ) extends WP_HTML_Tag_Processor {
-			/**
-			 * Inserts text before the current token.
-			 *
-			 * @param string $text Text to insert.
-			 */
-			public function insert_before( string $text ) {
-				$this->set_bookmark( 'here' );
-				$this->lexical_updates[] = ( $this->wp_create_text_replacement )( $this->bookmarks['here']->start, 0, $text );
-			}
-		};
+	public static function _block_template_add_skip_link( string $template_html, ?callable $create_editor = null ): string {
+		$create_editor ??= array( WP_HTML_Factory::class, 'create_token_editor' );
+		$processor = $create_editor( $template_html );
 
 		// Find and bookmark the first DIV.wp-site-blocks.
 		if (

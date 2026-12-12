@@ -42,4 +42,8 @@ final class WP_HTML_Factory {
 	public static function create_processor_state(): WP_HTML_Processor_State {
 		return new WP_HTML_Processor_State( self::create_open_elements(), self::create_active_formatting_elements() );
 	}
+
+	public static function create_token_editor( $html ): WP_HTML_Token_Editor {
+		return new WP_HTML_Token_Editor( $html );
+	}
 }

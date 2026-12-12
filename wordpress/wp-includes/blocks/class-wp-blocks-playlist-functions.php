@@ -7,7 +7,7 @@
 
 class WP_Blocks_Playlist_Functions {
 	/** @see render_block_core_playlist() */
-	public static function render_block_core_playlist( $attributes, $content, $block ) {
+	public static function render_block_core_playlist( $attributes, $content, $block, ?callable $create_editor = null ) {
 		$playlist_id              = WP_Functions_Functions::wp_unique_id( 'playlist-' );
 		$playlist_tracks          = array();
 		$tracks_data              = array();
@@ -137,26 +137,13 @@ class WP_Blocks_Playlist_Functions {
 	></div>';
 
 		// Add the waveform player container inside the figure.
-		$processor = new class( $content ) extends WP_HTML_Tag_Processor {
-			/**
-			 * Inserts HTML immediately after the current token.
-			 *
-			 * @since 7.1.4
-			 *
-			 * @param string $html HTML to insert.
-			 */
-			public function block_core_playlist_insert_after( string $html ) {
-				$this->set_bookmark( 'here' );
-				$span = $this->bookmarks['here'];
-
-				$this->lexical_updates[] = ( $this->wp_create_text_replacement )( $span->start + $span->length, 0, $html );
-			}
-		};
+		$create_editor ??= array( WP_HTML_Factory::class, 'create_token_editor' );
+		$processor = $create_editor( $content );
 
 		$waveform_style = $attributes['waveformStyle'] ?? 'bars';
 
 		if ( $processor->next_tag( 'figure' ) ) {
-			$processor->block_core_playlist_insert_after( $html );
+			$processor->insert_after( $html );
 			$processor->set_attribute( 'data-wp-interactive', 'core/playlist' );
 			$processor->set_attribute(
 				'data-wp-context',

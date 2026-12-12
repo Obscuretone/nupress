@@ -3306,7 +3306,8 @@ class WP_Script_Loader_Functions {
 	}
 
 	/** @see wp_hoist_late_printed_styles() */
-	public static function wp_hoist_late_printed_styles( ?callable $create_processor = null ): void {
+	public static function wp_hoist_late_printed_styles( ?callable $create_processor = null, ?callable $create_editor = null ): void {
+		$create_editor ??= array( WP_HTML_Factory::class, 'create_token_editor' );
 		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		// Skip the embed template on-demand styles aren't relevant, and there is no wp_head action.
@@ -3424,61 +3425,9 @@ class WP_Script_Loader_Functions {
 		// Replace placeholder with the captured late styles.
 		\add_filter(
 			'wp_template_enhancement_output_buffer',
-			static function ( $buffer ) use ( $placeholder, $create_processor, &$printed_core_block_styles, &$printed_other_block_styles, &$printed_global_styles, &$printed_late_styles ) {
+			static function ( $buffer ) use ( $placeholder, $create_processor, $create_editor, &$printed_core_block_styles, &$printed_other_block_styles, &$printed_global_styles, &$printed_late_styles ) {
 
-				// Anonymous subclass of WP_HTML_Tag_Processor which exposes underlying bookmark spans.
-				$processor = new class( $buffer ) extends WP_HTML_Tag_Processor {
-					/**
-					 * Gets the span for the current token.
-					 *
-					 * @return WP_HTML_Span Current token span.
-					 */
-					private function get_span(): WP_HTML_Span {
-						// Note: This call will never fail according to the usage of this class, given it is always called after ::next_tag() is true.
-						$this->set_bookmark( 'here' );
-						return $this->bookmarks['here'];
-					}
-
-					/**
-					 * Inserts text before the current token.
-					 *
-					 * @param string $text Text to insert.
-					 */
-					public function insert_before( string $text ): void {
-						$this->lexical_updates[] = ( $this->wp_create_text_replacement )( $this->get_span()->start, 0, $text );
-					}
-
-					/**
-					 * Inserts text after the current token.
-					 *
-					 * @param string $text Text to insert.
-					 */
-					public function insert_after( string $text ): void {
-						$span = $this->get_span();
-
-						$this->lexical_updates[] = ( $this->wp_create_text_replacement )( $span->start + $span->length, 0, $text );
-					}
-
-					/**
-					 * Removes the current token.
-					 */
-					public function remove(): void {
-						$span = $this->get_span();
-
-						$this->lexical_updates[] = ( $this->wp_create_text_replacement )( $span->start, $span->length, '' );
-					}
-
-					/**
-					 * Replaces the current token.
-					 *
-					 * @param string $text Text to replace with.
-					 */
-					public function replace( string $text ): void {
-						$span = $this->get_span();
-
-						$this->lexical_updates[] = ( $this->wp_create_text_replacement )( $span->start, $span->length, $text );
-					}
-				};
+				$processor = $create_editor( $buffer );
 
 				// Locate the insertion points in the HEAD.
 				while ( $processor->next_tag( array( 'tag_closers' => 'visit' ) ) ) {
