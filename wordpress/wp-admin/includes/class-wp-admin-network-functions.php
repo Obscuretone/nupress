@@ -419,7 +419,7 @@ EOF;
 			);
 
 			echo '</div>';
-			require_once ABSPATH . 'wp-admin/admin-footer.php';
+			WP_Admin_Template_Functions::render_admin_footer( _wp_instance_global_reference( 'hook_suffix' ) );
 			die();
 		}
 
@@ -435,7 +435,7 @@ EOF;
 			);
 			echo '<p>' . __( 'Once the network is created, you may reactivate your plugins.' ) . '</p>';
 			echo '</div>';
-			require_once ABSPATH . 'wp-admin/admin-footer.php';
+			WP_Admin_Template_Functions::render_admin_footer( _wp_instance_global_reference( 'hook_suffix' ) );
 			die();
 		}
 

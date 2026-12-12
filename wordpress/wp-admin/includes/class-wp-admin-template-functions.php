@@ -6,6 +6,22 @@
  */
 
 class WP_Admin_Template_Functions {
+	/** Renders the admin footer once, including its screen-specific hooks. */
+	public static function render_admin_footer( &$hook_suffix ): void {
+		static $rendered = false;
+
+		if ( $rendered ) {
+			return;
+		}
+		$rendered = true;
+
+		$response = WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/admin-footer.php',
+			array( 'hook_suffix' => &$hook_suffix )
+		);
+		$response->send();
+	}
+
 	/** @see wp_category_checklist() */
 	public static function wp_category_checklist( $post_id = 0, $descendants_and_self = 0, $selected_cats = false, $popular_cats = false, $walker = null, $checked_ontop = true ) {
 		WP_Admin_Template_Functions::wp_terms_checklist(

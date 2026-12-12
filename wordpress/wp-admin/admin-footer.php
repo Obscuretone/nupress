@@ -16,8 +16,4 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 global $hook_suffix;
 
-$response = WP_Page_Response::for_view(
-	ABSPATH . 'views/wp-admin/admin-footer.php',
-	array( 'hook_suffix' => &$hook_suffix )
-);
-$response->send();
+WP_Admin_Template_Functions::render_admin_footer( $hook_suffix );

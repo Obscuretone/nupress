@@ -349,7 +349,7 @@ class WP_Admin_Comment_Functions {
 	/** @see comment_footer_die() */
 	public static function comment_footer_die( $msg ) {
 		echo "<div class='wrap'><p>$msg</p></div>";
-		require_once ABSPATH . 'wp-admin/admin-footer.php';
+		WP_Admin_Template_Functions::render_admin_footer( _wp_instance_global_reference( 'hook_suffix' ) );
 		die;
 	}
 

@@ -871,7 +871,7 @@ class WP_Admin_Theme_Functions {
 			if ( ! empty( $data ) ) {
 				require_once ABSPATH . 'wp-admin/admin-header.php';
 				echo $data;
-				require_once ABSPATH . 'wp-admin/admin-footer.php';
+				WP_Admin_Template_Functions::render_admin_footer( _wp_instance_global_reference( 'hook_suffix' ) );
 				exit;
 			}
 			return null;
@@ -886,7 +886,7 @@ class WP_Admin_Theme_Functions {
 			if ( ! empty( $data ) ) {
 				require_once ABSPATH . 'wp-admin/admin-header.php';
 				echo $data;
-				require_once ABSPATH . 'wp-admin/admin-footer.php';
+				WP_Admin_Template_Functions::render_admin_footer( _wp_instance_global_reference( 'hook_suffix' ) );
 				exit;
 			}
 			return null;

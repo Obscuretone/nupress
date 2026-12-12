@@ -767,8 +767,8 @@ window.location = 'about.php?updated';
 </script>
 	<?php
 
-		// Include admin-footer.php and exit.
-		require_once ABSPATH . 'wp-admin/admin-footer.php';
+		// Render the admin footer and exit.
+		WP_Admin_Template_Functions::render_admin_footer( _wp_instance_global_reference( 'hook_suffix' ) );
 		exit;
 	}
 }
