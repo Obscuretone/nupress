@@ -102,6 +102,7 @@ return array(
 	'wp_admin_page_site_editor_functions' => 'wp-admin/class-wp-admin-page-site-editor-functions.php',
 	'wp_admin_page_themes_functions' => 'wp-admin/class-wp-admin-page-themes-functions.php',
 	'wp_admin_page_update_core_functions' => 'wp-admin/class-wp-admin-page-update-core-functions.php',
+	'wp_admin_permalink_settings_page_controller' => 'wp-admin/class-wp-admin-permalink-settings-page-controller.php',
 	'wp_admin_plugin_functions' => 'wp-admin/includes/class-wp-admin-plugin-functions.php',
 	'wp_admin_plugin_install_functions' => 'wp-admin/includes/class-wp-admin-plugin-install-functions.php',
 	'wp_admin_post_functions' => 'wp-admin/includes/class-wp-admin-post-functions.php',

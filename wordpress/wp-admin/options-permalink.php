@@ -103,63 +103,18 @@ $random_base   = is_string( $random_base ) ? $random_base : '';
 $structure_updated        = false;
 $htaccess_update_required = false;
 
-if ( isset( $_POST['permalink_structure'] ) || isset( $_POST['category_base'] ) ) {
-	check_admin_referer( 'update-permalink' );
-
-	if ( isset( $_POST['permalink_structure'] ) ) {
-		if ( isset( $_POST['selection'] ) && 'custom' !== $_POST['selection'] ) {
-			$permalink_structure = $_POST['selection'];
-		} else {
-			$permalink_structure = $_POST['permalink_structure'];
-		}
-
-		if ( ! empty( $permalink_structure ) ) {
-			$permalink_structure = preg_replace( '#/+#', '/', '/' . str_replace( '#', '', $permalink_structure ) );
-
-			if ( $index_php_prefix && $blog_prefix ) {
-				$permalink_structure = $index_php_prefix . preg_replace( '#^/?index\.php#', '', $permalink_structure );
-			} else {
-				$permalink_structure = $blog_prefix . $permalink_structure;
-			}
-		}
-
-		$permalink_structure = \sanitize_option( 'permalink_structure', $permalink_structure );
-
-		$wp_rewrite->set_permalink_structure( $permalink_structure );
-
-		$structure_updated = true;
-	}
-
-	if ( isset( $_POST['category_base'] ) ) {
-		$category_base = $_POST['category_base'];
-
-		if ( ! empty( $category_base ) ) {
-			$category_base = $blog_prefix . preg_replace( '#/+#', '/', '/' . str_replace( '#', '', $category_base ) );
-		}
-
-		$wp_rewrite->set_category_base( $category_base );
-	}
-
-	if ( isset( $_POST['tag_base'] ) ) {
-		$tag_base = $_POST['tag_base'];
-
-		if ( ! empty( $tag_base ) ) {
-			$tag_base = $blog_prefix . preg_replace( '#/+#', '/', '/' . str_replace( '#', '', $tag_base ) );
-		}
-
-		$wp_rewrite->set_tag_base( $tag_base );
-	}
-
-	if ( WP_Query_Functions::wp_is_random_content_redirect_enabled() && isset( $_POST['wp_random_base'] ) && is_string( $_POST['wp_random_base'] ) ) {
-		$random_base = $_POST['wp_random_base'];
-
-		if ( ! empty( $random_base ) ) {
-			$random_base = $blog_prefix . preg_replace( '#/+#', '/', '/' . str_replace( '#', '', $random_base ) );
-		}
-
-		$wp_rewrite->set_random_base( $random_base );
-	}
-}
+$controller = new WP_Admin_Permalink_Settings_Page_Controller( check_admin_referer( ... ) );
+$controller->save(
+	$_POST,
+	$wp_rewrite,
+	$index_php_prefix,
+	$blog_prefix,
+	$permalink_structure,
+	$category_base,
+	$tag_base,
+	$random_base,
+	$structure_updated
+);
 
 if ( $iis7_permalinks ) {
 	if ( ( ! file_exists( $home_path . 'web.config' )
@@ -188,38 +143,15 @@ if ( $iis7_permalinks ) {
 $using_index_permalinks = $wp_rewrite->using_index_permalinks();
 
 if ( $structure_updated ) {
-	$message = __( 'Permalink structure updated.' );
-
-	if ( ! WP_Load_Functions::is_multisite() && $permalink_structure && ! $using_index_permalinks ) {
-		if ( $iis7_permalinks ) {
-			if ( ! $writable ) {
-				$message = sprintf(
-					/* translators: %s: web.config */
-					__( 'You should update your %s file now.' ),
-					'<code>web.config</code>'
-				);
-			} else {
-				$message = sprintf(
-					/* translators: %s: web.config */
-					__( 'Permalink structure updated. Remove write access on %s file now!' ),
-					'<code>web.config</code>'
-				);
-			}
-		} elseif ( ! $is_nginx && ! $is_caddy && $htaccess_update_required && ! $writable ) {
-			$message = sprintf(
-				/* translators: %s: .htaccess */
-				__( 'You should update your %s file now.' ),
-				'<code>.htaccess</code>'
-			);
-		}
-	}
-
-	if ( ! \get_settings_errors() ) {
-		\add_settings_error( 'general', 'settings_updated', $message, 'success' );
-	}
-
-	WP_Option_Functions::set_transient( 'settings_errors', \get_settings_errors(), 30 ); // 30 seconds.
-
+	$controller->record_update_notice(
+		$permalink_structure,
+		$using_index_permalinks,
+		$iis7_permalinks,
+		$writable,
+		$is_nginx,
+		$is_caddy,
+		$htaccess_update_required
+	);
 	wp_redirect( WP_Link_Template_Functions::admin_url( 'options-permalink.php?settings-updated=true' ) );
 	exit;
 }
