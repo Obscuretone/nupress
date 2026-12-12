@@ -689,4 +689,28 @@ class WP_Post_Gateway {
 	public static function fetch_random_post_pool( $wpdb, $request ) {
 		return array_map( 'intval', $wpdb->get_col( $request . ' ORDER BY RAND() LIMIT 1000' ) );
 	}
+
+	public static function find_xmlrpc_pages( $wpdb ) {
+		return $wpdb->get_results(
+			"
+			SELECT ID page_id,
+				post_title page_title,
+				post_parent page_parent_id,
+				post_date_gmt,
+				post_date,
+				post_status
+			FROM {$wpdb->posts}
+			WHERE post_type = 'page'
+			ORDER BY ID
+		"
+		);
+	}
+
+	public static function find_unattached_media_guids( $wpdb ) {
+		return $wpdb->get_results( "SELECT ID, guid FROM {$wpdb->posts} WHERE post_parent = '0' AND post_type = 'attachment'" );
+	}
+
+	public static function find_pingback_title_id( $wpdb, $title ) {
+		return $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_title RLIKE %s", $title ) );
+	}
 }

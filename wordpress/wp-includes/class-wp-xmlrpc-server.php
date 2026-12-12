@@ -3413,19 +3413,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'wp.getPageList', $args, $this );
 
 		// Get list of page IDs and titles.
-		$page_list = $wpdb->get_results(
-			"
-			SELECT ID page_id,
-				post_title page_title,
-				post_parent page_parent_id,
-				post_date_gmt,
-				post_date,
-				post_status
-			FROM {$wpdb->posts}
-			WHERE post_type = 'page'
-			ORDER BY ID
-		"
-		);
+		$page_list = WP_Post_Gateway::find_xmlrpc_pages( $wpdb );
 
 		// The date needs to be formatted properly.
 		$num_pages = count( $page_list );
@@ -5928,11 +5916,11 @@ class wp_xmlrpc_server extends IXR_Server {
 		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		// Find any unattached files.
-		$attachments = $wpdb->get_results( "SELECT ID, guid FROM {$wpdb->posts} WHERE post_parent = '0' AND post_type = 'attachment'" );
+		$attachments = WP_Post_Gateway::find_unattached_media_guids( $wpdb );
 		if ( is_array( $attachments ) ) {
 			foreach ( $attachments as $file ) {
 				if ( ! empty( $file->guid ) && str_contains( $post_content, $file->guid ) ) {
-					$wpdb->update( $wpdb->posts, array( 'post_parent' => $post_id ), array( 'ID' => $file->ID ) );
+					WP_Post_Gateway::update( $wpdb, $file->ID, array( 'post_parent' => $post_id ) );
 				}
 			}
 		}
@@ -7040,7 +7028,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return ( $this->create_ixr_error )( 404, __( 'Sorry, no such post.' ) );
 		}
 
-		$comments = $wpdb->get_results( $wpdb->prepare( "SELECT comment_author_url, comment_content, comment_author_IP, comment_type FROM $wpdb->comments WHERE comment_post_ID = %d", $post_id ) );
+		$comments = WP_Comment_Gateway::find_pingback_comment_fields( $wpdb, $post_id );
 
 		if ( ! $comments ) {
 			return array();
@@ -7200,8 +7188,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			} elseif ( is_string( $urltest['fragment'] ) ) {
 				// ...or a string #title, a little more complicated.
 				$title   = preg_replace( '/[^a-z0-9]/i', '.', $urltest['fragment'] );
-				$sql     = $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_title RLIKE %s", $title );
-				$post_id = $wpdb->get_var( $sql );
+				$post_id = WP_Post_Gateway::find_pingback_title_id( $wpdb, $title );
 				if ( ! $post_id ) {
 					// Returning unknown error '0' is better than die()'ing.
 					return $this->pingback_error( 0, '' );
@@ -7229,7 +7216,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		// Let's check that the remote site didn't already pingback this entry.
-		if ( $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $wpdb->comments WHERE comment_post_ID = %d AND comment_author_url = %s", $post_id, $pagelinkedfrom ) ) ) {
+		if ( WP_Comment_Gateway::has_comment_from_url( $wpdb, $post_id, $pagelinkedfrom ) ) {
 			return $this->pingback_error( 48, __( 'The pingback has already been registered.' ) );
 		}
 
@@ -7417,7 +7404,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return $this->pingback_error( 32, __( 'The specified target URL does not exist.' ) );
 		}
 
-		$comments = $wpdb->get_results( $wpdb->prepare( "SELECT comment_author_url, comment_content, comment_author_IP, comment_type FROM $wpdb->comments WHERE comment_post_ID = %d", $post_id ) );
+		$comments = WP_Comment_Gateway::find_pingback_comment_fields( $wpdb, $post_id );
 
 		if ( ! $comments ) {
 			return array();
