@@ -60,7 +60,9 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see create_initial_rest_routes() */
-	public static function create_initial_rest_routes() {
+	public static function create_initial_rest_routes( ?callable $create_component = null ) {
+		$create_component ??= array( WP_REST_Bootstrap_Factory::class, 'create' );
+
 		foreach ( \get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
 			$controller = $post_type->get_rest_controller();
 
@@ -88,15 +90,15 @@ class WP_REST_Api_Functions {
 		}
 
 		// Post types.
-		$controller = new WP_REST_Post_Types_Controller();
+		$controller = $create_component( WP_REST_Post_Types_Controller::class );
 		$controller->register_routes();
 
 		// Post statuses.
-		$controller = new WP_REST_Post_Statuses_Controller();
+		$controller = $create_component( WP_REST_Post_Statuses_Controller::class );
 		$controller->register_routes();
 
 		// Taxonomies.
-		$controller = new WP_REST_Taxonomies_Controller();
+		$controller = $create_component( WP_REST_Taxonomies_Controller::class );
 		$controller->register_routes();
 
 		// Terms.
@@ -111,21 +113,21 @@ class WP_REST_Api_Functions {
 		}
 
 		// Users.
-		$controller = new WP_REST_Users_Controller( _wp_compose_instance_dependencies( array( 'wp_roles' ) ) );
+		$controller = $create_component( WP_REST_Users_Controller::class, _wp_compose_instance_dependencies( array( 'wp_roles' ) ) );
 		$controller->register_routes();
 
 		// Application Passwords
-		$controller = new WP_REST_Application_Passwords_Controller();
+		$controller = $create_component( WP_REST_Application_Passwords_Controller::class );
 		$controller->register_routes();
 
 		// Comments.
-		$controller = new WP_REST_Comments_Controller( _wp_compose_instance_dependencies( array( '@request', 'wpdb' ) ) );
+		$controller = $create_component( WP_REST_Comments_Controller::class, _wp_compose_instance_dependencies( array( '@request', 'wpdb' ) ) );
 		$controller->register_routes();
 
 		$search_handlers = array(
-			new WP_REST_Post_Search_Handler(),
-			new WP_REST_Term_Search_Handler(),
-			new WP_REST_Post_Format_Search_Handler(),
+			$create_component( WP_REST_Post_Search_Handler::class ),
+			$create_component( WP_REST_Term_Search_Handler::class ),
+			$create_component( WP_REST_Post_Format_Search_Handler::class ),
 		);
 
 		/**
@@ -139,108 +141,108 @@ class WP_REST_Api_Functions {
 		 */
 		$search_handlers = apply_filters( 'wp_rest_search_handlers', $search_handlers );
 
-		$controller = new WP_REST_Search_Controller( $search_handlers );
+		$controller = $create_component( WP_REST_Search_Controller::class, $search_handlers );
 		$controller->register_routes();
 
 		// Block Renderer.
-		$controller = new WP_REST_Block_Renderer_Controller( _wp_compose_instance_dependencies( array( 'post' ) ) );
+		$controller = $create_component( WP_REST_Block_Renderer_Controller::class, _wp_compose_instance_dependencies( array( 'post' ) ) );
 		$controller->register_routes();
 
 		// Block Types.
-		$controller = new WP_REST_Block_Types_Controller();
+		$controller = $create_component( WP_REST_Block_Types_Controller::class );
 		$controller->register_routes();
 
 		// Settings.
-		$controller = new WP_REST_Settings_Controller();
+		$controller = $create_component( WP_REST_Settings_Controller::class );
 		$controller->register_routes();
 
 		// Themes.
-		$controller = new WP_REST_Themes_Controller();
+		$controller = $create_component( WP_REST_Themes_Controller::class );
 		$controller->register_routes();
 
 		// Plugins.
-		$controller = new WP_REST_Plugins_Controller( _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$controller = $create_component( WP_REST_Plugins_Controller::class, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 		$controller->register_routes();
 
 		// Sidebars.
-		$controller = new WP_REST_Sidebars_Controller( _wp_compose_instance_dependencies( array( 'wp_registered_sidebars', 'wp_registered_widgets' ) ) );
+		$controller = $create_component( WP_REST_Sidebars_Controller::class, _wp_compose_instance_dependencies( array( 'wp_registered_sidebars', 'wp_registered_widgets' ) ) );
 		$controller->register_routes();
 
 		// Widget Types.
-		$controller = new WP_REST_Widget_Types_Controller( _wp_compose_instance_dependencies( array( 'wp_registered_widgets', 'wp_widget_factory' ) ) );
+		$controller = $create_component( WP_REST_Widget_Types_Controller::class, _wp_compose_instance_dependencies( array( 'wp_registered_widgets', 'wp_widget_factory' ) ) );
 		$controller->register_routes();
 
 		// Widgets.
-		$controller = new WP_REST_Widgets_Controller( _wp_compose_instance_dependencies( array( '@request', 'wp_registered_widget_updates', 'wp_registered_widgets', 'wp_widget_factory' ) ) );
+		$controller = $create_component( WP_REST_Widgets_Controller::class, _wp_compose_instance_dependencies( array( '@request', 'wp_registered_widget_updates', 'wp_registered_widgets', 'wp_widget_factory' ) ) );
 		$controller->register_routes();
 
 		// Block Directory.
-		$controller = new WP_REST_Block_Directory_Controller();
+		$controller = $create_component( WP_REST_Block_Directory_Controller::class );
 		$controller->register_routes();
 
 		// Pattern Directory.
-		$controller = new WP_REST_Pattern_Directory_Controller();
+		$controller = $create_component( WP_REST_Pattern_Directory_Controller::class );
 		$controller->register_routes();
 
 		// Block Patterns.
-		$controller = new WP_REST_Block_Patterns_Controller();
+		$controller = $create_component( WP_REST_Block_Patterns_Controller::class );
 		$controller->register_routes();
 
 		// Block Pattern Categories.
-		$controller = new WP_REST_Block_Pattern_Categories_Controller();
+		$controller = $create_component( WP_REST_Block_Pattern_Categories_Controller::class );
 		$controller->register_routes();
 
 		// Site Health.
 		$site_health = WP_Site_Health::get_instance();
-		$controller  = new WP_REST_Site_Health_Controller( $site_health );
+		$controller  = $create_component( WP_REST_Site_Health_Controller::class, $site_health );
 		$controller->register_routes();
 
 		// URL Details.
-		$controller = new WP_REST_URL_Details_Controller();
+		$controller = $create_component( WP_REST_URL_Details_Controller::class );
 		$controller->register_routes();
 
 		// Menu Locations.
-		$controller = new WP_REST_Menu_Locations_Controller();
+		$controller = $create_component( WP_REST_Menu_Locations_Controller::class );
 		$controller->register_routes();
 
 		// Site Editor Export.
-		$controller = new WP_REST_Edit_Site_Export_Controller();
+		$controller = $create_component( WP_REST_Edit_Site_Export_Controller::class );
 		$controller->register_routes();
 
 		// Navigation Fallback.
-		$controller = new WP_REST_Navigation_Fallback_Controller();
+		$controller = $create_component( WP_REST_Navigation_Fallback_Controller::class );
 		$controller->register_routes();
 
 		// Font Collections.
-		$font_collections_controller = new WP_REST_Font_Collections_Controller();
+		$font_collections_controller = $create_component( WP_REST_Font_Collections_Controller::class );
 		$font_collections_controller->register_routes();
 
 		// Abilities.
-		$abilities_categories_controller = new WP_REST_Abilities_V1_Categories_Controller();
+		$abilities_categories_controller = $create_component( WP_REST_Abilities_V1_Categories_Controller::class );
 		$abilities_categories_controller->register_routes();
-		$abilities_run_controller = new WP_REST_Abilities_V1_Run_Controller();
+		$abilities_run_controller = $create_component( WP_REST_Abilities_V1_Run_Controller::class );
 		$abilities_run_controller->register_routes();
-		$abilities_list_controller = new WP_REST_Abilities_V1_List_Controller();
+		$abilities_list_controller = $create_component( WP_REST_Abilities_V1_List_Controller::class );
 		$abilities_list_controller->register_routes();
 
 		// Icons.
-		$icons_controller = new WP_REST_Icons_Controller();
+		$icons_controller = $create_component( WP_REST_Icons_Controller::class );
 		$icons_controller->register_routes();
 
 		// Icon Collections.
-		$icon_collections_controller = new WP_REST_Icon_Collections_Controller();
+		$icon_collections_controller = $create_component( WP_REST_Icon_Collections_Controller::class );
 		$icon_collections_controller->register_routes();
 
 		// View Config.
-		$view_config_controller = new WP_REST_View_Config_Controller();
+		$view_config_controller = $create_component( WP_REST_View_Config_Controller::class );
 		$view_config_controller->register_routes();
 
 		// Entity Actions.
-		$entity_actions_controller = new WP_REST_Entity_Actions_Controller();
+		$entity_actions_controller = $create_component( WP_REST_Entity_Actions_Controller::class );
 		$entity_actions_controller->register_routes();
 
 		// Entity Fields.
-		$entity_fields_controller = new WP_REST_Entity_Fields_Controller();
+		$entity_fields_controller = $create_component( WP_REST_Entity_Fields_Controller::class );
 		$entity_fields_controller->register_routes();
 	}
 
@@ -385,7 +387,7 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_get_server() */
-	public static function rest_get_server( &$wp_rest_server ) {
+	public static function rest_get_server( &$wp_rest_server, ?callable $create_server = null ) {
 		/* @var WP_REST_Server $wp_rest_server */
 		if ( empty( $wp_rest_server ) ) {
 			/**
@@ -399,7 +401,8 @@ class WP_REST_Api_Functions {
 			 * @param string $class_name The name of the server class. Default 'WP_REST_Server'.
 			 */
 			$wp_rest_server_class = apply_filters( 'wp_rest_server_class', 'WP_REST_Server' );
-			$wp_rest_server       = new $wp_rest_server_class();
+			$create_server       ??= array( WP_REST_Bootstrap_Factory::class, 'create' );
+			$wp_rest_server       = $create_server( $wp_rest_server_class );
 
 			/**
 			 * Fires when preparing to serve a REST API request.
