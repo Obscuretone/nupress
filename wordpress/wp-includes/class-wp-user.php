@@ -268,12 +268,7 @@ class WP_User {
 			}
 		}
 
-		$user = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT * FROM $wpdb->users WHERE $db_field = %s LIMIT 1",
-				$value
-			)
-		);
+		$user = WP_User_Gateway::find_by_field( $wpdb, $db_field, $value );
 		if ( ! $user ) {
 			return false;
 		}

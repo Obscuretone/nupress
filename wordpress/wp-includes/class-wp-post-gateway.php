@@ -277,4 +277,20 @@ class WP_Post_Gateway {
 
 		return $sql;
 	}
+
+	public static function build_author_count_request( $wpdb, $where ) {
+		return "SELECT COUNT(*) FROM $wpdb->posts $where";
+	}
+
+	public static function fetch_author_count( $wpdb, $request ) {
+		return $wpdb->get_var( $request );
+	}
+
+	public static function build_authors_count_request( $wpdb, $where, $user_ids ) {
+		return "SELECT post_author, COUNT(*) FROM $wpdb->posts $where AND post_author IN (" . implode( ',', array_map( 'intval', $user_ids ) ) . ") GROUP BY post_author";
+	}
+
+	public static function fetch_authors_counts( $wpdb, $request ) {
+		return $wpdb->get_results( $request, ARRAY_N );
+	}
 }

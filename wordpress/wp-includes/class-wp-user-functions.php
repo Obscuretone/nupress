@@ -83,13 +83,7 @@ class WP_User_Functions {
 
 		// Clear `user_activation_key` after a successful login.
 		if ( ! empty( $user->user_activation_key ) ) {
-			$wpdb->update(
-				$wpdb->users,
-				array(
-					'user_activation_key' => '',
-				),
-				array( 'ID' => $user->ID )
-			);
+			WP_User_Gateway::update( $wpdb, $user->ID, array( 'user_activation_key' => '' ) );
 
 			$user->user_activation_key = '';
 		}
@@ -174,13 +168,13 @@ class WP_User_Functions {
 		sort( $post_type );
 
 		$where = \get_posts_by_author_sql( $post_type, true, $userid, $public_only );
-		$query = "SELECT COUNT(*) FROM $wpdb->posts $where";
+		$query = WP_Post_Gateway::build_author_count_request( $wpdb, $where );
 
 		$last_changed = WP_Functions_Functions::wp_cache_get_last_changed( 'posts' );
 		$cache_key    = 'count_user_posts:' . md5( $query );
 		$count        = wp_cache_get_salted( $cache_key, 'post-queries', $last_changed );
 		if ( false === $count ) {
-			$count = $wpdb->get_var( $query );
+			$count = WP_Post_Gateway::fetch_author_count( $wpdb, $query );
 			wp_cache_set_salted( $cache_key, $count, 'post-queries', $last_changed );
 		}
 
@@ -231,15 +225,14 @@ class WP_User_Functions {
 		$post_type = array_unique( (array) $post_type );
 		sort( $post_type );
 
-		$userlist    = implode( ',', $users );
 		$where       = \get_posts_by_author_sql( $post_type, true, null, $public_only );
-		$query       = "SELECT post_author, COUNT(*) FROM $wpdb->posts $where AND post_author IN ($userlist) GROUP BY post_author";
+		$query       = WP_Post_Gateway::build_authors_count_request( $wpdb, $where, $users );
 		$cache_key   = 'count_many_users_posts:' . md5( $query );
 		$cache_salts = array( WP_Functions_Functions::wp_cache_get_last_changed( 'posts' ), WP_Functions_Functions::wp_cache_get_last_changed( 'users' ) );
 		$count       = wp_cache_get_salted( $cache_key, 'post-queries', $cache_salts );
 
 		if ( false === $count ) {
-			$result = $wpdb->get_results( $query, ARRAY_N );
+			$result = WP_Post_Gateway::fetch_authors_counts( $wpdb, $query );
 
 			$count = array_fill_keys( $users, 0 );
 			foreach ( $result as $row ) {
@@ -642,24 +635,7 @@ class WP_User_Functions {
 				$avail_roles = \wp_roles()->get_names();
 			}
 
-			// Build a CPU-intensive query that will return concise information.
-			$select_count = array();
-			foreach ( $avail_roles as $this_role => $name ) {
-				$select_count[] = $wpdb->prepare( 'COUNT(NULLIF(`meta_value` LIKE %s, false))', '%' . $wpdb->esc_like( '"' . $this_role . '"' ) . '%' );
-			}
-			$select_count[] = "COUNT(NULLIF(`meta_value` = 'a:0:{}', false))";
-			$select_count   = implode( ', ', $select_count );
-
-			// Add the meta_value index to the selection list, then run the query.
-			$row = $wpdb->get_row(
-				"
-			SELECT {$select_count}, COUNT(*)
-			FROM {$wpdb->usermeta}
-			INNER JOIN {$wpdb->users} ON user_id = ID
-			WHERE meta_key = '{$blog_prefix}capabilities'
-		",
-				ARRAY_N
-			);
+			$row = WP_User_Gateway::count_by_role( $wpdb, $blog_prefix, array_keys( $avail_roles ) );
 
 			// Run the previous loop again to associate results with role names.
 			$col         = 0;
@@ -683,14 +659,7 @@ class WP_User_Functions {
 				'none' => 0,
 			);
 
-			$users_of_blog = $wpdb->get_col(
-				"
-			SELECT meta_value
-			FROM {$wpdb->usermeta}
-			INNER JOIN {$wpdb->users} ON user_id = ID
-			WHERE meta_key = '{$blog_prefix}capabilities'
-		"
-			);
+			$users_of_blog = WP_User_Gateway::find_role_metadata( $wpdb, $blog_prefix );
 
 			foreach ( $users_of_blog as $caps_meta ) {
 				$b_roles = WP_Functions_Functions::maybe_unserialize( $caps_meta );
@@ -1896,15 +1865,7 @@ All at ###SITENAME###
 
 		$regex = implode( '|', array_keys( $role_names ) );
 		$regex = preg_replace( '/[^a-zA-Z_\|-]/', '', $regex );
-		$users = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT user_id
-			FROM $wpdb->usermeta
-			WHERE meta_key = '{$prefix}capabilities'
-			AND meta_value NOT REGEXP %s",
-				$regex
-			)
-		);
+		$users = WP_User_Gateway::find_users_without_roles( $wpdb, $prefix, $regex );
 
 		return $users;
 	}
@@ -3437,12 +3398,7 @@ All at ###SITENAME###
 			);
 		}
 
-		$query = "SELECT COUNT(ID) as c FROM $wpdb->users";
-		if ( WP_Load_Functions::is_multisite() ) {
-			$query .= " WHERE spam = '0' AND deleted = '0'";
-		}
-
-		$count = $wpdb->get_var( $query );
+		$count = WP_User_Gateway::count_users( $wpdb, WP_Load_Functions::is_multisite() );
 
 		return \update_network_option( $network_id, 'user_count', $count );
 	}
@@ -3627,7 +3583,7 @@ All at ###SITENAME###
 			return $create_error( 'user_nicename_too_long', __( 'Nicename may not be longer than 50 characters.' ) );
 		}
 
-		$user_nicename_check = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->users WHERE user_nicename = %s AND user_login != %s LIMIT 1", $user_nicename, $user_login ) );
+		$user_nicename_check = WP_User_Gateway::find_nicename_conflict( $wpdb, $user_nicename, $user_login );
 
 		if ( $user_nicename_check ) {
 			$suffix = 2;
@@ -3635,7 +3591,7 @@ All at ###SITENAME###
 				// user_nicename allows 50 chars. Subtract one for a hyphen, plus the length of the suffix.
 				$base_length         = 49 - mb_strlen( $suffix );
 				$alt_user_nicename   = mb_substr( $user_nicename, 0, $base_length ) . "-$suffix";
-				$user_nicename_check = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->users WHERE user_nicename = %s AND user_login != %s LIMIT 1", $alt_user_nicename, $user_login ) );
+				$user_nicename_check = WP_User_Gateway::find_nicename_conflict( $wpdb, $alt_user_nicename, $user_login );
 				++$suffix;
 			}
 			$user_nicename = $alt_user_nicename;
@@ -3829,9 +3785,9 @@ All at ###SITENAME###
 			if ( $user_email !== $old_user_data->user_email || $user_pass !== $old_user_data->user_pass ) {
 				$data['user_activation_key'] = '';
 			}
-			$wpdb->update( $wpdb->users, $data, array( 'ID' => $user_id ) );
+			WP_User_Gateway::update( $wpdb, $user_id, $data );
 		} else {
-			$wpdb->insert( $wpdb->users, $data );
+			WP_User_Gateway::insert( $wpdb, $data );
 			$user_id = (int) $wpdb->insert_id;
 		}
 
