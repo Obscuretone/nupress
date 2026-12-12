@@ -430,6 +430,7 @@ return array(
 	'wp_legacy_upgrade_gateway' => 'wp-includes/class-wp-legacy-upgrade-gateway.php',
 	'wp_link_template_functions' => 'wp-includes/class-wp-link-template-functions.php',
 	'wp_links_list_table' => 'wp-admin/includes/class-wp-links-list-table.php',
+	'wp_links_opml_page_controller' => 'class-wp-links-opml-page-controller.php',
 	'wp_list_table' => 'wp-admin/includes/class-wp-list-table.php',
 	'wp_list_table_state' => 'wp-admin/includes/class-wp-list-table-state.php',
 	'wp_list_util' => 'wp-includes/class-wp-list-util.php',
