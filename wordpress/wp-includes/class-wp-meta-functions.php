@@ -60,13 +60,7 @@ class WP_Meta_Functions {
 			return $check;
 		}
 
-		if ( $unique && $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM $table WHERE meta_key = %s AND $column = %d",
-				$meta_key,
-				$object_id
-			)
-		) ) {
+		if ( $unique && WP_Metadata_Gateway::count_matching_keys( $wpdb, $table, $column, $meta_key, $object_id ) ) {
 			return false;
 		}
 
@@ -95,14 +89,7 @@ class WP_Meta_Functions {
 		 */
 		do_action( "add_{$meta_type}_meta", $object_id, $meta_key, $_meta_value );
 
-		$result = $wpdb->insert(
-			$table,
-			array(
-				$column      => $object_id,
-				'meta_key'   => $meta_key,
-				'meta_value' => $meta_value,
-			)
-		);
+		$result = WP_Metadata_Gateway::insert( $wpdb, $table, $column, $object_id, $meta_key, $meta_value );
 
 		if ( ! $result ) {
 			return false;
@@ -206,7 +193,7 @@ class WP_Meta_Functions {
 			}
 		}
 
-		$meta_ids = $wpdb->get_col( $wpdb->prepare( "SELECT $id_column FROM $table WHERE meta_key = %s AND $column = %d", $meta_key, $object_id ) );
+		$meta_ids = WP_Metadata_Gateway::find_ids_for_key( $wpdb, $table, $id_column, $column, $meta_key, $object_id );
 		if ( empty( $meta_ids ) ) {
 			return WP_Meta_Functions::add_metadata( $wpdb, $meta_type, $object_id, $raw_meta_key, $passed_value );
 		}
@@ -265,7 +252,7 @@ class WP_Meta_Functions {
 			}
 		}
 
-		$result = $wpdb->update( $table, $data, $where );
+		$result = WP_Metadata_Gateway::update( $wpdb, $table, $data, $where );
 		if ( ! $result ) {
 			return false;
 		}
@@ -371,27 +358,21 @@ class WP_Meta_Functions {
 		$_meta_value = $meta_value;
 		$meta_value  = WP_Functions_Functions::maybe_serialize( $meta_value );
 
-		$query = $wpdb->prepare( "SELECT $id_column FROM $table WHERE meta_key = %s", $meta_key );
-
-		if ( ! $delete_all ) {
-			$query .= $wpdb->prepare( " AND $type_column = %d", $object_id );
-		}
-
-		if ( '' !== $meta_value && null !== $meta_value && false !== $meta_value ) {
-			$query .= $wpdb->prepare( ' AND meta_value = %s', $meta_value );
-		}
-
-		$meta_ids = $wpdb->get_col( $query );
+		$meta_ids = WP_Metadata_Gateway::find_ids_to_delete(
+			$wpdb,
+			$table,
+			$id_column,
+			$type_column,
+			$meta_key,
+			$delete_all ? null : $object_id,
+			$meta_value
+		);
 		if ( ! count( $meta_ids ) ) {
 			return false;
 		}
 
 		if ( $delete_all ) {
-			if ( '' !== $meta_value && null !== $meta_value && false !== $meta_value ) {
-				$object_ids = $wpdb->get_col( $wpdb->prepare( "SELECT $type_column FROM $table WHERE meta_key = %s AND meta_value = %s", $meta_key, $meta_value ) );
-			} else {
-				$object_ids = $wpdb->get_col( $wpdb->prepare( "SELECT $type_column FROM $table WHERE meta_key = %s", $meta_key ) );
-			}
+			$object_ids = WP_Metadata_Gateway::find_objects_with_metadata( $wpdb, $table, $type_column, $meta_key, $meta_value );
 		}
 
 		/**
@@ -429,9 +410,7 @@ class WP_Meta_Functions {
 			do_action( 'delete_postmeta', $meta_ids );
 		}
 
-		$query = "DELETE FROM $table WHERE $id_column IN( " . implode( ',', $meta_ids ) . ' )';
-
-		$count = $wpdb->query( $query );
+		$count = WP_Metadata_Gateway::delete_by_ids( $wpdb, $table, $id_column, $meta_ids );
 
 		if ( ! $count ) {
 			return false;
@@ -677,7 +656,7 @@ class WP_Meta_Functions {
 
 		$id_column = ( 'user' === $meta_type ) ? 'umeta_id' : 'meta_id';
 
-		$meta = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $table WHERE $id_column = %d", $meta_id ) );
+		$meta = WP_Metadata_Gateway::find_by_id( $wpdb, $table, $id_column, $meta_id );
 
 		if ( empty( $meta ) ) {
 			return false;
@@ -779,7 +758,7 @@ class WP_Meta_Functions {
 			}
 
 			// Run the update query, all fields in $data are %s, $where is a %d.
-			$result = $wpdb->update( $table, $data, $where, '%s', '%d' );
+			$result = WP_Metadata_Gateway::update( $wpdb, $table, $data, $where, '%s', '%d' );
 			if ( ! $result ) {
 				return false;
 			}
@@ -877,7 +856,7 @@ class WP_Meta_Functions {
 			}
 
 			// Run the query, will return true if deleted, false otherwise.
-			$result = (bool) $wpdb->delete( $table, array( $id_column => $meta_id ) );
+			$result = (bool) WP_Metadata_Gateway::delete_by_id( $wpdb, $table, $id_column, $meta_id );
 
 			// Clear the caches.
 			wp_cache_delete( $object_id, $meta_type . '_meta' );
@@ -990,10 +969,9 @@ class WP_Meta_Functions {
 		}
 
 		// Get meta info.
-		$id_list   = implode( ',', $non_cached_ids );
 		$id_column = ( 'user' === $meta_type ) ? 'umeta_id' : 'meta_id';
 
-		$meta_list = $wpdb->get_results( "SELECT $column, meta_key, meta_value FROM $table WHERE $column IN ($id_list) ORDER BY $id_column ASC", ARRAY_A );
+		$meta_list = WP_Metadata_Gateway::find_rows_for_objects( $wpdb, $table, $column, $id_column, $non_cached_ids );
 
 		if ( ! empty( $meta_list ) ) {
 			foreach ( $meta_list as $metarow ) {
@@ -1046,13 +1024,7 @@ class WP_Meta_Functions {
 
 	/** @see _get_meta_table() */
 	public static function _get_meta_table( &$wpdb, $type ) {
-		$table_name = $type . 'meta';
-
-		if ( empty( $wpdb->$table_name ) ) {
-			return false;
-		}
-
-		return $wpdb->$table_name;
+		return WP_Metadata_Gateway::get_table( $wpdb, $type );
 	}
 
 	/** @see is_protected_meta() */

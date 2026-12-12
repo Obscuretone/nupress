@@ -432,6 +432,7 @@ return array(
 	'wp_media_template_functions' => 'wp-includes/class-wp-media-template-functions.php',
 	'wp_meta_functions' => 'wp-includes/class-wp-meta-functions.php',
 	'wp_meta_query' => 'wp-includes/class-wp-meta-query.php',
+	'wp_metadata_gateway' => 'wp-includes/class-wp-metadata-gateway.php',
 	'wp_metadata_lazyloader' => 'wp-includes/class-wp-metadata-lazyloader.php',
 	'wp_ms_blogs_functions' => 'wp-includes/class-wp-ms-blogs-functions.php',
 	'wp_ms_default_constants_functions' => 'wp-includes/class-wp-ms-default-constants-functions.php',
