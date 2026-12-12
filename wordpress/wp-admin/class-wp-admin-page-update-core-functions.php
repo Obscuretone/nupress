@@ -878,7 +878,9 @@ class WP_Admin_Page_Update_Core_Functions {
 	}
 
 	/** @see do_core_upgrade() */
-	public static function do_core_upgrade( &$wp_filesystem, &$request_post, $reinstall = false ) {
+	public static function do_core_upgrade( &$wp_filesystem, &$request_post, $reinstall = false, ?callable $create_core_upgrader = null ) {
+		$create_core_upgrader ??= array( WP_Upgrader_Factory::class, 'create_core_upgrader' );
+
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 
 		if ( $reinstall ) {
@@ -933,7 +935,7 @@ class WP_Admin_Page_Update_Core_Functions {
 
 		\add_filter( 'update_feedback', 'show_message' );
 
-		$upgrader = new Core_Upgrader( null, _wp_compose_instance_dependencies( array( '@empty', '@read', 'wp_filesystem', 'wp_local_package', 'wp_version' ) ) );
+		$upgrader = $create_core_upgrader( null );
 		$result   = $upgrader->upgrade(
 			$update,
 			array(

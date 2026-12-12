@@ -22,4 +22,20 @@ final class WP_Upgrader_Factory {
 	public static function create_language_skin( $options ): Language_Pack_Upgrader_Skin {
 		return new Language_Pack_Upgrader_Skin( $options );
 	}
+
+	public static function create_ajax_skin(): WP_Ajax_Upgrader_Skin {
+		return new WP_Ajax_Upgrader_Skin();
+	}
+
+	public static function create_plugin_upgrader( $skin ): Plugin_Upgrader {
+		return new Plugin_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+	}
+
+	public static function create_theme_upgrader( $skin ): Theme_Upgrader {
+		return new Theme_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+	}
+
+	public static function create_core_upgrader( $skin ): Core_Upgrader {
+		return new Core_Upgrader( $skin, _wp_compose_instance_dependencies( array( '@empty', '@read', 'wp_filesystem', 'wp_local_package', 'wp_version' ) ) );
+	}
 }

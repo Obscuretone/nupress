@@ -85,7 +85,19 @@ class WP_Automatic_Updater {
 		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) );
 	}
 
-	public function __construct( ?array $instance_dependencies = null, ?callable $create_automatic_skin = null, ?callable $create_language_upgrader = null ) {
+	/** @var callable Factory for core upgrader objects. */
+	private $create_core_upgrader = array( WP_Upgrader_Factory::class, 'create_core_upgrader' );
+
+	/** @var callable Factory for plugin upgrader objects. */
+	private $create_plugin_upgrader = array( WP_Upgrader_Factory::class, 'create_plugin_upgrader' );
+
+	/** @var callable Factory for theme upgrader objects. */
+	private $create_theme_upgrader = array( WP_Upgrader_Factory::class, 'create_theme_upgrader' );
+
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_automatic_skin = null, ?callable $create_language_upgrader = null, ?callable $create_core_upgrader = null, ?callable $create_plugin_upgrader = null, ?callable $create_theme_upgrader = null ) {
+		$this->create_core_upgrader = $create_core_upgrader ?? $this->create_core_upgrader;
+		$this->create_plugin_upgrader = $create_plugin_upgrader ?? $this->create_plugin_upgrader;
+		$this->create_theme_upgrader = $create_theme_upgrader ?? $this->create_theme_upgrader;
 		$this->create_automatic_skin = $create_automatic_skin ?? $this->create_automatic_skin;
 		$this->create_language_upgrader = $create_language_upgrader ?? $this->create_language_upgrader;
 		$this->wp_instance_dependencies = $instance_dependencies;
@@ -496,17 +508,17 @@ class WP_Automatic_Updater {
 				/** @phpstan-var Core_Update_Offer $item */
 				// The Core upgrader doesn't use the Upgrader's skin during the actual main part of the upgrade, instead, firing a filter.
 				\add_filter( 'update_feedback', array( $skin, 'feedback' ) );
-				$upgrader = new Core_Upgrader( $skin, _wp_compose_instance_dependencies( array( '@empty', '@read', 'wp_filesystem', 'wp_local_package', 'wp_version' ) ) );
+				$upgrader = ( $this->create_core_upgrader )( $skin );
 				$context  = ABSPATH;
 				break;
 			case 'plugin':
 				/** @phpstan-var Plugin_Update_Offer $item */
-				$upgrader = new Plugin_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+				$upgrader = ( $this->create_plugin_upgrader )( $skin );
 				$context  = WP_PLUGIN_DIR; // We don't support custom Plugin directories, or updates for WPMU_PLUGIN_DIR.
 				break;
 			case 'theme':
 				/** @phpstan-var Theme_Update_Offer $item */
-				$upgrader = new Theme_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+				$upgrader = ( $this->create_theme_upgrader )( $skin );
 				$context  = \get_theme_root( $item->theme );
 				break;
 			case 'translation':

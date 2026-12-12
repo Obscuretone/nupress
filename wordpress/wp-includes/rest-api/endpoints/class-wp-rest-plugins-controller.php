@@ -28,12 +28,20 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 
 	const PATTERN = '[^.\/]+(?:\/[^.\/]+)?';
 
+	/** @var callable Factory for ajax skin objects. */
+	private $create_ajax_skin = array( WP_Upgrader_Factory::class, 'create_ajax_skin' );
+
+	/** @var callable Factory for plugin upgrader objects. */
+	private $create_plugin_upgrader = array( WP_Upgrader_Factory::class, 'create_plugin_upgrader' );
+
 	/**
 	 * Plugins controller constructor.
 	 *
 	 * @since 5.5.0
 	 */
-	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null, ?callable $create_language_upgrader = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null, ?callable $create_language_upgrader = null, ?callable $create_ajax_skin = null, ?callable $create_plugin_upgrader = null ) {
+		$this->create_ajax_skin = $create_ajax_skin ?? $this->create_ajax_skin;
+		$this->create_plugin_upgrader = $create_plugin_upgrader ?? $this->create_plugin_upgrader;
 		$this->create_language_upgrader = $create_language_upgrader ?? $this->create_language_upgrader;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
@@ -321,8 +329,8 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 			return $api;
 		}
 
-		$skin     = new WP_Ajax_Upgrader_Skin();
-		$upgrader = new Plugin_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$skin     = ( $this->create_ajax_skin )();
+		$upgrader = ( $this->create_plugin_upgrader )( $skin );
 
 		$result = $upgrader->install( $api->download_link );
 

@@ -614,39 +614,45 @@ class WP_Admin_Deprecated_Functions {
 	}
 
 	/** @see wp_update_core() */
-	public static function wp_update_core($current, $feedback = '') {
+	public static function wp_update_core($current, $feedback = '', ?callable $create_core_upgrader = null ) {
+		$create_core_upgrader ??= array( WP_Upgrader_Factory::class, 'create_core_upgrader' );
+
 		WP_Functions_Functions::_deprecated_function( 'wp_update_core', '3.7.0', 'new Core_Upgrader();' );
 
 		if ( !empty($feedback) )
 			\add_filter('update_feedback', $feedback);
 
 		require ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-		$upgrader = new Core_Upgrader( null, _wp_compose_instance_dependencies( array( '@empty', '@read', 'wp_filesystem', 'wp_local_package', 'wp_version' ) ) );
+		$upgrader = $create_core_upgrader( null );
 		return $upgrader->upgrade($current);
 
 	}
 
 	/** @see wp_update_plugin() */
-	public static function wp_update_plugin($plugin, $feedback = '') {
+	public static function wp_update_plugin($plugin, $feedback = '', ?callable $create_plugin_upgrader = null ) {
+		$create_plugin_upgrader ??= array( WP_Upgrader_Factory::class, 'create_plugin_upgrader' );
+
 		WP_Functions_Functions::_deprecated_function( 'wp_update_plugin', '3.7.0', 'new Plugin_Upgrader();' );
 
 		if ( !empty($feedback) )
 			\add_filter('update_feedback', $feedback);
 
 		require ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-		$upgrader = new Plugin_Upgrader( null, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$upgrader = $create_plugin_upgrader( null );
 		return $upgrader->upgrade($plugin);
 	}
 
 	/** @see wp_update_theme() */
-	public static function wp_update_theme($theme, $feedback = '') {
+	public static function wp_update_theme($theme, $feedback = '', ?callable $create_theme_upgrader = null ) {
+		$create_theme_upgrader ??= array( WP_Upgrader_Factory::class, 'create_theme_upgrader' );
+
 		WP_Functions_Functions::_deprecated_function( 'wp_update_theme', '3.7.0', 'new Theme_Upgrader();' );
 
 		if ( !empty($feedback) )
 			\add_filter('update_feedback', $feedback);
 
 		require ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-		$upgrader = new Theme_Upgrader( null, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$upgrader = $create_theme_upgrader( null );
 		return $upgrader->upgrade($theme);
 	}
 }

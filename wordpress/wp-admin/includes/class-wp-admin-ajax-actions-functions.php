@@ -4681,7 +4681,10 @@ class WP_Admin_Ajax_Actions_Functions {
 	}
 
 	/** @see wp_ajax_install_theme() */
-	public static function wp_ajax_install_theme( &$wp_dependency_wp_filesystem, &$wp_request_post ) {
+	public static function wp_ajax_install_theme( &$wp_dependency_wp_filesystem, &$wp_request_post, ?callable $create_ajax_skin = null, ?callable $create_theme_upgrader = null ) {
+		$create_ajax_skin ??= array( WP_Upgrader_Factory::class, 'create_ajax_skin' );
+		$create_theme_upgrader ??= array( WP_Upgrader_Factory::class, 'create_theme_upgrader' );
+
 		check_ajax_referer( 'updates' );
 
 		if ( empty( $wp_request_post['slug'] ) ) {
@@ -4722,8 +4725,8 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Functions_Functions::wp_send_json_error( $status );
 		}
 
-		$skin     = new WP_Ajax_Upgrader_Skin();
-		$upgrader = new Theme_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$skin     = $create_ajax_skin();
+		$upgrader = $create_theme_upgrader( $skin );
 		$result   = $upgrader->install( $api->download_link );
 
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
@@ -4799,7 +4802,10 @@ class WP_Admin_Ajax_Actions_Functions {
 	}
 
 	/** @see wp_ajax_update_theme() */
-	public static function wp_ajax_update_theme( &$wp_dependency_wp_filesystem, &$wp_request_post ) {
+	public static function wp_ajax_update_theme( &$wp_dependency_wp_filesystem, &$wp_request_post, ?callable $create_ajax_skin = null, ?callable $create_theme_upgrader = null ) {
+		$create_ajax_skin ??= array( WP_Upgrader_Factory::class, 'create_ajax_skin' );
+		$create_theme_upgrader ??= array( WP_Upgrader_Factory::class, 'create_theme_upgrader' );
+
 		check_ajax_referer( 'updates' );
 
 		if ( empty( $wp_request_post['slug'] ) ) {
@@ -4837,8 +4843,8 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Update_Functions::wp_update_themes();
 		}
 
-		$skin     = new WP_Ajax_Upgrader_Skin();
-		$upgrader = new Theme_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$skin     = $create_ajax_skin();
+		$upgrader = $create_theme_upgrader( $skin );
 		$result   = $upgrader->bulk_upgrade( array( $stylesheet ) );
 
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
@@ -4952,7 +4958,10 @@ class WP_Admin_Ajax_Actions_Functions {
 	}
 
 	/** @see wp_ajax_install_plugin() */
-	public static function wp_ajax_install_plugin( &$wp_dependency_wp_filesystem, &$wp_request_post ) {
+	public static function wp_ajax_install_plugin( &$wp_dependency_wp_filesystem, &$wp_request_post, ?callable $create_ajax_skin = null, ?callable $create_plugin_upgrader = null ) {
+		$create_ajax_skin ??= array( WP_Upgrader_Factory::class, 'create_ajax_skin' );
+		$create_plugin_upgrader ??= array( WP_Upgrader_Factory::class, 'create_plugin_upgrader' );
+
 		check_ajax_referer( 'updates' );
 
 		if ( empty( $wp_request_post['slug'] ) ) {
@@ -4995,8 +5004,8 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		$status['pluginName'] = $api->name;
 
-		$skin     = new WP_Ajax_Upgrader_Skin();
-		$upgrader = new Plugin_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$skin     = $create_ajax_skin();
+		$upgrader = $create_plugin_upgrader( $skin );
 		$result   = $upgrader->install( $api->download_link );
 
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
@@ -5053,7 +5062,10 @@ class WP_Admin_Ajax_Actions_Functions {
 	}
 
 	/** @see wp_ajax_update_plugin() */
-	public static function wp_ajax_update_plugin( &$wp_dependency_wp_filesystem, &$wp_request_post ) {
+	public static function wp_ajax_update_plugin( &$wp_dependency_wp_filesystem, &$wp_request_post, ?callable $create_ajax_skin = null, ?callable $create_plugin_upgrader = null ) {
+		$create_ajax_skin ??= array( WP_Upgrader_Factory::class, 'create_ajax_skin' );
+		$create_plugin_upgrader ??= array( WP_Upgrader_Factory::class, 'create_plugin_upgrader' );
+
 		check_ajax_referer( 'updates' );
 
 		if ( empty( $wp_request_post['plugin'] ) || empty( $wp_request_post['slug'] ) ) {
@@ -5093,8 +5105,8 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		WP_Update_Functions::wp_update_plugins();
 
-		$skin     = new WP_Ajax_Upgrader_Skin();
-		$upgrader = new Plugin_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$skin     = $create_ajax_skin();
+		$upgrader = $create_plugin_upgrader( $skin );
 		$result   = $upgrader->bulk_upgrade( array( $plugin ) );
 
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
