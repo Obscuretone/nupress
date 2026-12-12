@@ -60,4 +60,20 @@ class Tests_Post_Page_Controller extends WP_UnitTestCase {
 		$this->assertSame( array( true, null ), $controller->save_quick_draft( $request, $post_data, $post ) );
 		$this->assertSame( array(), $post_data );
 	}
+
+	public function test_taking_the_edit_lock_checks_the_nonce_before_storing_the_owner() {
+		$user_id = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $user_id );
+		$post_id = self::factory()->post->create();
+		$controller = new WP_Admin_Post_Page_Controller(
+			static function ( $action ) use ( $post_id ) {
+				self::assertSame( "lock-post_$post_id", $action );
+				self::assertSame( '', get_post_meta( $post_id, '_edit_lock', true ) );
+			}
+		);
+
+		$this->assertSame( get_edit_post_link( $post_id, 'url' ), $controller->take_edit_lock( $post_id ) );
+		$lock = explode( ':', get_post_meta( $post_id, '_edit_lock', true ) );
+		$this->assertSame( $user_id, (int) $lock[1] );
+	}
 }

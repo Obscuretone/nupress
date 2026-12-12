@@ -93,30 +93,10 @@ switch ( $action ) {
 			exit;
 		}
 
-		if ( ! $post ) {
-			\wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ), 404 );
-		}
-
-		if ( ! $post_type_object ) {
-			\wp_die( __( 'Invalid post type.' ), 400 );
-		}
-
-		if ( ! in_array( $typenow, \get_post_types( array( 'show_ui' => true ) ), true ) ) {
-			\wp_die( __( 'Sorry, you are not allowed to edit posts in this post type.' ), 403 );
-		}
-
-		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
-			\wp_die( __( 'Sorry, you are not allowed to edit this item.' ), 403 );
-		}
-
-		if ( 'trash' === $post->post_status ) {
-			\wp_die( __( 'You cannot edit this item because it is in the Trash. Please restore it and try again.' ), 409 );
-		}
+		$controller->authorize_edit( $post_id, $post, $post_type_object, $typenow );
 
 		if ( ! empty( $_GET['get-post-lock'] ) ) {
-			check_admin_referer( 'lock-post_' . $post_id );
-			WP_Admin_Post_Functions::wp_set_post_lock( $post_id );
-			wp_redirect( WP_Link_Template_Functions::get_edit_post_link( $post_id, 'url' ) );
+			wp_redirect( $controller->take_edit_lock( $post_id ) );
 			exit;
 		}
 
@@ -158,13 +138,7 @@ switch ( $action ) {
 			break;
 		}
 
-		if ( ! WP_Admin_Post_Functions::wp_check_post_lock( $post->ID ) ) {
-			$active_post_lock = WP_Admin_Post_Functions::wp_set_post_lock( $post->ID );
-
-			if ( 'attachment' !== $post_type ) {
-				WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'autosave' );
-			}
-		}
+		$controller->prepare_classic_edit_lock( $post, $post_type, $active_post_lock );
 
 		$post = \get_post( $post_id, OBJECT, 'edit' );
 
