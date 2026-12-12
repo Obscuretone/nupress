@@ -95,7 +95,7 @@ class WP_Application_Passwords {
 		}
 
 		if ( empty( $args['name'] ) ) {
-			return new WP_Error( 'application_password_empty_name', __( 'An application name is required to create an application password.' ), array( 'status' => 400 ) );
+			return WP_Error_Factory::create( 'application_password_empty_name', __( 'An application name is required to create an application password.' ), array( 'status' => 400 ) );
 		}
 
 		$new_password    = wp_generate_password( static::PW_LENGTH, false );
@@ -116,7 +116,7 @@ class WP_Application_Passwords {
 		$saved       = static::set_user_application_passwords( $user_id, $passwords );
 
 		if ( ! $saved ) {
-			return new WP_Error( 'db_error', __( 'Could not save application password.' ) );
+			return WP_Error_Factory::create( 'db_error', __( 'Could not save application password.' ) );
 		}
 
 		$network_id = WP_Functions_Functions::get_main_network_id();
@@ -296,7 +296,7 @@ class WP_Application_Passwords {
 				$saved = static::set_user_application_passwords( $user_id, $passwords );
 
 				if ( ! $saved ) {
-					return new WP_Error( 'db_error', __( 'Could not save application password.' ) );
+					return WP_Error_Factory::create( 'db_error', __( 'Could not save application password.' ) );
 				}
 			}
 
@@ -327,7 +327,7 @@ class WP_Application_Passwords {
 			return true;
 		}
 
-		return new WP_Error( 'application_password_not_found', __( 'Could not find an application password with that id.' ) );
+		return WP_Error_Factory::create( 'application_password_not_found', __( 'Could not find an application password with that id.' ) );
 	}
 
 	/**
@@ -363,14 +363,14 @@ class WP_Application_Passwords {
 			$saved = static::set_user_application_passwords( $user_id, $passwords );
 
 			if ( ! $saved ) {
-				return new WP_Error( 'db_error', __( 'Could not save application password.' ) );
+				return WP_Error_Factory::create( 'db_error', __( 'Could not save application password.' ) );
 			}
 
 			return true;
 		}
 
 		// Specified application password not found!
-		return new WP_Error( 'application_password_not_found', __( 'Could not find an application password with that id.' ) );
+		return WP_Error_Factory::create( 'application_password_not_found', __( 'Could not find an application password with that id.' ) );
 	}
 
 	/**
@@ -391,7 +391,7 @@ class WP_Application_Passwords {
 				$saved = static::set_user_application_passwords( $user_id, $passwords );
 
 				if ( ! $saved ) {
-					return new WP_Error( 'db_error', __( 'Could not delete application password.' ) );
+					return WP_Error_Factory::create( 'db_error', __( 'Could not delete application password.' ) );
 				}
 
 				/**
@@ -408,7 +408,7 @@ class WP_Application_Passwords {
 			}
 		}
 
-		return new WP_Error( 'application_password_not_found', __( 'Could not find an application password with that id.' ) );
+		return WP_Error_Factory::create( 'application_password_not_found', __( 'Could not find an application password with that id.' ) );
 	}
 
 	/**
@@ -426,7 +426,7 @@ class WP_Application_Passwords {
 			$saved = static::set_user_application_passwords( $user_id, array() );
 
 			if ( ! $saved ) {
-				return new WP_Error( 'db_error', __( 'Could not delete application passwords.' ) );
+				return WP_Error_Factory::create( 'db_error', __( 'Could not delete application passwords.' ) );
 			}
 
 			foreach ( $passwords as $item ) {

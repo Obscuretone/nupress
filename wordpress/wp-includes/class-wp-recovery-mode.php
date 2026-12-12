@@ -13,6 +13,9 @@
  */
 #[AllowDynamicProperties]
 class WP_Recovery_Mode {
+
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_recovery_error_factory = array( WP_Error_Factory::class, 'create' );
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -87,7 +90,8 @@ class WP_Recovery_Mode {
 	 * @param array<string, callable>|null $instance_dependencies Request and theme dependencies.
 	 * @param array{cookie: WP_Recovery_Mode_Cookie_Service, key: WP_Recovery_Mode_Key_Service, link: WP_Recovery_Mode_Link_Service, email: WP_Recovery_Mode_Email_Service}|null $services Recovery mode services.
 	 */
-	public function __construct( ?array $instance_dependencies = null, ?array $services = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?array $services = null, ?callable $create_error = null ) {
+		$this->wp_recovery_error_factory = $create_error ?? $this->wp_recovery_error_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$services ??= WP_Error_Protection_Functions::compose_recovery_mode_services();
@@ -183,12 +187,12 @@ class WP_Recovery_Mode {
 		$extension = $this->get_extension_for_error( $error );
 
 		if ( ! $extension || $this->is_network_plugin( $extension ) ) {
-			return new WP_Error( 'invalid_source', __( 'Error not caused by a plugin or theme.' ) );
+			return ( $this->wp_recovery_error_factory )( 'invalid_source', __( 'Error not caused by a plugin or theme.' ) );
 		}
 
 		if ( ! $this->is_active() ) {
 			if ( ! \is_protected_endpoint() ) {
-				return new WP_Error( 'non_protected_endpoint', __( 'Error occurred on a non-protected endpoint.' ) );
+				return ( $this->wp_recovery_error_factory )( 'non_protected_endpoint', __( 'Error occurred on a non-protected endpoint.' ) );
 			}
 
 			if ( ! function_exists( 'wp_generate_password' ) ) {
@@ -199,7 +203,7 @@ class WP_Recovery_Mode {
 		}
 
 		if ( ! $this->store_error( $error ) ) {
-			return new WP_Error( 'storage_error', __( 'Failed to store the error.' ) );
+			return ( $this->wp_recovery_error_factory )( 'storage_error', __( 'Failed to store the error.' ) );
 		}
 
 		if ( headers_sent() ) {

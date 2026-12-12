@@ -14,6 +14,13 @@
 #[AllowDynamicProperties]
 final class WP_Recovery_Mode_Key_Service {
 
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_recovery_error_factory = array( WP_Error_Factory::class, 'create' );
+
+	public function __construct( ?callable $create_error = null ) {
+		$this->wp_recovery_error_factory = $create_error ?? $this->wp_recovery_error_factory;
+	}
+
 	/**
 	 * The option name used to store the keys.
 	 *
@@ -83,7 +90,7 @@ final class WP_Recovery_Mode_Key_Service {
 		$records = $this->get_keys();
 
 		if ( ! isset( $records[ $token ] ) ) {
-			return new WP_Error( 'token_not_found', __( 'Recovery Mode not initialized.' ) );
+			return ( $this->wp_recovery_error_factory )( 'token_not_found', __( 'Recovery Mode not initialized.' ) );
 		}
 
 		$record = $records[ $token ];
@@ -91,15 +98,15 @@ final class WP_Recovery_Mode_Key_Service {
 		$this->remove_key( $token );
 
 		if ( ! is_array( $record ) || ! isset( $record['hashed_key'], $record['created_at'] ) ) {
-			return new WP_Error( 'invalid_recovery_key_format', __( 'Invalid recovery key format.' ) );
+			return ( $this->wp_recovery_error_factory )( 'invalid_recovery_key_format', __( 'Invalid recovery key format.' ) );
 		}
 
 		if ( ! WP_Functions_Functions::wp_verify_fast_hash( $key, $record['hashed_key'] ) ) {
-			return new WP_Error( 'hash_mismatch', __( 'Invalid recovery key.' ) );
+			return ( $this->wp_recovery_error_factory )( 'hash_mismatch', __( 'Invalid recovery key.' ) );
 		}
 
 		if ( time() > $record['created_at'] + $ttl ) {
-			return new WP_Error( 'key_expired', __( 'Recovery key expired.' ) );
+			return ( $this->wp_recovery_error_factory )( 'key_expired', __( 'Recovery key expired.' ) );
 		}
 
 		return true;

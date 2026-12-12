@@ -14,6 +14,9 @@
 #[AllowDynamicProperties]
 final class WP_Recovery_Mode_Email_Service {
 
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_recovery_error_factory = array( WP_Error_Factory::class, 'create' );
+
 	/** @var WP_Request_Environment|null Request data used by the service. */
 	private $request_environment;
 
@@ -39,7 +42,8 @@ final class WP_Recovery_Mode_Email_Service {
 	 * @param WP_Recovery_Mode_Link_Service $link_service
 	 * @param WP_Request_Environment|null $request_environment Optional. The request data to use.
 	 */
-	public function __construct( WP_Recovery_Mode_Link_Service $link_service, ?WP_Request_Environment $request_environment = null ) {
+	public function __construct( WP_Recovery_Mode_Link_Service $link_service, ?WP_Request_Environment $request_environment = null, ?callable $create_error = null ) {
+		$this->wp_recovery_error_factory = $create_error ?? $this->wp_recovery_error_factory;
 		$this->request_environment = $request_environment;
 
 		$this->link_service = $link_service;
@@ -66,7 +70,7 @@ final class WP_Recovery_Mode_Email_Service {
 
 		if ( ! $last_sent || time() > $last_sent + $rate_limit ) {
 			if ( ! \update_option( self::RATE_LIMIT_OPTION, time() ) ) {
-				return new WP_Error( 'storage_error', __( 'Could not update the email last sent time.' ) );
+				return ( $this->wp_recovery_error_factory )( 'storage_error', __( 'Could not update the email last sent time.' ) );
 			}
 
 			$sent = $this->send_recovery_mode_email( $rate_limit, $error, $extension );
@@ -75,7 +79,7 @@ final class WP_Recovery_Mode_Email_Service {
 				return true;
 			}
 
-			return new WP_Error(
+			return ( $this->wp_recovery_error_factory )(
 				'email_failed',
 				sprintf(
 					/* translators: %s: mail() */
@@ -92,7 +96,7 @@ final class WP_Recovery_Mode_Email_Service {
 			WP_Formatting_Functions::human_time_diff( $last_sent + $rate_limit )
 		);
 
-		return new WP_Error( 'email_sent_already', $err_message );
+		return ( $this->wp_recovery_error_factory )( 'email_sent_already', $err_message );
 	}
 
 	/**

@@ -14,6 +14,9 @@
 #[AllowDynamicProperties]
 final class WP_Recovery_Mode_Cookie_Service {
 
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_recovery_error_factory = array( WP_Error_Factory::class, 'create' );
+
 	/** @var WP_Request_Environment|null Request data used by the service. */
 	private $request_environment;
 
@@ -22,7 +25,8 @@ final class WP_Recovery_Mode_Cookie_Service {
 	}
 
 	/** @param WP_Request_Environment|null $request_environment Optional. The request data to use. */
-	public function __construct( ?WP_Request_Environment $request_environment = null ) {
+	public function __construct( ?WP_Request_Environment $request_environment = null, ?callable $create_error = null ) {
+		$this->wp_recovery_error_factory = $create_error ?? $this->wp_recovery_error_factory;
 		$this->request_environment = $request_environment;
 	}
 
@@ -89,7 +93,7 @@ final class WP_Recovery_Mode_Cookie_Service {
 
 		if ( ! $cookie ) {
 			if ( empty( $this->get_request_environment()->data( 'cookies' )[ RECOVERY_MODE_COOKIE ] ) ) {
-				return new WP_Error( 'no_cookie', __( 'No cookie present.' ) );
+				return ( $this->wp_recovery_error_factory )( 'no_cookie', __( 'No cookie present.' ) );
 			}
 
 			$cookie = $this->get_request_environment()->data( 'cookies' )[ RECOVERY_MODE_COOKIE ];
@@ -104,21 +108,21 @@ final class WP_Recovery_Mode_Cookie_Service {
 		list( , $created_at, $random, $signature ) = $parts;
 
 		if ( ! ctype_digit( $created_at ) ) {
-			return new WP_Error( 'invalid_created_at', __( 'Invalid cookie format.' ) );
+			return ( $this->wp_recovery_error_factory )( 'invalid_created_at', __( 'Invalid cookie format.' ) );
 		}
 
 		/** This filter is documented in wp-includes/class-wp-recovery-mode-cookie-service.php */
 		$length = apply_filters( 'recovery_mode_cookie_length', WEEK_IN_SECONDS );
 
 		if ( time() > $created_at + $length ) {
-			return new WP_Error( 'expired', __( 'Cookie expired.' ) );
+			return ( $this->wp_recovery_error_factory )( 'expired', __( 'Cookie expired.' ) );
 		}
 
 		$to_sign = sprintf( 'recovery_mode|%s|%s', $created_at, $random );
 		$hashed  = $this->recovery_mode_hash( $to_sign );
 
 		if ( ! hash_equals( $signature, $hashed ) ) {
-			return new WP_Error( 'signature_mismatch', __( 'Invalid cookie.' ) );
+			return ( $this->wp_recovery_error_factory )( 'signature_mismatch', __( 'Invalid cookie.' ) );
 		}
 
 		return true;
@@ -138,7 +142,7 @@ final class WP_Recovery_Mode_Cookie_Service {
 	public function get_session_id_from_cookie( $cookie = '' ) {
 		if ( ! $cookie ) {
 			if ( empty( $this->get_request_environment()->data( 'cookies' )[ RECOVERY_MODE_COOKIE ] ) ) {
-				return new WP_Error( 'no_cookie', __( 'No cookie present.' ) );
+				return ( $this->wp_recovery_error_factory )( 'no_cookie', __( 'No cookie present.' ) );
 			}
 
 			$cookie = $this->get_request_environment()->data( 'cookies' )[ RECOVERY_MODE_COOKIE ];
@@ -167,7 +171,7 @@ final class WP_Recovery_Mode_Cookie_Service {
 		$parts  = explode( '|', $cookie );
 
 		if ( 4 !== count( $parts ) ) {
-			return new WP_Error( 'invalid_format', __( 'Invalid cookie format.' ) );
+			return ( $this->wp_recovery_error_factory )( 'invalid_format', __( 'Invalid cookie format.' ) );
 		}
 
 		return $parts;
