@@ -4790,12 +4790,7 @@ class WP_Post_Functions {
 
 	/** @see wp_delete_auto_drafts() */
 	public static function wp_delete_auto_drafts( &$wpdb, &$wp_dependency_post, &$_wp_suspend_cache_invalidation ) {
-		// Cleanup old auto-drafts more than 7 days old.
-		$old_posts = WP_Post_Gateway::find_expired_auto_draft_ids( $wpdb );
-		foreach ( (array) $old_posts as $delete ) {
-			// Force delete.
-			WP_Post_Functions::wp_delete_post( $wpdb, $wp_dependency_post, $_wp_suspend_cache_invalidation, $delete, true );
-		}
+		WP_Expiration_Transaction::purge_auto_drafts( $wpdb, $wp_dependency_post, $_wp_suspend_cache_invalidation );
 	}
 
 	/** @see wp_queue_posts_for_term_meta_lazyload() */

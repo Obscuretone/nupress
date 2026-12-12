@@ -717,19 +717,7 @@ class WP_Option_Functions {
 
 	/** @see delete_expired_transients() */
 	public static function delete_expired_transients( &$wpdb, $force_db = false ) {
-		if ( ! $force_db && \wp_using_ext_object_cache() ) {
-			return;
-		}
-
-		WP_Option_Gateway::delete_expired_transients( $wpdb, time() );
-
-		if ( ! WP_Load_Functions::is_multisite() ) {
-			// Single site stores site transients in the options table.
-			WP_Option_Gateway::delete_expired_site_transients( $wpdb, time() );
-		} elseif ( WP_Functions_Functions::is_main_site() && WP_Functions_Functions::is_main_network() ) {
-			// Multisite stores site transients in the sitemeta table.
-			WP_Network_Option_Gateway::delete_expired_transients( $wpdb, time() );
-		}
+		WP_Expiration_Transaction::purge_transients( $wpdb, $force_db );
 	}
 
 	/** @see wp_user_settings() */

@@ -4746,43 +4746,7 @@ EOD;
 
 	/** @see wp_scheduled_delete() */
 	public static function wp_scheduled_delete( &$wpdb ) {
-		$delete_timestamp = time() - ( DAY_IN_SECONDS * EMPTY_TRASH_DAYS );
-
-		$posts_to_delete = WP_Metadata_Gateway::find_expired_trash_rows( $wpdb, $wpdb->postmeta, 'post_id', $delete_timestamp );
-
-		foreach ( (array) $posts_to_delete as $post ) {
-			$post_id = (int) $post['post_id'];
-			if ( ! $post_id ) {
-				continue;
-			}
-
-			$del_post = \get_post( $post_id );
-
-			if ( ! $del_post || 'trash' !== $del_post->post_status ) {
-				WP_Post_Functions::delete_post_meta( $post_id, '_wp_trash_meta_status' );
-				WP_Post_Functions::delete_post_meta( $post_id, '_wp_trash_meta_time' );
-			} else {
-				\wp_delete_post( $post_id );
-			}
-		}
-
-		$comments_to_delete = WP_Metadata_Gateway::find_expired_trash_rows( $wpdb, $wpdb->commentmeta, 'comment_id', $delete_timestamp );
-
-		foreach ( (array) $comments_to_delete as $comment ) {
-			$comment_id = (int) $comment['comment_id'];
-			if ( ! $comment_id ) {
-				continue;
-			}
-
-			$del_comment = \get_comment( $comment_id );
-
-			if ( ! $del_comment || 'trash' !== $del_comment->comment_approved ) {
-				WP_Comment_Functions::delete_comment_meta( $comment_id, '_wp_trash_meta_time' );
-				WP_Comment_Functions::delete_comment_meta( $comment_id, '_wp_trash_meta_status' );
-			} else {
-				\wp_delete_comment( $del_comment );
-			}
-		}
+		WP_Expiration_Transaction::purge_trash( $wpdb );
 	}
 
 	/** @see get_file_data() */

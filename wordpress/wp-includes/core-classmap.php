@@ -350,6 +350,7 @@ return array(
 	'wp_error_protection_functions' => 'wp-includes/class-wp-error-protection-functions.php',
 	'wp_exception' => 'wp-includes/class-wp-exception.php',
 	'wp_exception_factory' => 'wp-includes/class-wp-exception-factory.php',
+	'wp_expiration_transaction' => 'wp-includes/class-wp-expiration-transaction.php',
 	'wp_export_gateway' => 'wp-includes/class-wp-export-gateway.php',
 	'wp_export_transaction' => 'wp-admin/includes/class-wp-export-transaction.php',
 	'wp_fatal_error_handler' => 'wp-includes/class-wp-fatal-error-handler.php',
