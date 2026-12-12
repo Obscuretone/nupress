@@ -84,28 +84,23 @@ $network_help = '<p>' . __( 'This screen allows you to configure a network as ha
 );
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
-$show_configuration = true;
-$errors             = false;
-
-if ( $_POST ) {
-
+$install_requested = (bool) $_POST;
+if ( $install_requested ) {
 	check_admin_referer( 'install-network-1' );
-
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-	// Create network tables.
-	install_network();
-	$base              = parse_url( WP_Formatting_Functions::trailingslashit( \get_option( 'home' ) ), PHP_URL_PATH );
-	$subdomain_install = WP_Admin_Network_Functions::allow_subdomain_install() ? ! empty( $_POST['subdomain_install'] ) : false;
-	if ( ! \network_domain_check() ) {
-		$result = \populate_network( 1, WP_Admin_Network_Functions::get_clean_basedomain(), WP_Formatting_Functions::sanitize_email( $_POST['email'] ), WP_Formatting_Functions::wp_unslash( $_POST['sitename'] ), $base, $subdomain_install );
-		if ( WP_Load_Functions::is_wp_error( $result ) ) {
-			$errors             = $result;
-			$show_configuration = 1 === count( $errors->get_error_codes() ) && 'no_wildcard_dns' === $errors->get_error_code();
-		}
-	}
-} else {
-	$show_configuration = WP_Load_Functions::is_multisite() || \network_domain_check();
 }
+
+$controller = new WP_Admin_Network_Setup_Page_Controller(
+	\network_domain_check( ... ),
+	WP_Admin_Network_Functions::get_clean_basedomain( ... ),
+	static function () {
+		install_network();
+	},
+	static function ( ...$args ) {
+		return \populate_network( ...$args );
+	}
+);
+list( $show_configuration, $errors ) = $controller->setup( $install_requested, $_POST );
 
 $response = WP_Page_Response::for_view(
 	ABSPATH . 'views/wp-admin/network-setup.php',
