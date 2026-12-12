@@ -305,8 +305,8 @@ class WP_Text_Diff_Renderer_Table extends Text_Diff_Renderer {
 		// Compute word diffs for each matched pair using the inline diff.
 		foreach ( $orig_matches as $o => $f ) {
 			if ( is_numeric( $o ) && is_numeric( $f ) ) {
-				$text_diff = new Text_Diff( 'auto', array( array( $orig[ $o ] ), array( $final[ $f ] ) ) );
-				$renderer  = new $this->inline_diff_renderer();
+				$text_diff = WP_Text_Diff_Factory::create_diff( 'auto', array( array( $orig[ $o ] ), array( $final[ $f ] ) ) );
+				$renderer  = WP_Text_Diff_Factory::create_inline_renderer( $this->inline_diff_renderer );
 				$diff      = $renderer->render( $text_diff );
 
 				// If they're too different, don't include any <ins> or <del>'s.

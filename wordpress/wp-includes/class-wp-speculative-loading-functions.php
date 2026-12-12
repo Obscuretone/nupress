@@ -141,7 +141,7 @@ class WP_Speculative_Loading_Functions {
 		$mode      = $configuration['mode'];
 		$eagerness = $configuration['eagerness'];
 
-		$prefixer = new WP_URL_Pattern_Prefixer();
+		$prefixer = WP_Speculation_Factory::create_prefixer();
 
 		$base_href_exclude_paths = array(
 			$prefixer->prefix_path_pattern( '/wp-*.php', 'site' ),
@@ -199,7 +199,7 @@ class WP_Speculative_Loading_Functions {
 			)
 		);
 
-		$speculation_rules = new WP_Speculation_Rules();
+		$speculation_rules = WP_Speculation_Factory::create_rules();
 
 		$main_rule_conditions = array(
 			// Include any URLs within the same site.

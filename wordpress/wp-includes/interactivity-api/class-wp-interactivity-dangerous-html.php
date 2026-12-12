@@ -106,6 +106,6 @@ final class WP_Interactivity_Dangerous_HTML implements JsonSerializable, Iterato
 	 * @return Traversable<string, bool> An iterator yielding `wpServerHtml` => `true`, once.
 	 */
 	public function getIterator(): Traversable {
-		return new ArrayIterator( $this->jsonSerialize() );
+		return WP_Interactivity_Factory::create_html_iterator( $this->jsonSerialize() );
 	}
 }

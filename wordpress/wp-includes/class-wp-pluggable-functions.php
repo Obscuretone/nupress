@@ -2461,8 +2461,8 @@ class WP_Pluggable_Functions {
 
 		$left_lines  = explode( "\n", $left_string );
 		$right_lines = explode( "\n", $right_string );
-		$text_diff   = new Text_Diff( $left_lines, $right_lines );
-		$renderer    = new WP_Text_Diff_Renderer_Table( $args );
+		$text_diff   = WP_Text_Diff_Factory::create_diff( $left_lines, $right_lines );
+		$renderer    = WP_Text_Diff_Factory::create_table_renderer( $args );
 		$diff        = $renderer->render( $text_diff );
 
 		if ( ! $diff ) {

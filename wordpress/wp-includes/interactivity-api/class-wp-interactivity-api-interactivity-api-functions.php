@@ -9,7 +9,7 @@ class WP_Interactivity_Api_Interactivity_Api_Functions {
 	/** @see wp_interactivity() */
 	public static function wp_interactivity( &$wp_interactivity ): WP_Interactivity_API {
 		if ( ! ( $wp_interactivity instanceof WP_Interactivity_API ) ) {
-			$wp_interactivity = new WP_Interactivity_API();
+			$wp_interactivity = WP_Interactivity_Factory::create();
 		}
 		return $wp_interactivity;
 	}
@@ -49,7 +49,7 @@ class WP_Interactivity_Api_Interactivity_Api_Functions {
 
 	/** @see wp_interactivity_as_dangerous_html() */
 	public static function wp_interactivity_as_dangerous_html( string $html ): WP_Interactivity_Dangerous_HTML {
-		return new WP_Interactivity_Dangerous_HTML( $html );
+		return WP_Interactivity_Factory::create_dangerous_html( $html );
 	}
 
 	/** Registers the public functions declared by interactivity-api.php. */

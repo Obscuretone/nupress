@@ -580,7 +580,7 @@ final class WP_Interactivity_API {
 	 * @return string|null The processed HTML content. It returns null when the HTML contains unbalanced tags.
 	 */
 	private function _process_directives( string $html ) {
-		$p          = new WP_Interactivity_API_Directives_Processor( $html );
+		$p          = WP_Interactivity_Factory::create_directives_processor( $html );
 		$tag_stack  = array();
 		$unbalanced = false;
 
@@ -2020,7 +2020,7 @@ HTML;
 				 *
 				 * @since 6.9.0
 				 */
-				$i = new WP_Interactivity_API_Directives_Processor( $processed_item );
+				$i = WP_Interactivity_Factory::create_directives_processor( $processed_item );
 				while ( $i->next_tag() ) {
 					$i->set_attribute( 'data-wp-each-child', $entry['namespace'] . '::' . $entry['value'] );
 					$i->next_balanced_tag_closer_tag();
