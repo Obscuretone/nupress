@@ -28,4 +28,23 @@ class Tests_Post_Page_Controller extends WP_UnitTestCase {
 		$this->assertNull( get_post( $post_id ) );
 		$this->assertSame( array( "trash-post_$post_id", "untrash-post_$post_id", "delete-post_$post_id" ), $nonce_actions );
 	}
+
+	public function test_custom_fields_preference_toggles_after_its_nonce_check() {
+		$user_id = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $user_id );
+		$nonce_checks = 0;
+		$controller = new WP_Admin_Post_Page_Controller(
+			static function ( $action, $field ) use ( &$nonce_checks ) {
+				self::assertSame( 'toggle-custom-fields', $action );
+				self::assertSame( 'toggle-custom-fields-nonce', $field );
+				++$nonce_checks;
+			}
+		);
+
+		$controller->toggle_custom_fields();
+		$this->assertTrue( (bool) get_user_meta( $user_id, 'enable_custom_fields', true ) );
+		$controller->toggle_custom_fields();
+		$this->assertFalse( (bool) get_user_meta( $user_id, 'enable_custom_fields', true ) );
+		$this->assertSame( 2, $nonce_checks );
+	}
 }

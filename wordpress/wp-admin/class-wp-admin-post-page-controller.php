@@ -9,6 +9,54 @@
 class WP_Admin_Post_Page_Controller {
 	public function __construct( private Closure $check_referer ) {}
 
+	public function create( &$action, &$post_type ) {
+		($this->check_referer)( 'add-' . $post_type );
+		return 'postajaxpost' === $action ? \edit_post() : WP_Admin_Post_Functions::write_post();
+	}
+
+	public function update_attachment( &$post_id, array &$post_data ): void {
+		($this->check_referer)( 'update-post_' . $post_id );
+
+		// Don't let these be changed.
+		unset( $post_data['guid'] );
+		$post_data['post_type'] = 'attachment';
+
+		// Update the thumbnail filename.
+		$newmeta          = WP_Post_Functions::wp_get_attachment_metadata( $post_id, true );
+		$newmeta['thumb'] = WP_Formatting_Functions::wp_basename( $post_data['thumb'] );
+
+		WP_Post_Functions::wp_update_attachment_metadata( $post_id, $newmeta );
+	}
+
+	public function save( &$post_id, array &$cookies ): void {
+		($this->check_referer)( 'update-post_' . $post_id );
+
+		$post_id = \edit_post();
+
+		// Session cookie flag that the post was saved.
+		if ( isset( $cookies['wp-saving-post'] ) && $cookies['wp-saving-post'] === $post_id . '-check' ) {
+			WP_Page_Response::for_headers(
+				cookies: array( array( 'wp-saving-post', $post_id . '-saved', time() + DAY_IN_SECONDS, ADMIN_COOKIE_PATH, COOKIE_DOMAIN, \is_ssl() ) )
+			)->send();
+		}
+	}
+
+	public function preview( &$post_id ) {
+		($this->check_referer)( 'update-post_' . $post_id );
+
+		return \post_preview();
+	}
+
+	public function toggle_custom_fields(): void {
+		($this->check_referer)( 'toggle-custom-fields', 'toggle-custom-fields-nonce' );
+
+		$current_user_id = WP_User_Functions::get_current_user_id();
+		if ( $current_user_id ) {
+			$enable_custom_fields = (bool) WP_User_Functions::get_user_meta( $current_user_id, 'enable_custom_fields', true );
+			WP_User_Functions::update_user_meta( $current_user_id, 'enable_custom_fields', ! $enable_custom_fields );
+		}
+	}
+
 	public function trash( &$post_id, &$post, &$post_type_object, &$sendback ): string {
 		($this->check_referer)( 'trash-post_' . $post_id );
 

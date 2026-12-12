@@ -69,6 +69,8 @@ if ( ! $sendback ||
 	$sendback = WP_Functions_Functions::remove_query_arg( array( 'trashed', 'untrashed', 'deleted', 'ids' ), $sendback );
 }
 
+$controller = new WP_Admin_Post_Page_Controller( check_admin_referer( ... ) );
+
 switch ( $action ) {
 	case 'post-quickdraft-save':
 		// Check nonce and capabilities.
@@ -122,8 +124,7 @@ switch ( $action ) {
 
 	case 'postajaxpost':
 	case 'post':
-		check_admin_referer( 'add-' . $post_type );
-		$post_id = 'postajaxpost' === $action ? \edit_post() : WP_Admin_Post_Functions::write_post();
+		$post_id = $controller->create( $action, $post_type );
 		\redirect_post( $post_id );
 		exit;
 
@@ -220,59 +221,27 @@ switch ( $action ) {
 		break;
 
 	case 'editattachment':
-		check_admin_referer( 'update-post_' . $post_id );
-
-		// Don't let these be changed.
-		unset( $_POST['guid'] );
-		$_POST['post_type'] = 'attachment';
-
-		// Update the thumbnail filename.
-		$newmeta          = WP_Post_Functions::wp_get_attachment_metadata( $post_id, true );
-		$newmeta['thumb'] = WP_Formatting_Functions::wp_basename( $_POST['thumb'] );
-
-		WP_Post_Functions::wp_update_attachment_metadata( $post_id, $newmeta );
+		$controller->update_attachment( $post_id, $_POST );
 
 		// Intentional fall-through to trigger the edit_post() call.
 	case 'editpost':
-		check_admin_referer( 'update-post_' . $post_id );
-
-		$post_id = \edit_post();
-
-		// Session cookie flag that the post was saved.
-		if ( isset( $_COOKIE['wp-saving-post'] ) && $_COOKIE['wp-saving-post'] === $post_id . '-check' ) {
-			WP_Page_Response::for_headers(
-				cookies: array( array( 'wp-saving-post', $post_id . '-saved', time() + DAY_IN_SECONDS, ADMIN_COOKIE_PATH, COOKIE_DOMAIN, \is_ssl() ) )
-			)->send();
-		}
-
-		\redirect_post( $post_id ); // Send user on their way while we keep working.
-
+		$controller->save( $post_id, $_COOKIE );
+		\redirect_post( $post_id );
 		exit;
 
 	case 'trash':
 	case 'untrash':
 	case 'delete':
-		$controller = new WP_Admin_Post_Page_Controller( check_admin_referer( ... ) );
 		wp_redirect( $controller->$action( $post_id, $post, $post_type_object, $sendback ) );
 		exit;
 
 	case 'preview':
-		check_admin_referer( 'update-post_' . $post_id );
-
-		$url = \post_preview();
-
+		$url = $controller->preview( $post_id );
 		wp_redirect( $url );
 		exit;
 
 	case 'toggle-custom-fields':
-		check_admin_referer( 'toggle-custom-fields', 'toggle-custom-fields-nonce' );
-
-		$current_user_id = WP_User_Functions::get_current_user_id();
-		if ( $current_user_id ) {
-			$enable_custom_fields = (bool) WP_User_Functions::get_user_meta( $current_user_id, 'enable_custom_fields', true );
-			WP_User_Functions::update_user_meta( $current_user_id, 'enable_custom_fields', ! $enable_custom_fields );
-		}
-
+		$controller->toggle_custom_fields();
 		wp_safe_redirect( \wp_get_referer() );
 		exit;
 
