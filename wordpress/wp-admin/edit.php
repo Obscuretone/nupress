@@ -355,110 +355,24 @@ $bulk_messages = apply_filters( 'bulk_post_updated_messages', $bulk_messages, $b
 $bulk_counts   = array_filter( $bulk_counts );
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
-?>
-<div class="wrap">
-<h1 class="wp-heading-inline">
-<?php
-echo WP_Formatting_Functions::esc_html( $post_type_object->labels->name );
-?>
-</h1>
 
-<?php
-if ( WP_Capabilities_Functions::current_user_can( $post_type_object->cap->create_posts ) ) {
-	echo ' <a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( $post_new_file ) ) . '" class="page-title-action">' . WP_Formatting_Functions::esc_html( $post_type_object->labels->add_new_item ) . '</a>';
-}
+$list_request = array_intersect_key( $_REQUEST, array_flip( array( 'author', 'ids', 'post_status', 's', 'show_sticky' ) ) );
 
-if ( isset( $_REQUEST['s'] ) && strlen( $_REQUEST['s'] ) ) {
-	echo '<span class="subtitle">';
-	printf(
-		/* translators: %s: Search query. */
-		__( 'Search results for: %s' ),
-		'<strong>' . WP_General_Template_Functions::get_search_query() . '</strong>'
-	);
-	echo '</span>';
-}
-?>
+$clear_bulk_notice_args = static function () {
+	$_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( array( 'locked', 'skipped', 'updated', 'deleted', 'trashed', 'untrashed' ), $_SERVER['REQUEST_URI'] );
+};
 
-<hr class="wp-header-end">
-
-<?php
-// If we have a bulk message to issue:
-$messages = array();
-foreach ( $bulk_counts as $message => $count ) {
-	if ( isset( $bulk_messages[ $post_type ][ $message ] ) ) {
-		$messages[] = sprintf( $bulk_messages[ $post_type ][ $message ], \number_format_i18n( $count ) );
-	} elseif ( isset( $bulk_messages['post'][ $message ] ) ) {
-		$messages[] = sprintf( $bulk_messages['post'][ $message ], \number_format_i18n( $count ) );
-	}
-
-	if ( 'trashed' === $message && isset( $_REQUEST['ids'] ) ) {
-		$ids = preg_replace( '/[^0-9,]/', '', $_REQUEST['ids'] );
-
-		$messages[] = sprintf(
-			'<a href="%1$s">%2$s</a>',
-			WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( "edit.php?post_type=$post_type&doaction=undo&action=untrash&ids=$ids", 'bulk-posts' ) ),
-			__( 'Undo' )
-		);
-	}
-
-	if ( 'untrashed' === $message && isset( $_REQUEST['ids'] ) ) {
-		$ids = explode( ',', $_REQUEST['ids'] );
-
-		if ( 1 === count( $ids ) && WP_Capabilities_Functions::current_user_can( 'edit_post', $ids[0] ) ) {
-			$messages[] = sprintf(
-				'<a href="%1$s">%2$s</a>',
-				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_edit_post_link( $ids[0] ) ),
-				WP_Formatting_Functions::esc_html( \get_post_type_object( WP_Post_Functions::get_post_type( $ids[0] ) )->labels->edit_item )
-			);
-		}
-	}
-}
-
-if ( $messages ) {
-	WP_Functions_Functions::wp_admin_notice(
-		implode( ' ', $messages ),
-		array(
-			'id'                 => 'message',
-			'additional_classes' => array( 'updated' ),
-			'dismissible'        => true,
-		)
-	);
-}
-unset( $messages );
-
-$_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( array( 'locked', 'skipped', 'updated', 'deleted', 'trashed', 'untrashed' ), $_SERVER['REQUEST_URI'] );
-?>
-
-<?php $wp_list_table->views(); ?>
-
-<form id="posts-filter" method="get">
-
-<?php $wp_list_table->search_box( $post_type_object->labels->search_items, 'post' ); ?>
-
-<input type="hidden" name="post_status" class="post_status_page" value="<?php echo ! empty( $_REQUEST['post_status'] ) ? WP_Formatting_Functions::esc_attr( $_REQUEST['post_status'] ) : 'all'; ?>" />
-<input type="hidden" name="post_type" class="post_type_page" value="<?php echo WP_Formatting_Functions::esc_attr( $post_type ); ?>" />
-
-<?php if ( ! empty( $_REQUEST['author'] ) ) { ?>
-<input type="hidden" name="author" value="<?php echo WP_Formatting_Functions::esc_attr( $_REQUEST['author'] ); ?>" />
-<?php } ?>
-
-<?php if ( ! empty( $_REQUEST['show_sticky'] ) ) { ?>
-<input type="hidden" name="show_sticky" value="1" />
-<?php } ?>
-
-<?php $wp_list_table->display(); ?>
-
-</form>
-
-<?php
-if ( $wp_list_table->has_items() ) {
-	$wp_list_table->inline_edit();
-}
-?>
-
-<div id="ajax-response"></div>
-<div class="clear"></div>
-</div>
-
-<?php
-require_once ABSPATH . 'wp-admin/admin-footer.php';
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/edit.php',
+	array(
+		'wp_list_table'          => $wp_list_table,
+		'post_type'              => $post_type,
+		'post_type_object'       => $post_type_object,
+		'post_new_file'          => $post_new_file,
+		'bulk_messages'          => $bulk_messages,
+		'bulk_counts'            => $bulk_counts,
+		'list_request'           => $list_request,
+		'clear_bulk_notice_args' => $clear_bulk_notice_args,
+	)
+);
+$response->send();
