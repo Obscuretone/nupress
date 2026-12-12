@@ -45,46 +45,19 @@ if ( isset( $_REQUEST['attachment_id'] ) && (int) $_REQUEST['attachment_id'] && 
 
 	switch ( $_REQUEST['fetch'] ) {
 		case 3:
-			?>
-			<div class="media-item-wrapper">
-				<div class="attachment-details">
-					<?php
-					$thumb_url = WP_Media_Functions::wp_get_attachment_image_src( $id, 'thumbnail', true );
-					if ( $thumb_url ) {
-						echo '<img class="pinkynail" src="' . WP_Formatting_Functions::esc_url( $thumb_url[0] ) . '" alt="" />';
-					}
+			$thumb_url = WP_Media_Functions::wp_get_attachment_image_src( $id, 'thumbnail', true );
+			$file      = WP_Post_Functions::get_attached_file( $post->ID );
+			$file_url  = \wp_get_attachment_url( $post->ID );
+			$title     = $post->post_title ? $post->post_title : WP_Formatting_Functions::wp_basename( $file );
 
-					// Title shouldn't ever be empty, but use filename just in case.
-					$file     = WP_Post_Functions::get_attached_file( $post->ID );
-					$file_url = \wp_get_attachment_url( $post->ID );
-					$title    = $post->post_title ? $post->post_title : WP_Formatting_Functions::wp_basename( $file );
-					?>
-					<div class="filename new">
-						<span class="media-list-title word-wrap-break-word"><strong><?php echo WP_Formatting_Functions::esc_html( WP_Formatting_Functions::wp_html_excerpt( $title, 60, '&hellip;' ) ); ?></strong></span>
-						<span class="media-list-subtitle word-wrap-break-word"><?php echo WP_Formatting_Functions::esc_html( WP_Formatting_Functions::wp_basename( $file ) ); ?></span>
-						<div class="attachment-tools">
-							<?php
-							if ( WP_Capabilities_Functions::current_user_can( 'edit_post', $id ) ) {
-								echo '<a class="edit-attachment" href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_edit_post_link( $id ) ) . '">' . _x( 'Edit', 'media item' ) . '</a>';
-							} else {
-								echo '<span class="edit-attachment">' . _x( 'Success', 'media item' ) . '</span>';
-							}
-							?>
-							<span class="media-item-copy-container copy-to-clipboard-container edit-attachment">
-								<button type="button" class="button button-small copy-attachment-url"
-									data-clipboard-text="<?php echo WP_Formatting_Functions::esc_url( $file_url ); ?>"
-								><?php _e( 'Copy URL to clipboard' ); ?></button>
-								<span class="success hidden" aria-hidden="true"><?php _e( 'Copied!' ); ?></span>
-							</span>
-						</div>
-					</div>
-				</div>
-			</div>
-			<?php
-			break;
+			WP_Page_Response::for_view(
+				ABSPATH . 'views/wp-admin/async-upload-details.php',
+				compact( 'id', 'thumb_url', 'file', 'file_url', 'title' )
+			)->send();
+			exit;
 		case 2:
 			\add_filter( 'attachment_fields_to_edit', 'media_single_attachment_fields_to_edit', 10, 2 );
-			echo \get_media_item(
+			$body = \get_media_item(
 				$id,
 				array(
 					'send'   => false,
@@ -94,9 +67,10 @@ if ( isset( $_REQUEST['attachment_id'] ) && (int) $_REQUEST['attachment_id'] && 
 			break;
 		default:
 			\add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 );
-			echo \get_media_item( $id );
+			$body = \get_media_item( $id );
 			break;
 	}
+	WP_Page_Response::for_view( ABSPATH . 'views/wp-admin/async-upload-result.php', array( 'body' => $body ) )->send();
 	exit;
 }
 
@@ -112,81 +86,19 @@ if ( isset( $_REQUEST['post_id'] ) ) {
 
 $id = \media_handle_upload( 'async-upload', $post_id );
 if ( WP_Load_Functions::is_wp_error( $id ) ) {
-	$button_unique_id     = uniqid( 'dismiss-' );
-	$error_description_id = uniqid( 'error-description-' );
-	$message              = sprintf(
-		'%s <strong>%s</strong><br />%s',
-		sprintf(
-			'<button type="button" id="%1$s" class="dismiss button-link" aria-describedby="%2$s">%3$s</button>',
-			WP_Formatting_Functions::esc_attr( $button_unique_id ),
-			WP_Formatting_Functions::esc_attr( $error_description_id ),
-			__( 'Dismiss' )
-		),
-		sprintf(
-			/* translators: %s: Name of the file that failed to upload. */
-			__( '&#8220;%s&#8221; has failed to upload.' ),
-			WP_Formatting_Functions::esc_html( $_FILES['async-upload']['name'] )
-		),
-		WP_Formatting_Functions::esc_html( $id->get_error_message() )
-	);
-
-	WP_Functions_Functions::wp_admin_notice(
-		$message,
+	WP_Page_Response::for_view(
+		ABSPATH . 'views/wp-admin/async-upload-error.php',
 		array(
-			'id'                 => $error_description_id,
-			'additional_classes' => array( 'error-div', 'error' ),
-			'paragraph_wrap'     => false,
+			'filename'      => $_FILES['async-upload']['name'],
+			'error_message' => $id->get_error_message(),
 		)
-	);
-
-	$speak_message = sprintf(
-		/* translators: %s: Name of the file that failed to upload. */
-		__( '%s has failed to upload.' ),
-		$_FILES['async-upload']['name']
-	);
-
-	$js_function = <<<'JS'
-		/**
-		 * Announces the upload failure and wires up its dismiss button.
-		 *
-		 * @param {JQueryStatic} $                   The jQuery object.
-		 * @param {Object}       args                PHP exports.
-		 * @param {string}       args.speakMessage   Message announced to assistive technology.
-		 * @param {string}       args.buttonSelector Selector for the notice's dismiss button.
-		 * @return {void}
-		 */
-		( $, { speakMessage, buttonSelector } ) => {
-			setTimeout( () => wp.a11y.speak( speakMessage ), 1500 );
-			$( buttonSelector ).on( 'click', function () {
-				$( this )
-					.parents( 'div.media-item' )
-					.slideUp( 200, function () {
-						$( this ).remove();
-						wp.a11y.speak( wp.i18n.__( 'Error dismissed.' ) );
-						$( '#plupload-browse-button' ).trigger( 'focus' );
-					} );
-			} );
-		}
-	JS;
-	WP_Script_Loader_Functions::wp_print_inline_script_tag(
-		sprintf(
-			'( %s )( jQuery, %s )',
-			$js_function,
-			WP_Functions_Functions::wp_json_encode(
-				array(
-					'speakMessage'   => $speak_message,
-					'buttonSelector' => 'button#' . $button_unique_id,
-				),
-				JSON_HEX_TAG | JSON_UNESCAPED_SLASHES
-			)
-		)
-	);
+	)->send();
 	exit;
 }
 
 if ( $_REQUEST['short'] ) {
 	// Short form response - attachment ID only.
-	echo $id;
+	$body = $id;
 } else {
 	// Long form response - big chunk of HTML.
 	$type = $_REQUEST['type'];
@@ -207,5 +119,7 @@ if ( $_REQUEST['short'] ) {
 	 *
 	 * @param int $id Uploaded attachment ID.
 	 */
-	echo apply_filters( "async_upload_{$type}", $id );
+	$body = apply_filters( "async_upload_{$type}", $id );
 }
+
+WP_Page_Response::for_view( ABSPATH . 'views/wp-admin/async-upload-result.php', array( 'body' => $body ) )->send();
