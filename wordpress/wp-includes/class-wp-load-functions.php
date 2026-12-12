@@ -1131,7 +1131,7 @@ class WP_Load_Functions {
 		if ( ! function_exists( 'mysqli_connect' )
 			&& ! file_exists( $wp_content_dir . '/db.php' )
 		) {
-			require_once ABSPATH . WPINC . '/functions.php';
+			_wp_load_early_functions();
 			\wp_load_translations_early();
 
 			$message = '<p>' . __( 'Your PHP installation appears to be missing the MySQL extension which is required by WordPress.' ) . "</p>\n";
@@ -1168,7 +1168,7 @@ class WP_Load_Functions {
 			return;
 		}
 
-		require_once ABSPATH . WPINC . '/functions.php';
+		_wp_load_early_functions();
 
 		if ( file_exists( WP_CONTENT_DIR . '/maintenance.php' ) ) {
 			WP_Functions_Functions::status_header( 503 );
@@ -1364,7 +1364,7 @@ class WP_Load_Functions {
 			\wp_die( __( 'The site you have requested is not installed properly. Please contact the system administrator.' ) );
 		}
 
-		require ABSPATH . WPINC . '/kses.php';
+		_wp_load_install_redirect_filters();
 		WP_Pluggable_Functions::register_legacy_functions();
 
 		$link = \wp_guess_url() . '/wp-admin/install.php';
@@ -1477,7 +1477,7 @@ class WP_Load_Functions {
 		}
 
 		if ( ! function_exists( 'wp_check_jsonp_callback' ) ) {
-			require_once ABSPATH . WPINC . '/functions.php';
+			_wp_load_early_functions();
 		}
 
 		$jsonp_callback = $request_get['_jsonp'];

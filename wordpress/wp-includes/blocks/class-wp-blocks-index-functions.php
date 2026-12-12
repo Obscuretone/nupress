@@ -133,7 +133,7 @@ class WP_Blocks_Index_Functions {
 
 	/** @see register_core_block_types_from_metadata() */
 	public static function register_core_block_types_from_metadata() {
-		$block_folders = require BLOCKS_PATH . 'require-static-blocks.php';
+		$block_folders = _wp_read_generated_manifest( BLOCKS_PATH . 'require-static-blocks.php' );
 		foreach ( $block_folders as $block_folder ) {
 			WP_Blocks_Functions::register_block_type_from_metadata(
 				BLOCKS_PATH . $block_folder

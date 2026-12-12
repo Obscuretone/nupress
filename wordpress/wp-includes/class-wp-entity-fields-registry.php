@@ -1030,7 +1030,7 @@ class WP_Entity_Fields_Registry {
 	 * @return mixed The return value of the file.
 	 */
 	protected static function require_file( $file ) {
-		return require $file;
+		return _wp_read_generated_manifest( $file );
 	}
 
 	/**

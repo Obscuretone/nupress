@@ -87,6 +87,16 @@ function _wp_read_maintenance_timestamp( &$upgrading ): void {
 	require ABSPATH . '.maintenance';
 }
 
+/** @internal Loads the main WordPress functions for early request handling. */
+function _wp_load_early_functions(): void {
+	require_once ABSPATH . WPINC . '/functions.php';
+}
+
+/** @internal Loads HTML filtering before redirecting to the installer. */
+function _wp_load_install_redirect_filters(): void {
+	require ABSPATH . WPINC . '/kses.php';
+}
+
 /** @internal Loads the bundled gettext compatibility classes. */
 function _wp_load_pomo_compatibility(): void {
 	require_once __DIR__ . '/pomo/mo.php';

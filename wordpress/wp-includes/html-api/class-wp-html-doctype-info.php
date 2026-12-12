@@ -7,6 +7,8 @@
  * @since 6.7.0
  */
 
+require_once dirname( __DIR__ ) . '/autoload.php';
+
 /**
  * Core class used by the HTML API to represent a DOCTYPE declaration.
  *
@@ -418,7 +420,6 @@ class WP_HTML_Doctype_Info {
 			return null;
 		}
 
-		require_once __DIR__ . '/class-wp-html-factory.php';
 		return WP_HTML_Factory::create_doctype_info( ...$doctype );
 	}
 

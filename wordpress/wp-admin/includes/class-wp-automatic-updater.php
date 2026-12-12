@@ -1951,7 +1951,7 @@ Thanks! -- The WordPress Team"
 			return false;
 		}
 
-		require $maintenance_file;
+		_wp_read_maintenance_timestamp( $upgrading );
 		if ( ! is_int( $upgrading ) ) {
 			return false;
 		}

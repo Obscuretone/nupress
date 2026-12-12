@@ -7,6 +7,8 @@
  * @since 4.7.0
  */
 
+require_once __DIR__ . '/autoload.php';
+
 /**
  * Core class used to implement action and filter hook functionality.
  *
@@ -477,7 +479,6 @@ final class WP_Hook implements Iterator, ArrayAccess {
 				continue;
 			}
 
-			require_once __DIR__ . '/class-wp-bootstrap-factory.php';
 			$hook = WP_Bootstrap_Factory::create_hook();
 
 			// Loop through callback groups.

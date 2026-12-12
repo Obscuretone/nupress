@@ -6,6 +6,8 @@
  * @since 4.7.0
  */
 
+require_once __DIR__ . '/autoload.php';
+
 /**
  * Helper class to remove the need to use eval to replace $matches[] in query strings.
  *
@@ -63,7 +65,6 @@ class WP_MatchesMapRegex {
 	 * @return string
 	 */
 	public static function apply( $subject, $matches ) {
-		require_once __DIR__ . '/class-wp-object-factory.php';
 		$result = WP_Object_Factory::create_matches_map_regex( $subject, $matches );
 		return $result->output;
 	}
