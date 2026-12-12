@@ -329,7 +329,7 @@ switch ( $step ) {
 			\wp_die( $wpdb->error->get_error_message() . $tryagain_link );
 		}
 
-		if ( WP_Schema_Gateway::prefix_parses_as_value( $wpdb, $prefix ) ) {
+		if ( ! WP_Install_Schema_Transaction::is_valid_table_prefix( $wpdb, $prefix ) ) {
 			// MySQL was able to parse the prefix as a value, which we don't want. Bail.
 			\wp_die( __( '<strong>Error:</strong> "Table Prefix" is invalid.' ) );
 		}

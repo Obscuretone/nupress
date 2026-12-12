@@ -39,26 +39,6 @@ class WP_Schema_Gateway {
 		return true;
 	}
 
-	public static function maybe_add_column( &$wpdb, $table_name, $column_name, $create_ddl ) {
-		foreach ( self::list_column_names( $wpdb, $table_name ) as $column ) {
-			if ( $column === $column_name ) {
-				return true;
-			}
-		}
-
-		// Didn't find it, so try to create it.
-		$wpdb->query( $create_ddl );
-
-		// We cannot directly tell that whether this succeeded!
-		foreach ( self::list_column_names( $wpdb, $table_name ) as $column ) {
-			if ( $column === $column_name ) {
-				return true;
-			}
-		}
-
-		return false;
-	}
-
 	public static function maybe_convert_table_to_utf8mb4( &$wpdb, $table ) {
 		$results = $wpdb->get_results( "SHOW FULL COLUMNS FROM `$table`" );
 		if ( ! $results ) {

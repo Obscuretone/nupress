@@ -33,7 +33,7 @@ class WP_Admin_Page_Install_Functions {
 
 	/** @see display_setup_form() */
 	public static function display_setup_form( &$wpdb, &$wp_request_post, &$request_parameters, $error = null ) {
-		$user_table = ( WP_Schema_Gateway::find_matching_table( $wpdb, $wpdb->users ) !== null );
+		$user_table = WP_Install_Schema_Transaction::has_user_table( $wpdb );
 
 		// Ensure that sites appear in search engines by default.
 		$blog_public = 1;

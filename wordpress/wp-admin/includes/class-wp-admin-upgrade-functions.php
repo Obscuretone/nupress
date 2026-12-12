@@ -1510,7 +1510,7 @@ class WP_Admin_Upgrade_Functions {
 
 	/** @see maybe_add_column() */
 	public static function maybe_add_column( &$wpdb, $table_name, $column_name, $create_ddl ) {
-		return WP_Schema_Gateway::maybe_add_column( $wpdb, $table_name, $column_name, $create_ddl );
+		return WP_Install_Schema_Transaction::maybe_add_column( $wpdb, $table_name, $column_name, $create_ddl );
 	}
 
 	/** @see maybe_convert_table_to_utf8mb4() */
