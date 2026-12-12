@@ -488,6 +488,7 @@ return array(
 	'wp_php_compat_readonly_functions' => 'wp-includes/php-compat/class-wp-php-compat-readonly-functions.php',
 	'wp_pluggable_deprecated_functions' => 'wp-includes/class-wp-pluggable-deprecated-functions.php',
 	'wp_pluggable_functions' => 'wp-includes/class-wp-pluggable-functions.php',
+	'wp_plugin_activation_transaction' => 'wp-admin/includes/class-wp-plugin-activation-transaction.php',
 	'wp_plugin_dependencies' => 'wp-includes/class-wp-plugin-dependencies.php',
 	'wp_plugin_functions' => 'wp-includes/class-wp-plugin-functions.php',
 	'wp_plugin_install_list_table' => 'wp-admin/includes/class-wp-plugin-install-list-table.php',
