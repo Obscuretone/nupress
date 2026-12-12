@@ -508,10 +508,10 @@ class WP_User_Search {
 	public function query() {
 		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
-		$this->results = $wpdb->get_col("SELECT DISTINCT($wpdb->users.ID)" . $this->query_from . $this->query_where . $this->query_orderby . $this->query_limit);
+		$this->results = WP_User_Query_Gateway::find_legacy_search_ids( $wpdb, $this->query_from, $this->query_where, $this->query_orderby, $this->query_limit );
 
 		if ( $this->results )
-			$this->total_users_for_query = $wpdb->get_var("SELECT COUNT(DISTINCT($wpdb->users.ID))" . $this->query_from . $this->query_where); // No limit.
+			$this->total_users_for_query = WP_User_Query_Gateway::count_legacy_search_ids( $wpdb, $this->query_from, $this->query_where );
 		else
 			$this->search_errors = WP_Error_Factory::create('no_matching_users_found', __('No users found.'));
 	}

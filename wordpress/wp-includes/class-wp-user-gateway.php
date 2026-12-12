@@ -118,4 +118,10 @@ class WP_User_Gateway {
 	public static function find_legacy_user_level_rows( $wpdb, $blog_prefix ) {
 		return $wpdb->get_results( "SELECT user_id, user_id AS ID, user_login, display_name, user_email, meta_value FROM $wpdb->users, $wpdb->usermeta WHERE {$wpdb->users}.ID = {$wpdb->usermeta}.user_id AND meta_key = '{$blog_prefix}capabilities' ORDER BY {$wpdb->usermeta}.user_id" );
 	}
+
+	public static function find_cache_rows( $wpdb, $user_ids ) {
+		$list = implode( ',', array_map( 'intval', $user_ids ) );
+
+		return $wpdb->get_results( "SELECT * FROM $wpdb->users WHERE ID IN ($list)" );
+	}
 }

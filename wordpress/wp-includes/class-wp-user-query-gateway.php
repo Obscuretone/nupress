@@ -127,4 +127,12 @@ class WP_User_Query_Gateway {
 
 		return " AND $wpdb->users.ID $operator ($ids)";
 	}
+
+	public static function find_legacy_search_ids( $wpdb, $from, $where, $orderby, $limit ) {
+		return $wpdb->get_col( "SELECT DISTINCT($wpdb->users.ID)" . $from . $where . $orderby . $limit );
+	}
+
+	public static function count_legacy_search_ids( $wpdb, $from, $where ) {
+		return $wpdb->get_var( "SELECT COUNT(DISTINCT($wpdb->users.ID))" . $from . $where );
+	}
 }

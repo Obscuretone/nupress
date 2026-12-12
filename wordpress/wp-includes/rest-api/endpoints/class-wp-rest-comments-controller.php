@@ -2443,33 +2443,12 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		$current_user_id = WP_User_Functions::get_current_user_id();
 
-		// Only reactions stored on their note's post count, which is what create_item() writes.
-		$from   = "FROM $wpdb->comments AS r INNER JOIN $wpdb->comments AS n";
-		$from  .= " ON n.comment_ID = r.comment_parent AND n.comment_post_ID = r.comment_post_ID AND n.comment_type = 'note'";
-		$where  = "WHERE r.comment_type = 'reaction' AND r.comment_approved = '1' AND ";
-		$where .= $wpdb->prepare(
-			'r.comment_parent IN (' . implode( ',', array_fill( 0, count( $note_ids ), '%d' ) ) . ')',
-			...$note_ids
-		);
-
-		// Query 1: Get aggregated counts per emoji per note.
-		$query = "SELECT r.comment_parent, r.comment_content, COUNT(*) AS reaction_count $from $where GROUP BY r.comment_parent, r.comment_content";
-		/** @var list<object{ comment_parent: decimal-int-string, comment_content: string, reaction_count: decimal-int-string }&stdClass>|null $counts */
-		$counts = $wpdb->get_results( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- It is prepared above.
-
-		// Query 2: Get the current user's own reaction IDs (if logged in).
+		list( $counts, $user_rows ) = WP_Comment_Gateway::find_reaction_summary_rows( $wpdb, $note_ids, $current_user_id );
 		$my_reactions = array();
-		if ( $current_user_id ) {
-			$query  = "SELECT r.comment_ID, r.comment_parent, r.comment_content $from $where";
-			$query .= $wpdb->prepare( ' AND r.user_id = %d', $current_user_id );
-			/** @var list<object{ comment_ID: decimal-int-string, comment_parent: decimal-int-string, comment_content: string }&stdClass>|null $user_rows */
-			$user_rows = $wpdb->get_results( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- It is prepared above.
-
-			if ( $user_rows ) {
-				foreach ( $user_rows as $row ) {
-					$key                  = (int) $row->comment_parent . ':' . WP_Formatting_Functions::wp_strip_all_tags( $row->comment_content );
-					$my_reactions[ $key ] = (int) $row->comment_ID;
-				}
+		if ( $user_rows ) {
+			foreach ( $user_rows as $row ) {
+				$key                  = (int) $row->comment_parent . ':' . WP_Formatting_Functions::wp_strip_all_tags( $row->comment_content );
+				$my_reactions[ $key ] = (int) $row->comment_ID;
 			}
 		}
 

@@ -775,4 +775,17 @@ class WP_Post_Gateway {
 	public static function find_rewrite_attachments( $wpdb, $id ) {
 		return $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_name, post_parent FROM $wpdb->posts WHERE post_type = 'attachment' AND post_parent = %d", $id ) );
 	}
+
+	public static function count_author_posts_for_visibility( $wpdb, $where ) {
+		return $wpdb->get_results(
+			"SELECT DISTINCT post_author, COUNT(ID) AS count
+		FROM $wpdb->posts
+		WHERE " . $where . '
+		GROUP BY post_author'
+		);
+	}
+
+	public static function find_two_published_post_authors( $wpdb ) {
+		return (array) $wpdb->get_col( "SELECT DISTINCT post_author FROM $wpdb->posts WHERE post_type = 'post' AND post_status = 'publish' LIMIT 2" );
+	}
 }

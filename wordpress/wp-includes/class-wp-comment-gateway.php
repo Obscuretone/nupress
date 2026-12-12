@@ -231,4 +231,31 @@ class WP_Comment_Gateway {
 			)
 		);
 	}
+
+	public static function count_awaiting_moderation( $wpdb ) {
+		return $wpdb->get_var( "SELECT COUNT(*) FROM $wpdb->comments WHERE comment_approved = '0'" );
+	}
+
+	public static function find_reaction_summary_rows( $wpdb, $note_ids, $current_user_id ) {
+		// Only reactions stored on their note's post count, which is what create_item() writes.
+		$from   = "FROM $wpdb->comments AS r INNER JOIN $wpdb->comments AS n";
+		$from  .= " ON n.comment_ID = r.comment_parent AND n.comment_post_ID = r.comment_post_ID AND n.comment_type = 'note'";
+		$where  = "WHERE r.comment_type = 'reaction' AND r.comment_approved = '1' AND ";
+		$where .= $wpdb->prepare(
+			'r.comment_parent IN (' . implode( ',', array_fill( 0, count( $note_ids ), '%d' ) ) . ')',
+			...$note_ids
+		);
+
+		$query = "SELECT r.comment_parent, r.comment_content, COUNT(*) AS reaction_count $from $where GROUP BY r.comment_parent, r.comment_content";
+		$counts = $wpdb->get_results( $query );
+
+		$user_rows = array();
+		if ( $current_user_id ) {
+			$query  = "SELECT r.comment_ID, r.comment_parent, r.comment_content $from $where";
+			$query .= $wpdb->prepare( ' AND r.user_id = %d', $current_user_id );
+			$user_rows = $wpdb->get_results( $query );
+		}
+
+		return array( $counts, $user_rows );
+	}
 }

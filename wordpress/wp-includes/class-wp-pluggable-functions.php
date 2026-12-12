@@ -69,9 +69,7 @@ class WP_Pluggable_Functions {
 			return;
 		}
 
-		$list = implode( ',', $clean );
-
-		$users = $wpdb->get_results( "SELECT * FROM $wpdb->users WHERE ID IN ($list)" );
+		$users = WP_User_Gateway::find_cache_rows( $wpdb, $clean );
 
 		foreach ( $users as $user ) {
 			WP_User_Functions::update_user_caches( $user );
@@ -916,7 +914,7 @@ class WP_Pluggable_Functions {
 			$comment_author_domain = gethostbyaddr( $comment->comment_author_IP );
 		}
 
-		$comments_waiting = $wpdb->get_var( "SELECT COUNT(*) FROM $wpdb->comments WHERE comment_approved = '0'" );
+		$comments_waiting = WP_Comment_Gateway::count_awaiting_moderation( $wpdb );
 
 		/*
 		 * The blogname option is escaped with esc_html() on the way into the database in sanitize_option().
@@ -1723,13 +1721,13 @@ class WP_Pluggable_Functions {
 		$old_user_data = get_userdata( $user_id );
 
 		$hash = wp_hash_password( $password );
-		$wpdb->update(
-			$wpdb->users,
+		WP_User_Gateway::update(
+			$wpdb,
+			$user_id,
 			array(
 				'user_pass'           => $hash,
 				'user_activation_key' => '',
-			),
-			array( 'ID' => $user_id )
+			)
 		);
 
 		WP_User_Functions::clean_user_cache( $user_id );

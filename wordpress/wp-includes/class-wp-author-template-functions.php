@@ -248,12 +248,7 @@ class WP_Author_Template_Functions {
 
 		if ( ! is_array( $post_counts ) ) {
 			$post_counts       = array();
-			$post_counts_query = $wpdb->get_results(
-				"SELECT DISTINCT post_author, COUNT(ID) AS count
-			FROM $wpdb->posts
-			WHERE " . WP_Post_Functions::get_private_posts_cap_sql( 'post' ) . '
-			GROUP BY post_author'
-			);
+			$post_counts_query = WP_Post_Gateway::count_author_posts_for_visibility( $wpdb, WP_Post_Functions::get_private_posts_cap_sql( 'post' ) );
 
 			foreach ( (array) $post_counts_query as $row ) {
 				$post_counts[ $row->post_author ] = $row->count;
@@ -350,7 +345,7 @@ class WP_Author_Template_Functions {
 	public static function is_multi_author( &$wpdb ) {
 		$is_multi_author = WP_Option_Functions::get_transient( 'is_multi_author' );
 		if ( false === $is_multi_author ) {
-			$rows            = (array) $wpdb->get_col( "SELECT DISTINCT post_author FROM $wpdb->posts WHERE post_type = 'post' AND post_status = 'publish' LIMIT 2" );
+			$rows            = WP_Post_Gateway::find_two_published_post_authors( $wpdb );
 			$is_multi_author = 1 < count( $rows ) ? 1 : 0;
 			WP_Option_Functions::set_transient( 'is_multi_author', $is_multi_author );
 		}
