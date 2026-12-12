@@ -92,13 +92,17 @@ if ( isset( $_GET['action'] ) ) {
 			die();
 		}
 		\iframe_header( __( 'Plugin Reactivation' ) );
-		if ( isset( $_GET['success'] ) ) {
-			echo '<p>' . __( 'Plugin reactivated successfully.' ) . '</p>';
-		}
+		$failure  = isset( $_GET['failure'] );
+		$response = WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/update-reactivation.php',
+			array(
+				'success' => isset( $_GET['success'] ),
+				'failure' => $failure,
+			)
+		);
+		$response->send();
 
-		if ( isset( $_GET['failure'] ) ) {
-			echo '<p>' . __( 'Plugin failed to reactivate due to a fatal error.' ) . '</p>';
-
+		if ( $failure ) {
 			error_reporting( E_CORE_ERROR | E_CORE_WARNING | E_COMPILE_ERROR | E_ERROR | E_WARNING | E_PARSE | E_USER_ERROR | E_USER_WARNING | E_RECOVERABLE_ERROR );
 			ini_set( 'display_errors', true ); // Ensure that fatal errors are displayed.
 			\wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $plugin );

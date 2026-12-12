@@ -182,21 +182,17 @@ class Bulk_Upgrader_Skin extends WP_Upgrader_Skin {
 	 */
 	public function before( $title = '' ) {
 		$this->in_loop = true;
-		printf( '<h2>' . $this->upgrader->strings['skin_before_update_header'] . ' <span class="spinner waiting-' . $this->upgrader->update_current . '"></span></h2>', $title, $this->upgrader->update_current, $this->upgrader->update_count );
-		$js_function = <<<'JS'
-			( selector ) => {
-				jQuery( selector ).css( 'display', 'inline-block' );
-			}
-			JS;
-		WP_Script_Loader_Functions::wp_print_inline_script_tag(
-			sprintf(
-				'( %s )( %s );',
-				$js_function,
-				WP_Functions_Functions::wp_json_encode( '.waiting-' . $this->upgrader->update_current, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+
+		$response = WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/bulk-update-before.php',
+			array(
+				'title'   => $title,
+				'heading' => $this->upgrader->strings['skin_before_update_header'],
+				'current' => $this->upgrader->update_current,
+				'count'   => $this->upgrader->update_count,
 			)
 		);
-		// This progress messages div gets moved via JavaScript when clicking on "More details.".
-		echo '<div class="update-messages hide-if-js" id="progress-' . WP_Formatting_Functions::esc_attr( $this->upgrader->update_current ) . '"><p>';
+		$response->send();
 		$this->flush_output();
 	}
 
@@ -208,54 +204,18 @@ class Bulk_Upgrader_Skin extends WP_Upgrader_Skin {
 	 * @param string $title
 	 */
 	public function after( $title = '' ) {
-		echo '</p></div>';
-		if ( $this->error || ! $this->result ) {
-			if ( $this->error ) {
-				$after_error_message = sprintf( $this->upgrader->strings['skin_update_failed_error'], $title, '<strong>' . $this->error . '</strong>' );
-			} else {
-				$after_error_message = sprintf( $this->upgrader->strings['skin_update_failed'], $title );
-			}
-			WP_Functions_Functions::wp_admin_notice(
-				$after_error_message,
-				array(
-					'additional_classes' => array( 'error' ),
-				)
-			);
-
-			$js_function = <<<'JS'
-				( selector ) => {
-					jQuery( selector ).show();
-				}
-				JS;
-			WP_Script_Loader_Functions::wp_print_inline_script_tag(
-				sprintf(
-					'( %s )( %s );',
-					$js_function,
-					WP_Functions_Functions::wp_json_encode( '#progress-' . $this->upgrader->update_current, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
-				)
-			);
-		}
-		if ( $this->result && ! WP_Load_Functions::is_wp_error( $this->result ) ) {
-			if ( ! $this->error ) {
-				echo '<div class="updated js-update-details" data-update-details="progress-' . WP_Formatting_Functions::esc_attr( $this->upgrader->update_current ) . '">' .
-					'<p>' . sprintf( $this->upgrader->strings['skin_update_successful'], $title ) .
-					' <button type="button" class="hide-if-no-js button-link js-update-details-toggle" aria-expanded="false">' . __( 'More details.' ) . '<span class="dashicons dashicons-arrow-down" aria-hidden="true"></span></button>' .
-					'</p></div>';
-			}
-
-			$js_function = <<<'JS'
-				( selector ) => {
-					jQuery( selector ).hide();
-				}
-				JS;
-			WP_Script_Loader_Functions::wp_print_inline_script_tag(
-				sprintf(
-					'( %s )( %s );',
-					$js_function,
-					WP_Functions_Functions::wp_json_encode( '.waiting-' . $this->upgrader->update_current, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
-				)
-			);
-		}
+		$response = WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/bulk-update-after.php',
+			array(
+				'title'     => $title,
+				'strings'   => $this->upgrader->strings,
+				'current'   => $this->upgrader->update_current,
+				'error'     => $this->error,
+				'failed'    => $this->error || ! $this->result,
+				'completed' => $this->result && ! WP_Load_Functions::is_wp_error( $this->result ),
+			)
+		);
+		$response->send();
 
 		$this->reset();
 		$this->flush_output();
