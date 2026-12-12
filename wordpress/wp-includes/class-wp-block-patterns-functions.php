@@ -238,7 +238,7 @@ class WP_Block_Patterns_Functions {
 			);
 
 			foreach ( $core_block_patterns as $core_block_pattern ) {
-				$pattern           = require __DIR__ . '/block-patterns/' . $core_block_pattern . '.php';
+				$pattern           = _wp_read_generated_manifest( __DIR__ . '/block-patterns/' . $core_block_pattern . '.php' );
 				$pattern['source'] = 'core';
 				WP_Block_Patterns_Functions::register_block_pattern( 'core/' . $core_block_pattern, $pattern );
 			}

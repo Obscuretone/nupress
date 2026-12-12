@@ -184,9 +184,7 @@ final class WP_Block_Patterns_Registry {
 			is_file( $pattern_path ) &&
 			is_readable( $pattern_path )
 		) {
-			ob_start();
-			include $patterns[ $pattern_name ]['filePath'];
-			$patterns[ $pattern_name ]['content'] = ob_get_clean();
+			$patterns[ $pattern_name ]['content'] = _wp_capture_block_pattern( $this, get_defined_vars() );
 			unset( $patterns[ $pattern_name ]['filePath'] );
 		}
 

@@ -155,6 +155,25 @@ function _wp_render_page_view( string $_view, array $_variables ): void {
 	require $_view;
 }
 
+/** @internal Captures a block's PHP template with its public rendering arguments. */
+function _wp_render_block_template( $template_path, $attributes, $content, $block ) {
+	ob_start();
+	require $template_path;
+	return ob_get_clean();
+}
+
+/** @internal Captures a pattern file in its legacy registry scope. */
+function _wp_capture_block_pattern( WP_Block_Patterns_Registry $registry, array $variables ) {
+	$render = function ( array $_variables ) {
+		extract( $_variables, EXTR_SKIP | EXTR_REFS );
+		ob_start();
+		include $patterns[ $pattern_name ]['filePath'];
+		return ob_get_clean();
+	};
+
+	return $render->call( $registry, $variables );
+}
+
 /** @internal Captures a theme search form with the values available to that template. */
 function _wp_render_search_form( $search_form_template, &$args, &$format, &$defaults, &$echo ) {
 	ob_start();

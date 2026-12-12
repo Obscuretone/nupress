@@ -2337,9 +2337,7 @@ class WP_Blocks_Functions {
 				 * @return string Returns the block content.
 				 */
 				$settings['render_callback'] = static function ( $attributes, $content, $block ) use ( $template_path ) {
-					ob_start();
-					require $template_path;
-					return ob_get_clean();
+					return _wp_render_block_template( $template_path, $attributes, $content, $block );
 				};
 			}
 		}
@@ -2362,8 +2360,7 @@ class WP_Blocks_Functions {
 				 * @return string Returns the list of block variations.
 				 */
 				$settings['variation_callback'] = static function () use ( $variations_path ) {
-					$variations = require $variations_path;
-					return $variations;
+					return _wp_read_generated_manifest( $variations_path );
 				};
 				// The block instance's `variations` field is only allowed to be an array
 				// (of known block variations). We unset it so that the block instance will

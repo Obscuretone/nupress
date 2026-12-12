@@ -2162,11 +2162,11 @@ class WP_Comment_Template_Functions {
 		$include = apply_filters( 'comments_template', $theme_template );
 
 		if ( file_exists( $include ) ) {
-			require $include;
+			_wp_render_page_view( $include, get_defined_vars() );
 		} elseif ( file_exists( WP_Formatting_Functions::trailingslashit( $wp_template_path ) . $file ) ) {
-			require WP_Formatting_Functions::trailingslashit( $wp_template_path ) . $file;
+			_wp_render_page_view( WP_Formatting_Functions::trailingslashit( $wp_template_path ) . $file, get_defined_vars() );
 		} else { // Backward compat code will be removed in a future release.
-			require ABSPATH . WPINC . '/theme-compat/comments.php';
+			_wp_render_page_view( ABSPATH . WPINC . '/theme-compat/comments.php', get_defined_vars() );
 		}
 	}
 
