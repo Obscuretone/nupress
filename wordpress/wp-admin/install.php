@@ -242,14 +242,8 @@ switch ( $step ) {
 		$scripts_to_print[] = 'user-profile';
 
 		WP_Admin_Page_Install_Functions::display_header();
-		?>
-<h1><?php _ex( 'Welcome', 'Howdy' ); ?></h1>
-<p><?php _e( 'Welcome to the famous five-minute WordPress installation process! Just fill in the information below and you&#8217;ll be on your way to using the most extendable and powerful personal publishing platform in the world.' ); ?></p>
-
-<h2><?php _e( 'Information needed' ); ?></h2>
-<p><?php _e( 'Please provide the following information. Do not worry, you can always change these settings later.' ); ?></p>
-
-		<?php
+		$response = WP_Page_Response::for_view( ABSPATH . 'views/wp-admin/install-welcome.php', array() );
+		$response->send();
 		\display_setup_form();
 		break;
 	case 2:
@@ -301,31 +295,15 @@ switch ( $step ) {
 		if ( false === $error ) {
 			$wpdb->show_errors();
 			$result = wp_install( $weblog_title, $user_name, $admin_email, $public, '', WP_Formatting_Functions::wp_slash( $admin_password ), $loaded_language );
-			?>
-
-<h1><?php _e( 'Success!' ); ?></h1>
-
-<p><?php _e( 'WordPress has been installed. Thank you, and enjoy!' ); ?></p>
-
-<table class="form-table install-success">
-	<tr>
-		<th><?php _e( 'Username' ); ?></th>
-		<td><?php echo WP_Formatting_Functions::esc_html( WP_Formatting_Functions::sanitize_user( $user_name, true ) ); ?></td>
-	</tr>
-	<tr>
-		<th><?php _e( 'Password' ); ?></th>
-		<td>
-			<?php if ( ! empty( $result['password'] ) && empty( $admin_password_check ) ) : ?>
-				<code><?php echo WP_Formatting_Functions::esc_html( $result['password'] ); ?></code><br />
-			<?php endif; ?>
-			<p><?php echo $result['password_message']; ?></p>
-		</td>
-	</tr>
-</table>
-
-<p class="step"><a href="<?php echo WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_login_url() ); ?>"><?php _e( 'Log In' ); ?></a></p>
-
-			<?php
+			$response = WP_Page_Response::for_view(
+				ABSPATH . 'views/wp-admin/install-success.php',
+				array(
+					'user_name'            => $user_name,
+					'result'               => $result,
+					'admin_password_check' => $admin_password_check,
+				)
+			);
+			$response->send();
 		}
 		break;
 }
