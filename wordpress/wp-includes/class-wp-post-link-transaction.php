@@ -8,7 +8,7 @@
 class WP_Post_Link_Transaction {
 	public static function update_enclosures( $wpdb, $content, $post ) {
 		// @todo Tidy this code and make the debug code optional.
-		require_once ABSPATH . WPINC . '/class-IXR.php';
+		WP_XMLRPC_Factory::load_legacy_classes();
 
 		$post = \get_post( $post );
 		if ( ! $post ) {

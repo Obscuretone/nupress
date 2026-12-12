@@ -2812,8 +2812,8 @@ class WP_Comment_Functions {
 
 	/** @see pingback() */
 	public static function pingback( $content, $post ) {
-		require_once ABSPATH . WPINC . '/class-IXR.php';
-		require_once ABSPATH . WPINC . '/class-wp-http-ixr-client.php';
+		WP_XMLRPC_Factory::load_legacy_classes();
+		class_exists( WP_HTTP_IXR_Client::class );
 
 		// Original code by Mort (http://mort.mine.nu:8080).
 		$post_links = array();
@@ -2924,8 +2924,8 @@ class WP_Comment_Functions {
 
 	/** @see weblog_ping() */
 	public static function weblog_ping( $server = '', $path = '' ) {
-		require_once ABSPATH . WPINC . '/class-IXR.php';
-		require_once ABSPATH . WPINC . '/class-wp-http-ixr-client.php';
+		WP_XMLRPC_Factory::load_legacy_classes();
+		class_exists( WP_HTTP_IXR_Client::class );
 
 		// Using a timeout of 3 seconds should be enough to cover slow servers.
 		$client             = WP_XMLRPC_Factory::create_http_client( $server, ( ( ! strlen( trim( $path ) ) || ( '/' === $path ) ) ? false : $path ) );

@@ -7,6 +7,20 @@
 
 /** @internal */
 final class WP_XMLRPC_Factory {
+	/** Loads the bundled IXR protocol classes for legacy callers. */
+	public static function load_legacy_classes(): void {
+		class_exists( IXR_Server::class );
+		class_exists( IXR_Base64::class );
+		class_exists( IXR_Client::class );
+		class_exists( IXR_ClientMulticall::class );
+		class_exists( IXR_Date::class );
+		class_exists( IXR_Error::class );
+		class_exists( IXR_IntrospectionServer::class );
+		class_exists( IXR_Message::class );
+		class_exists( IXR_Request::class );
+		class_exists( IXR_Value::class );
+	}
+
 	public static function create_error( $code, $message ): IXR_Error {
 		return new IXR_Error( $code, $message );
 	}

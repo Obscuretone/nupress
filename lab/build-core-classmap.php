@@ -52,7 +52,7 @@ $parser      = ( new ParserFactory() )->createForNewestSupportedVersion();
 $traverser   = new NodeTraverser( new NameResolver() );
 $finder      = new NodeFinder();
 $definitions = array();
-$vendor      = '~^wp-includes/(?:ID3|IXR|PHPMailer|Requests|SimplePie|Text|php-ai-client|sodium_compat)/'
+$vendor      = '~^wp-includes/(?:ID3|PHPMailer|Requests|SimplePie|Text|php-ai-client|sodium_compat)/'
 	. '|^wp-includes/(?:atomlib|class-IXR|class-json|class-phpass|class-pop3|class-requests|class-simplepie|class-snoopy|rss)\.php$'
 	. '|^wp-admin/includes/(?:class-ftp[^/]*|class-pclzip)\.php$~';
 
