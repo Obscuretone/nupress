@@ -154,4 +154,19 @@ class WP_Metadata_Gateway {
 
 		return $wpdb->query( $wpdb->prepare( "DELETE FROM $wpdb->usermeta WHERE user_id = %d AND meta_key = %s", $user_id, $meta_key ) );
 	}
+
+	public static function find_expired_trash_rows( $wpdb, $table, $object_id_column, $cutoff ) {
+		return $wpdb->get_results(
+			$wpdb->prepare( "SELECT %i FROM %i WHERE meta_key = '_wp_trash_meta_time' AND meta_value < %d", $object_id_column, $table, $cutoff ),
+			ARRAY_A
+		);
+	}
+
+	public static function find_enclosure_ids( $wpdb, $post_id, $url ) {
+		return $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->postmeta WHERE post_id = %d AND meta_key = 'enclosure' AND meta_value LIKE %s", $post_id, $wpdb->esc_like( $url ) . '%' ) );
+	}
+
+	public static function has_enclosure( $wpdb, $post_id, $url ) {
+		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM $wpdb->postmeta WHERE post_id = %d AND meta_key = 'enclosure' AND meta_value LIKE %s", $post_id, $wpdb->esc_like( $url ) . '%' ) );
+	}
 }

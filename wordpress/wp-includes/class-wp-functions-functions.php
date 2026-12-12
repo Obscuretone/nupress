@@ -1152,7 +1152,7 @@ class WP_Functions_Functions {
 
 		// If siteurl is not set to autoload, check it specifically.
 		if ( ! isset( $alloptions['siteurl'] ) ) {
-			$installed = $wpdb->get_var( "SELECT option_value FROM $wpdb->options WHERE option_name = 'siteurl'" );
+			$installed = WP_Option_Gateway::find_legacy_value( $wpdb, 'siteurl' );
 		} else {
 			$installed = $alloptions['siteurl'];
 		}
@@ -1189,7 +1189,7 @@ class WP_Functions_Functions {
 				continue;
 			}
 
-			$described_table = $wpdb->get_results( "DESCRIBE $table;" );
+			$described_table = WP_Schema_Gateway::describe_table( $wpdb, $table );
 			if (
 				( ! $described_table && empty( $wpdb->last_error ) ) ||
 				( is_array( $described_table ) && 0 === count( $described_table ) )
@@ -4476,7 +4476,7 @@ EOD;
 
 		$supported = \get_network_option( $network_id, 'site_meta_supported', false );
 		if ( false === $supported ) {
-			$supported = $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->blogmeta}'" ) ? 1 : 0;
+			$supported = WP_Schema_Gateway::find_matching_table( $wpdb, $wpdb->blogmeta ) ? 1 : 0;
 
 			\update_network_option( $network_id, 'site_meta_supported', $supported );
 		}
@@ -4748,7 +4748,7 @@ EOD;
 	public static function wp_scheduled_delete( &$wpdb ) {
 		$delete_timestamp = time() - ( DAY_IN_SECONDS * EMPTY_TRASH_DAYS );
 
-		$posts_to_delete = $wpdb->get_results( $wpdb->prepare( "SELECT post_id FROM $wpdb->postmeta WHERE meta_key = '_wp_trash_meta_time' AND meta_value < %d", $delete_timestamp ), ARRAY_A );
+		$posts_to_delete = WP_Metadata_Gateway::find_expired_trash_rows( $wpdb, $wpdb->postmeta, 'post_id', $delete_timestamp );
 
 		foreach ( (array) $posts_to_delete as $post ) {
 			$post_id = (int) $post['post_id'];
@@ -4766,7 +4766,7 @@ EOD;
 			}
 		}
 
-		$comments_to_delete = $wpdb->get_results( $wpdb->prepare( "SELECT comment_id FROM $wpdb->commentmeta WHERE meta_key = '_wp_trash_meta_time' AND meta_value < %d", $delete_timestamp ), ARRAY_A );
+		$comments_to_delete = WP_Metadata_Gateway::find_expired_trash_rows( $wpdb, $wpdb->commentmeta, 'comment_id', $delete_timestamp );
 
 		foreach ( (array) $comments_to_delete as $comment ) {
 			$comment_id = (int) $comment['comment_id'];
@@ -6658,7 +6658,7 @@ All at ###SITENAME###
 		foreach ( $pung as $link_test ) {
 			// Link is no longer in post.
 			if ( ! in_array( $link_test, $post_links_temp, true ) ) {
-				$mids = $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->postmeta WHERE post_id = %d AND meta_key = 'enclosure' AND meta_value LIKE %s", $post->ID, $wpdb->esc_like( $link_test ) . '%' ) );
+				$mids = WP_Metadata_Gateway::find_enclosure_ids( $wpdb, $post->ID, $link_test );
 				foreach ( $mids as $mid ) {
 					\delete_metadata_by_mid( 'post', $mid );
 				}
@@ -6696,7 +6696,7 @@ All at ###SITENAME###
 		foreach ( (array) $post_links as $url ) {
 			$url = WP_Canonical_Functions::strip_fragment_from_url( $url );
 
-			if ( '' !== $url && ! $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM $wpdb->postmeta WHERE post_id = %d AND meta_key = 'enclosure' AND meta_value LIKE %s", $post->ID, $wpdb->esc_like( $url ) . '%' ) ) ) {
+			if ( '' !== $url && ! WP_Metadata_Gateway::has_enclosure( $wpdb, $post->ID, $url ) ) {
 
 				$headers = WP_Functions_Functions::wp_get_http_headers( $url );
 				if ( $headers ) {
