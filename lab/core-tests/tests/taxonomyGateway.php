@@ -47,4 +47,30 @@ class Tests_Nupress_TaxonomyGateway extends WP_UnitTestCase {
 			unregister_taxonomy( $taxonomy );
 		}
 	}
+
+	public function test_term_query_preserves_filtered_clauses_in_its_request() {
+		$keep = self::factory()->term->create( array( 'taxonomy' => 'category' ) );
+		$hide = self::factory()->term->create( array( 'taxonomy' => 'category' ) );
+
+		$filter = static function ( $clauses ) use ( $hide ) {
+			$clauses['where'] .= ' AND t.term_id <> ' . (int) $hide;
+			return $clauses;
+		};
+
+		add_filter( 'terms_clauses', $filter );
+		try {
+			$query = new WP_Term_Query(
+				array(
+					'taxonomy'   => 'category',
+					'include'    => array( $keep, $hide ),
+					'hide_empty' => false,
+					'fields'     => 'ids',
+				)
+			);
+			$this->assertSame( array( $keep ), $query->terms );
+			$this->assertStringContainsString( 'AND t.term_id <> ' . $hide, $query->request );
+		} finally {
+			remove_filter( 'terms_clauses', $filter );
+		}
+	}
 }

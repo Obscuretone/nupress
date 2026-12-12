@@ -481,7 +481,7 @@ class WP_Term_Query {
 
 		if ( $taxonomies ) {
 			$this->sql_clauses['where']['taxonomy'] =
-				"tt.taxonomy IN ('" . implode( "', '", array_map( 'esc_sql', $taxonomies ) ) . "')";
+				WP_Term_Query_Gateway::build_taxonomy_where( $taxonomies );
 		}
 
 		if ( empty( $args['exclude'] ) ) {
@@ -499,9 +499,8 @@ class WP_Term_Query {
 		if ( ! empty( $include ) ) {
 			$exclude      = '';
 			$exclude_tree = '';
-			$inclusions   = implode( ',', WP_Functions_Functions::wp_parse_id_list( $include ) );
 
-			$this->sql_clauses['where']['inclusions'] = 't.term_id IN ( ' . $inclusions . ' )';
+			$this->sql_clauses['where']['inclusions'] = WP_Term_Query_Gateway::build_inclusions_where( $include );
 		}
 
 		$exclusions = array();
@@ -540,7 +539,7 @@ class WP_Term_Query {
 		}
 
 		if ( ! empty( $exclusions ) ) {
-			$exclusions = 't.term_id NOT IN (' . implode( ',', array_map( 'intval', $exclusions ) ) . ')';
+			$exclusions = WP_Term_Query_Gateway::build_exclusions_where( $exclusions );
 		} else {
 			$exclusions = '';
 		}
@@ -575,7 +574,7 @@ class WP_Term_Query {
 				$_name = stripslashes( WP_Taxonomy_Functions::sanitize_term_field( 'name', $_name, 0, reset( $taxonomies ), 'db' ) );
 			}
 
-			$this->sql_clauses['where']['name'] = "t.name IN ('" . implode( "', '", array_map( 'esc_sql', $names ) ) . "')";
+			$this->sql_clauses['where']['name'] = WP_Term_Query_Gateway::build_name_where( $names );
 		}
 
 		if ( '' === $args['slug'] ) {
@@ -585,9 +584,7 @@ class WP_Term_Query {
 		}
 
 		if ( ! empty( $args['slug'] ) ) {
-			$slug = implode( "', '", $args['slug'] );
-
-			$this->sql_clauses['where']['slug'] = "t.slug IN ('" . $slug . "')";
+			$this->sql_clauses['where']['slug'] = WP_Term_Query_Gateway::build_slug_where( $args['slug'] );
 		}
 
 		if ( '' === $args['term_taxonomy_id'] ) {
@@ -597,23 +594,15 @@ class WP_Term_Query {
 		}
 
 		if ( ! empty( $args['term_taxonomy_id'] ) ) {
-			$tt_ids = implode( ',', $args['term_taxonomy_id'] );
-
-			$this->sql_clauses['where']['term_taxonomy_id'] = "tt.term_taxonomy_id IN ({$tt_ids})";
+			$this->sql_clauses['where']['term_taxonomy_id'] = WP_Term_Query_Gateway::build_taxonomy_id_where( $args['term_taxonomy_id'] );
 		}
 
 		if ( ! empty( $args['name__like'] ) ) {
-			$this->sql_clauses['where']['name__like'] = $wpdb->prepare(
-				't.name LIKE %s',
-				'%' . $wpdb->esc_like( $args['name__like'] ) . '%'
-			);
+			$this->sql_clauses['where']['name__like'] = WP_Term_Query_Gateway::build_name_like( $wpdb, $args['name__like'] );
 		}
 
 		if ( ! empty( $args['description__like'] ) ) {
-			$this->sql_clauses['where']['description__like'] = $wpdb->prepare(
-				'tt.description LIKE %s',
-				'%' . $wpdb->esc_like( $args['description__like'] ) . '%'
-			);
+			$this->sql_clauses['where']['description__like'] = WP_Term_Query_Gateway::build_description_like( $wpdb, $args['description__like'] );
 		}
 
 		if ( '' === $args['object_ids'] ) {
@@ -623,9 +612,7 @@ class WP_Term_Query {
 		}
 
 		if ( ! empty( $args['object_ids'] ) ) {
-			$object_ids = implode( ', ', $args['object_ids'] );
-
-			$this->sql_clauses['where']['object_ids'] = "tr.object_id IN ($object_ids)";
+			$this->sql_clauses['where']['object_ids'] = WP_Term_Query_Gateway::build_object_id_where( $args['object_ids'] );
 		}
 
 		/*
@@ -638,7 +625,7 @@ class WP_Term_Query {
 
 		if ( '' !== $parent ) {
 			$parent                               = (int) $parent;
-			$this->sql_clauses['where']['parent'] = "tt.parent = '$parent'";
+			$this->sql_clauses['where']['parent'] = WP_Term_Query_Gateway::build_parent_where( $parent );
 		}
 
 		$hierarchical = $args['hierarchical'];
@@ -721,10 +708,10 @@ class WP_Term_Query {
 		 */
 		$fields = implode( ', ', apply_filters( 'get_terms_fields', $selects, $args, $taxonomies ) );
 
-		$join .= " INNER JOIN $wpdb->term_taxonomy AS tt ON t.term_id = tt.term_id";
+		$join .= WP_Term_Query_Gateway::build_taxonomy_join( $wpdb );
 
 		if ( ! empty( $this->query_vars['object_ids'] ) ) {
-			$join    .= " INNER JOIN {$wpdb->term_relationships} AS tr ON tr.term_taxonomy_id = tt.term_taxonomy_id";
+			$join    .= WP_Term_Query_Gateway::build_relationship_join( $wpdb );
 			$distinct = 'DISTINCT';
 		}
 
@@ -753,32 +740,8 @@ class WP_Term_Query {
 		 */
 		$clauses = apply_filters( 'terms_clauses', compact( $pieces ), $taxonomies, $args );
 
-		$fields   = $clauses['fields'] ?? '';
-		$join     = $clauses['join'] ?? '';
-		$where    = $clauses['where'] ?? '';
-		$distinct = $clauses['distinct'] ?? '';
-		$orderby  = $clauses['orderby'] ?? '';
-		$order    = $clauses['order'] ?? '';
-		$limits   = $clauses['limits'] ?? '';
-
-		$fields_is_filtered = implode( ', ', $selects ) !== $fields;
-
-		if ( $where ) {
-			$where = "WHERE $where";
-		}
-
-		$this->sql_clauses['select']  = "SELECT $distinct $fields";
-		$this->sql_clauses['from']    = "FROM $wpdb->terms AS t $join";
-		$this->sql_clauses['orderby'] = $orderby ? "$orderby $order" : '';
-		$this->sql_clauses['limits']  = $limits;
-
-		// Beginning of the string is on a new line to prevent leading whitespace. See https://core.trac.wordpress.org/ticket/56841.
-		$this->request =
-			"{$this->sql_clauses['select']}
-			 {$this->sql_clauses['from']}
-			 {$where}
-			 {$this->sql_clauses['orderby']}
-			 {$this->sql_clauses['limits']}";
+		$fields_is_filtered = implode( ', ', $selects ) !== ( $clauses['fields'] ?? '' );
+		$this->request      = WP_Term_Query_Gateway::build_request( $wpdb, $clauses, $this->sql_clauses );
 
 		$this->terms = null;
 
@@ -830,14 +793,14 @@ class WP_Term_Query {
 		if ( 'count' === $_fields ) {
 			// The request selects a single COUNT column, so it only returns null on a database error.
 			/** @var decimal-int-string $count */
-			$count = $wpdb->get_var( $this->request ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			$count = WP_Term_Query_Gateway::fetch_count( $wpdb, $this->request );
 			if ( $args['cache_results'] ) {
 				wp_cache_set_salted( $cache_key, $count, 'term-queries', $last_changed );
 			}
 			return $count;
 		}
 
-		$terms = $wpdb->get_results( $this->request ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$terms = WP_Term_Query_Gateway::fetch_rows( $wpdb, $this->request );
 
 		if ( empty( $terms ) ) {
 			$this->terms = array();
@@ -947,30 +910,7 @@ class WP_Term_Query {
 	 */
 	protected function parse_orderby( $orderby_raw ) {
 		$_orderby           = strtolower( $orderby_raw );
-		$maybe_orderby_meta = false;
-
-		if ( in_array( $_orderby, array( 'term_id', 'name', 'slug', 'term_group' ), true ) ) {
-			$orderby = "t.$_orderby";
-		} elseif ( in_array( $_orderby, array( 'count', 'parent', 'taxonomy', 'term_taxonomy_id', 'description' ), true ) ) {
-			$orderby = "tt.$_orderby";
-		} elseif ( 'term_order' === $_orderby ) {
-			$orderby = 'tr.term_order';
-		} elseif ( 'include' === $_orderby && ! empty( $this->query_vars['include'] ) ) {
-			$include = implode( ',', WP_Functions_Functions::wp_parse_id_list( $this->query_vars['include'] ) );
-			$orderby = "FIELD( t.term_id, $include )";
-		} elseif ( 'slug__in' === $_orderby && ! empty( $this->query_vars['slug'] ) && is_array( $this->query_vars['slug'] ) ) {
-			$slugs   = implode( "', '", array_map( 'sanitize_title_for_query', $this->query_vars['slug'] ) );
-			$orderby = "FIELD( t.slug, '" . $slugs . "')";
-		} elseif ( 'none' === $_orderby ) {
-			$orderby = '';
-		} elseif ( empty( $_orderby ) || 'id' === $_orderby || 'term_id' === $_orderby ) {
-			$orderby = 't.term_id';
-		} else {
-			$orderby = 't.name';
-
-			// This may be a value of orderby related to meta.
-			$maybe_orderby_meta = true;
-		}
+		list( $orderby, $maybe_orderby_meta ) = WP_Term_Query_Gateway::build_orderby( $_orderby, $this->query_vars );
 
 		/**
 		 * Filters the ORDERBY clause of the terms query.
@@ -1058,45 +998,7 @@ class WP_Term_Query {
 			return $orderby;
 		}
 
-		$allowed_keys       = array();
-		$primary_meta_key   = null;
-		$primary_meta_query = reset( $meta_clauses );
-		if ( ! empty( $primary_meta_query['key'] ) ) {
-			$primary_meta_key = $primary_meta_query['key'];
-			$allowed_keys[]   = $primary_meta_key;
-		}
-		$allowed_keys[] = 'meta_value';
-		$allowed_keys[] = 'meta_value_num';
-		$allowed_keys   = array_merge( $allowed_keys, array_keys( $meta_clauses ) );
-
-		if ( ! in_array( $orderby_raw, $allowed_keys, true ) ) {
-			return $orderby;
-		}
-
-		switch ( $orderby_raw ) {
-			case $primary_meta_key:
-			case 'meta_value':
-				if ( ! empty( $primary_meta_query['type'] ) ) {
-					$orderby = "CAST({$primary_meta_query['alias']}.meta_value AS {$primary_meta_query['cast']})";
-				} else {
-					$orderby = "{$primary_meta_query['alias']}.meta_value";
-				}
-				break;
-
-			case 'meta_value_num':
-				$orderby = "{$primary_meta_query['alias']}.meta_value+0";
-				break;
-
-			default:
-				if ( array_key_exists( $orderby_raw, $meta_clauses ) ) {
-					// $orderby corresponds to a meta_query clause.
-					$meta_clause = $meta_clauses[ $orderby_raw ];
-					$orderby     = "CAST({$meta_clause['alias']}.meta_value AS {$meta_clause['cast']})";
-				}
-				break;
-		}
-
-		return $orderby;
+		return WP_Term_Query_Gateway::build_meta_orderby( $orderby_raw, $meta_clauses );
 	}
 
 	/**
@@ -1130,9 +1032,7 @@ class WP_Term_Query {
 	protected function get_search_sql( $search ) {
 		$wpdb =& ( $this->database )();
 
-		$like = '%' . $wpdb->esc_like( $search ) . '%';
-
-		return $wpdb->prepare( '((t.name LIKE %s) OR (t.slug LIKE %s))', $like, $like );
+		return WP_Term_Query_Gateway::build_search_where( $wpdb, $search );
 	}
 
 	/**

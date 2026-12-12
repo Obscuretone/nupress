@@ -619,6 +619,7 @@ return array(
 	'wp_term' => 'wp-includes/class-wp-term.php',
 	'wp_term_factory' => 'wp-includes/class-wp-term-factory.php',
 	'wp_term_query' => 'wp-includes/class-wp-term-query.php',
+	'wp_term_query_gateway' => 'wp-includes/class-wp-term-query-gateway.php',
 	'wp_terms_list_table' => 'wp-admin/includes/class-wp-terms-list-table.php',
 	'wp_text_diff_factory' => 'wp-includes/class-wp-text-diff-factory.php',
 	'wp_textdomain_registry' => 'wp-includes/class-wp-textdomain-registry.php',
