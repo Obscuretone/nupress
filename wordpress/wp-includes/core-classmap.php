@@ -591,6 +591,7 @@ return array(
 	'wp_terms_list_table' => 'wp-admin/includes/class-wp-terms-list-table.php',
 	'wp_textdomain_registry' => 'wp-includes/class-wp-textdomain-registry.php',
 	'wp_theme' => 'wp-includes/class-wp-theme.php',
+	'wp_theme_factory' => 'wp-includes/class-wp-theme-factory.php',
 	'wp_theme_functions' => 'wp-includes/class-wp-theme-functions.php',
 	'wp_theme_install_list_table' => 'wp-admin/includes/class-wp-theme-install-list-table.php',
 	'wp_theme_json' => 'wp-includes/class-wp-theme-json.php',

@@ -1604,9 +1604,11 @@ class WP_Deprecated_Functions {
 	}
 
 	/** @see get_theme_data() */
-	public static function get_theme_data( $theme_file ) {
+	public static function get_theme_data( $theme_file, ?callable $create_theme = null ) {
+		$create_theme ??= array( WP_Theme_Factory::class, 'create' );
+
 		WP_Functions_Functions::_deprecated_function( 'get_theme_data', '3.4.0', 'wp_get_theme()' );
-		$theme = new WP_Theme( WP_Formatting_Functions::wp_basename( dirname( $theme_file ) ), dirname( dirname( $theme_file ) ), null, _wp_compose_instance_dependencies( array( 'wp_theme_directories' ) ) );
+		$theme = $create_theme( WP_Formatting_Functions::wp_basename( dirname( $theme_file ) ), dirname( dirname( $theme_file ) ) );
 
 		$theme_data = array(
 			'Name' => $theme->get('Name'),

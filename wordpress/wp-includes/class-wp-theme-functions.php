@@ -7,7 +7,9 @@
 
 class WP_Theme_Functions {
 	/** @see wp_get_themes() */
-	public static function wp_get_themes( &$wp_theme_directories, $args = array() ) {
+	public static function wp_get_themes( &$wp_theme_directories, $args = array(), ?callable $create_theme = null ) {
+		$create_theme ??= array( WP_Theme_Factory::class, 'create' );
+
 		$defaults = array(
 			'errors'  => false,
 			'allowed' => null,
@@ -56,7 +58,7 @@ class WP_Theme_Functions {
 			if ( isset( $_themes[ $theme_root['theme_root'] . '/' . $theme ] ) ) {
 				$themes[ $theme ] = $_themes[ $theme_root['theme_root'] . '/' . $theme ];
 			} else {
-				$themes[ $theme ] = new WP_Theme( $theme, $theme_root['theme_root'], null, _wp_compose_instance_dependencies( array( 'wp_theme_directories' ) ) );
+				$themes[ $theme ] = $create_theme( $theme, $theme_root['theme_root'] );
 
 				$_themes[ $theme_root['theme_root'] . '/' . $theme ] = $themes[ $theme ];
 			}
@@ -74,7 +76,9 @@ class WP_Theme_Functions {
 	}
 
 	/** @see wp_get_theme() */
-	public static function wp_get_theme( &$wp_theme_directories, $stylesheet = '', $theme_root = '' ) {
+	public static function wp_get_theme( &$wp_theme_directories, $stylesheet = '', $theme_root = '', ?callable $create_theme = null ) {
+		$create_theme ??= array( WP_Theme_Factory::class, 'create' );
+
 		if ( empty( $stylesheet ) ) {
 			$stylesheet = WP_Theme_Functions::get_stylesheet();
 		}
@@ -88,7 +92,7 @@ class WP_Theme_Functions {
 			}
 		}
 
-		return new WP_Theme( $stylesheet, $theme_root, null, _wp_compose_instance_dependencies( array( 'wp_theme_directories' ) ) );
+		return $create_theme( $stylesheet, $theme_root );
 	}
 
 	/** @see wp_clean_themes_cache() */
@@ -440,7 +444,9 @@ class WP_Theme_Functions {
 	}
 
 	/** @see validate_theme_requirements() */
-	public static function validate_theme_requirements( $stylesheet ) {
+	public static function validate_theme_requirements( $stylesheet, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$theme = \wp_get_theme( $stylesheet );
 
 		$requirements = array(
@@ -452,7 +458,7 @@ class WP_Theme_Functions {
 		$compatible_php = WP_Functions_Functions::is_php_version_compatible( $requirements['requires_php'] );
 
 		if ( ! $compatible_wp && ! $compatible_php ) {
-			return new WP_Error(
+			return $create_error(
 				'theme_wp_php_incompatible',
 				sprintf(
 					/* translators: %s: Theme name. */
@@ -461,7 +467,7 @@ class WP_Theme_Functions {
 				)
 			);
 		} elseif ( ! $compatible_php ) {
-			return new WP_Error(
+			return $create_error(
 				'theme_php_incompatible',
 				sprintf(
 					/* translators: %s: Theme name. */
@@ -470,7 +476,7 @@ class WP_Theme_Functions {
 				)
 			);
 		} elseif ( ! $compatible_wp ) {
-			return new WP_Error(
+			return $create_error(
 				'theme_wp_incompatible',
 				sprintf(
 					/* translators: %s: Theme name. */
@@ -1879,7 +1885,9 @@ class WP_Theme_Functions {
 	}
 
 	/** @see register_theme_feature() */
-	public static function register_theme_feature( &$_wp_registered_theme_features, $feature, $args = array() ) {
+	public static function register_theme_feature( &$_wp_registered_theme_features, $feature, $args = array(), ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! is_array( $_wp_registered_theme_features ) ) {
 			$_wp_registered_theme_features = array();
 		}
@@ -1909,14 +1917,14 @@ class WP_Theme_Functions {
 		}
 
 		if ( ! in_array( $args['type'], array( 'string', 'boolean', 'integer', 'number', 'array', 'object' ), true ) ) {
-			return new WP_Error(
+			return $create_error(
 				'invalid_type',
 				__( 'The feature "type" is not valid JSON Schema type.' )
 			);
 		}
 
 		if ( true === $args['variadic'] && 'array' !== $args['type'] ) {
-			return new WP_Error(
+			return $create_error(
 				'variadic_must_be_array',
 				__( 'When registering a "variadic" theme feature, the "type" must be an "array".' )
 			);
@@ -1924,21 +1932,21 @@ class WP_Theme_Functions {
 
 		if ( false !== $args['show_in_rest'] && in_array( $args['type'], array( 'array', 'object' ), true ) ) {
 			if ( ! is_array( $args['show_in_rest'] ) || empty( $args['show_in_rest']['schema'] ) ) {
-				return new WP_Error(
+				return $create_error(
 					'missing_schema',
 					__( 'When registering an "array" or "object" feature to show in the REST API, the feature\'s schema must also be defined.' )
 				);
 			}
 
 			if ( 'array' === $args['type'] && ! isset( $args['show_in_rest']['schema']['items'] ) ) {
-				return new WP_Error(
+				return $create_error(
 					'missing_schema_items',
 					__( 'When registering an "array" feature, the feature\'s schema must include the "items" keyword.' )
 				);
 			}
 
 			if ( 'object' === $args['type'] && ! isset( $args['show_in_rest']['schema']['properties'] ) ) {
-				return new WP_Error(
+				return $create_error(
 					'missing_schema_properties',
 					__( 'When registering an "object" feature, the feature\'s schema must include the "properties" keyword.' )
 				);
@@ -1949,7 +1957,7 @@ class WP_Theme_Functions {
 			if ( isset( $args['show_in_rest']['prepare_callback'] )
 				&& ! is_callable( $args['show_in_rest']['prepare_callback'] )
 			) {
-				return new WP_Error(
+				return $create_error(
 					'invalid_rest_prepare_callback',
 					sprintf(
 						/* translators: %s: prepare_callback */

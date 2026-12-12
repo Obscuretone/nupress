@@ -274,7 +274,10 @@ final class WP_Theme implements ArrayAccess {
 	 * @param string        $theme_root Theme root.
 	 * @param WP_Theme|null $_child     If this theme is a parent theme, the child may be passed for validation purposes.
 	 */
-	public function __construct( $theme_dir, $theme_root, $_child = null, ?array $instance_dependencies = null ) {
+	public function __construct( $theme_dir, $theme_root, $_child = null, ?array $instance_dependencies = null, ?callable $create_error = null, ?callable $create_parent_theme = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+		$create_parent_theme ??= array( WP_Theme_Factory::class, 'create' );
+
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$wp_theme_directories =& ( $this->wp_instance_dependencies()['wp_theme_directories'] )( 'wp_theme_directories' );
@@ -327,7 +330,7 @@ final class WP_Theme implements ArrayAccess {
 		} elseif ( ! file_exists( $this->theme_root . '/' . $theme_file ) ) {
 			$this->headers['Name'] = $this->stylesheet;
 			if ( ! file_exists( $this->theme_root . '/' . $this->stylesheet ) ) {
-				$this->errors = new WP_Error(
+				$this->errors = $create_error(
 					'theme_not_found',
 					sprintf(
 						/* translators: %s: Theme directory name. */
@@ -336,7 +339,7 @@ final class WP_Theme implements ArrayAccess {
 					)
 				);
 			} else {
-				$this->errors = new WP_Error( 'theme_no_stylesheet', __( 'Stylesheet is missing.' ) );
+				$this->errors = $create_error( 'theme_no_stylesheet', __( 'Stylesheet is missing.' ) );
 			}
 			$this->template               = $this->stylesheet;
 			$this->block_theme            = false;
@@ -358,7 +361,7 @@ final class WP_Theme implements ArrayAccess {
 			return;
 		} elseif ( ! is_readable( $this->theme_root . '/' . $theme_file ) ) {
 			$this->headers['Name']        = $this->stylesheet;
-			$this->errors                 = new WP_Error( 'theme_stylesheet_not_readable', __( 'Stylesheet is not readable.' ) );
+			$this->errors                 = $create_error( 'theme_stylesheet_not_readable', __( 'Stylesheet is not readable.' ) );
 			$this->template               = $this->stylesheet;
 			$this->block_theme            = false;
 			$this->block_template_folders = $this->default_template_folders;
@@ -389,7 +392,7 @@ final class WP_Theme implements ArrayAccess {
 		}
 
 		if ( ! $this->template && $this->stylesheet === $this->headers['Template'] ) {
-			$this->errors   = new WP_Error(
+			$this->errors   = $create_error(
 				'theme_child_invalid',
 				sprintf(
 					/* translators: %s: Template. */
@@ -432,7 +435,7 @@ final class WP_Theme implements ArrayAccess {
 					'<code>Template</code>',
 					'<code>style.css</code>'
 				);
-				$this->errors = new WP_Error( 'theme_no_index', $error_message );
+				$this->errors = $create_error( 'theme_no_index', $error_message );
 				$this->cache_add(
 					'theme',
 					array(
@@ -472,7 +475,7 @@ final class WP_Theme implements ArrayAccess {
 				$theme_root_template = $directories[ $this->template ]['theme_root'];
 			} else {
 				// Parent theme is missing.
-				$this->errors = new WP_Error(
+				$this->errors = $create_error(
 					'theme_no_parent',
 					sprintf(
 						/* translators: %s: Theme directory name. */
@@ -491,7 +494,7 @@ final class WP_Theme implements ArrayAccess {
 						'template'               => $this->template,
 					)
 				);
-				$this->parent = new WP_Theme( $this->template, $this->theme_root, $this, _wp_compose_instance_dependencies( array( 'wp_theme_directories' ) ) );
+				$this->parent = $create_parent_theme( $this->template, $this->theme_root, $this, $create_error );
 				return;
 			}
 		}
@@ -501,7 +504,7 @@ final class WP_Theme implements ArrayAccess {
 			// If we are a parent, then there is a problem. Only two generations allowed! Cancel things out.
 			if ( $_child instanceof WP_Theme && $_child->template === $this->stylesheet ) {
 				$_child->parent = null;
-				$_child->errors = new WP_Error(
+				$_child->errors = $create_error(
 					'theme_parent_invalid',
 					sprintf(
 						/* translators: %s: Theme directory name. */
@@ -522,7 +525,7 @@ final class WP_Theme implements ArrayAccess {
 				);
 				// The two themes actually reference each other with the Template header.
 				if ( $_child->stylesheet === $this->template ) {
-					$this->errors = new WP_Error(
+					$this->errors = $create_error(
 						'theme_parent_invalid',
 						sprintf(
 							/* translators: %s: Theme directory name. */
@@ -545,11 +548,11 @@ final class WP_Theme implements ArrayAccess {
 				return;
 			}
 			// Set the parent. Pass the current instance so we can do the checks above and assess errors.
-			$this->parent = new WP_Theme( $this->template, $theme_root_template ?? $this->theme_root, $this, _wp_compose_instance_dependencies( array( 'wp_theme_directories' ) ) );
+			$this->parent = $create_parent_theme( $this->template, $theme_root_template ?? $this->theme_root, $this, $create_error );
 		}
 
 		if ( WP_Error_Protection_Functions::wp_paused_themes()->get( $this->stylesheet ) && ( ! WP_Load_Functions::is_wp_error( $this->errors ) || ! isset( $this->errors->errors['theme_paused'] ) ) ) {
-			$this->errors = new WP_Error( 'theme_paused', __( 'This theme failed to load properly and was paused within the admin backend.' ) );
+			$this->errors = $create_error( 'theme_paused', __( 'This theme failed to load properly and was paused within the admin backend.' ) );
 		}
 
 		// We're good. If we didn't retrieve from cache, set it.

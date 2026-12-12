@@ -433,7 +433,9 @@ class WP_Admin_Theme_Functions {
 	}
 
 	/** @see themes_api() */
-	public static function themes_api( $action, $args = array() ) {
+	public static function themes_api( $action, $args = array(), ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( is_array( $args ) ) {
 			$args = (object) $args;
 		}
@@ -513,7 +515,7 @@ class WP_Admin_Theme_Functions {
 			}
 
 			if ( WP_Load_Functions::is_wp_error( $request ) ) {
-				$res = new WP_Error(
+				$res = $create_error(
 					'themes_api_failed',
 					sprintf(
 						/* translators: %s: Support forums URL. */
@@ -528,7 +530,7 @@ class WP_Admin_Theme_Functions {
 					// Object casting is required in order to match the info/1.0 format.
 					$res = (object) $res;
 				} elseif ( null === $res ) {
-					$res = new WP_Error(
+					$res = $create_error(
 						'themes_api_failed',
 						sprintf(
 							/* translators: %s: Support forums URL. */
@@ -540,7 +542,7 @@ class WP_Admin_Theme_Functions {
 				}
 
 				if ( isset( $res->error ) ) {
-					$res = new WP_Error( 'themes_api_failed', $res->error );
+					$res = $create_error( 'themes_api_failed', $res->error );
 				}
 			}
 
@@ -850,7 +852,9 @@ class WP_Admin_Theme_Functions {
 	}
 
 	/** @see delete_theme() */
-	public static function delete_theme( &$wp_filesystem, $stylesheet, $redirect = '' ) {
+	public static function delete_theme( &$wp_filesystem, $stylesheet, $redirect = '', ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( empty( $stylesheet ) ) {
 			return false;
 		}
@@ -889,17 +893,17 @@ class WP_Admin_Theme_Functions {
 		}
 
 		if ( ! is_object( $wp_filesystem ) ) {
-			return new WP_Error( 'fs_unavailable', __( 'Could not access filesystem.' ) );
+			return $create_error( 'fs_unavailable', __( 'Could not access filesystem.' ) );
 		}
 
 		if ( WP_Load_Functions::is_wp_error( $wp_filesystem->errors ) && $wp_filesystem->errors->has_errors() ) {
-			return new WP_Error( 'fs_error', __( 'Filesystem error.' ), $wp_filesystem->errors );
+			return $create_error( 'fs_error', __( 'Filesystem error.' ), $wp_filesystem->errors );
 		}
 
 		// Get the base theme folder.
 		$themes_dir = $wp_filesystem->wp_themes_dir();
 		if ( empty( $themes_dir ) ) {
-			return new WP_Error( 'fs_no_themes_dir', __( 'Unable to locate WordPress theme directory.' ) );
+			return $create_error( 'fs_no_themes_dir', __( 'Unable to locate WordPress theme directory.' ) );
 		}
 
 		/**
@@ -928,7 +932,7 @@ class WP_Admin_Theme_Functions {
 		do_action( 'deleted_theme', $stylesheet, $deleted );
 
 		if ( ! $deleted ) {
-			return new WP_Error(
+			return $create_error(
 				'could_not_remove_theme',
 				/* translators: %s: Theme name. */
 				sprintf( __( 'Could not fully remove the theme %s.' ), $stylesheet )
@@ -968,7 +972,9 @@ class WP_Admin_Theme_Functions {
 	}
 
 	/** @see resume_theme() */
-	public static function resume_theme( &$wp_stylesheet_path, &$wp_template_path, $theme, $redirect = '' ) {
+	public static function resume_theme( &$wp_stylesheet_path, &$wp_template_path, $theme, $redirect = '', ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		list( $extension ) = explode( '/', $theme );
 
 		/*
@@ -1005,7 +1011,7 @@ class WP_Admin_Theme_Functions {
 		$result = WP_Error_Protection_Functions::wp_paused_themes()->delete( $extension );
 
 		if ( ! $result ) {
-			return new WP_Error(
+			return $create_error(
 				'could_not_resume_theme',
 				__( 'Could not resume the theme.' )
 			);
