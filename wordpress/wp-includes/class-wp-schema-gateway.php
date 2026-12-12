@@ -283,4 +283,17 @@ class WP_Schema_Gateway {
 			OBJECT_K
 		);
 	}
+
+	public static function find_tables_by_engine( $wpdb, $database, $tables, $engine ) {
+		$placeholders = implode( ',', array_fill( 0, count( $tables ), '%s' ) );
+		$args         = array_merge( array( $database ), array_values( $tables ), array( $engine ) );
+
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = %s AND TABLE_NAME IN ($placeholders) AND ENGINE = %s;",
+				$args
+			),
+			OBJECT_K
+		);
+	}
 }

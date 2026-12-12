@@ -693,16 +693,7 @@ class WP_Update_Functions {
 		);
 
 		// Check for default tables using the MyISAM engine.
-		$table_names   = implode( "','", $wpdb->tables() );
-		$myisam_tables = $wpdb->get_results(
-			$wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- This query cannot use interpolation.
-				"SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = %s AND TABLE_NAME IN ('$table_names') AND ENGINE = %s;",
-				DB_NAME,
-				'MyISAM'
-			),
-			OBJECT_K
-		);
+		$myisam_tables = WP_Schema_Gateway::find_tables_by_engine( $wpdb, DB_NAME, $wpdb->tables(), 'MyISAM' );
 
 		if ( ! empty( $myisam_tables ) ) {
 			$all_unprefixed_tables = $wpdb->tables( 'all', false );

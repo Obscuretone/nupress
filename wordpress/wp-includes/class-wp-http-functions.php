@@ -391,7 +391,7 @@ class WP_HTTP_Functions {
 		if ( isset( $queried[ $host ] ) ) {
 			return $queried[ $host ];
 		}
-		$queried[ $host ] = (bool) $wpdb->get_var( $wpdb->prepare( "SELECT domain FROM $wpdb->blogs WHERE domain = %s LIMIT 1", $host ) );
+		$queried[ $host ] = (bool) WP_Site_Gateway::find_registered_domain( $wpdb, $host );
 		return $queried[ $host ];
 	}
 

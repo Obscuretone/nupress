@@ -3135,7 +3135,7 @@ final class WP_Customize_Manager {
 		WP_Post_Functions::add_post_meta( $post_id, '_wp_trash_meta_time', time() );
 
 		$new_status = 'trash';
-		$wpdb->update( $wpdb->posts, array( 'post_status' => $new_status ), array( 'ID' => $post->ID ) );
+		WP_Post_Gateway::update( $wpdb, $post->ID, array( 'post_status' => $new_status ) );
 		\clean_post_cache( $post->ID );
 
 		$post->post_status = $new_status;
@@ -3657,16 +3657,14 @@ final class WP_Customize_Manager {
 		$revisions = WP_Revision_Functions::wp_get_post_revisions( $changeset_post_id, array( 'check_enabled' => false ) );
 		foreach ( $revisions as $revision ) {
 			if ( str_contains( $revision->post_name, "{$changeset_post_id}-autosave" ) ) {
-				$wpdb->update(
-					$wpdb->posts,
+				WP_Post_Gateway::update(
+					$wpdb,
+					$revision->ID,
 					array(
 						'post_status' => 'auto-draft',
 						'post_type'   => 'customize_changeset',
 						'post_name'   => WP_Functions_Functions::wp_generate_uuid4(),
 						'post_parent' => 0,
-					),
-					array(
-						'ID' => $revision->ID,
 					)
 				);
 				\clean_post_cache( $revision->ID );

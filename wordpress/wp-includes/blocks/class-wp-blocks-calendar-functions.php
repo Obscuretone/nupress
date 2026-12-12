@@ -97,7 +97,7 @@ class WP_Blocks_Calendar_Functions {
 
 	/** @see block_core_calendar_update_has_published_posts() */
 	public static function block_core_calendar_update_has_published_posts( &$wpdb ) {
-		$has_published_posts = (bool) $wpdb->get_var( "SELECT 1 as test FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' LIMIT 1" );
+		$has_published_posts = (bool) WP_Post_Gateway::find_published_post_marker( $wpdb, 'post' );
 		\update_option( 'wp_calendar_block_has_published_posts', $has_published_posts );
 		return $has_published_posts;
 	}

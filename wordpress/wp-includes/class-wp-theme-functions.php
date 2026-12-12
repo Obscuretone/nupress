@@ -2355,11 +2355,7 @@ class WP_Theme_Functions {
 			if ( empty( $post_id ) || 'auto-draft' !== WP_Post_Functions::get_post_status( $post_id ) ) {
 				continue;
 			}
-			$wpdb->update(
-				$wpdb->posts,
-				$post_args,
-				array( 'ID' => $post_id )
-			);
+			WP_Post_Gateway::update( $wpdb, $post_id, $post_args );
 			\clean_post_cache( $post_id );
 		}
 	}
