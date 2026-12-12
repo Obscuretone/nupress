@@ -970,7 +970,11 @@ class WP_Cron_Functions {
 			WP_Functions_Functions::wp_ob_end_flush_all();
 			flush();
 
-			require_once ABSPATH . 'wp-cron.php';
+			if ( ! WP_Page_Wp_Cron_Functions::begin_request( _wp_request_environment()->data( 'form' ) )
+				|| WP_Page_Wp_Cron_Functions::run_ready_jobs( _wp_current_database(), $doing_wp_cron, $request_get )
+			) {
+				exit;
+			}
 			return true;
 		}
 
