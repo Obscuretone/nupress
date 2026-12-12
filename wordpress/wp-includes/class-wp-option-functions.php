@@ -32,15 +32,7 @@ class WP_Option_Functions {
 			return;
 		}
 
-		$results = $wpdb->get_results(
-			$wpdb->prepare(
-				sprintf(
-					"SELECT option_name, option_value FROM $wpdb->options WHERE option_name IN (%s)",
-					implode( ',', array_fill( 0, count( $options_to_prime ), '%s' ) )
-				),
-				$options_to_prime
-			)
-		);
+		$results = WP_Option_Gateway::find_values( $wpdb, $options_to_prime );
 
 		$options_found = array();
 		foreach ( $results as $result ) {
@@ -120,27 +112,7 @@ class WP_Option_Functions {
 			$results[ $option ] = false; // Initialize result value.
 		}
 
-		$where      = array();
-		$where_args = array();
-		foreach ( $grouped_options as $autoload => $options ) {
-			if ( ! $options ) {
-				continue;
-			}
-			$placeholders = implode( ',', array_fill( 0, count( $options ), '%s' ) );
-			$where[]      = "autoload != '%s' AND option_name IN ($placeholders)";
-			$where_args[] = $autoload;
-			foreach ( $options as $option ) {
-				$where_args[] = $option;
-			}
-		}
-		$where = 'WHERE ' . implode( ' OR ', $where );
-
-		/*
-		 * Determine the relevant options that do not already use the given autoload value.
-		 * If no options are returned, no need to update.
-		 */
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-		$options_to_update = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM $wpdb->options $where", $where_args ) );
+		$options_to_update = WP_Option_Gateway::find_options_needing_autoload_update( $wpdb, $grouped_options );
 		if ( ! $options_to_update ) {
 			return $results;
 		}
@@ -157,15 +129,7 @@ class WP_Option_Functions {
 			}
 
 			// Run query to update autoload value for all the options where it is needed.
-			$success = $wpdb->query(
-				$wpdb->prepare(
-					"UPDATE $wpdb->options SET autoload = %s WHERE option_name IN (" . implode( ',', array_fill( 0, count( $grouped_options[ $autoload ] ), '%s' ) ) . ')',
-					array_merge(
-						array( $autoload ),
-						$grouped_options[ $autoload ]
-					)
-				)
-			);
+			$success = WP_Option_Gateway::update_autoload( $wpdb, $autoload, $grouped_options[ $autoload ] );
 			if ( ! $success ) {
 				// Set option list to an empty array to indicate no options were updated.
 				$grouped_options[ $autoload ] = array();
@@ -260,10 +224,10 @@ class WP_Option_Functions {
 
 		if ( ! $alloptions ) {
 			$suppress      = $wpdb->suppress_errors();
-			$alloptions_db = $wpdb->get_results( "SELECT option_name, option_value FROM $wpdb->options WHERE autoload IN ( '" . implode( "', '", \esc_sql( WP_Option_Functions::wp_autoload_values_to_autoload() ) ) . "' )" );
+			$alloptions_db = WP_Option_Gateway::find_autoloaded_values( $wpdb, WP_Option_Functions::wp_autoload_values_to_autoload() );
 
 			if ( ! $alloptions_db ) {
-				$alloptions_db = $wpdb->get_results( "SELECT option_name, option_value FROM $wpdb->options" );
+				$alloptions_db = WP_Option_Gateway::find_all_values( $wpdb );
 			}
 			$wpdb->suppress_errors( $suppress );
 
@@ -354,18 +318,7 @@ class WP_Option_Functions {
 			return;
 		}
 
-		$query_args   = $options_to_prime;
-		$query_args[] = $network_id;
-		$results      = $wpdb->get_results(
-			$wpdb->prepare(
-				sprintf(
-					"SELECT meta_key, meta_value FROM $wpdb->sitemeta WHERE meta_key IN (%s) AND site_id = %s",
-					implode( ',', array_fill( 0, count( $options_to_prime ), '%s' ) ),
-					'%d'
-				),
-				$query_args
-			)
-		);
+		$results = WP_Network_Option_Gateway::find_values( $wpdb, $network_id, $options_to_prime );
 
 		$data          = array();
 		$options_found = array();
@@ -768,47 +721,14 @@ class WP_Option_Functions {
 			return;
 		}
 
-		$wpdb->query(
-			$wpdb->prepare(
-				"DELETE a, b FROM {$wpdb->options} a, {$wpdb->options} b
-			WHERE a.option_name LIKE %s
-			AND a.option_name NOT LIKE %s
-			AND b.option_name = CONCAT( '_transient_timeout_', SUBSTRING( a.option_name, 12 ) )
-			AND b.option_value < %d",
-				$wpdb->esc_like( '_transient_' ) . '%',
-				$wpdb->esc_like( '_transient_timeout_' ) . '%',
-				time()
-			)
-		);
+		WP_Option_Gateway::delete_expired_transients( $wpdb, time() );
 
 		if ( ! WP_Load_Functions::is_multisite() ) {
 			// Single site stores site transients in the options table.
-			$wpdb->query(
-				$wpdb->prepare(
-					"DELETE a, b FROM {$wpdb->options} a, {$wpdb->options} b
-				WHERE a.option_name LIKE %s
-				AND a.option_name NOT LIKE %s
-				AND b.option_name = CONCAT( '_site_transient_timeout_', SUBSTRING( a.option_name, 17 ) )
-				AND b.option_value < %d",
-					$wpdb->esc_like( '_site_transient_' ) . '%',
-					$wpdb->esc_like( '_site_transient_timeout_' ) . '%',
-					time()
-				)
-			);
+			WP_Option_Gateway::delete_expired_site_transients( $wpdb, time() );
 		} elseif ( WP_Functions_Functions::is_main_site() && WP_Functions_Functions::is_main_network() ) {
 			// Multisite stores site transients in the sitemeta table.
-			$wpdb->query(
-				$wpdb->prepare(
-					"DELETE a, b FROM {$wpdb->sitemeta} a, {$wpdb->sitemeta} b
-				WHERE a.meta_key LIKE %s
-				AND a.meta_key NOT LIKE %s
-				AND b.meta_key = CONCAT( '_site_transient_timeout_', SUBSTRING( a.meta_key, 17 ) )
-				AND b.meta_value < %d",
-					$wpdb->esc_like( '_site_transient_' ) . '%',
-					$wpdb->esc_like( '_site_transient_timeout_' ) . '%',
-					time()
-				)
-			);
+			WP_Network_Option_Gateway::delete_expired_transients( $wpdb, time() );
 		}
 	}
 
@@ -1088,7 +1008,7 @@ class WP_Option_Functions {
 			$value     = wp_cache_get( $cache_key, 'site-options' );
 
 			if ( ! isset( $value ) || false === $value ) {
-				$row = $wpdb->get_row( $wpdb->prepare( "SELECT meta_value FROM $wpdb->sitemeta WHERE meta_key = %s AND site_id = %d", $option, $network_id ) );
+				$row = WP_Network_Option_Gateway::find_value_row( $wpdb, $network_id, $option );
 
 				// Has to be get_row() instead of get_var() because of funkiness with 0, false, null values.
 				if ( is_object( $row ) ) {
@@ -1184,14 +1104,7 @@ class WP_Option_Functions {
 			$value = \sanitize_option( $option, $value );
 
 			$serialized_value = WP_Functions_Functions::maybe_serialize( $value );
-			$result           = $wpdb->insert(
-				$wpdb->sitemeta,
-				array(
-					'site_id'    => $network_id,
-					'meta_key'   => $option,
-					'meta_value' => $serialized_value,
-				)
-			);
+			$result           = WP_Network_Option_Gateway::insert( $wpdb, $network_id, $option, $serialized_value );
 
 			if ( ! $result ) {
 				return false;
@@ -1273,20 +1186,14 @@ class WP_Option_Functions {
 		if ( ! WP_Load_Functions::is_multisite() ) {
 			$result = WP_Option_Functions::delete_option( $wpdb, $option );
 		} else {
-			$row = $wpdb->get_row( $wpdb->prepare( "SELECT meta_id FROM {$wpdb->sitemeta} WHERE meta_key = %s AND site_id = %d", $option, $network_id ) );
+			$row = WP_Network_Option_Gateway::find_id_row( $wpdb, $network_id, $option );
 			if ( is_null( $row ) || ! $row->meta_id ) {
 				return false;
 			}
 			$cache_key = "$network_id:$option";
 			wp_cache_delete( $cache_key, 'site-options' );
 
-			$result = $wpdb->delete(
-				$wpdb->sitemeta,
-				array(
-					'meta_key' => $option,
-					'site_id'  => $network_id,
-				)
-			);
+			$result = WP_Network_Option_Gateway::delete( $wpdb, $network_id, $option );
 
 			if ( $result ) {
 				$notoptions_key = "$network_id:notoptions";
@@ -1398,14 +1305,7 @@ class WP_Option_Functions {
 			$value = \sanitize_option( $option, $value );
 
 			$serialized_value = WP_Functions_Functions::maybe_serialize( $value );
-			$result           = $wpdb->update(
-				$wpdb->sitemeta,
-				array( 'meta_value' => $serialized_value ),
-				array(
-					'site_id'  => $network_id,
-					'meta_key' => $option,
-				)
-			);
+			$result           = WP_Network_Option_Gateway::update( $wpdb, $network_id, $option, $serialized_value );
 
 			if ( $result ) {
 				$cache_key = "$network_id:$option";

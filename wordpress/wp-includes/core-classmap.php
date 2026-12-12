@@ -449,6 +449,7 @@ return array(
 	'wp_navigation_block_renderer' => 'wp-includes/blocks/class-wp-navigation-block-renderer.php',
 	'wp_navigation_fallback' => 'wp-includes/class-wp-navigation-fallback.php',
 	'wp_network' => 'wp-includes/class-wp-network.php',
+	'wp_network_option_gateway' => 'wp-includes/class-wp-network-option-gateway.php',
 	'wp_network_query' => 'wp-includes/class-wp-network-query.php',
 	'wp_object_cache' => 'wp-includes/class-wp-object-cache.php',
 	'wp_object_factory' => 'wp-includes/class-wp-object-factory.php',

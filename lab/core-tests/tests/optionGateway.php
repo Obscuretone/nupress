@@ -39,4 +39,21 @@ class Tests_Nupress_OptionGateway extends WP_UnitTestCase {
 			wp_using_ext_object_cache( $using_external_cache );
 		}
 	}
+
+	public function test_expiry_removes_only_transients_past_the_cutoff() {
+		global $wpdb;
+
+		$cutoff = time();
+		foreach ( array( 'expired' => $cutoff - 1, 'current' => $cutoff ) as $suffix => $timeout ) {
+			WP_Option_Gateway::upsert( $wpdb, '_transient_nupress_' . $suffix, 'fixture', 'off' );
+			WP_Option_Gateway::upsert( $wpdb, '_transient_timeout_nupress_' . $suffix, $timeout, 'off' );
+		}
+
+		WP_Option_Gateway::delete_expired_transients( $wpdb, $cutoff );
+
+		$this->assertNull( WP_Option_Gateway::find_value_row( $wpdb, '_transient_nupress_expired' ) );
+		$this->assertNull( WP_Option_Gateway::find_value_row( $wpdb, '_transient_timeout_nupress_expired' ) );
+		$this->assertSame( 'fixture', WP_Option_Gateway::find_value_row( $wpdb, '_transient_nupress_current' )->option_value );
+		$this->assertSame( (string) $cutoff, WP_Option_Gateway::find_value_row( $wpdb, '_transient_timeout_nupress_current' )->option_value );
+	}
 }

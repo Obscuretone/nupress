@@ -37,4 +37,86 @@ class WP_Option_Gateway {
 			)
 		);
 	}
+
+	public static function find_values( $wpdb, $options ) {
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				sprintf(
+					"SELECT option_name, option_value FROM $wpdb->options WHERE option_name IN (%s)",
+					implode( ',', array_fill( 0, count( $options ), '%s' ) )
+				),
+				$options
+			)
+		);
+	}
+
+	public static function find_options_needing_autoload_update( $wpdb, $grouped_options ) {
+		$where      = array();
+		$where_args = array();
+		foreach ( $grouped_options as $autoload => $options ) {
+			if ( ! $options ) {
+				continue;
+			}
+			$placeholders = implode( ',', array_fill( 0, count( $options ), '%s' ) );
+			$where[]      = "autoload != '%s' AND option_name IN ($placeholders)";
+			$where_args[] = $autoload;
+			foreach ( $options as $option ) {
+				$where_args[] = $option;
+			}
+		}
+		$where = 'WHERE ' . implode( ' OR ', $where );
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		return $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM $wpdb->options $where", $where_args ) );
+	}
+
+	public static function update_autoload( $wpdb, $autoload, $options ) {
+		return $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE $wpdb->options SET autoload = %s WHERE option_name IN (" . implode( ',', array_fill( 0, count( $options ), '%s' ) ) . ')',
+				array_merge(
+					array( $autoload ),
+					$options
+				)
+			)
+		);
+	}
+
+	public static function find_autoloaded_values( $wpdb, $autoload_values ) {
+		return $wpdb->get_results( "SELECT option_name, option_value FROM $wpdb->options WHERE autoload IN ( '" . implode( "', '", \esc_sql( $autoload_values ) ) . "' )" );
+	}
+
+	public static function find_all_values( $wpdb ) {
+		return $wpdb->get_results( "SELECT option_name, option_value FROM $wpdb->options" );
+	}
+
+	public static function delete_expired_transients( $wpdb, $now ) {
+		return $wpdb->query(
+			$wpdb->prepare(
+				"DELETE a, b FROM {$wpdb->options} a, {$wpdb->options} b
+			WHERE a.option_name LIKE %s
+			AND a.option_name NOT LIKE %s
+			AND b.option_name = CONCAT( '_transient_timeout_', SUBSTRING( a.option_name, 12 ) )
+			AND b.option_value < %d",
+				$wpdb->esc_like( '_transient_' ) . '%',
+				$wpdb->esc_like( '_transient_timeout_' ) . '%',
+				$now
+			)
+		);
+	}
+
+	public static function delete_expired_site_transients( $wpdb, $now ) {
+		return $wpdb->query(
+			$wpdb->prepare(
+				"DELETE a, b FROM {$wpdb->options} a, {$wpdb->options} b
+			WHERE a.option_name LIKE %s
+			AND a.option_name NOT LIKE %s
+			AND b.option_name = CONCAT( '_site_transient_timeout_', SUBSTRING( a.option_name, 17 ) )
+			AND b.option_value < %d",
+				$wpdb->esc_like( '_site_transient_' ) . '%',
+				$wpdb->esc_like( '_site_transient_timeout_' ) . '%',
+				$now
+			)
+		);
+	}
 }
