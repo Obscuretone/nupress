@@ -44,68 +44,9 @@ WP_Plugin_Functions::add_action( 'admin_head', 'export_add_js' );
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-// If the 'download' URL parameter is set, a WXR export file is baked and returned.
-if ( isset( $_GET['download'] ) ) {
-	$args = array();
-
-	if ( ! isset( $_GET['content'] ) || 'all' === $_GET['content'] ) {
-		$args['content'] = 'all';
-	} elseif ( 'posts' === $_GET['content'] ) {
-		$args['content'] = 'post';
-
-		if ( $_GET['cat'] ) {
-			$args['category'] = (int) $_GET['cat'];
-		}
-
-		if ( $_GET['post_author'] ) {
-			$args['author'] = (int) $_GET['post_author'];
-		}
-
-		if ( $_GET['post_start_date'] || $_GET['post_end_date'] ) {
-			$args['start_date'] = $_GET['post_start_date'];
-			$args['end_date']   = $_GET['post_end_date'];
-		}
-
-		if ( $_GET['post_status'] ) {
-			$args['status'] = $_GET['post_status'];
-		}
-	} elseif ( 'pages' === $_GET['content'] ) {
-		$args['content'] = 'page';
-
-		if ( $_GET['page_author'] ) {
-			$args['author'] = (int) $_GET['page_author'];
-		}
-
-		if ( $_GET['page_start_date'] || $_GET['page_end_date'] ) {
-			$args['start_date'] = $_GET['page_start_date'];
-			$args['end_date']   = $_GET['page_end_date'];
-		}
-
-		if ( $_GET['page_status'] ) {
-			$args['status'] = $_GET['page_status'];
-		}
-	} elseif ( 'attachment' === $_GET['content'] ) {
-		$args['content'] = 'attachment';
-
-		if ( $_GET['attachment_start_date'] || $_GET['attachment_end_date'] ) {
-			$args['start_date'] = $_GET['attachment_start_date'];
-			$args['end_date']   = $_GET['attachment_end_date'];
-		}
-	} else {
-		$args['content'] = $_GET['content'];
-	}
-
-	/**
-	 * Filters the export args.
-	 *
-	 * @since 3.5.0
-	 *
-	 * @param array $args The arguments to send to the exporter.
-	 */
-	$args = apply_filters( 'export_args', $args );
-
-	\export_wp( $args );
-	die();
+$controller = new WP_Admin_Export_Page_Controller( \export_wp( ... ) );
+if ( $controller->download( $_GET ) ) {
+	exit;
 }
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
