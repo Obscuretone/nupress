@@ -60,16 +60,11 @@ $action = $_REQUEST['action'] ?? 'edit';
  */
 \_wp_expand_nav_menu_post_data();
 
+$controller = new WP_Admin_Nav_Menus_Page_Controller( check_admin_referer( ... ) );
+
 switch ( $action ) {
 	case 'add-menu-item':
-		check_admin_referer( 'add-menu_item', 'menu-settings-column-nonce' );
-
-		if ( isset( $_REQUEST['nav-menu-locations'] ) ) {
-			WP_Theme_Functions::set_theme_mod( 'nav_menu_locations', array_map( 'absint', $_REQUEST['menu-locations'] ) );
-		} elseif ( isset( $_REQUEST['menu-item'] ) ) {
-			WP_Admin_Nav_Menu_Functions::wp_save_nav_menu_items( $nav_menu_selected_id, $_REQUEST['menu-item'] );
-		}
-
+		$controller->add_menu_item( $_REQUEST, $nav_menu_selected_id );
 		break;
 
 	case 'move-down-menu-item':
@@ -275,94 +270,15 @@ switch ( $action ) {
 		break;
 
 	case 'delete-menu-item':
-		$menu_item_id = (int) $_REQUEST['menu-item'];
-
-		check_admin_referer( 'delete-menu_item_' . $menu_item_id );
-
-		if ( WP_Nav_Menu_Functions::is_nav_menu_item( $menu_item_id ) && \wp_delete_post( $menu_item_id, true ) ) {
-			$messages[] = WP_Functions_Functions::wp_get_admin_notice(
-				__( 'The menu item has been successfully deleted.' ),
-				array(
-					'id'                 => 'message',
-					'additional_classes' => array( 'updated' ),
-					'dismissible'        => true,
-				)
-			);
-		}
-
+		$controller->delete_menu_item( $_REQUEST, $messages );
 		break;
 
 	case 'delete':
-		check_admin_referer( 'delete-nav_menu-' . $nav_menu_selected_id );
-
-		if ( WP_Nav_Menu_Functions::is_nav_menu( $nav_menu_selected_id ) ) {
-			$deletion = WP_Nav_Menu_Functions::wp_delete_nav_menu( $nav_menu_selected_id );
-		} else {
-			// Reset the selected menu.
-			$nav_menu_selected_id = 0;
-			unset( $_REQUEST['menu'] );
-		}
-
-		if ( ! isset( $deletion ) ) {
-			break;
-		}
-
-		if ( WP_Load_Functions::is_wp_error( $deletion ) ) {
-			$messages[] = WP_Functions_Functions::wp_get_admin_notice(
-				$deletion->get_error_message(),
-				array(
-					'id'                 => 'message',
-					'additional_classes' => array( 'error' ),
-					'dismissible'        => true,
-				)
-			);
-		} else {
-			$messages[] = WP_Functions_Functions::wp_get_admin_notice(
-				__( 'The menu has been successfully deleted.' ),
-				array(
-					'id'                 => 'message',
-					'additional_classes' => array( 'updated' ),
-					'dismissible'        => true,
-				)
-			);
-		}
-
+		$controller->delete_menu( $_REQUEST, $nav_menu_selected_id, $messages );
 		break;
 
 	case 'delete_menus':
-		check_admin_referer( 'nav_menus_bulk_actions' );
-
-		foreach ( $_REQUEST['delete_menus'] as $menu_id_to_delete ) {
-			if ( ! WP_Nav_Menu_Functions::is_nav_menu( $menu_id_to_delete ) ) {
-				continue;
-			}
-
-			$deletion = WP_Nav_Menu_Functions::wp_delete_nav_menu( $menu_id_to_delete );
-
-			if ( WP_Load_Functions::is_wp_error( $deletion ) ) {
-				$messages[]     = WP_Functions_Functions::wp_get_admin_notice(
-					$deletion->get_error_message(),
-					array(
-						'id'                 => 'message',
-						'additional_classes' => array( 'error' ),
-						'dismissible'        => true,
-					)
-				);
-				$deletion_error = true;
-			}
-		}
-
-		if ( empty( $deletion_error ) ) {
-			$messages[] = WP_Functions_Functions::wp_get_admin_notice(
-				__( 'Selected menus have been successfully deleted.' ),
-				array(
-					'id'                 => 'message',
-					'additional_classes' => array( 'updated' ),
-					'dismissible'        => true,
-				)
-			);
-		}
-
+		$controller->delete_menus( $_REQUEST, $messages );
 		break;
 
 	case 'update':
@@ -520,27 +436,9 @@ switch ( $action ) {
 			exit;
 		}
 
-		\add_filter( 'screen_options_show_screen', '__return_false' );
-
-		if ( isset( $_POST['menu-locations'] ) ) {
-			check_admin_referer( 'save-menu-locations' );
-
-			$new_menu_locations = array_map( 'absint', $_POST['menu-locations'] );
-			$menu_locations     = array_merge( $menu_locations, $new_menu_locations );
-			// Set menu locations.
-			WP_Theme_Functions::set_theme_mod( 'nav_menu_locations', $menu_locations );
-
-			$messages[] = WP_Functions_Functions::wp_get_admin_notice(
-				__( 'Menu locations updated.' ),
-				array(
-					'id'                 => 'message',
-					'additional_classes' => array( 'updated' ),
-					'dismissible'        => true,
-				)
-			);
-		}
-
+		$controller->update_locations( $_POST, $menu_locations, $messages );
 		break;
+
 }
 
 // Get all nav menus.
