@@ -407,7 +407,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
  */
 global $wpdb;
 
-$options = $wpdb->get_results( "SELECT * FROM $wpdb->options ORDER BY option_name" );
+$options = WP_Option_Gateway::find_all_ordered_by_name( $wpdb );
 
 foreach ( (array) $options as $option ) :
 	$disabled = false;

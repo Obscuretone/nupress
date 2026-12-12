@@ -245,4 +245,12 @@ class WP_Schema_Gateway {
 	public static function optimize_table( $wpdb, $table ) {
 		return $wpdb->get_row( $wpdb->prepare( 'OPTIMIZE TABLE %i', $table ) );
 	}
+
+	public static function prefix_parses_as_value( $wpdb, $prefix ) {
+		$errors = $wpdb->suppress_errors();
+		$wpdb->query( "SELECT $prefix" );
+		$wpdb->suppress_errors( $errors );
+
+		return ! $wpdb->last_error;
+	}
 }

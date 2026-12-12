@@ -142,4 +142,22 @@ class WP_Option_Gateway {
 
 		return $wpdb->query( "INSERT INTO $wpdb->options (option_name, option_value, autoload) VALUES " . implode( ', ', $values ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 	}
+
+	public static function find_all_ordered_by_name( $wpdb ) {
+		return $wpdb->get_results( "SELECT * FROM $wpdb->options ORDER BY option_name" );
+	}
+
+	public static function find_site_settings( $wpdb, $id ) {
+		$blog_prefix = $wpdb->get_blog_prefix( $id );
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT * FROM %i
+				WHERE option_name NOT LIKE %s
+				AND option_name NOT LIKE %s',
+				"{$blog_prefix}options",
+				$wpdb->esc_like( '_' ) . '%',
+				'%' . $wpdb->esc_like( 'user_roles' )
+			)
+		);
+	}
 }

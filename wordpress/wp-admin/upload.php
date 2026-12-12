@@ -267,7 +267,7 @@ if ( $doaction ) {
 		 */
 		global $wpdb;
 
-		$post_ids = $wpdb->get_col( "SELECT ID FROM $wpdb->posts WHERE post_type='attachment' AND post_status = 'trash'" );
+		$post_ids = WP_Post_Gateway::find_ids_by_type_and_status( $wpdb, 'attachment', 'trash' );
 		$doaction = 'delete';
 	} elseif ( isset( $_REQUEST['media'] ) ) {
 		$post_ids = $_REQUEST['media'];

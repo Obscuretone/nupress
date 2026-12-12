@@ -157,7 +157,7 @@ function export_date_options( $post_type = 'post' ) {
 	<li>
 		<label><span class="label-responsive"><?php _e( 'Authors:' ); ?></span>
 		<?php
-		$authors = $wpdb->get_col( "SELECT DISTINCT post_author FROM {$wpdb->posts} WHERE post_type = 'post'" );
+		$authors = WP_Post_Gateway::find_author_ids_by_type( $wpdb, 'post' );
 		WP_User_Functions::wp_dropdown_users(
 			array(
 				'include'         => $authors,
@@ -209,7 +209,7 @@ function export_date_options( $post_type = 'post' ) {
 	<li>
 		<label><span class="label-responsive"><?php _e( 'Authors:' ); ?></span>
 		<?php
-		$authors = $wpdb->get_col( "SELECT DISTINCT post_author FROM {$wpdb->posts} WHERE post_type = 'page'" );
+		$authors = WP_Post_Gateway::find_author_ids_by_type( $wpdb, 'page' );
 		WP_User_Functions::wp_dropdown_users(
 			array(
 				'include'         => $authors,

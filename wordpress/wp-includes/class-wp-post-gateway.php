@@ -315,4 +315,24 @@ class WP_Post_Gateway {
 	public static function reassign_author_posts( $wpdb, $user_id, $new_author_id ) {
 		return $wpdb->update( $wpdb->posts, array( 'post_author' => $new_author_id ), array( 'post_author' => $user_id ) );
 	}
+
+	public static function find_ids_by_type_and_status( $wpdb, $post_type, $post_status ) {
+		return $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_type=%s AND post_status = %s", $post_type, $post_status ) );
+	}
+
+	public static function find_author_ids_by_type( $wpdb, $post_type ) {
+		return $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT post_author FROM {$wpdb->posts} WHERE post_type = %s", $post_type ) );
+	}
+
+	public static function find_export_months( $wpdb, $post_type ) {
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT DISTINCT YEAR( post_date ) AS year, MONTH( post_date ) AS month
+				FROM $wpdb->posts
+				WHERE post_type = %s AND post_status != 'auto-draft'
+				ORDER BY post_date DESC",
+				$post_type
+			)
+		);
+	}
 }

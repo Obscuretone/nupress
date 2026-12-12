@@ -29,15 +29,7 @@ class WP_Admin_Page_Export_Functions {
 
 	/** @see export_date_options() */
 	public static function export_date_options( &$wpdb, &$wp_locale, $post_type = 'post' ) {
-		$months = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT DISTINCT YEAR( post_date ) AS year, MONTH( post_date ) AS month
-			FROM $wpdb->posts
-			WHERE post_type = %s AND post_status != 'auto-draft'
-			ORDER BY post_date DESC",
-				$post_type
-			)
-		);
+		$months = WP_Post_Gateway::find_export_months( $wpdb, $post_type );
 
 		$month_count = count( $months );
 		if ( ! $month_count || ( 1 === $month_count && 0 === (int) $months[0]->month ) ) {

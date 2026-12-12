@@ -120,17 +120,7 @@ if ( ! empty( $messages ) ) {
 	<input type="hidden" name="id" value="<?php echo WP_Formatting_Functions::esc_attr( $id ); ?>" />
 	<table class="form-table" role="presentation">
 		<?php
-		$blog_prefix = $wpdb->get_blog_prefix( $id );
-		$options     = $wpdb->get_results(
-			$wpdb->prepare(
-				'SELECT * FROM %i
-				WHERE option_name NOT LIKE %s
-				AND option_name NOT LIKE %s',
-				"{$blog_prefix}options",
-				$wpdb->esc_like( '_' ) . '%',
-				'%' . $wpdb->esc_like( 'user_roles' )
-			)
-		);
+		$options = WP_Option_Gateway::find_site_settings( $wpdb, $id );
 
 		foreach ( $options as $option ) {
 			if ( 'default_role' === $option->option_name ) {

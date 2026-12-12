@@ -183,4 +183,15 @@ class WP_Comment_Gateway {
 
 		return $wpdb->query( $wpdb->prepare( "UPDATE $wpdb->comments SET comment_approved = %s WHERE comment_ID IN ($comments_in)", $status ) );
 	}
+
+	public static function find_ids_by_status_before( $wpdb, $comment_status, $delete_time ) {
+		return $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT comment_ID FROM $wpdb->comments
+				WHERE comment_approved = %s AND %s > comment_date_gmt",
+				$comment_status,
+				$delete_time
+			)
+		);
+	}
 }
