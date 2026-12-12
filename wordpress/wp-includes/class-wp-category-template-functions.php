@@ -1039,7 +1039,7 @@ class WP_Category_Template_Functions {
 	public static function walk_category_tree( ...$args ) {
 		// The user's options are the third parameter.
 		if ( empty( $args[2]['walker'] ) || ! ( $args[2]['walker'] instanceof Walker ) ) {
-			$walker = new Walker_Category();
+			$walker = WP_Theme_Factory::create_walker( Walker_Category::class );
 		} else {
 			/**
 			 * @var Walker $walker
@@ -1053,7 +1053,7 @@ class WP_Category_Template_Functions {
 	public static function walk_category_dropdown_tree( ...$args ) {
 		// The user's options are the third parameter.
 		if ( empty( $args[2]['walker'] ) || ! ( $args[2]['walker'] instanceof Walker ) ) {
-			$walker = new Walker_CategoryDropdown();
+			$walker = WP_Theme_Factory::create_walker( Walker_CategoryDropdown::class );
 		} else {
 			/**
 			 * @var Walker $walker

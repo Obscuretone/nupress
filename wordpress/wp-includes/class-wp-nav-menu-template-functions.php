@@ -263,7 +263,7 @@ class WP_Nav_Menu_Template_Functions {
 
 	/** @see walk_nav_menu_tree() */
 	public static function walk_nav_menu_tree( $items, $depth, $args ) {
-		$walker = ( empty( $args->walker ) ) ? new Walker_Nav_Menu() : $args->walker;
+		$walker = ( empty( $args->walker ) ) ? WP_Theme_Factory::create_walker( Walker_Nav_Menu::class ) : $args->walker;
 
 		return $walker->walk( $items, $depth, $args );
 	}

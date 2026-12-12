@@ -799,9 +799,7 @@ class WP_Theme_JSON_Resolver {
 	 * @return array The merged array.
 	 */
 	private static function recursively_iterate_json( $dir ) {
-		$nested_files      = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir ) );
-		$nested_json_files = iterator_to_array( new RegexIterator( $nested_files, '/^.+\.json$/i', RecursiveRegexIterator::GET_MATCH ) );
-		return $nested_json_files;
+		return iterator_to_array( WP_Theme_JSON_Factory::create_json_files( $dir ) );
 	}
 
 	/**

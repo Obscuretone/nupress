@@ -48,7 +48,7 @@ class WP_Admin_Template_Functions {
 		$parsed_args = WP_Functions_Functions::wp_parse_args( $params, $defaults );
 
 		if ( empty( $parsed_args['walker'] ) || ! ( $parsed_args['walker'] instanceof Walker ) ) {
-			$walker = new Walker_Category_Checklist();
+			$walker = WP_Theme_Factory::create_walker( Walker_Category_Checklist::class );
 		} else {
 			$walker = $parsed_args['walker'];
 		}
@@ -517,11 +517,11 @@ class WP_Admin_Template_Functions {
 	public static function _get_plugin_from_callback( $callback ) {
 		try {
 			if ( is_array( $callback ) ) {
-				$reflection = new ReflectionMethod( $callback[0], $callback[1] );
+				$reflection = WP_Admin_Factory::create( ReflectionMethod::class, $callback[0], $callback[1] );
 			} elseif ( is_string( $callback ) && str_contains( $callback, '::' ) ) {
-				$reflection = new ReflectionMethod( $callback );
+				$reflection = WP_Admin_Factory::create( ReflectionMethod::class, $callback );
 			} else {
-				$reflection = new ReflectionFunction( $callback );
+				$reflection = WP_Admin_Factory::create( ReflectionFunction::class, $callback );
 			}
 		} catch ( ReflectionException $exception ) {
 			// We could not properly reflect on the callable, so we abort here.

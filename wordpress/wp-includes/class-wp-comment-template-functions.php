@@ -1404,7 +1404,7 @@ class WP_Comment_Template_Functions {
 		}
 
 		if ( empty( $parsed_args['walker'] ) ) {
-			$walker = new Walker_Comment( _wp_compose_instance_dependencies( array( '@set' ) ) );
+			$walker = WP_Theme_Factory::create_comment_walker();
 		} else {
 			$walker = $parsed_args['walker'];
 		}

@@ -1070,7 +1070,7 @@ class WP_Post_Template_Functions {
 	/** @see walk_page_tree() */
 	public static function walk_page_tree( $pages, $depth, $current_page, $args ) {
 		if ( empty( $args['walker'] ) ) {
-			$walker = new Walker_Page();
+			$walker = WP_Theme_Factory::create_walker( Walker_Page::class );
 		} else {
 			/**
 			 * @var Walker $walker
@@ -1495,7 +1495,7 @@ class WP_Post_Template_Functions {
 	/** @see walk_page_dropdown_tree() */
 	public static function walk_page_dropdown_tree( ...$args ) {
 		if ( empty( $args[2]['walker'] ) ) { // The user's options are the third parameter.
-			$walker = new Walker_PageDropdown();
+			$walker = WP_Theme_Factory::create_walker( Walker_PageDropdown::class );
 		} else {
 			/**
 			 * @var Walker $walker

@@ -1798,7 +1798,7 @@ class WP_Theme_Functions {
 
 			if ( \is_admin() ) {
 				class_exists( 'Custom_Image_Header' );
-				$custom_image_header = new Custom_Image_Header( $args[0]['admin-head-callback'], $args[0]['admin-preview-callback'], _wp_compose_instance_dependencies( array( '@request', '_wp_default_headers' ) ) );
+				$custom_image_header = WP_Theme_Factory::create_custom_image_header( $args[0]['admin-head-callback'], $args[0]['admin-preview-callback'] );
 			}
 		}
 
@@ -1811,7 +1811,7 @@ class WP_Theme_Functions {
 
 			if ( \is_admin() ) {
 				class_exists( 'Custom_Background' );
-				$custom_background = new Custom_Background( $args[0]['admin-head-callback'], $args[0]['admin-preview-callback'], _wp_request_environment() );
+				$custom_background = WP_Theme_Factory::create_custom_background( $args[0]['admin-head-callback'], $args[0]['admin-preview-callback'] );
 			}
 		}
 	}
