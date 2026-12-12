@@ -794,13 +794,7 @@ var tb_pathToImage = "<?php echo WP_Formatting_Functions::esc_js( WP_Link_Templa
 						if ( is_array( $blog_users ) && ! empty( $blog_users ) ) {
 							$user_site = "<a href='" . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_home_url( $details->userblog_id ) ) . "'>{$details->blogname}</a>";
 							\switch_to_blog( $details->userblog_id );
-							/** This filter is documented in wp-admin/users.php */
-							$user_has_content = (bool) apply_filters( 'users_have_additional_content', false, array( $delete_user->ID ) );
-
-							if ( ! $user_has_content ) {
-								$user_has_content = WP_Post_Gateway::has_author_posts( $wpdb, $delete_user->ID )
-									|| WP_Bookmark_Gateway::has_owner_links( $wpdb, $delete_user->ID );
-							}
+							$user_has_content = WP_User_Deletion_Transaction::has_content( $wpdb, $delete_user->ID );
 							\restore_current_blog();
 
 							if ( ! $user_has_content ) {

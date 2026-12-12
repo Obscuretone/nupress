@@ -206,47 +206,11 @@ switch ( $wp_list_table->current_action() ) {
 			exit;
 		}
 
-		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_users' ) ) {
-			\wp_die( __( 'Sorry, you are not allowed to delete users.' ), 403 );
+		$result = WP_User_Deletion_Transaction::delete_selected( $user_ids, $current_user->ID, $_REQUEST['delete_option'], $_REQUEST['reassign_user'] ?? array() );
+		if ( WP_Load_Functions::is_wp_error( $result ) ) {
+			\wp_die( $result->get_error_message(), 403 );
 		}
-
-		$update       = 'del';
-		$delete_count = 0;
-
-		foreach ( $user_ids as $id ) {
-			if ( ! WP_Capabilities_Functions::current_user_can( 'delete_user', $id ) ) {
-				\wp_die( __( 'Sorry, you are not allowed to delete that user.' ), 403 );
-			}
-
-			if ( $id === $current_user->ID ) {
-				$update = 'err_admin_del';
-				continue;
-			}
-
-			if ( 'reassign' === $_REQUEST['delete_option'][ $id ] && empty( $_REQUEST['reassign_user'][ $id ] ) ) {
-				$update = 'err_missing_reassign';
-				continue;
-			}
-
-			switch ( $_REQUEST['delete_option'][ $id ] ) {
-				case 'delete':
-					\wp_delete_user( $id );
-					break;
-				case 'reassign':
-					\wp_delete_user( $id, $_REQUEST['reassign_user'][ $id ] );
-					break;
-			}
-
-			++$delete_count;
-		}
-
-		$redirect = \add_query_arg(
-			array(
-				'delete_count' => $delete_count,
-				'update'       => $update,
-			),
-			$redirect
-		);
+		$redirect = \add_query_arg( $result, $redirect );
 		wp_redirect( $redirect );
 		exit;
 
@@ -376,21 +340,7 @@ switch ( $wp_list_table->current_action() ) {
 					WP_Formatting_Functions::esc_attr( $id )
 				);
 
-				/**
-				 * Filters whether the users being deleted have additional content
-				 * associated with them outside of the `post_author` and `link_owner` relationships.
-				 *
-				 * @since 5.2.0
-				 *
-				 * @param bool  $users_have_additional_content Whether the users have additional content. Default false.
-				 * @param int[] $user_ids                      Array of IDs for users being deleted.
-				 */
-				$user_has_content = (bool) apply_filters( 'users_have_additional_content', false, array( $id ) );
-
-				if ( ! $user_has_content ) {
-					$user_has_content = WP_Post_Gateway::has_author_posts( $wpdb, $id )
-						|| WP_Bookmark_Gateway::has_owner_links( $wpdb, $id );
-				}
+				$user_has_content = WP_User_Deletion_Transaction::has_content( $wpdb, $id );
 
 				if ( ! $user_has_content ) {
 					?>

@@ -662,6 +662,7 @@ return array(
 	'wp_upgrader_skin' => 'wp-admin/includes/class-wp-upgrader-skin.php',
 	'wp_url_pattern_prefixer' => 'wp-includes/class-wp-url-pattern-prefixer.php',
 	'wp_user' => 'wp-includes/class-wp-user.php',
+	'wp_user_deletion_transaction' => 'wp-admin/includes/class-wp-user-deletion-transaction.php',
 	'wp_user_factory' => 'wp-includes/class-wp-user-factory.php',
 	'wp_user_functions' => 'wp-includes/class-wp-user-functions.php',
 	'wp_user_gateway' => 'wp-includes/class-wp-user-gateway.php',
