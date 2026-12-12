@@ -155,52 +155,11 @@ switch ( $step ) {
 		if ( ! empty( $loaded_language ) ) {
 			$step_1 .= '&amp;language=' . $loaded_language;
 		}
-		?>
-<h1 class="screen-reader-text">
-		<?php
-		/* translators: Hidden accessibility text. */
-		_e( 'Before getting started' );
-		?>
-</h1>
-<p><?php _e( 'Welcome to WordPress. Before getting started, you will need to know the following items.' ); ?></p>
-<ol>
-	<li><?php _e( 'Database name' ); ?></li>
-	<li><?php _e( 'Database username' ); ?></li>
-	<li><?php _e( 'Database password' ); ?></li>
-	<li><?php _e( 'Database host' ); ?></li>
-	<li><?php _e( 'Table prefix (if you want to run more than one WordPress in a single database)' ); ?></li>
-</ol>
-<p>
-		<?php
-		printf(
-			/* translators: %s: wp-config.php */
-			__( 'This information is being used to create a %s file.' ),
-			'<code>wp-config.php</code>'
+		$response = WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/setup-config-welcome.php',
+			array( 'step_1' => $step_1 )
 		);
-		?>
-	<strong>
-		<?php
-		printf(
-			/* translators: 1: wp-config-sample.php, 2: wp-config.php */
-			__( 'If for any reason this automatic file creation does not work, do not worry. All this does is fill in the database information to a configuration file. You may also simply open %1$s in a text editor, fill in your information, and save it as %2$s.' ),
-			'<code>wp-config-sample.php</code>',
-			'<code>wp-config.php</code>'
-		);
-		?>
-	</strong>
-		<?php
-		printf(
-			/* translators: 1: Documentation URL, 2: wp-config.php */
-			__( 'Need more help? <a href="%1$s">Read the support article on %2$s</a>.' ),
-			__( 'https://developer.wordpress.org/advanced-administration/wordpress/wp-config/' ),
-			'<code>wp-config.php</code>'
-		);
-		?>
-</p>
-<p><?php _e( 'In all likelihood, these items were supplied to you by your web host. If you do not have this information, then you will need to contact them before you can continue. If you are ready&hellip;' ); ?></p>
-
-<p class="step"><a href="<?php echo $step_1; ?>" class="button button-large"><?php _e( 'Let&#8217;s go!' ); ?></a></p>
-		<?php
+		$response->send();
 		break;
 
 	case 1:
@@ -210,63 +169,11 @@ switch ( $step ) {
 		WP_Admin_Page_Setup_Config_Functions::setup_config_display_header();
 
 		$autofocus = \wp_is_mobile() ? '' : ' autofocus';
-		?>
-<h1 class="screen-reader-text">
-		<?php
-		/* translators: Hidden accessibility text. */
-		_e( 'Set up your database connection' );
-		?>
-</h1>
-<form method="post" action="setup-config.php?step=2">
-	<p><?php _e( 'Below you should enter your database connection details. If you are not sure about these, contact your host.' ); ?></p>
-	<table class="form-table" role="presentation">
-		<tr>
-			<th scope="row"><label for="dbname"><?php _e( 'Database Name' ); ?></label></th>
-			<td><input name="dbname" id="dbname" type="text" aria-describedby="dbname-desc" size="25" placeholder="wordpress"<?php echo $autofocus; ?> />
-			<p id="dbname-desc"><?php _e( 'The name of the database you want to use with WordPress.' ); ?></p></td>
-		</tr>
-		<tr>
-			<th scope="row"><label for="uname"><?php _e( 'Username' ); ?></label></th>
-			<td><input name="uname" id="uname" type="text" aria-describedby="uname-desc" size="25" placeholder="<?php echo htmlspecialchars( _x( 'username', 'example username' ), ENT_QUOTES ); ?>" />
-			<p id="uname-desc"><?php _e( 'Your database username.' ); ?></p></td>
-		</tr>
-		<tr>
-			<th scope="row"><label for="pwd"><?php _e( 'Password' ); ?></label></th>
-			<td>
-				<div class="wp-pwd">
-					<input name="pwd" id="pwd" type="password" class="regular-text" data-reveal="1" aria-describedby="pwd-desc" size="25" placeholder="<?php echo htmlspecialchars( _x( 'password', 'example password' ), ENT_QUOTES ); ?>" autocomplete="off" spellcheck="false" />
-					<button type="button" class="button wp-hide-pw user-new-password-toggle pwd-toggle hide-if-no-js" data-toggle="0" data-start-masked="1" aria-label="<?php esc_attr_e( 'Show password' ); ?>">
-						<span class="dashicons dashicons-visibility"></span>
-						<span class="text"><?php _e( 'Show' ); ?></span>
-					</button>
-				</div>
-				<p id="pwd-desc"><?php _e( 'Your database password.' ); ?></p>
-			</td>
-		</tr>
-		<tr>
-			<th scope="row"><label for="dbhost"><?php _e( 'Database Host' ); ?></label></th>
-			<td><input name="dbhost" id="dbhost" type="text" aria-describedby="dbhost-desc" size="25" value="localhost" />
-			<p id="dbhost-desc">
-			<?php
-				/* translators: %s: localhost */
-				printf( __( 'You should be able to get this info from your web host, if %s does not work.' ), '<code>localhost</code>' );
-			?>
-			</p></td>
-		</tr>
-		<tr>
-			<th scope="row"><label for="prefix"><?php _e( 'Table Prefix' ); ?></label></th>
-			<td><input name="prefix" id="prefix" type="text" aria-describedby="prefix-desc" value="wp_" size="25" />
-			<p id="prefix-desc"><?php _e( 'If you want to run multiple WordPress installations in a single database, change this.' ); ?></p></td>
-		</tr>
-	</table>
-		<?php
-		if ( isset( $_GET['noapi'] ) ) {
-			?>
-<input name="noapi" type="hidden" value="1" /><?php } ?>
-	<input type="hidden" name="language" value="<?php echo WP_Formatting_Functions::esc_attr( $language ); ?>" />
-	<p class="step"><input name="submit" type="submit" value="<?php echo htmlspecialchars( __( 'Submit' ), ENT_QUOTES ); ?>" class="button button-large" /></p>
-</form>
-		<?php
+		$response = WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/setup-config-form.php',
+			array( 'autofocus' => $autofocus, 'noapi' => isset( $_GET['noapi'] ), 'language' => $language )
+		);
+		$response->send();
 		\wp_print_scripts( 'password-toggle' );
 		break;
 
@@ -407,44 +314,17 @@ switch ( $step ) {
 
 		if ( ! is_writable( ABSPATH ) ) :
 			WP_Admin_Page_Setup_Config_Functions::setup_config_display_header();
-			?>
-<p>
-			<?php
-			/* translators: %s: wp-config.php */
-			printf( __( 'Unable to write to %s file.' ), '<code>wp-config.php</code>' );
-			?>
-</p>
-<p id="wp-config-description">
-			<?php
-			/* translators: %s: wp-config.php */
-			printf( __( 'You can create the %s file manually and paste the following text into it.' ), '<code>wp-config.php</code>' );
 
 			$config_text = '';
-
 			foreach ( $config_file as $line ) {
 				$config_text .= htmlentities( $line, ENT_COMPAT, 'UTF-8' );
 			}
-			?>
-</p>
-<p class="configuration-rules-label"><label for="wp-config">
-			<?php
-			/* translators: %s: wp-config.php */
-			printf( __( 'Configuration rules for %s:' ), '<code>wp-config.php</code>' );
-			?>
-	</label></p>
-<textarea id="wp-config" cols="98" rows="15" class="code" readonly="readonly" aria-describedby="wp-config-description"><?php echo $config_text; ?></textarea>
-<p><?php _e( 'After you&#8217;ve done that, click &#8220;Run the installation&#8221;.' ); ?></p>
-<p class="step"><a href="<?php echo $install; ?>" class="button button-large"><?php _e( 'Run the installation' ); ?></a></p>
-<script>
-(function(){
-if ( ! /iPad|iPod|iPhone/.test( navigator.userAgent ) ) {
-	var el = document.getElementById('wp-config');
-	el.focus();
-	el.select();
-}
-})();
-</script>
-			<?php
+
+			$response = WP_Page_Response::for_view(
+				ABSPATH . 'views/wp-admin/setup-config-manual.php',
+				array( 'config_text' => $config_text, 'install' => $install )
+			);
+			$response->send();
 		else :
 			/*
 			 * If this file doesn't exist, then we are using the wp-config-sample.php
@@ -490,17 +370,11 @@ if ( ! /iPad|iPod|iPhone/.test( navigator.userAgent ) ) {
 			WP_Admin_Page_Setup_Config_Functions::setup_config_display_header();
 
 			if ( false !== $handle ) :
-				?>
-<h1 class="screen-reader-text">
-				<?php
-				/* translators: Hidden accessibility text. */
-				_e( 'Successful database connection' );
-				?>
-</h1>
-<p><?php _e( 'All right, sparky! You&#8217;ve made it through this part of the installation. WordPress can now communicate with your database. If you are ready, time now to&hellip;' ); ?></p>
-
-<p class="step"><a href="<?php echo $install; ?>" class="button button-large"><?php _e( 'Run the installation' ); ?></a></p>
-				<?php
+				$response = WP_Page_Response::for_view(
+					ABSPATH . 'views/wp-admin/setup-config-success.php',
+					array( 'install' => $install )
+				);
+				$response->send();
 			else :
 				printf( '<p>%s</p>', $error_message );
 			endif;
