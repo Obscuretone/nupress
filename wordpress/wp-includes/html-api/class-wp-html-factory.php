@@ -67,4 +67,18 @@ final class WP_HTML_Factory {
 	public static function create_footnote_processor( $html ): WP_HTML_Footnote_Processor {
 		return new WP_HTML_Footnote_Processor( $html );
 	}
+
+	public static function create_doctype_info( ?string $name, ?string $public_id, ?string $system_id, bool $force_quirks ): WP_HTML_Doctype_Info {
+		// Keep the value object's constructor private so callers still enter through the parser.
+		static $create = null;
+		$create ??= Closure::bind(
+			static function ( ?string $name, ?string $public_id, ?string $system_id, bool $force_quirks ): WP_HTML_Doctype_Info {
+				return new WP_HTML_Doctype_Info( $name, $public_id, $system_id, $force_quirks );
+			},
+			null,
+			WP_HTML_Doctype_Info::class
+		);
+
+		return $create( $name, $public_id, $system_id, $force_quirks );
+	}
 }

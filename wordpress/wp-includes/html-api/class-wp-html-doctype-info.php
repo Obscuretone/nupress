@@ -412,6 +412,18 @@ class WP_HTML_Doctype_Info {
 	 *                                   provided DOCTYPE HTML is a valid DOCTYPE. Otherwise, null.
 	 */
 	public static function from_doctype_token( string $doctype_html ): ?self {
+		$doctype = self::parse_doctype_token( $doctype_html );
+
+		if ( null === $doctype ) {
+			return null;
+		}
+
+		require_once __DIR__ . '/class-wp-html-factory.php';
+		return WP_HTML_Factory::create_doctype_info( ...$doctype );
+	}
+
+	/** @return array{?string, ?string, ?string, bool}|null */
+	private static function parse_doctype_token( string $doctype_html ): ?array {
 		$doctype_name      = null;
 		$doctype_public_id = null;
 		$doctype_system_id = null;
@@ -482,7 +494,7 @@ class WP_HTML_Doctype_Info {
 		$at += strspn( $doctype_html, " \t\n\f\r", $at );
 
 		if ( $at >= $end ) {
-			return new self( $doctype_name, $doctype_public_id, $doctype_system_id, true );
+			return array( $doctype_name, $doctype_public_id, $doctype_system_id, true );
 		}
 
 		$name_length  = strcspn( $doctype_html, " \t\n\f\r", $at, $end - $at );
@@ -491,7 +503,7 @@ class WP_HTML_Doctype_Info {
 		$at += $name_length;
 		$at += strspn( $doctype_html, " \t\n\f\r", $at, $end - $at );
 		if ( $at >= $end ) {
-			return new self( $doctype_name, $doctype_public_id, $doctype_system_id, false );
+			return array( $doctype_name, $doctype_public_id, $doctype_system_id, false );
 		}
 
 		/*
@@ -503,7 +515,7 @@ class WP_HTML_Doctype_Info {
 		 * @link https://html.spec.whatwg.org/#after-doctype-name-state
 		 */
 		if ( $at + 6 >= $end ) {
-			return new self( $doctype_name, $doctype_public_id, $doctype_system_id, true );
+			return array( $doctype_name, $doctype_public_id, $doctype_system_id, true );
 		}
 
 		/*
@@ -515,7 +527,7 @@ class WP_HTML_Doctype_Info {
 			$at += 6;
 			$at += strspn( $doctype_html, " \t\n\f\r", $at, $end - $at );
 			if ( $at >= $end ) {
-				return new self( $doctype_name, $doctype_public_id, $doctype_system_id, true );
+				return array( $doctype_name, $doctype_public_id, $doctype_system_id, true );
 			}
 			goto parse_doctype_public_identifier;
 		}
@@ -529,7 +541,7 @@ class WP_HTML_Doctype_Info {
 			$at += 6;
 			$at += strspn( $doctype_html, " \t\n\f\r", $at, $end - $at );
 			if ( $at >= $end ) {
-				return new self( $doctype_name, $doctype_public_id, $doctype_system_id, true );
+				return array( $doctype_name, $doctype_public_id, $doctype_system_id, true );
 			}
 			goto parse_doctype_system_identifier;
 		}
@@ -539,7 +551,7 @@ class WP_HTML_Doctype_Info {
 		 * > Set the current DOCTYPE token's force-quirks flag to on. Reconsume in the bogus
 		 * > DOCTYPE state.
 		 */
-		return new self( $doctype_name, $doctype_public_id, $doctype_system_id, true );
+		return array( $doctype_name, $doctype_public_id, $doctype_system_id, true );
 
 		parse_doctype_public_identifier:
 		/*
@@ -557,7 +569,7 @@ class WP_HTML_Doctype_Info {
 		 * > current DOCTYPE token's force-quirks flag to on. Reconsume in the bogus DOCTYPE state.
 		 */
 		if ( '"' !== $closer_quote && "'" !== $closer_quote ) {
-			return new self( $doctype_name, $doctype_public_id, $doctype_system_id, true );
+			return array( $doctype_name, $doctype_public_id, $doctype_system_id, true );
 		}
 
 		++$at;
@@ -567,7 +579,7 @@ class WP_HTML_Doctype_Info {
 
 		$at += $identifier_length;
 		if ( $at >= $end || $closer_quote !== $doctype_html[ $at ] ) {
-			return new self( $doctype_name, $doctype_public_id, $doctype_system_id, true );
+			return array( $doctype_name, $doctype_public_id, $doctype_system_id, true );
 		}
 
 		++$at;
@@ -581,7 +593,7 @@ class WP_HTML_Doctype_Info {
 		 */
 		$at += strspn( $doctype_html, " \t\n\f\r", $at, $end - $at );
 		if ( $at >= $end ) {
-			return new self( $doctype_name, $doctype_public_id, $doctype_system_id, false );
+			return array( $doctype_name, $doctype_public_id, $doctype_system_id, false );
 		}
 
 		parse_doctype_system_identifier:
@@ -600,7 +612,7 @@ class WP_HTML_Doctype_Info {
 		 * > current DOCTYPE token's force-quirks flag to on. Reconsume in the bogus DOCTYPE state.
 		 */
 		if ( '"' !== $closer_quote && "'" !== $closer_quote ) {
-			return new self( $doctype_name, $doctype_public_id, $doctype_system_id, true );
+			return array( $doctype_name, $doctype_public_id, $doctype_system_id, true );
 		}
 
 		++$at;
@@ -610,9 +622,9 @@ class WP_HTML_Doctype_Info {
 
 		$at += $identifier_length;
 		if ( $at >= $end || $closer_quote !== $doctype_html[ $at ] ) {
-			return new self( $doctype_name, $doctype_public_id, $doctype_system_id, true );
+			return array( $doctype_name, $doctype_public_id, $doctype_system_id, true );
 		}
 
-		return new self( $doctype_name, $doctype_public_id, $doctype_system_id, false );
+		return array( $doctype_name, $doctype_public_id, $doctype_system_id, false );
 	}
 }
