@@ -546,10 +546,8 @@ CREATE TABLE $wpdb->signups (
 			'auto_plugin_theme_update_emails',
 		);
 
-		$keys             = "'" . implode( "', '", array_keys( $options ) ) . "'";
-		$existing_options = $wpdb->get_col( "SELECT option_name FROM $wpdb->options WHERE option_name in ( $keys )" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-
-		$insert = '';
+		$existing_options = WP_Option_Gateway::find_existing_names( $wpdb, array_keys( $options ) );
+		$rows             = array();
 
 		foreach ( $options as $option => $value ) {
 			if ( in_array( $option, $existing_options, true ) ) {
@@ -562,17 +560,13 @@ CREATE TABLE $wpdb->signups (
 				$autoload = 'on';
 			}
 
-			if ( ! empty( $insert ) ) {
-				$insert .= ', ';
-			}
-
 			$value = WP_Functions_Functions::maybe_serialize( \sanitize_option( $option, $value ) );
 
-			$insert .= $wpdb->prepare( '(%s, %s, %s)', $option, $value, $autoload );
+			$rows[] = array( $option, $value, $autoload );
 		}
 
-		if ( ! empty( $insert ) ) {
-			$wpdb->query( "INSERT INTO $wpdb->options (option_name, option_value, autoload) VALUES " . $insert ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		if ( $rows ) {
+			WP_Option_Gateway::insert_install_options( $wpdb, $rows );
 		}
 
 		// In case it is set, but blank, update "home".
@@ -943,8 +937,8 @@ CREATE TABLE $wpdb->signups (
 		}
 
 		if ( 1 === $network_id ) {
-			$wpdb->insert(
-				$wpdb->site,
+			WP_Network_Gateway::insert(
+				$wpdb,
 				array(
 					'domain' => $domain,
 					'path'   => $path,
@@ -952,8 +946,8 @@ CREATE TABLE $wpdb->signups (
 			);
 			$network_id = $wpdb->insert_id;
 		} else {
-			$wpdb->insert(
-				$wpdb->site,
+			WP_Network_Gateway::insert(
+				$wpdb,
 				array(
 					'domain' => $domain,
 					'path'   => $path,
@@ -989,8 +983,8 @@ CREATE TABLE $wpdb->signups (
 			$current_site->domain    = $domain;
 			$current_site->path      = $path;
 			$current_site->site_name = ucfirst( $domain );
-			$wpdb->insert(
-				$wpdb->blogs,
+			WP_Site_Gateway::insert(
+				$wpdb,
 				array(
 					'site_id'    => $network_id,
 					'blog_id'    => 1,
@@ -1239,17 +1233,7 @@ We hope you enjoy your new site. Thanks!
 		 */
 		$sitemeta = apply_filters( 'populate_network_meta', $sitemeta, $network_id );
 
-		$insert = '';
-		foreach ( $sitemeta as $meta_key => $meta_value ) {
-			if ( is_array( $meta_value ) ) {
-				$meta_value = serialize( $meta_value );
-			}
-			if ( ! empty( $insert ) ) {
-				$insert .= ', ';
-			}
-			$insert .= $wpdb->prepare( '( %d, %s, %s)', $network_id, $meta_key, $meta_value );
-		}
-		$wpdb->query( "INSERT INTO $wpdb->sitemeta ( site_id, meta_key, meta_value ) VALUES " . $insert ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		WP_Metadata_Gateway::insert_install_metadata( $wpdb, $wpdb->sitemeta, 'site_id', $network_id, $sitemeta );
 	}
 
 	/** @see populate_site_meta() */
@@ -1274,18 +1258,7 @@ We hope you enjoy your new site. Thanks!
 		 */
 		$site_meta = apply_filters( 'populate_site_meta', $meta, $site_id );
 
-		$insert = '';
-		foreach ( $site_meta as $meta_key => $meta_value ) {
-			if ( is_array( $meta_value ) ) {
-				$meta_value = serialize( $meta_value );
-			}
-			if ( ! empty( $insert ) ) {
-				$insert .= ', ';
-			}
-			$insert .= $wpdb->prepare( '( %d, %s, %s)', $site_id, $meta_key, $meta_value );
-		}
-
-		$wpdb->query( "INSERT INTO $wpdb->blogmeta ( blog_id, meta_key, meta_value ) VALUES " . $insert ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		WP_Metadata_Gateway::insert_install_metadata( $wpdb, $wpdb->blogmeta, 'blog_id', $site_id, $site_meta );
 
 		wp_cache_delete( $site_id, 'blog_meta' );
 		WP_MS_Site_Functions::wp_cache_set_sites_last_changed();

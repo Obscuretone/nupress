@@ -127,4 +127,19 @@ class WP_Option_Gateway {
 	public static function find_legacy_value( $wpdb, $setting ) {
 		return $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM $wpdb->options WHERE option_name = %s", $setting ) );
 	}
+
+	public static function find_existing_names( $wpdb, $names ) {
+		$keys = "'" . implode( "', '", $wpdb->_escape( $names ) ) . "'";
+
+		return $wpdb->get_col( "SELECT option_name FROM $wpdb->options WHERE option_name in ( $keys )" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+
+	public static function insert_install_options( $wpdb, $rows ) {
+		$values = array();
+		foreach ( $rows as $row ) {
+			$values[] = $wpdb->prepare( '(%s, %s, %s)', $row );
+		}
+
+		return $wpdb->query( "INSERT INTO $wpdb->options (option_name, option_value, autoload) VALUES " . implode( ', ', $values ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+	}
 }

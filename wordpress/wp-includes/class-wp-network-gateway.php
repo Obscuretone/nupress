@@ -13,4 +13,8 @@ class WP_Network_Gateway {
 	public static function find_by_ids( $wpdb, $network_ids ) {
 		return $wpdb->get_results( sprintf( "SELECT $wpdb->site.* FROM $wpdb->site WHERE id IN (%s)", implode( ',', array_map( 'intval', $network_ids ) ) ) );
 	}
+
+	public static function insert( $wpdb, $data ) {
+		return $wpdb->insert( $wpdb->site, $data );
+	}
 }

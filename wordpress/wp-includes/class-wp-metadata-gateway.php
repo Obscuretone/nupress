@@ -86,4 +86,16 @@ class WP_Metadata_Gateway {
 
 		return $wpdb->$table_name;
 	}
+
+	public static function insert_install_metadata( $wpdb, $table, $column, $object_id, $metadata ) {
+		$values = array();
+		foreach ( $metadata as $key => $value ) {
+			if ( is_array( $value ) ) {
+				$value = serialize( $value );
+			}
+			$values[] = $wpdb->prepare( '( %d, %s, %s)', $object_id, $key, $value );
+		}
+
+		return $wpdb->query( "INSERT INTO $table ( $column, meta_key, meta_value ) VALUES " . implode( ', ', $values ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+	}
 }
