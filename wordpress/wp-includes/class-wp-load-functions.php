@@ -1195,7 +1195,7 @@ class WP_Load_Functions {
 			return false;
 		}
 
-		require ABSPATH . '.maintenance';
+		_wp_read_maintenance_timestamp( $upgrading );
 
 		// If the $upgrading timestamp is older than 10 minutes, consider maintenance over.
 		if ( ( time() - $upgrading ) >= 10 * MINUTE_IN_SECONDS ) {
@@ -1390,7 +1390,7 @@ class WP_Load_Functions {
 		}
 
 		// We need $wp_local_package.
-		require ABSPATH . WPINC . '/version.php';
+		$wp_local_package = _wp_read_release_metadata( ABSPATH . WPINC . '/version.php' )['locale'];
 
 		// Translation and localization.
 		require_once ABSPATH . WPINC . '/pomo/mo.php';

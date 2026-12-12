@@ -195,7 +195,12 @@ class WP_Admin_Update_Core_Functions {
 			\wp_opcache_invalidate( $versions_file );
 		}
 
-		require WP_CONTENT_DIR . '/upgrade/version-current.php';
+		$release                   = _wp_read_release_metadata( WP_CONTENT_DIR . '/upgrade/version-current.php' );
+		$wp_version               = $release['version'];
+		$wp_local_package         = $release['locale'];
+		$required_php_version     = $release['required_php_version'];
+		$required_php_extensions  = $release['required_php_extensions'];
+		$required_mysql_version   = $release['required_mysql_version'];
 		$wp_filesystem->delete( $versions_file );
 
 		$php_version    = PHP_VERSION;

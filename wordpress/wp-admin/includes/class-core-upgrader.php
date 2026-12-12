@@ -79,7 +79,7 @@ class Core_Upgrader extends WP_Upgrader {
 	public function upgrade( $current, $args = array() ) {
 		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
-		require ABSPATH . WPINC . '/version.php'; // $wp_version;
+		$wp_version = _wp_read_release_metadata( ABSPATH . WPINC . '/version.php' )['version'];
 
 		$start_time = time();
 

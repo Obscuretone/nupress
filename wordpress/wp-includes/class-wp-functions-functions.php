@@ -6691,7 +6691,7 @@ All at ###SITENAME###
 		static $wp_version;
 
 		if ( ! isset( $wp_version ) ) {
-			require ABSPATH . WPINC . '/version.php';
+			$wp_version = _wp_read_release_metadata( ABSPATH . WPINC . '/version.php' )['version'];
 		}
 
 		/** @var non-falsy-string $wp_version */

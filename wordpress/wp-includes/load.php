@@ -63,6 +63,30 @@ function _wp_read_generated_manifest( string $path, bool $required = true ) {
 	return include $path;
 }
 
+/**
+ * Reads release and platform requirements from a WordPress version file.
+ *
+ * @internal
+ * @param string $path The installed or unpacked version.php path.
+ * @return array The release version, package locale, and minimum platform versions.
+ */
+function _wp_read_release_metadata( string $path ): array {
+	require $path;
+
+	return array(
+		'version'                 => $wp_version ?? null,
+		'locale'                  => $wp_local_package ?? null,
+		'required_php_version'    => $required_php_version ?? null,
+		'required_php_extensions' => $required_php_extensions ?? null,
+		'required_mysql_version'  => $required_mysql_version ?? null,
+	);
+}
+
+/** @internal Reads the update timestamp stored in the maintenance marker. */
+function _wp_read_maintenance_timestamp( &$upgrading ): void {
+	require ABSPATH . '.maintenance';
+}
+
 /** @internal Supplies the active database connection to core composition code. */
 function &_wp_current_database() {
 	global $wpdb;
