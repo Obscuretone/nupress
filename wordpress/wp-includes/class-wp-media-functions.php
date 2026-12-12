@@ -3058,7 +3058,7 @@ class WP_Media_Functions {
 	}
 
 	/** @see wp_get_image_editor() */
-	public static function wp_get_image_editor( $path, $args = array(), ?callable $create_error = null ) {
+	public static function wp_get_image_editor( $path, $args = array(), ?callable $create_error = null, ?callable $create_editor = null ) {
 		$create_error ??= array( WP_Error_Factory::class, 'create' );
 
 		$args['path'] = $path;
@@ -3087,7 +3087,8 @@ class WP_Media_Functions {
 		$implementation = WP_Media_Functions::_wp_image_editor_choose( $args );
 
 		if ( $implementation ) {
-			$editor = new $implementation( $path );
+			$create_editor ??= array( WP_Media_Factory::class, 'create_image_editor' );
+			$editor = $create_editor( $implementation, $path );
 			$loaded = $editor->load();
 
 			if ( WP_Load_Functions::is_wp_error( $loaded ) ) {
@@ -5370,7 +5371,7 @@ class WP_Media_Functions {
 	}
 
 	/** @see wp_get_avif_info() */
-	public static function wp_get_avif_info( $filename ) {
+	public static function wp_get_avif_info( $filename, ?callable $create_parser = null ) {
 		$results = array(
 			'width'        => false,
 			'height'       => false,
@@ -5387,7 +5388,8 @@ class WP_Media_Functions {
 
 		$handle = fopen( $filename, 'rb' );
 		if ( $handle ) {
-			$parser  = new Avifinfo\Parser( $handle );
+			$create_parser ??= array( WP_Media_Factory::class, 'create_avif_parser' );
+			$parser  = $create_parser( $handle );
 			$success = $parser->parse_ftyp() && $parser->parse_file();
 			fclose( $handle );
 			if ( $success ) {

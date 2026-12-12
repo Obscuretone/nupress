@@ -15,6 +15,9 @@
 #[AllowDynamicProperties]
 final class WP_Customize_Selective_Refresh {
 
+	/** @var callable */
+	private $create_partial;
+
 	/** @var WP_Request_Environment|null Request data used by the service. */
 	private $request_environment;
 
@@ -69,7 +72,8 @@ final class WP_Customize_Selective_Refresh {
 	 * @param WP_Customize_Manager $manager Customizer bootstrap instance.
 	 * @param WP_Request_Environment|null $request_environment Optional. The request data to use.
 	 */
-	public function __construct( WP_Customize_Manager $manager, ?WP_Request_Environment $request_environment = null ) {
+	public function __construct( WP_Customize_Manager $manager, ?WP_Request_Environment $request_environment = null, ?callable $create_partial = null ) {
+		$this->create_partial = $create_partial ?? array( WP_Customize_Factory::class, 'create' );
 		$this->request_environment = $request_environment;
 
 		$this->manager = $manager;
@@ -114,7 +118,7 @@ final class WP_Customize_Selective_Refresh {
 			/** This filter is documented in wp-includes/customize/class-wp-customize-selective-refresh.php */
 			$class = apply_filters( 'customize_dynamic_partial_class', $class, $id, $args );
 
-			$partial = new $class( $this, $id, $args );
+			$partial = ( $this->create_partial )( $class, $this, $id, $args );
 		}
 
 		$this->partials[ $partial->id ] = $partial;
@@ -256,7 +260,7 @@ final class WP_Customize_Selective_Refresh {
 			 */
 			$partial_class = apply_filters( 'customize_dynamic_partial_class', $partial_class, $partial_id, $partial_args );
 
-			$partial = new $partial_class( $this, $partial_id, $partial_args );
+			$partial = ( $this->create_partial )( $partial_class, $this, $partial_id, $partial_args );
 
 			$this->add_partial( $partial );
 			$new_partials[] = $partial;

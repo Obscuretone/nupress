@@ -422,6 +422,7 @@ return array(
 	'wp_locale_switcher' => 'wp-includes/class-wp-locale-switcher.php',
 	'wp_mail_factory' => 'wp-includes/class-wp-mail-factory.php',
 	'wp_matchesmapregex' => 'wp-includes/class-wp-matchesmapregex.php',
+	'wp_media_factory' => 'wp-includes/class-wp-media-factory.php',
 	'wp_media_functions' => 'wp-includes/class-wp-media-functions.php',
 	'wp_media_list_table' => 'wp-admin/includes/class-wp-media-list-table.php',
 	'wp_media_template_functions' => 'wp-includes/class-wp-media-template-functions.php',

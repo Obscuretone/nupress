@@ -16,6 +16,9 @@
  */
 #[AllowDynamicProperties]
 final class WP_Post_Type {
+
+	/** @var callable */
+	private $wp_rest_controller_factory = array( WP_REST_Bootstrap_Factory::class, 'create' );
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -505,7 +508,8 @@ final class WP_Post_Type {
 	 *                                See register_post_type() for information on accepted arguments.
 	 *                                Default empty array.
 	 */
-	public function __construct( $post_type, $args = array(), ?array $instance_dependencies = null ) {
+	public function __construct( $post_type, $args = array(), ?array $instance_dependencies = null, ?callable $create_rest_controller = null ) {
+		$this->wp_rest_controller_factory = $create_rest_controller ?? $this->wp_rest_controller_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$this->name = $post_type;
@@ -687,6 +691,7 @@ final class WP_Post_Type {
 			$args['rewrite']['ep_mask'] ??= $args['permalink_epmask'] ?? EP_PERMALINK;
 		}
 
+		unset( $args['wp_rest_controller_factory'] );
 		foreach ( $args as $property_name => $property_value ) {
 			$this->$property_name = $property_value;
 		}
@@ -907,7 +912,7 @@ final class WP_Post_Type {
 		}
 
 		if ( ! $this->rest_controller ) {
-			$this->rest_controller = new $class( $this->name );
+			$this->rest_controller = ( $this->wp_rest_controller_factory )( $class, $this->name );
 		}
 
 		if ( ! ( $this->rest_controller instanceof $class ) ) {
@@ -946,7 +951,7 @@ final class WP_Post_Type {
 		}
 
 		if ( ! $this->revisions_rest_controller ) {
-			$this->revisions_rest_controller = new $class( $this->name );
+			$this->revisions_rest_controller = ( $this->wp_rest_controller_factory )( $class, $this->name );
 		}
 
 		if ( ! ( $this->revisions_rest_controller instanceof $class ) ) {
@@ -986,7 +991,7 @@ final class WP_Post_Type {
 		}
 
 		if ( ! $this->autosave_rest_controller ) {
-			$this->autosave_rest_controller = new $class( $this->name );
+			$this->autosave_rest_controller = ( $this->wp_rest_controller_factory )( $class, $this->name );
 		}
 
 		if ( ! ( $this->autosave_rest_controller instanceof $class ) ) {

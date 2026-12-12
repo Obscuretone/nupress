@@ -77,7 +77,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 		$parent_controller      = $post_type_object->get_rest_controller();
 
 		if ( ! $parent_controller ) {
-			$parent_controller = new WP_REST_Posts_Controller( $parent_post_type, _wp_compose_instance_dependencies( array( '@set' ) ) );
+			$parent_controller = WP_REST_Bootstrap_Factory::create_posts_controller( $parent_post_type );
 		}
 
 		$this->parent_controller = $parent_controller;

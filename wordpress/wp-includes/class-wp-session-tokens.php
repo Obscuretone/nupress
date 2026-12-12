@@ -55,7 +55,7 @@ abstract class WP_Session_Tokens {
 	 * @return WP_Session_Tokens The session object, which is by default an instance of
 	 *                           the `WP_User_Meta_Session_Tokens` class.
 	 */
-	final public static function get_instance( $user_id ) {
+	final public static function get_instance( $user_id, ?callable $create_manager = null ) {
 		/**
 		 * Filters the class name for the session token manager.
 		 *
@@ -65,7 +65,8 @@ abstract class WP_Session_Tokens {
 		 *                        Default 'WP_User_Meta_Session_Tokens'.
 		 */
 		$manager = apply_filters( 'session_token_manager', 'WP_User_Meta_Session_Tokens' );
-		return new $manager( $user_id );
+		$create_manager ??= array( WP_User_Factory::class, 'create_session_manager' );
+		return $create_manager( $manager, $user_id );
 	}
 
 	/**

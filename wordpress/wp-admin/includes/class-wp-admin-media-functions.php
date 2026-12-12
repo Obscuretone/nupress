@@ -3384,7 +3384,7 @@ class WP_Admin_Media_Functions {
 	}
 
 	/** @see wp_read_video_metadata() */
-	public static function wp_read_video_metadata( $file ) {
+	public static function wp_read_video_metadata( $file, ?callable $create_reader = null ) {
 		if ( ! file_exists( $file ) ) {
 			return false;
 		}
@@ -3399,7 +3399,8 @@ class WP_Admin_Media_Functions {
 			require ABSPATH . WPINC . '/ID3/getid3.php';
 		}
 
-		$id3 = new getID3();
+		$create_reader ??= array( WP_Media_Factory::class, 'create_metadata_reader' );
+		$id3 = $create_reader();
 		// Required to get the `created_timestamp` value.
 		$id3->options_audiovideo_quicktime_ReturnAtomData = true; // phpcs:ignore WordPress.NamingConventions.ValidVariableName
 
@@ -3489,7 +3490,7 @@ class WP_Admin_Media_Functions {
 	}
 
 	/** @see wp_read_audio_metadata() */
-	public static function wp_read_audio_metadata( $file ) {
+	public static function wp_read_audio_metadata( $file, ?callable $create_reader = null ) {
 		if ( ! file_exists( $file ) ) {
 			return false;
 		}
@@ -3504,7 +3505,8 @@ class WP_Admin_Media_Functions {
 			require ABSPATH . WPINC . '/ID3/getid3.php';
 		}
 
-		$id3 = new getID3();
+		$create_reader ??= array( WP_Media_Factory::class, 'create_metadata_reader' );
+		$id3 = $create_reader();
 		// Required to get the `created_timestamp` value.
 		$id3->options_audiovideo_quicktime_ReturnAtomData = true; // phpcs:ignore WordPress.NamingConventions.ValidVariableName
 
