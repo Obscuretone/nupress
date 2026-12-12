@@ -47,7 +47,9 @@ if ( isset( $_GET['action'] ) ) {
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 		\iframe_header();
 
-		$upgrader = new Plugin_Upgrader( new Bulk_Plugin_Upgrader_Skin( compact( 'nonce', 'url' ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$upgrader = WP_Upgrader_Factory::create_plugin_upgrader(
+			WP_Upgrader_Factory::create_skin( Bulk_Plugin_Upgrader_Skin::class, compact( 'nonce', 'url' ) )
+		);
 		$upgrader->bulk_upgrade( $plugins );
 
 		\iframe_footer();
@@ -70,7 +72,9 @@ if ( isset( $_GET['action'] ) ) {
 		$nonce = 'upgrade-plugin_' . $plugin;
 		$url   = 'update.php?action=upgrade-plugin&plugin=' . urlencode( $plugin );
 
-		$upgrader = new Plugin_Upgrader( new Plugin_Upgrader_Skin( compact( 'title', 'nonce', 'url', 'plugin' ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$upgrader = WP_Upgrader_Factory::create_plugin_upgrader(
+			WP_Upgrader_Factory::create_skin( Plugin_Upgrader_Skin::class, compact( 'title', 'nonce', 'url', 'plugin' ) )
+		);
 		$upgrader->upgrade( $plugin );
 
 		require_once ABSPATH . 'wp-admin/admin-footer.php';
@@ -141,7 +145,9 @@ if ( isset( $_GET['action'] ) ) {
 
 		$type = 'web'; // Install plugin type, From Web or an Upload.
 
-		$upgrader = new Plugin_Upgrader( new Plugin_Installer_Skin( compact( 'title', 'url', 'nonce', 'plugin', 'api' ), _wp_compose_instance_dependencies( array( '@request' ) ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$upgrader = WP_Upgrader_Factory::create_plugin_upgrader(
+			WP_Upgrader_Factory::create_plugin_installer_skin( compact( 'title', 'url', 'nonce', 'plugin', 'api' ) )
+		);
 		$upgrader->install( $api->download_link );
 
 		require_once ABSPATH . 'wp-admin/admin-footer.php';
@@ -158,7 +164,7 @@ if ( isset( $_GET['action'] ) ) {
 			\wp_die( __( 'Only .zip archives may be uploaded.' ) );
 		}
 
-		$file_upload = new File_Upload_Upgrader( 'pluginzip', 'package', _wp_request_environment() );
+		$file_upload = WP_Upgrader_Factory::create_file_upload( 'pluginzip', 'package' );
 
 		// Used in the HTML title tag.
 		$title        = __( 'Upload Plugin' );
@@ -176,7 +182,9 @@ if ( isset( $_GET['action'] ) ) {
 		$overwrite = isset( $_GET['overwrite'] ) ? WP_Formatting_Functions::sanitize_text_field( $_GET['overwrite'] ) : '';
 		$overwrite = in_array( $overwrite, array( 'update-plugin', 'downgrade-plugin' ), true ) ? $overwrite : '';
 
-		$upgrader = new Plugin_Upgrader( new Plugin_Installer_Skin( compact( 'type', 'title', 'nonce', 'url', 'overwrite' ), _wp_compose_instance_dependencies( array( '@request' ) ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$upgrader = WP_Upgrader_Factory::create_plugin_upgrader(
+			WP_Upgrader_Factory::create_plugin_installer_skin( compact( 'type', 'title', 'nonce', 'url', 'overwrite' ) )
+		);
 		$result   = $upgrader->install( $file_upload->package, array( 'overwrite_package' => $overwrite ) );
 
 		if ( $result ) {
@@ -198,7 +206,7 @@ if ( isset( $_GET['action'] ) ) {
 			$attachment_id = (int) $_GET['package'];
 
 			if ( \get_post( $attachment_id ) ) {
-				$file_upload = new File_Upload_Upgrader( 'pluginzip', 'package', _wp_request_environment() );
+				$file_upload = WP_Upgrader_Factory::create_file_upload( 'pluginzip', 'package' );
 				$file_upload->cleanup();
 			}
 		}
@@ -225,7 +233,9 @@ if ( isset( $_GET['action'] ) ) {
 		$nonce = 'upgrade-theme_' . $theme;
 		$url   = 'update.php?action=upgrade-theme&theme=' . urlencode( $theme );
 
-		$upgrader = new Theme_Upgrader( new Theme_Upgrader_Skin( compact( 'title', 'nonce', 'url', 'theme' ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$upgrader = WP_Upgrader_Factory::create_theme_upgrader(
+			WP_Upgrader_Factory::create_skin( Theme_Upgrader_Skin::class, compact( 'title', 'nonce', 'url', 'theme' ) )
+		);
 		$upgrader->upgrade( $theme );
 
 		require_once ABSPATH . 'wp-admin/admin-footer.php';
@@ -252,7 +262,9 @@ if ( isset( $_GET['action'] ) ) {
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 		\iframe_header();
 
-		$upgrader = new Theme_Upgrader( new Bulk_Theme_Upgrader_Skin( compact( 'nonce', 'url' ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$upgrader = WP_Upgrader_Factory::create_theme_upgrader(
+			WP_Upgrader_Factory::create_skin( Bulk_Theme_Upgrader_Skin::class, compact( 'nonce', 'url' ) )
+		);
 		$upgrader->bulk_upgrade( $themes );
 
 		\iframe_footer();
@@ -293,7 +305,9 @@ if ( isset( $_GET['action'] ) ) {
 		$url   = 'update.php?action=install-theme&theme=' . urlencode( $theme );
 		$type  = 'web'; // Install theme type, From Web or an Upload.
 
-		$upgrader = new Theme_Upgrader( new Theme_Installer_Skin( compact( 'title', 'url', 'nonce', 'plugin', 'api' ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$upgrader = WP_Upgrader_Factory::create_theme_upgrader(
+			WP_Upgrader_Factory::create_skin( Theme_Installer_Skin::class, compact( 'title', 'url', 'nonce', 'plugin', 'api' ) )
+		);
 		$upgrader->install( $api->download_link );
 
 		require_once ABSPATH . 'wp-admin/admin-footer.php';
@@ -310,7 +324,7 @@ if ( isset( $_GET['action'] ) ) {
 			\wp_die( __( 'Only .zip archives may be uploaded.' ) );
 		}
 
-		$file_upload = new File_Upload_Upgrader( 'themezip', 'package', _wp_request_environment() );
+		$file_upload = WP_Upgrader_Factory::create_file_upload( 'themezip', 'package' );
 
 		// Used in the HTML title tag.
 		$title        = __( 'Upload Theme' );
@@ -328,7 +342,9 @@ if ( isset( $_GET['action'] ) ) {
 		$overwrite = isset( $_GET['overwrite'] ) ? WP_Formatting_Functions::sanitize_text_field( $_GET['overwrite'] ) : '';
 		$overwrite = in_array( $overwrite, array( 'update-theme', 'downgrade-theme' ), true ) ? $overwrite : '';
 
-		$upgrader = new Theme_Upgrader( new Theme_Installer_Skin( compact( 'type', 'title', 'nonce', 'url', 'overwrite' ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$upgrader = WP_Upgrader_Factory::create_theme_upgrader(
+			WP_Upgrader_Factory::create_skin( Theme_Installer_Skin::class, compact( 'type', 'title', 'nonce', 'url', 'overwrite' ) )
+		);
 		$result   = $upgrader->install( $file_upload->package, array( 'overwrite_package' => $overwrite ) );
 
 		if ( $result ) {
@@ -350,7 +366,7 @@ if ( isset( $_GET['action'] ) ) {
 			$attachment_id = (int) $_GET['package'];
 
 			if ( \get_post( $attachment_id ) ) {
-				$file_upload = new File_Upload_Upgrader( 'themezip', 'package', _wp_request_environment() );
+				$file_upload = WP_Upgrader_Factory::create_file_upload( 'themezip', 'package' );
 				$file_upload->cleanup();
 			}
 		}

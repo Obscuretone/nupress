@@ -42,4 +42,17 @@ final class WP_Upgrader_Factory {
 	public static function create_core_upgrader( $skin ): Core_Upgrader {
 		return new Core_Upgrader( $skin, _wp_compose_instance_dependencies( array( '@empty', '@read', 'wp_filesystem', 'wp_local_package', 'wp_version' ) ) );
 	}
+
+	/** @param class-string<WP_Upgrader_Skin> $class */
+	public static function create_skin( string $class, array $options ): WP_Upgrader_Skin {
+		return new $class( $options );
+	}
+
+	public static function create_plugin_installer_skin( array $options ): Plugin_Installer_Skin {
+		return new Plugin_Installer_Skin( $options, _wp_compose_instance_dependencies( array( '@request' ) ) );
+	}
+
+	public static function create_file_upload( string $form, string $urlholder ): File_Upload_Upgrader {
+		return new File_Upload_Upgrader( $form, $urlholder, _wp_request_environment() );
+	}
 }

@@ -493,7 +493,9 @@ if ( 'upgrade-core' === $action ) {
 	$title   = __( 'Update Translations' );
 	$context = WP_LANG_DIR;
 
-	$upgrader = new Language_Pack_Upgrader( new Language_Pack_Upgrader_Skin( compact( 'url', 'nonce', 'title', 'context' ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+	$upgrader = WP_Upgrader_Factory::create_language_upgrader(
+		WP_Upgrader_Factory::create_language_skin( compact( 'url', 'nonce', 'title', 'context' ) )
+	);
 	$result   = $upgrader->bulk_upgrade( array_values( $selected_translation_updates ) );
 
 	WP_Functions_Wp_Scripts_Functions::wp_localize_script(
