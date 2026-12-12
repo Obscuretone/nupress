@@ -22,6 +22,12 @@
  */
 #[AllowDynamicProperties]
 class wp_xmlrpc_server extends IXR_Server {
+	/** @var callable Factory for XML-RPC faults. */
+	private $create_ixr_error = array( WP_XMLRPC_Factory::class, 'create_error' );
+
+	/** @var callable Factory for XML-RPC date values. */
+	private $create_ixr_date = array( WP_XMLRPC_Factory::class, 'create_date' );
+
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -84,7 +90,9 @@ class wp_xmlrpc_server extends IXR_Server {
 	 *
 	 * @since 1.5.0
 	 */
-	public function __construct( ?array $instance_dependencies = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_ixr_error = null, ?callable $create_ixr_date = null ) {
+		$this->create_ixr_error = $create_ixr_error ?? $this->create_ixr_error;
+		$this->create_ixr_date = $create_ixr_date ?? $this->create_ixr_date;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$this->methods = array(
@@ -294,7 +302,7 @@ class wp_xmlrpc_server extends IXR_Server {
 	 */
 	public function addTwoNumbers( $args ) {
 		if ( ! is_array( $args ) || count( $args ) !== 2 || ! is_int( $args[0] ) || ! is_int( $args[1] ) ) {
-			$this->error = new IXR_Error( 400, __( 'Invalid arguments passed to this XML-RPC method. Requires two integers.' ) );
+			$this->error = ( $this->create_ixr_error )( 400, __( 'Invalid arguments passed to this XML-RPC method. Requires two integers.' ) );
 			return $this->error;
 		}
 
@@ -322,7 +330,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		$password
 	) {
 		if ( ! $this->is_enabled ) {
-			$this->error = new IXR_Error( 405, __( 'XML-RPC services are disabled on this site.' ) );
+			$this->error = ( $this->create_ixr_error )( 405, __( 'XML-RPC services are disabled on this site.' ) );
 			return false;
 		}
 
@@ -332,7 +340,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		 * strings, which preserves backward compatibility.
 		 */
 		if ( ! is_scalar( $username ) || ! is_scalar( $password ) ) {
-			$this->error = new IXR_Error( 400, __( 'The username and password arguments should be strings.' ) );
+			$this->error = ( $this->create_ixr_error )( 400, __( 'The username and password arguments should be strings.' ) );
 			return false;
 		}
 
@@ -343,7 +351,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( WP_Load_Functions::is_wp_error( $user ) ) {
-			$this->error = new IXR_Error( 403, __( 'Incorrect username or password.' ) );
+			$this->error = ( $this->create_ixr_error )( 403, __( 'Incorrect username or password.' ) );
 
 			// Flag that authentication has failed once on this wp_xmlrpc_server instance.
 			$this->auth_failed = true;
@@ -424,7 +432,7 @@ class wp_xmlrpc_server extends IXR_Server {
 	public function error( $error, $message = false ) {
 		// Accepts either an error object or an error code and message
 		if ( $message && ! is_object( $error ) ) {
-			$error = new IXR_Error( $error, $message );
+			$error = ( $this->create_ixr_error )( $error, $message );
 		}
 
 		if ( ! $this->is_enabled ) {
@@ -838,7 +846,7 @@ class wp_xmlrpc_server extends IXR_Server {
 	 */
 	protected function minimum_args( $args, $count ) {
 		if ( ! is_array( $args ) || count( $args ) < $count ) {
-			$this->error = new IXR_Error( 400, __( 'Insufficient arguments passed to this XML-RPC method.' ) );
+			$this->error = ( $this->create_ixr_error )( 400, __( 'Insufficient arguments passed to this XML-RPC method.' ) );
 			return false;
 		}
 
@@ -857,7 +865,7 @@ class wp_xmlrpc_server extends IXR_Server {
 	 */
 	protected function _is_fields_array( $fields ): bool {
 		if ( ! is_array( $fields ) ) {
-			$this->error = new IXR_Error( 400, __( 'The fields argument must be an array.' ) );
+			$this->error = ( $this->create_ixr_error )( 400, __( 'The fields argument must be an array.' ) );
 			return false;
 		}
 
@@ -952,9 +960,9 @@ class wp_xmlrpc_server extends IXR_Server {
 	 */
 	protected function _convert_date( $date ) {
 		if ( '0000-00-00 00:00:00' === $date ) {
-			return new IXR_Date( '00000000T00:00:00Z' );
+			return ( $this->create_ixr_date )( '00000000T00:00:00Z' );
 		}
-		return new IXR_Date( WP_Functions_Functions::mysql2date( 'Ymd\TH:i:s', $date, false ) );
+		return ( $this->create_ixr_date )( WP_Functions_Functions::mysql2date( 'Ymd\TH:i:s', $date, false ) );
 	}
 
 	/**
@@ -966,7 +974,7 @@ class wp_xmlrpc_server extends IXR_Server {
 	 */
 	protected function _convert_date_gmt( $date_gmt, $date ) {
 		if ( '0000-00-00 00:00:00' !== $date && '0000-00-00 00:00:00' === $date_gmt ) {
-			return new IXR_Date( WP_Formatting_Functions::get_gmt_from_date( WP_Functions_Functions::mysql2date( 'Y-m-d H:i:s', $date, false ), 'Ymd\TH:i:s' ) );
+			return ( $this->create_ixr_date )( WP_Formatting_Functions::get_gmt_from_date( WP_Functions_Functions::mysql2date( 'Y-m-d H:i:s', $date, false ), 'Ymd\TH:i:s' ) );
 		}
 		return $this->_convert_date( $date_gmt );
 	}
@@ -1458,7 +1466,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		if ( 'private' === $post_data['post_status'] || ! empty( $post_data['post_password'] ) ) {
 			// Error if the client tried to stick the post, otherwise, silently unstick.
 			if ( ! empty( $post_data['sticky'] ) ) {
-				return new IXR_Error( 401, __( 'Sorry, you cannot stick a private post.' ) );
+				return ( $this->create_ixr_error )( 401, __( 'Sorry, you cannot stick a private post.' ) );
 			}
 
 			if ( $update ) {
@@ -1466,7 +1474,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			}
 		} elseif ( isset( $post_data['sticky'] ) ) {
 			if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_others_posts ) ) {
-				return new IXR_Error( 401, __( 'Sorry, you are not allowed to make posts sticky.' ) );
+				return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to make posts sticky.' ) );
 			}
 
 			$sticky = WP_Functions_Functions::wp_validate_boolean( $post_data['sticky'] );
@@ -1518,7 +1526,7 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$post_type = \get_post_type_object( $post_data['post_type'] );
 		if ( ! $post_type ) {
-			return new IXR_Error( 403, __( 'Invalid post type.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Invalid post type.' ) );
 		}
 
 		// Reject writes to internal-only builtin post types (e.g. customize_changeset)
@@ -1545,24 +1553,24 @@ class wp_xmlrpc_server extends IXR_Server {
 		$allowed = apply_filters( 'xmlrpc_allow_post_type_writes', ! $is_internal_only, $post_type );
 
 		if ( ! $allowed ) {
-			return new IXR_Error( 403, __( 'Sorry, this post type is not supported over XML-RPC.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Sorry, this post type is not supported over XML-RPC.' ) );
 		}
 
 		$update = ! empty( $post_data['ID'] );
 
 		if ( $update ) {
 			if ( ! \get_post( $post_data['ID'] ) ) {
-				return new IXR_Error( 401, __( 'Invalid post ID.' ) );
+				return ( $this->create_ixr_error )( 401, __( 'Invalid post ID.' ) );
 			}
 			if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_data['ID'] ) ) {
-				return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
+				return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
 			}
 			if ( WP_Post_Functions::get_post_type( $post_data['ID'] ) !== $post_data['post_type'] ) {
-				return new IXR_Error( 401, __( 'The post type may not be changed.' ) );
+				return ( $this->create_ixr_error )( 401, __( 'The post type may not be changed.' ) );
 			}
 		} else {
 			if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->create_posts ) || ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
-				return new IXR_Error( 401, __( 'Sorry, you are not allowed to post on this site.' ) );
+				return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to post on this site.' ) );
 			}
 		}
 
@@ -1572,13 +1580,13 @@ class wp_xmlrpc_server extends IXR_Server {
 				break;
 			case 'private':
 				if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->publish_posts ) ) {
-					return new IXR_Error( 401, __( 'Sorry, you are not allowed to create private posts in this post type.' ) );
+					return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to create private posts in this post type.' ) );
 				}
 				break;
 			case 'publish':
 			case 'future':
 				if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->publish_posts ) ) {
-					return new IXR_Error( 401, __( 'Sorry, you are not allowed to publish posts in this post type.' ) );
+					return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to publish posts in this post type.' ) );
 				}
 				break;
 			default:
@@ -1589,19 +1597,19 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! empty( $post_data['post_password'] ) && ! WP_Capabilities_Functions::current_user_can( $post_type->cap->publish_posts ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to create password protected posts in this post type.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to create password protected posts in this post type.' ) );
 		}
 
 		$post_data['post_author'] = WP_Load_Functions::absint( $post_data['post_author'] );
 		if ( ! empty( $post_data['post_author'] ) && $post_data['post_author'] !== $user->ID ) {
 			if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_others_posts ) ) {
-				return new IXR_Error( 401, __( 'Sorry, you are not allowed to create posts as this user.' ) );
+				return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to create posts as this user.' ) );
 			}
 
 			$author = get_userdata( $post_data['post_author'] );
 
 			if ( ! $author ) {
-				return new IXR_Error( 404, __( 'Invalid author ID.' ) );
+				return ( $this->create_ixr_error )( 404, __( 'Invalid author ID.' ) );
 			}
 		} else {
 			$post_data['post_author'] = $user->ID;
@@ -1651,7 +1659,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			if ( ! $post_data['post_thumbnail'] ) {
 				WP_Post_Functions::delete_post_thumbnail( $post_id );
 			} elseif ( ! \get_post( WP_Load_Functions::absint( $post_data['post_thumbnail'] ) ) ) {
-				return new IXR_Error( 404, __( 'Invalid attachment ID.' ) );
+				return ( $this->create_ixr_error )( 404, __( 'Invalid attachment ID.' ) );
 			}
 			WP_Post_Functions::set_post_thumbnail( $post_id, $post_data['post_thumbnail'] );
 			unset( $content_struct['post_thumbnail'] );
@@ -1674,11 +1682,11 @@ class wp_xmlrpc_server extends IXR_Server {
 				// Validating term IDs.
 				foreach ( $taxonomies as $taxonomy ) {
 					if ( ! array_key_exists( $taxonomy, $post_type_taxonomies ) ) {
-						return new IXR_Error( 401, __( 'Sorry, one of the given taxonomies is not supported by the post type.' ) );
+						return ( $this->create_ixr_error )( 401, __( 'Sorry, one of the given taxonomies is not supported by the post type.' ) );
 					}
 
 					if ( ! WP_Capabilities_Functions::current_user_can( $post_type_taxonomies[ $taxonomy ]->cap->assign_terms ) ) {
-						return new IXR_Error( 401, __( 'Sorry, you are not allowed to assign a term to one of the given taxonomies.' ) );
+						return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to assign a term to one of the given taxonomies.' ) );
 					}
 
 					$term_ids           = $post_data['terms'][ $taxonomy ];
@@ -1687,7 +1695,7 @@ class wp_xmlrpc_server extends IXR_Server {
 						$term = WP_Taxonomy_Functions::get_term_by( 'id', $term_id, $taxonomy );
 
 						if ( ! $term ) {
-							return new IXR_Error( 403, __( 'Invalid term ID.' ) );
+							return ( $this->create_ixr_error )( 403, __( 'Invalid term ID.' ) );
 						}
 
 						$terms[ $taxonomy ][] = (int) $term_id;
@@ -1701,11 +1709,11 @@ class wp_xmlrpc_server extends IXR_Server {
 
 				foreach ( $taxonomies as $taxonomy ) {
 					if ( ! array_key_exists( $taxonomy, $post_type_taxonomies ) ) {
-						return new IXR_Error( 401, __( 'Sorry, one of the given taxonomies is not supported by the post type.' ) );
+						return ( $this->create_ixr_error )( 401, __( 'Sorry, one of the given taxonomies is not supported by the post type.' ) );
 					}
 
 					if ( ! WP_Capabilities_Functions::current_user_can( $post_type_taxonomies[ $taxonomy ]->cap->assign_terms ) ) {
-						return new IXR_Error( 401, __( 'Sorry, you are not allowed to assign a term to one of the given taxonomies.' ) );
+						return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to assign a term to one of the given taxonomies.' ) );
 					}
 
 					/*
@@ -1734,7 +1742,7 @@ class wp_xmlrpc_server extends IXR_Server {
 					$term_names = $post_data['terms_names'][ $taxonomy ];
 					foreach ( $term_names as $term_name ) {
 						if ( in_array( $term_name, $ambiguous_terms, true ) ) {
-							return new IXR_Error( 401, __( 'Ambiguous term name used in a hierarchical taxonomy. Please use term ID instead.' ) );
+							return ( $this->create_ixr_error )( 401, __( 'Ambiguous term name used in a hierarchical taxonomy. Please use term ID instead.' ) );
 						}
 
 						$term = WP_Taxonomy_Functions::get_term_by( 'name', $term_name, $taxonomy );
@@ -1742,13 +1750,13 @@ class wp_xmlrpc_server extends IXR_Server {
 						if ( ! $term ) {
 							// Term doesn't exist, so check that the user is allowed to create new terms.
 							if ( ! WP_Capabilities_Functions::current_user_can( $post_type_taxonomies[ $taxonomy ]->cap->edit_terms ) ) {
-								return new IXR_Error( 401, __( 'Sorry, you are not allowed to add a term to one of the given taxonomies.' ) );
+								return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to add a term to one of the given taxonomies.' ) );
 							}
 
 							// Create the new term.
 							$term_info = \wp_insert_term( $term_name, $taxonomy );
 							if ( WP_Load_Functions::is_wp_error( $term_info ) ) {
-								return new IXR_Error( 500, $term_info->get_error_message() );
+								return ( $this->create_ixr_error )( 500, $term_info->get_error_message() );
 							}
 
 							$terms[ $taxonomy ][] = (int) $term_info['term_id'];
@@ -1767,7 +1775,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			$format = WP_Post_Formats_Functions::set_post_format( $post_id, $post_data['post_format'] );
 
 			if ( WP_Load_Functions::is_wp_error( $format ) ) {
-				return new IXR_Error( 500, $format->get_error_message() );
+				return ( $this->create_ixr_error )( 500, $format->get_error_message() );
 			}
 
 			unset( $post_data['post_format'] );
@@ -1799,14 +1807,14 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$post_id = $update ? WP_Post_Functions::wp_update_post( $post_data, true ) : \wp_insert_post( $post_data, true );
 		if ( WP_Load_Functions::is_wp_error( $post_id ) ) {
-			return new IXR_Error( 500, $post_id->get_error_message() );
+			return ( $this->create_ixr_error )( 500, $post_id->get_error_message() );
 		}
 
 		if ( ! $post_id ) {
 			if ( $update ) {
-				return new IXR_Error( 401, __( 'Sorry, the post could not be updated.' ) );
+				return ( $this->create_ixr_error )( 401, __( 'Sorry, the post could not be updated.' ) );
 			} else {
-				return new IXR_Error( 401, __( 'Sorry, the post could not be created.' ) );
+				return ( $this->create_ixr_error )( 401, __( 'Sorry, the post could not be created.' ) );
 			}
 		}
 
@@ -1855,13 +1863,13 @@ class wp_xmlrpc_server extends IXR_Server {
 		$post = \get_post( $post_id, ARRAY_A );
 
 		if ( empty( $post['ID'] ) ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		if ( isset( $content_struct['if_not_modified_since'] ) ) {
 			// If the post has been modified since the date provided, return an error.
 			if ( WP_Functions_Functions::mysql2date( 'U', $post['post_modified_gmt'] ) > $content_struct['if_not_modified_since']->getTimestamp() ) {
-				return new IXR_Error( 409, __( 'There is a revision of this post that is more recent.' ) );
+				return ( $this->create_ixr_error )( 409, __( 'There is a revision of this post that is more recent.' ) );
 			}
 		}
 
@@ -1937,17 +1945,17 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$post = \get_post( $post_id, ARRAY_A );
 		if ( empty( $post['ID'] ) ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to delete this post.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to delete this post.' ) );
 		}
 
 		$result = \wp_delete_post( $post_id );
 
 		if ( ! $result ) {
-			return new IXR_Error( 500, __( 'Sorry, the post could not be deleted.' ) );
+			return ( $this->create_ixr_error )( 500, __( 'Sorry, the post could not be deleted.' ) );
 		}
 
 		return true;
@@ -2044,11 +2052,11 @@ class wp_xmlrpc_server extends IXR_Server {
 		$post = \get_post( $post_id, ARRAY_A );
 
 		if ( empty( $post['ID'] ) ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
 		}
 
 		return $this->_prepare_post( $post, $fields );
@@ -2112,14 +2120,14 @@ class wp_xmlrpc_server extends IXR_Server {
 		if ( isset( $filter['post_type'] ) ) {
 			$post_type = \get_post_type_object( $filter['post_type'] );
 			if ( ! ( (bool) $post_type ) ) {
-				return new IXR_Error( 403, __( 'Invalid post type.' ) );
+				return ( $this->create_ixr_error )( 403, __( 'Invalid post type.' ) );
 			}
 		} else {
 			$post_type = \get_post_type_object( 'post' );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit posts in this post type.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit posts in this post type.' ) );
 		}
 
 		$query['post_type'] = $post_type->name;
@@ -2207,13 +2215,13 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'wp.newTerm', $args, $this );
 
 		if ( ! \taxonomy_exists( $content_struct['taxonomy'] ) ) {
-			return new IXR_Error( 403, __( 'Invalid taxonomy.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Invalid taxonomy.' ) );
 		}
 
 		$taxonomy = \get_taxonomy( $content_struct['taxonomy'] );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $taxonomy->cap->edit_terms ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to create terms in this taxonomy.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to create terms in this taxonomy.' ) );
 		}
 
 		$taxonomy = (array) $taxonomy;
@@ -2223,23 +2231,23 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$term_data['name'] = trim( $content_struct['name'] );
 		if ( empty( $term_data['name'] ) ) {
-			return new IXR_Error( 403, __( 'The term name cannot be empty.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'The term name cannot be empty.' ) );
 		}
 
 		if ( isset( $content_struct['parent'] ) ) {
 			if ( ! $taxonomy['hierarchical'] ) {
-				return new IXR_Error( 403, __( 'This taxonomy is not hierarchical.' ) );
+				return ( $this->create_ixr_error )( 403, __( 'This taxonomy is not hierarchical.' ) );
 			}
 
 			$parent_term_id = (int) $content_struct['parent'];
 			$parent_term    = WP_Taxonomy_Functions::get_term( $parent_term_id, $taxonomy['name'] );
 
 			if ( WP_Load_Functions::is_wp_error( $parent_term ) ) {
-				return new IXR_Error( 500, $parent_term->get_error_message() );
+				return ( $this->create_ixr_error )( 500, $parent_term->get_error_message() );
 			}
 
 			if ( ! $parent_term ) {
-				return new IXR_Error( 403, __( 'Parent term does not exist.' ) );
+				return ( $this->create_ixr_error )( 403, __( 'Parent term does not exist.' ) );
 			}
 
 			$term_data['parent'] = $content_struct['parent'];
@@ -2256,11 +2264,11 @@ class wp_xmlrpc_server extends IXR_Server {
 		$term = \wp_insert_term( $term_data['name'], $taxonomy['name'], $term_data );
 
 		if ( WP_Load_Functions::is_wp_error( $term ) ) {
-			return new IXR_Error( 500, $term->get_error_message() );
+			return ( $this->create_ixr_error )( 500, $term->get_error_message() );
 		}
 
 		if ( ! $term ) {
-			return new IXR_Error( 500, __( 'Sorry, the term could not be created.' ) );
+			return ( $this->create_ixr_error )( 500, __( 'Sorry, the term could not be created.' ) );
 		}
 
 		// Add term meta.
@@ -2314,7 +2322,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		if ( ! isset( $content_struct['taxonomy'] )
 			|| ! \taxonomy_exists( $content_struct['taxonomy'] )
 		) {
-			return new IXR_Error( 403, __( 'Invalid taxonomy.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Invalid taxonomy.' ) );
 		}
 
 		$taxonomy = \get_taxonomy( $content_struct['taxonomy'] );
@@ -2327,39 +2335,39 @@ class wp_xmlrpc_server extends IXR_Server {
 		$term = WP_Taxonomy_Functions::get_term( $term_id, $content_struct['taxonomy'] );
 
 		if ( WP_Load_Functions::is_wp_error( $term ) ) {
-			return new IXR_Error( 500, $term->get_error_message() );
+			return ( $this->create_ixr_error )( 500, $term->get_error_message() );
 		}
 
 		if ( ! $term ) {
-			return new IXR_Error( 404, __( 'Invalid term ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid term ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_term', $term_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit this term.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit this term.' ) );
 		}
 
 		if ( isset( $content_struct['name'] ) ) {
 			$term_data['name'] = trim( $content_struct['name'] );
 
 			if ( empty( $term_data['name'] ) ) {
-				return new IXR_Error( 403, __( 'The term name cannot be empty.' ) );
+				return ( $this->create_ixr_error )( 403, __( 'The term name cannot be empty.' ) );
 			}
 		}
 
 		if ( ! empty( $content_struct['parent'] ) ) {
 			if ( ! $taxonomy['hierarchical'] ) {
-				return new IXR_Error( 403, __( 'Cannot set parent term, taxonomy is not hierarchical.' ) );
+				return ( $this->create_ixr_error )( 403, __( 'Cannot set parent term, taxonomy is not hierarchical.' ) );
 			}
 
 			$parent_term_id = (int) $content_struct['parent'];
 			$parent_term    = WP_Taxonomy_Functions::get_term( $parent_term_id, $taxonomy['name'] );
 
 			if ( WP_Load_Functions::is_wp_error( $parent_term ) ) {
-				return new IXR_Error( 500, $parent_term->get_error_message() );
+				return ( $this->create_ixr_error )( 500, $parent_term->get_error_message() );
 			}
 
 			if ( ! $parent_term ) {
-				return new IXR_Error( 403, __( 'Parent term does not exist.' ) );
+				return ( $this->create_ixr_error )( 403, __( 'Parent term does not exist.' ) );
 			}
 
 			$term_data['parent'] = $content_struct['parent'];
@@ -2376,11 +2384,11 @@ class wp_xmlrpc_server extends IXR_Server {
 		$term = \wp_update_term( $term_id, $taxonomy['name'], $term_data );
 
 		if ( WP_Load_Functions::is_wp_error( $term ) ) {
-			return new IXR_Error( 500, $term->get_error_message() );
+			return ( $this->create_ixr_error )( 500, $term->get_error_message() );
 		}
 
 		if ( ! $term ) {
-			return new IXR_Error( 500, __( 'Sorry, editing the term failed.' ) );
+			return ( $this->create_ixr_error )( 500, __( 'Sorry, editing the term failed.' ) );
 		}
 
 		// Update term meta.
@@ -2430,32 +2438,32 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'wp.deleteTerm', $args, $this );
 
 		if ( ! \taxonomy_exists( $taxonomy ) ) {
-			return new IXR_Error( 403, __( 'Invalid taxonomy.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Invalid taxonomy.' ) );
 		}
 
 		$taxonomy = \get_taxonomy( $taxonomy );
 		$term     = WP_Taxonomy_Functions::get_term( $term_id, $taxonomy->name );
 
 		if ( WP_Load_Functions::is_wp_error( $term ) ) {
-			return new IXR_Error( 500, $term->get_error_message() );
+			return ( $this->create_ixr_error )( 500, $term->get_error_message() );
 		}
 
 		if ( ! $term ) {
-			return new IXR_Error( 404, __( 'Invalid term ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid term ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_term', $term_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to delete this term.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to delete this term.' ) );
 		}
 
 		$result = \wp_delete_term( $term_id, $taxonomy->name );
 
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
-			return new IXR_Error( 500, $result->get_error_message() );
+			return ( $this->create_ixr_error )( 500, $result->get_error_message() );
 		}
 
 		if ( ! $result ) {
-			return new IXR_Error( 500, __( 'Sorry, deleting the term failed.' ) );
+			return ( $this->create_ixr_error )( 500, __( 'Sorry, deleting the term failed.' ) );
 		}
 
 		return $result;
@@ -2509,7 +2517,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'wp.getTerm', $args, $this );
 
 		if ( ! \taxonomy_exists( $taxonomy ) ) {
-			return new IXR_Error( 403, __( 'Invalid taxonomy.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Invalid taxonomy.' ) );
 		}
 
 		$taxonomy = \get_taxonomy( $taxonomy );
@@ -2517,15 +2525,15 @@ class wp_xmlrpc_server extends IXR_Server {
 		$term = WP_Taxonomy_Functions::get_term( $term_id, $taxonomy->name, ARRAY_A );
 
 		if ( WP_Load_Functions::is_wp_error( $term ) ) {
-			return new IXR_Error( 500, $term->get_error_message() );
+			return ( $this->create_ixr_error )( 500, $term->get_error_message() );
 		}
 
 		if ( ! $term ) {
-			return new IXR_Error( 404, __( 'Invalid term ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid term ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'assign_term', $term_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to assign this term.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to assign this term.' ) );
 		}
 
 		return $this->_prepare_term( $term );
@@ -2574,13 +2582,13 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'wp.getTerms', $args, $this );
 
 		if ( ! \taxonomy_exists( $taxonomy ) ) {
-			return new IXR_Error( 403, __( 'Invalid taxonomy.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Invalid taxonomy.' ) );
 		}
 
 		$taxonomy = \get_taxonomy( $taxonomy );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $taxonomy->cap->assign_terms ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to assign terms in this taxonomy.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to assign terms in this taxonomy.' ) );
 		}
 
 		$query = array( 'taxonomy' => $taxonomy->name );
@@ -2614,7 +2622,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		$terms = WP_Taxonomy_Functions::get_terms( $query );
 
 		if ( WP_Load_Functions::is_wp_error( $terms ) ) {
-			return new IXR_Error( 500, $terms->get_error_message() );
+			return ( $this->create_ixr_error )( 500, $terms->get_error_message() );
 		}
 
 		$struct = array();
@@ -2686,13 +2694,13 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'wp.getTaxonomy', $args, $this );
 
 		if ( ! \taxonomy_exists( $taxonomy ) ) {
-			return new IXR_Error( 403, __( 'Invalid taxonomy.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Invalid taxonomy.' ) );
 		}
 
 		$taxonomy = \get_taxonomy( $taxonomy );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $taxonomy->cap->assign_terms ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to assign terms in this taxonomy.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to assign terms in this taxonomy.' ) );
 		}
 
 		return $this->_prepare_taxonomy( $taxonomy, $fields );
@@ -2842,13 +2850,13 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'wp.getUser', $args, $this );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_user', $user_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit this user.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit this user.' ) );
 		}
 
 		$user_data = get_userdata( $user_id );
 
 		if ( ! $user_data ) {
-			return new IXR_Error( 404, __( 'Invalid user ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid user ID.' ) );
 		}
 
 		return $this->_prepare_user( $user_data, $fields );
@@ -2912,7 +2920,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'wp.getUsers', $args, $this );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'list_users' ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to list users.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to list users.' ) );
 		}
 
 		$query = array( 'fields' => 'all_with_meta' );
@@ -2930,7 +2938,7 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		if ( isset( $filter['role'] ) ) {
 			if ( WP_Capabilities_Functions::get_role( $filter['role'] ) === null ) {
-				return new IXR_Error( 403, __( 'Invalid role.' ) );
+				return ( $this->create_ixr_error )( 403, __( 'Invalid role.' ) );
 			}
 
 			$query['role'] = $filter['role'];
@@ -2999,7 +3007,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'wp.getProfile', $args, $this );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit your profile.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit your profile.' ) );
 		}
 
 		$user_data = get_userdata( $user->ID );
@@ -3049,7 +3057,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'wp.editProfile', $args, $this );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit your profile.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit your profile.' ) );
 		}
 
 		// Holds data of the user.
@@ -3088,11 +3096,11 @@ class wp_xmlrpc_server extends IXR_Server {
 		$result = WP_User_Functions::wp_update_user( $user_data );
 
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
-			return new IXR_Error( 500, $result->get_error_message() );
+			return ( $this->create_ixr_error )( 500, $result->get_error_message() );
 		}
 
 		if ( ! $result ) {
-			return new IXR_Error( 500, __( 'Sorry, the user could not be updated.' ) );
+			return ( $this->create_ixr_error )( 500, __( 'Sorry, the user could not be updated.' ) );
 		}
 
 		return true;
@@ -3127,11 +3135,11 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$page = \get_post( $page_id );
 		if ( ! $page ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_page', $page_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit this page.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit this page.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -3142,7 +3150,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return $this->_prepare_page( $page );
 		} else {
 			// If the page doesn't exist, indicate that.
-			return new IXR_Error( 404, __( 'Sorry, no such page.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Sorry, no such page.' ) );
 		}
 	}
 
@@ -3174,7 +3182,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_pages' ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit pages.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit pages.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -3278,18 +3286,18 @@ class wp_xmlrpc_server extends IXR_Server {
 		 */
 		$actual_page = \get_post( $page_id, ARRAY_A );
 		if ( ! $actual_page || ( 'page' !== $actual_page['post_type'] ) ) {
-			return new IXR_Error( 404, __( 'Sorry, no such page.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Sorry, no such page.' ) );
 		}
 
 		// Make sure the user can delete pages.
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_page', $page_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to delete this page.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to delete this page.' ) );
 		}
 
 		// Attempt to delete the page.
 		$result = \wp_delete_post( $page_id );
 		if ( ! $result ) {
-			return new IXR_Error( 500, __( 'Failed to delete the page.' ) );
+			return ( $this->create_ixr_error )( 500, __( 'Failed to delete the page.' ) );
 		}
 
 		/**
@@ -3344,12 +3352,12 @@ class wp_xmlrpc_server extends IXR_Server {
 		// Get the page data and make sure it is a page.
 		$actual_page = \get_post( $page_id, ARRAY_A );
 		if ( ! $actual_page || ( 'page' !== $actual_page['post_type'] ) ) {
-			return new IXR_Error( 404, __( 'Sorry, no such page.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Sorry, no such page.' ) );
 		}
 
 		// Make sure the user is allowed to edit pages.
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_page', $page_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit this page.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit this page.' ) );
 		}
 
 		// Mark this as content for a page.
@@ -3398,7 +3406,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_pages' ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit pages.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit pages.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -3459,7 +3467,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit posts.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit posts.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -3503,7 +3511,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you must be able to edit posts on this site in order to view tags.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you must be able to edit posts on this site in order to view tags.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -3561,7 +3569,7 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		// Make sure the user is allowed to add a category.
 		if ( ! WP_Capabilities_Functions::current_user_can( 'manage_categories' ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to add a category.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to add a category.' ) );
 		}
 
 		/*
@@ -3597,10 +3605,10 @@ class wp_xmlrpc_server extends IXR_Server {
 			if ( 'term_exists' === $cat_id->get_error_code() ) {
 				return (int) $cat_id->get_error_data();
 			} else {
-				return new IXR_Error( 500, __( 'Sorry, the category could not be created.' ) );
+				return ( $this->create_ixr_error )( 500, __( 'Sorry, the category could not be created.' ) );
 			}
 		} elseif ( ! $cat_id ) {
-			return new IXR_Error( 500, __( 'Sorry, the category could not be created.' ) );
+			return ( $this->create_ixr_error )( 500, __( 'Sorry, the category could not be created.' ) );
 		}
 
 		/**
@@ -3647,7 +3655,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'wp.deleteCategory', $args, $this );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_term', $category_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to delete this category.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to delete this category.' ) );
 		}
 
 		$status = \wp_delete_term( $category_id, 'category' );
@@ -3697,7 +3705,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you must be able to edit posts on this site in order to view categories.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you must be able to edit posts on this site in order to view categories.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -3751,11 +3759,11 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$comment = \get_comment( $comment_id );
 		if ( ! $comment ) {
-			return new IXR_Error( 404, __( 'Invalid comment ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid comment ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_comment', $comment_id ) ) {
-			return new IXR_Error( 403, __( 'Sorry, you are not allowed to moderate or edit this comment.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Sorry, you are not allowed to moderate or edit this comment.' ) );
 		}
 
 		return $this->_prepare_comment( $comment );
@@ -3810,7 +3818,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		$can_moderate = WP_Capabilities_Functions::current_user_can( 'moderate_comments' );
 
 		if ( ! $can_moderate && 'approve' !== $status ) {
-			return new IXR_Error( 401, __( 'Invalid comment status.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Invalid comment status.' ) );
 		}
 
 		$post_id = '';
@@ -3826,14 +3834,14 @@ class wp_xmlrpc_server extends IXR_Server {
 		};
 
 		if ( $post_id && ! $can_moderate && ! $has_public_status( $post_id ) && ! WP_Capabilities_Functions::current_user_can( 'read_post', $post_id ) ) {
-			return new IXR_Error( 401, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Invalid post ID.' ) );
 		}
 
 		$post_type = '';
 		if ( isset( $struct['post_type'] ) ) {
 			$post_type_object = \get_post_type_object( $struct['post_type'] );
 			if ( ! $post_type_object || ! \post_type_supports( $post_type_object->name, 'comments' ) ) {
-				return new IXR_Error( 404, __( 'Invalid post type.' ) );
+				return ( $this->create_ixr_error )( 404, __( 'Invalid post type.' ) );
 			}
 			$post_type = $struct['post_type'];
 		}
@@ -3913,11 +3921,11 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! \get_comment( $comment_id ) ) {
-			return new IXR_Error( 404, __( 'Invalid comment ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid comment ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_comment', $comment_id ) ) {
-			return new IXR_Error( 403, __( 'Sorry, you are not allowed to delete this comment.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Sorry, you are not allowed to delete this comment.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -3983,16 +3991,16 @@ class wp_xmlrpc_server extends IXR_Server {
 		$existing_comment = \get_comment( $comment_id );
 
 		if ( ! $existing_comment ) {
-			return new IXR_Error( 404, __( 'Invalid comment ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid comment ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_comment', $comment_id ) ) {
-			return new IXR_Error( 403, __( 'Sorry, you are not allowed to moderate or edit this comment.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Sorry, you are not allowed to moderate or edit this comment.' ) );
 		}
 
 		// Reactions are only validated on creation. Removing one is a delete.
 		if ( 'reaction' === $existing_comment->comment_type ) {
-			return new IXR_Error( 403, __( 'Reactions cannot be edited. Remove the reaction and add a new one instead.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Reactions cannot be edited. Remove the reaction and add a new one instead.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -4006,7 +4014,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			$statuses = array_keys( $statuses );
 
 			if ( ! in_array( $content_struct['status'], $statuses, true ) ) {
-				return new IXR_Error( 401, __( 'Invalid comment status.' ) );
+				return ( $this->create_ixr_error )( 401, __( 'Invalid comment status.' ) );
 			}
 
 			$comment['comment_approved'] = $content_struct['status'];
@@ -4039,11 +4047,11 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$result = \wp_update_comment( $comment, true );
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
-			return new IXR_Error( 500, $result->get_error_message() );
+			return ( $this->create_ixr_error )( 500, $result->get_error_message() );
 		}
 
 		if ( ! $result ) {
-			return new IXR_Error( 500, __( 'Sorry, the comment could not be updated.' ) );
+			return ( $this->create_ixr_error )( 500, __( 'Sorry, the comment could not be updated.' ) );
 		}
 
 		/**
@@ -4098,7 +4106,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		if ( ! $user ) {
 			$logged_in = false;
 			if ( $allow_anon && \get_option( 'comment_registration' ) ) {
-				return new IXR_Error( 403, __( 'Sorry, you must be logged in to comment.' ) );
+				return ( $this->create_ixr_error )( 403, __( 'Sorry, you must be logged in to comment.' ) );
 			} elseif ( ! $allow_anon ) {
 				return $this->error;
 			}
@@ -4113,15 +4121,15 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! $post_id ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		if ( ! \get_post( $post_id ) ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		if ( ! WP_Comment_Template_Functions::comments_open( $post_id ) ) {
-			return new IXR_Error( 403, __( 'Sorry, comments are closed for this item.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Sorry, comments are closed for this item.' ) );
 		}
 
 		if (
@@ -4129,14 +4137,14 @@ class wp_xmlrpc_server extends IXR_Server {
 			! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) &&
 			\post_password_required( $post_id )
 		) {
-			return new IXR_Error( 403, __( 'Sorry, you are not allowed to comment on this post.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Sorry, you are not allowed to comment on this post.' ) );
 		}
 
 		if (
 			'private' === WP_Post_Functions::get_post_status( $post_id ) &&
 			! WP_Capabilities_Functions::current_user_can( 'read_post', $post_id )
 		) {
-			return new IXR_Error( 403, __( 'Sorry, you are not allowed to comment on this post.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Sorry, you are not allowed to comment on this post.' ) );
 		}
 
 		$comment = array(
@@ -4173,9 +4181,9 @@ class wp_xmlrpc_server extends IXR_Server {
 
 			if ( \get_option( 'require_name_email' ) ) {
 				if ( strlen( $comment['comment_author_email'] ) < 6 || '' === $comment['comment_author'] ) {
-					return new IXR_Error( 403, __( 'Comment author name and email are required.' ) );
+					return ( $this->create_ixr_error )( 403, __( 'Comment author name and email are required.' ) );
 				} elseif ( ! WP_Formatting_Functions::is_email( $comment['comment_author_email'] ) ) {
-					return new IXR_Error( 403, __( 'A valid email address is required.' ) );
+					return ( $this->create_ixr_error )( 403, __( 'A valid email address is required.' ) );
 				}
 			}
 		}
@@ -4186,7 +4194,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		$allow_empty = apply_filters( 'allow_empty_comment', false, $comment );
 
 		if ( ! $allow_empty && '' === $comment['comment_content'] ) {
-			return new IXR_Error( 403, __( 'Comment is required.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Comment is required.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -4194,11 +4202,11 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$comment_id = \wp_new_comment( $comment, true );
 		if ( WP_Load_Functions::is_wp_error( $comment_id ) ) {
-			return new IXR_Error( 403, $comment_id->get_error_message() );
+			return ( $this->create_ixr_error )( 403, $comment_id->get_error_message() );
 		}
 
 		if ( ! $comment_id ) {
-			return new IXR_Error( 403, __( 'An error occurred while processing your comment. Please ensure all fields are filled correctly and try again.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'An error occurred while processing your comment. Please ensure all fields are filled correctly and try again.' ) );
 		}
 
 		/**
@@ -4240,7 +4248,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'publish_posts' ) ) {
-			return new IXR_Error( 403, __( 'Sorry, you are not allowed to access details about this site.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Sorry, you are not allowed to access details about this site.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -4278,11 +4286,11 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$post = \get_post( $post_id, ARRAY_A );
 		if ( empty( $post['ID'] ) ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
-			return new IXR_Error( 403, __( 'Sorry, you are not allowed to access details of this post.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Sorry, you are not allowed to access details of this post.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -4324,7 +4332,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
-			return new IXR_Error( 403, __( 'Sorry, you are not allowed to access details about this site.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Sorry, you are not allowed to access details about this site.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -4359,7 +4367,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_pages' ) ) {
-			return new IXR_Error( 403, __( 'Sorry, you are not allowed to access details about this site.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Sorry, you are not allowed to access details about this site.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -4394,7 +4402,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_pages' ) ) {
-			return new IXR_Error( 403, __( 'Sorry, you are not allowed to access details about this site.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Sorry, you are not allowed to access details about this site.' ) );
 		}
 
 		$templates            = WP_Admin_Theme_Functions::get_page_templates();
@@ -4495,7 +4503,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
-			return new IXR_Error( 403, __( 'Sorry, you are not allowed to update options.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Sorry, you are not allowed to update options.' ) );
 		}
 
 		$option_names = array();
@@ -4552,7 +4560,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
-			return new IXR_Error( 403, __( 'Sorry, you are not allowed to upload files.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Sorry, you are not allowed to upload files.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -4560,7 +4568,7 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$attachment = \get_post( $attachment_id );
 		if ( ! $attachment || 'attachment' !== $attachment->post_type ) {
-			return new IXR_Error( 404, __( 'Invalid attachment ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid attachment ID.' ) );
 		}
 
 		return $this->_prepare_media_item( $attachment );
@@ -4608,7 +4616,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to upload files.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to upload files.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -4664,7 +4672,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
-			return new IXR_Error( 403, __( 'Sorry, you are not allowed to access details about this site.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Sorry, you are not allowed to access details about this site.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -4757,13 +4765,13 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'wp.getPostType', $args, $this );
 
 		if ( ! WP_Post_Functions::post_type_exists( $post_type_name ) ) {
-			return new IXR_Error( 403, __( 'Invalid post type.' ) );
+			return ( $this->create_ixr_error )( 403, __( 'Invalid post type.' ) );
 		}
 
 		$post_type = \get_post_type_object( $post_type_name );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit posts in this post type.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit posts in this post type.' ) );
 		}
 
 		return $this->_prepare_post_type( $post_type, $fields );
@@ -4896,16 +4904,16 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$post = \get_post( $post_id );
 		if ( ! $post ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit posts.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit posts.' ) );
 		}
 
 		// Check if revisions are enabled.
 		if ( ! WP_Revision_Functions::wp_revisions_enabled( $post ) ) {
-			return new IXR_Error( 401, __( 'Sorry, revisions are disabled.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, revisions are disabled.' ) );
 		}
 
 		$revisions = WP_Revision_Functions::wp_get_post_revisions( $post_id );
@@ -4970,25 +4978,25 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$revision = WP_Revision_Functions::wp_get_post_revision( $revision_id );
 		if ( ! $revision ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		if ( WP_Revision_Functions::wp_is_post_autosave( $revision ) ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		$post = \get_post( $revision->post_parent );
 		if ( ! $post ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $revision->post_parent ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
 		}
 
 		// Check if revisions are disabled.
 		if ( ! WP_Revision_Functions::wp_revisions_enabled( $post ) ) {
-			return new IXR_Error( 401, __( 'Sorry, revisions are disabled.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, revisions are disabled.' ) );
 		}
 
 		$post = WP_Revision_Functions::wp_restore_post_revision( $revision_id );
@@ -5117,7 +5125,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to access user data on this site.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to access user data on this site.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -5163,11 +5171,11 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$post_data = \get_post( $post_id, ARRAY_A );
 		if ( ! $post_data ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -5224,7 +5232,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit posts.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit posts.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -5233,7 +5241,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		$posts_list = WP_Post_Functions::wp_get_recent_posts( $query );
 
 		if ( ! $posts_list ) {
-			$this->error = new IXR_Error( 500, __( 'No posts found or an error occurred while retrieving posts.' ) );
+			$this->error = ( $this->create_ixr_error )( 500, __( 'No posts found or an error occurred while retrieving posts.' ) );
 			return $this->error;
 		}
 
@@ -5271,7 +5279,7 @@ class wp_xmlrpc_server extends IXR_Server {
 	 * @return IXR_Error Error object.
 	 */
 	public function blogger_getTemplate( $args ) {
-		return new IXR_Error( 403, __( 'Sorry, this method is not supported.' ) );
+		return ( $this->create_ixr_error )( 403, __( 'Sorry, this method is not supported.' ) );
 	}
 
 	/**
@@ -5284,7 +5292,7 @@ class wp_xmlrpc_server extends IXR_Server {
 	 * @return IXR_Error Error object.
 	 */
 	public function blogger_setTemplate( $args ) {
-		return new IXR_Error( 403, __( 'Sorry, this method is not supported.' ) );
+		return ( $this->create_ixr_error )( 403, __( 'Sorry, this method is not supported.' ) );
 	}
 
 	/**
@@ -5322,7 +5330,7 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$cap = ( $publish ) ? 'publish_posts' : 'edit_posts';
 		if ( ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'post' )->cap->create_posts ) || ! WP_Capabilities_Functions::current_user_can( $cap ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to post on this site.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to post on this site.' ) );
 		}
 
 		$post_status = ( $publish ) ? 'publish' : 'draft';
@@ -5348,11 +5356,11 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$post_id = \wp_insert_post( $post_data );
 		if ( WP_Load_Functions::is_wp_error( $post_id ) ) {
-			return new IXR_Error( 500, $post_id->get_error_message() );
+			return ( $this->create_ixr_error )( 500, $post_id->get_error_message() );
 		}
 
 		if ( ! $post_id ) {
-			return new IXR_Error( 500, __( 'Sorry, the post could not be created.' ) );
+			return ( $this->create_ixr_error )( 500, __( 'Sorry, the post could not be created.' ) );
 		}
 
 		$this->attach_uploads( $post_id, $post_content );
@@ -5408,16 +5416,16 @@ class wp_xmlrpc_server extends IXR_Server {
 		$actual_post = \get_post( $post_id, ARRAY_A );
 
 		if ( ! $actual_post || 'post' !== $actual_post['post_type'] ) {
-			return new IXR_Error( 404, __( 'Sorry, no such post.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Sorry, no such post.' ) );
 		}
 
 		$this->escape( $actual_post );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
 		}
 		if ( 'publish' === $actual_post['post_status'] && ! WP_Capabilities_Functions::current_user_can( 'publish_posts' ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to publish this post.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to publish this post.' ) );
 		}
 
 		$postdata                  = array();
@@ -5432,7 +5440,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		$result = WP_Post_Functions::wp_update_post( $postdata );
 
 		if ( ! $result ) {
-			return new IXR_Error( 500, __( 'Sorry, the post could not be updated.' ) );
+			return ( $this->create_ixr_error )( 500, __( 'Sorry, the post could not be updated.' ) );
 		}
 		$this->attach_uploads( $actual_post['ID'], $postdata['post_content'] );
 
@@ -5482,17 +5490,17 @@ class wp_xmlrpc_server extends IXR_Server {
 		$actual_post = \get_post( $post_id, ARRAY_A );
 
 		if ( ! $actual_post || 'post' !== $actual_post['post_type'] ) {
-			return new IXR_Error( 404, __( 'Sorry, no such post.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Sorry, no such post.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to delete this post.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to delete this post.' ) );
 		}
 
 		$result = \wp_delete_post( $post_id );
 
 		if ( ! $result ) {
-			return new IXR_Error( 500, __( 'Sorry, the post could not be deleted.' ) );
+			return ( $this->create_ixr_error )( 500, __( 'Sorry, the post could not be deleted.' ) );
 		}
 
 		/**
@@ -5594,7 +5602,7 @@ class wp_xmlrpc_server extends IXR_Server {
 				$post_type     = 'post';
 			} else {
 				// No other 'post_type' values are allowed here.
-				return new IXR_Error( 401, __( 'Invalid post type.' ) );
+				return ( $this->create_ixr_error )( 401, __( 'Invalid post type.' ) );
 			}
 		} else {
 			if ( $publish ) {
@@ -5609,17 +5617,17 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( $post_type )->cap->create_posts ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to publish posts on this site.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to publish posts on this site.' ) );
 		}
 		if ( ! WP_Capabilities_Functions::current_user_can( $cap ) ) {
-			return new IXR_Error( 401, $error_message );
+			return ( $this->create_ixr_error )( 401, $error_message );
 		}
 
 		// Check for a valid post format if one was given.
 		if ( isset( $content_struct['wp_post_format'] ) ) {
 			$content_struct['wp_post_format'] = WP_Formatting_Functions::sanitize_key( $content_struct['wp_post_format'] );
 			if ( ! array_key_exists( $content_struct['wp_post_format'], WP_Post_Formats_Functions::get_post_format_strings() ) ) {
-				return new IXR_Error( 404, __( 'Invalid post format.' ) );
+				return ( $this->create_ixr_error )( 404, __( 'Invalid post format.' ) );
 			}
 		}
 
@@ -5655,20 +5663,20 @@ class wp_xmlrpc_server extends IXR_Server {
 			switch ( $post_type ) {
 				case 'post':
 					if ( ! WP_Capabilities_Functions::current_user_can( 'edit_others_posts' ) ) {
-						return new IXR_Error( 401, __( 'Sorry, you are not allowed to create posts as this user.' ) );
+						return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to create posts as this user.' ) );
 					}
 					break;
 				case 'page':
 					if ( ! WP_Capabilities_Functions::current_user_can( 'edit_others_pages' ) ) {
-						return new IXR_Error( 401, __( 'Sorry, you are not allowed to create pages as this user.' ) );
+						return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to create pages as this user.' ) );
 					}
 					break;
 				default:
-					return new IXR_Error( 401, __( 'Invalid post type.' ) );
+					return ( $this->create_ixr_error )( 401, __( 'Invalid post type.' ) );
 			}
 			$author = get_userdata( $content_struct['wp_author_id'] );
 			if ( ! $author ) {
-				return new IXR_Error( 404, __( 'Invalid author ID.' ) );
+				return ( $this->create_ixr_error )( 404, __( 'Invalid author ID.' ) );
 			}
 			$post_author = $content_struct['wp_author_id'];
 		}
@@ -5836,7 +5844,7 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		if ( isset( $content_struct['wp_post_thumbnail'] ) ) {
 			if ( WP_Post_Functions::set_post_thumbnail( $post_id, $content_struct['wp_post_thumbnail'] ) === false ) {
-				return new IXR_Error( 404, __( 'Invalid attachment ID.' ) );
+				return ( $this->create_ixr_error )( 404, __( 'Invalid attachment ID.' ) );
 			}
 
 			unset( $content_struct['wp_post_thumbnail'] );
@@ -5858,11 +5866,11 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$post_id = \wp_insert_post( $postdata, true );
 		if ( WP_Load_Functions::is_wp_error( $post_id ) ) {
-			return new IXR_Error( 500, $post_id->get_error_message() );
+			return ( $this->create_ixr_error )( 500, $post_id->get_error_message() );
 		}
 
 		if ( ! $post_id ) {
-			return new IXR_Error( 500, __( 'Sorry, the post could not be created.' ) );
+			return ( $this->create_ixr_error )( 500, __( 'Sorry, the post could not be created.' ) );
 		}
 
 		/**
@@ -5970,28 +5978,28 @@ class wp_xmlrpc_server extends IXR_Server {
 		 * Otherwise a new post will be created (which was the old behavior).
 		 */
 		if ( ! $postdata || empty( $postdata['ID'] ) ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
 		}
 
 		// Use wp.editPost to edit post types other than post and page.
 		if ( ! in_array( $postdata['post_type'], array( 'post', 'page' ), true ) ) {
-			return new IXR_Error( 401, __( 'Invalid post type.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Invalid post type.' ) );
 		}
 
 		// Thwart attempt to change the post type.
 		if ( ! empty( $content_struct['post_type'] ) && ( $content_struct['post_type'] !== $postdata['post_type'] ) ) {
-			return new IXR_Error( 401, __( 'The post type may not be changed.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'The post type may not be changed.' ) );
 		}
 
 		// Check for a valid post format if one was given.
 		if ( isset( $content_struct['wp_post_format'] ) ) {
 			$content_struct['wp_post_format'] = WP_Formatting_Functions::sanitize_key( $content_struct['wp_post_format'] );
 			if ( ! array_key_exists( $content_struct['wp_post_format'], WP_Post_Formats_Functions::get_post_format_strings() ) ) {
-				return new IXR_Error( 404, __( 'Invalid post format.' ) );
+				return ( $this->create_ixr_error )( 404, __( 'Invalid post format.' ) );
 			}
 		}
 
@@ -6043,16 +6051,16 @@ class wp_xmlrpc_server extends IXR_Server {
 				switch ( $post_type ) {
 					case 'post':
 						if ( ! WP_Capabilities_Functions::current_user_can( 'edit_others_posts' ) ) {
-							return new IXR_Error( 401, __( 'Sorry, you are not allowed to change the post author as this user.' ) );
+							return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to change the post author as this user.' ) );
 						}
 						break;
 					case 'page':
 						if ( ! WP_Capabilities_Functions::current_user_can( 'edit_others_pages' ) ) {
-							return new IXR_Error( 401, __( 'Sorry, you are not allowed to change the page author as this user.' ) );
+							return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to change the page author as this user.' ) );
 						}
 						break;
 					default:
-						return new IXR_Error( 401, __( 'Invalid post type.' ) );
+						return ( $this->create_ixr_error )( 401, __( 'Invalid post type.' ) );
 				}
 				$post_author = $content_struct['wp_author_id'];
 			}
@@ -6158,9 +6166,9 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		if ( 'publish' === $post_status || 'private' === $post_status ) {
 			if ( 'page' === $post_type && ! WP_Capabilities_Functions::current_user_can( 'publish_pages' ) ) {
-				return new IXR_Error( 401, __( 'Sorry, you are not allowed to publish this page.' ) );
+				return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to publish this page.' ) );
 			} elseif ( ! WP_Capabilities_Functions::current_user_can( 'publish_posts' ) ) {
-				return new IXR_Error( 401, __( 'Sorry, you are not allowed to publish this post.' ) );
+				return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to publish this post.' ) );
 			}
 		}
 
@@ -6226,11 +6234,11 @@ class wp_xmlrpc_server extends IXR_Server {
 		// We've got all the data -- post it.
 		$result = WP_Post_Functions::wp_update_post( $newpost, true );
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
-			return new IXR_Error( 500, $result->get_error_message() );
+			return ( $this->create_ixr_error )( 500, $result->get_error_message() );
 		}
 
 		if ( ! $result ) {
-			return new IXR_Error( 500, __( 'Sorry, the post could not be updated.' ) );
+			return ( $this->create_ixr_error )( 500, __( 'Sorry, the post could not be updated.' ) );
 		}
 
 		// Only posts can be sticky.
@@ -6255,7 +6263,7 @@ class wp_xmlrpc_server extends IXR_Server {
 				WP_Post_Functions::delete_post_thumbnail( $post_id );
 			} else {
 				if ( WP_Post_Functions::set_post_thumbnail( $post_id, $content_struct['wp_post_thumbnail'] ) === false ) {
-					return new IXR_Error( 404, __( 'Invalid attachment ID.' ) );
+					return ( $this->create_ixr_error )( 404, __( 'Invalid attachment ID.' ) );
 				}
 			}
 			unset( $content_struct['wp_post_thumbnail'] );
@@ -6313,11 +6321,11 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$postdata = \get_post( $post_id, ARRAY_A );
 		if ( ! $postdata ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -6422,7 +6430,7 @@ class wp_xmlrpc_server extends IXR_Server {
 
 			return $resp;
 		} else {
-			return new IXR_Error( 404, __( 'Sorry, no such post.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Sorry, no such post.' ) );
 		}
 	}
 
@@ -6458,7 +6466,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit posts.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit posts.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -6579,7 +6587,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you must be able to edit posts on this site in order to view categories.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you must be able to edit posts on this site in order to view categories.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -6652,7 +6660,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'metaWeblog.newMediaObject', $args, $this );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
-			$this->error = new IXR_Error( 401, __( 'Sorry, you are not allowed to upload files.' ) );
+			$this->error = ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to upload files.' ) );
 			return $this->error;
 		}
 
@@ -6662,21 +6670,21 @@ class wp_xmlrpc_server extends IXR_Server {
 			! is_string( $data['type'] ?? '' ) ||
 			! is_string( $data['bits'] ?? '' )
 		) {
-			return new IXR_Error( 400, __( 'Invalid attachment data.' ) );
+			return ( $this->create_ixr_error )( 400, __( 'Invalid attachment data.' ) );
 		}
 
 		$name = WP_Formatting_Functions::sanitize_file_name( $data['name'] );
 
 		// A name consisting only of characters the sanitizer strips leaves nothing to write to.
 		if ( '' === $name ) {
-			return new IXR_Error( 400, __( 'Invalid attachment data.' ) );
+			return ( $this->create_ixr_error )( 400, __( 'Invalid attachment data.' ) );
 		}
 
 		$type = $data['type'] ?? '';
 		$bits = $data['bits'] ?? '';
 
 		if ( WP_Load_Functions::is_multisite() && WP_Admin_MS_Functions::upload_is_user_over_quota( false ) ) {
-			$this->error = new IXR_Error(
+			$this->error = ( $this->create_ixr_error )(
 				401,
 				sprintf(
 					/* translators: %s: Allowed space allocation. */
@@ -6700,14 +6708,14 @@ class wp_xmlrpc_server extends IXR_Server {
 		 */
 		$upload_err = apply_filters( 'pre_upload_error', false );
 		if ( $upload_err ) {
-			return new IXR_Error( 500, $upload_err );
+			return ( $this->create_ixr_error )( 500, $upload_err );
 		}
 
 		$upload = WP_Functions_Functions::wp_upload_bits( $name, null, $bits );
 		if ( ! empty( $upload['error'] ) ) {
 			/* translators: 1: File name, 2: Error message. */
 			$error_string = sprintf( __( 'Could not write file %1$s (%2$s).' ), $name, $upload['error'] );
-			return new IXR_Error( 500, $error_string );
+			return ( $this->create_ixr_error )( 500, $error_string );
 		}
 
 		// Construct the attachment array.
@@ -6716,7 +6724,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			$post_id = (int) $data['post_id'];
 
 			if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
-				return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
+				return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
 			}
 		}
 
@@ -6795,7 +6803,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		$posts_list = WP_Post_Functions::wp_get_recent_posts( $query );
 
 		if ( ! $posts_list ) {
-			$this->error = new IXR_Error( 500, __( 'No posts found or an error occurred while retrieving posts.' ) );
+			$this->error = ( $this->create_ixr_error )( 500, __( 'No posts found or an error occurred while retrieving posts.' ) );
 			return $this->error;
 		}
 
@@ -6848,7 +6856,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you must be able to edit posts on this site in order to view categories.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you must be able to edit posts on this site in order to view categories.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -6902,11 +6910,11 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! \get_post( $post_id ) ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
 		}
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
@@ -6960,11 +6968,11 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'mt.setPostCategories', $args, $this );
 
 		if ( ! \get_post( $post_id ) ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to edit this post.' ) );
 		}
 
 		$cat_ids = array();
@@ -7029,7 +7037,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		$actual_post = \get_post( $post_id, ARRAY_A );
 
 		if ( ! $actual_post ) {
-			return new IXR_Error( 404, __( 'Sorry, no such post.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Sorry, no such post.' ) );
 		}
 
 		$comments = $wpdb->get_results( $wpdb->prepare( "SELECT comment_author_url, comment_content, comment_author_IP, comment_type FROM $wpdb->comments WHERE comment_post_ID = %d", $post_id ) );
@@ -7085,11 +7093,11 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$postdata = \get_post( $post_id, ARRAY_A );
 		if ( ! $postdata ) {
-			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
+			return ( $this->create_ixr_error )( 404, __( 'Invalid post ID.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'publish_posts' ) || ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
-			return new IXR_Error( 401, __( 'Sorry, you are not allowed to publish this post.' ) );
+			return ( $this->create_ixr_error )( 401, __( 'Sorry, you are not allowed to publish this post.' ) );
 		}
 
 		$postdata['post_status'] = 'publish';
@@ -7442,6 +7450,6 @@ class wp_xmlrpc_server extends IXR_Server {
 		 *
 		 * @param IXR_Error $error An IXR_Error object containing the error code and message.
 		 */
-		return apply_filters( 'xmlrpc_pingback_error', new IXR_Error( $code, $message ) );
+		return apply_filters( 'xmlrpc_pingback_error', ( $this->create_ixr_error )( $code, $message ) );
 	}
 }

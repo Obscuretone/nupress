@@ -646,5 +646,6 @@ return array(
 	'wp_widget_tag_cloud' => 'wp-includes/widgets/class-wp-widget-tag-cloud.php',
 	'wp_widget_text' => 'wp-includes/widgets/class-wp-widget-text.php',
 	'wp_widgets_functions' => 'wp-includes/class-wp-widgets-functions.php',
+	'wp_xmlrpc_factory' => 'wp-includes/class-wp-xmlrpc-factory.php',
 	'wpdb' => 'wp-includes/database/class-wpdb.php',
 );
