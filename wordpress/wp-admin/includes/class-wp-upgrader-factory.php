@@ -7,6 +7,10 @@
 
 /** @internal */
 final class WP_Upgrader_Factory {
+	public static function create_default_skin(): WP_Upgrader_Skin {
+		return new WP_Upgrader_Skin();
+	}
+
 	public static function create_automatic_updater(): WP_Automatic_Updater {
 		return new WP_Automatic_Updater( _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) ) );
 	}

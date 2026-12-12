@@ -26,10 +26,10 @@ class Theme_Upgrader extends WP_Upgrader {
 		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_filesystem' ) );
 	}
 
-	public function __construct( $skin = null, ?array $instance_dependencies = null ) {
+	public function __construct( $skin = null, ?array $instance_dependencies = null, ?callable $create_error = null ) {
 		$this->wp_instance_dependencies = $instance_dependencies;
 
-		parent::__construct( $skin );
+		parent::__construct( $skin, create_error: $create_error );
 	}
 
 
@@ -464,7 +464,7 @@ class Theme_Upgrader extends WP_Upgrader {
 			$upgrade_data = $current->response[ $theme ];
 
 			if ( isset( $upgrade_data['requires'] ) && ! \is_wp_version_compatible( $upgrade_data['requires'] ) ) {
-				$result = new WP_Error(
+				$result = ( $this->wp_upgrader_error_factory )(
 					'incompatible_wp_required_version',
 					sprintf(
 						/* translators: 1: Current WordPress version, 2: WordPress version required by the new theme version. */
@@ -478,7 +478,7 @@ class Theme_Upgrader extends WP_Upgrader {
 				$this->skin->error( $result );
 				$this->skin->after();
 			} elseif ( isset( $upgrade_data['requires_php'] ) && ! WP_Functions_Functions::is_php_version_compatible( $upgrade_data['requires_php'] ) ) {
-				$result = new WP_Error(
+				$result = ( $this->wp_upgrader_error_factory )(
 					'incompatible_php_required_version',
 					sprintf(
 						/* translators: 1: Current PHP version, 2: PHP version required by the new theme version. */
@@ -597,7 +597,7 @@ class Theme_Upgrader extends WP_Upgrader {
 
 		// A proper archive should have a style.css file in the single subdirectory.
 		if ( ! file_exists( $working_directory . 'style.css' ) ) {
-			return new WP_Error(
+			return ( $this->wp_upgrader_error_factory )(
 				'incompatible_archive_theme_no_style',
 				$this->strings['incompatible_archive'],
 				sprintf(
@@ -622,7 +622,7 @@ class Theme_Upgrader extends WP_Upgrader {
 		);
 
 		if ( empty( $new_theme_data['Name'] ) ) {
-			return new WP_Error(
+			return ( $this->wp_upgrader_error_factory )(
 				'incompatible_archive_theme_no_name',
 				$this->strings['incompatible_archive'],
 				sprintf(
@@ -644,7 +644,7 @@ class Theme_Upgrader extends WP_Upgrader {
 			! file_exists( $working_directory . 'templates/index.html' ) &&
 			! file_exists( $working_directory . 'block-templates/index.html' )
 		) {
-			return new WP_Error(
+			return ( $this->wp_upgrader_error_factory )(
 				'incompatible_archive_theme_no_index',
 				$this->strings['incompatible_archive'],
 				sprintf(
@@ -670,7 +670,7 @@ class Theme_Upgrader extends WP_Upgrader {
 				$requires_php
 			);
 
-			return new WP_Error( 'incompatible_php_required_version', $this->strings['incompatible_archive'], $error );
+			return ( $this->wp_upgrader_error_factory )( 'incompatible_php_required_version', $this->strings['incompatible_archive'], $error );
 		}
 		if ( ! \is_wp_version_compatible( $requires_wp ) ) {
 			$error = sprintf(
@@ -680,7 +680,7 @@ class Theme_Upgrader extends WP_Upgrader {
 				$requires_wp
 			);
 
-			return new WP_Error( 'incompatible_wp_required_version', $this->strings['incompatible_archive'], $error );
+			return ( $this->wp_upgrader_error_factory )( 'incompatible_wp_required_version', $this->strings['incompatible_archive'], $error );
 		}
 
 		$this->new_theme_data = $new_theme_data;

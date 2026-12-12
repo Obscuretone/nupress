@@ -26,10 +26,10 @@ class Plugin_Upgrader extends WP_Upgrader {
 		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_filesystem' ) );
 	}
 
-	public function __construct( $skin = null, ?array $instance_dependencies = null ) {
+	public function __construct( $skin = null, ?array $instance_dependencies = null, ?callable $create_error = null ) {
 		$this->wp_instance_dependencies = $instance_dependencies;
 
-		parent::__construct( $skin );
+		parent::__construct( $skin, create_error: $create_error );
 	}
 
 
@@ -364,7 +364,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 			$this->skin->plugin_active = WP_Admin_Plugin_Functions::is_plugin_active( $plugin );
 
 			if ( isset( $upgrade_data->requires ) && ! \is_wp_version_compatible( $upgrade_data->requires ) ) {
-				$result = new WP_Error(
+				$result = ( $this->wp_upgrader_error_factory )(
 					'incompatible_wp_required_version',
 					sprintf(
 						/* translators: 1: Current WordPress version, 2: WordPress version required by the new plugin version. */
@@ -378,7 +378,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 				$this->skin->error( $result );
 				$this->skin->after();
 			} elseif ( isset( $upgrade_data->requires_php ) && ! WP_Functions_Functions::is_php_version_compatible( $upgrade_data->requires_php ) ) {
-				$result = new WP_Error(
+				$result = ( $this->wp_upgrader_error_factory )(
 					'incompatible_php_required_version',
 					sprintf(
 						/* translators: 1: Current PHP version, 2: PHP version required by the new plugin version. */
@@ -505,7 +505,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 		}
 
 		if ( empty( $this->new_plugin_data ) ) {
-			return new WP_Error( 'incompatible_archive_no_plugins', $this->strings['incompatible_archive'], __( 'No valid plugins were found.' ) );
+			return ( $this->wp_upgrader_error_factory )( 'incompatible_archive_no_plugins', $this->strings['incompatible_archive'], __( 'No valid plugins were found.' ) );
 		}
 
 		$requires_php = $new_plugin_data['RequiresPHP'] ?? null;
@@ -519,7 +519,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 				$requires_php
 			);
 
-			return new WP_Error( 'incompatible_php_required_version', $this->strings['incompatible_archive'], $error );
+			return ( $this->wp_upgrader_error_factory )( 'incompatible_php_required_version', $this->strings['incompatible_archive'], $error );
 		}
 
 		if ( ! \is_wp_version_compatible( $requires_wp ) ) {
@@ -530,7 +530,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 				$requires_wp
 			);
 
-			return new WP_Error( 'incompatible_wp_required_version', $this->strings['incompatible_archive'], $error );
+			return ( $this->wp_upgrader_error_factory )( 'incompatible_wp_required_version', $this->strings['incompatible_archive'], $error );
 		}
 
 		return $source;
@@ -588,7 +588,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 
 		$plugin = $plugin['plugin'] ?? '';
 		if ( empty( $plugin ) ) {
-			return new WP_Error( 'bad_request', $this->strings['bad_request'] );
+			return ( $this->wp_upgrader_error_factory )( 'bad_request', $this->strings['bad_request'] );
 		}
 
 		if ( WP_Admin_Plugin_Functions::is_plugin_active( $plugin ) ) {
@@ -697,7 +697,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 
 		$plugin = $plugin['plugin'] ?? '';
 		if ( empty( $plugin ) ) {
-			return new WP_Error( 'bad_request', $this->strings['bad_request'] );
+			return ( $this->wp_upgrader_error_factory )( 'bad_request', $this->strings['bad_request'] );
 		}
 
 		$plugins_dir     = $wp_filesystem->wp_plugins_dir();
@@ -718,7 +718,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 		}
 
 		if ( ! $deleted ) {
-			return new WP_Error( 'remove_old_failed', $this->strings['remove_old_failed'] );
+			return ( $this->wp_upgrader_error_factory )( 'remove_old_failed', $this->strings['remove_old_failed'] );
 		}
 
 		return true;

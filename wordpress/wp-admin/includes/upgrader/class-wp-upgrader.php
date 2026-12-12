@@ -13,6 +13,9 @@
  */
 #[AllowDynamicProperties]
 class WP_Upgrader {
+	/** @var callable Factory for WordPress error objects. */
+	protected $wp_upgrader_error_factory = array( WP_Error_Factory::class, 'create' );
+
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -110,11 +113,12 @@ class WP_Upgrader {
 	 * @param WP_Upgrader_Skin $skin The upgrader skin to use. Default is a WP_Upgrader_Skin
 	 *                               instance.
 	 */
-	public function __construct( $skin = null, ?array $instance_dependencies = null ) {
+	public function __construct( $skin = null, ?array $instance_dependencies = null, ?callable $create_error = null ) {
+		$this->wp_upgrader_error_factory = $create_error ?? $this->wp_upgrader_error_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		if ( null === $skin ) {
-			$this->skin = new WP_Upgrader_Skin();
+			$this->skin = WP_Upgrader_Factory::create_default_skin();
 		} else {
 			$this->skin = $skin;
 		}
@@ -224,38 +228,38 @@ class WP_Upgrader {
 		}
 
 		if ( ! is_object( $wp_filesystem ) ) {
-			return new WP_Error( 'fs_unavailable', $this->strings['fs_unavailable'] );
+			return ( $this->wp_upgrader_error_factory )( 'fs_unavailable', $this->strings['fs_unavailable'] );
 		}
 
 		if ( WP_Load_Functions::is_wp_error( $wp_filesystem->errors ) && $wp_filesystem->errors->has_errors() ) {
-			return new WP_Error( 'fs_error', $this->strings['fs_error'], $wp_filesystem->errors );
+			return ( $this->wp_upgrader_error_factory )( 'fs_error', $this->strings['fs_error'], $wp_filesystem->errors );
 		}
 
 		foreach ( (array) $directories as $dir ) {
 			switch ( $dir ) {
 				case ABSPATH:
 					if ( ! $wp_filesystem->abspath() ) {
-						return new WP_Error( 'fs_no_root_dir', $this->strings['fs_no_root_dir'] );
+						return ( $this->wp_upgrader_error_factory )( 'fs_no_root_dir', $this->strings['fs_no_root_dir'] );
 					}
 					break;
 				case WP_CONTENT_DIR:
 					if ( ! $wp_filesystem->wp_content_dir() ) {
-						return new WP_Error( 'fs_no_content_dir', $this->strings['fs_no_content_dir'] );
+						return ( $this->wp_upgrader_error_factory )( 'fs_no_content_dir', $this->strings['fs_no_content_dir'] );
 					}
 					break;
 				case WP_PLUGIN_DIR:
 					if ( ! $wp_filesystem->wp_plugins_dir() ) {
-						return new WP_Error( 'fs_no_plugins_dir', $this->strings['fs_no_plugins_dir'] );
+						return ( $this->wp_upgrader_error_factory )( 'fs_no_plugins_dir', $this->strings['fs_no_plugins_dir'] );
 					}
 					break;
 				case \get_theme_root():
 					if ( ! $wp_filesystem->wp_themes_dir() ) {
-						return new WP_Error( 'fs_no_themes_dir', $this->strings['fs_no_themes_dir'] );
+						return ( $this->wp_upgrader_error_factory )( 'fs_no_themes_dir', $this->strings['fs_no_themes_dir'] );
 					}
 					break;
 				default:
 					if ( ! $wp_filesystem->find_folder( $dir ) ) {
-						return new WP_Error( 'fs_no_folder', sprintf( $this->strings['fs_no_folder'], WP_Formatting_Functions::esc_html( basename( $dir ) ) ) );
+						return ( $this->wp_upgrader_error_factory )( 'fs_no_folder', sprintf( $this->strings['fs_no_folder'], WP_Formatting_Functions::esc_html( basename( $dir ) ) ) );
 					}
 					break;
 			}
@@ -301,7 +305,7 @@ class WP_Upgrader {
 		}
 
 		if ( empty( $package ) ) {
-			return new WP_Error( 'no_package', $this->strings['no_package'] );
+			return ( $this->wp_upgrader_error_factory )( 'no_package', $this->strings['no_package'] );
 		}
 
 		$this->skin->feedback( 'downloading_package', $package );
@@ -309,7 +313,7 @@ class WP_Upgrader {
 		$download_file = WP_Admin_File_Functions::download_url( $package, 300, $check_signatures );
 
 		if ( WP_Load_Functions::is_wp_error( $download_file ) && ! $download_file->get_error_data( 'softfail-filename' ) ) {
-			return new WP_Error( 'download_failed', $this->strings['download_failed'], $download_file->get_error_message() );
+			return ( $this->wp_upgrader_error_factory )( 'download_failed', $this->strings['download_failed'], $download_file->get_error_message() );
 		}
 
 		return $download_file;
@@ -348,7 +352,7 @@ class WP_Upgrader {
 		$this->skin->feedback( 'unpack_package' );
 
 		if ( ! $wp_filesystem->wp_content_dir() ) {
-			return new WP_Error( 'fs_no_content_dir', $this->strings['fs_no_content_dir'] );
+			return ( $this->wp_upgrader_error_factory )( 'fs_no_content_dir', $this->strings['fs_no_content_dir'] );
 		}
 
 		$upgrade_folder = $wp_filesystem->wp_content_dir() . 'upgrade/';
@@ -396,7 +400,7 @@ class WP_Upgrader {
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			$wp_filesystem->delete( $working_dir, true );
 			if ( 'incompatible_archive' === $result->get_error_code() ) {
-				return new WP_Error( 'incompatible_archive', $this->strings['incompatible_archive'], $result->get_error_data() );
+				return ( $this->wp_upgrader_error_factory )( 'incompatible_archive', $this->strings['incompatible_archive'], $result->get_error_data() );
 			}
 			return $result;
 		}
@@ -469,11 +473,11 @@ class WP_Upgrader {
 		}
 
 		if ( ! empty( $unwritable_files ) ) {
-			return new WP_Error( 'files_not_writable', $this->strings['files_not_writable'], implode( ', ', $unwritable_files ) );
+			return ( $this->wp_upgrader_error_factory )( 'files_not_writable', $this->strings['files_not_writable'], implode( ', ', $unwritable_files ) );
 		}
 
 		if ( ! $wp_filesystem->delete( $remote_destination, true ) ) {
-			return new WP_Error( 'remove_old_failed', $this->strings['remove_old_failed'] );
+			return ( $this->wp_upgrader_error_factory )( 'remove_old_failed', $this->strings['remove_old_failed'] );
 		}
 
 		return true;
@@ -542,7 +546,7 @@ class WP_Upgrader {
 			( ! is_string( $source ) || '' === $source || trim( $source ) !== $source ) ||
 			( ! is_string( $destination ) || '' === $destination || trim( $destination ) !== $destination )
 		) {
-			return new WP_Error( 'bad_request', $this->strings['bad_request'] );
+			return ( $this->wp_upgrader_error_factory )( 'bad_request', $this->strings['bad_request'] );
 		}
 		$this->skin->feedback( 'installing_package' );
 
@@ -570,7 +574,7 @@ class WP_Upgrader {
 		$dirlist = $wp_filesystem->dirlist( $remote_source );
 
 		if ( false === $dirlist ) {
-			return new WP_Error( 'source_read_failed', $this->strings['fs_error'], $this->strings['dir_not_readable'] );
+			return ( $this->wp_upgrader_error_factory )( 'source_read_failed', $this->strings['fs_error'], $this->strings['dir_not_readable'] );
 		}
 
 		$source_files       = array_keys( $dirlist );
@@ -582,7 +586,7 @@ class WP_Upgrader {
 			$source = WP_Formatting_Functions::trailingslashit( $args['source'] ) . WP_Formatting_Functions::trailingslashit( $source_files[0] );
 		} elseif ( 0 === count( $source_files ) ) {
 			// There are no files?
-			return new WP_Error( 'incompatible_archive_empty', $this->strings['incompatible_archive'], $this->strings['no_files'] );
+			return ( $this->wp_upgrader_error_factory )( 'incompatible_archive_empty', $this->strings['incompatible_archive'], $this->strings['no_files'] );
 		} else {
 			/*
 			 * It's only a single file, the upgrader will use the folder name of this file as the destination folder.
@@ -623,7 +627,7 @@ class WP_Upgrader {
 			$dirlist = $wp_filesystem->dirlist( $source );
 
 			if ( false === $dirlist ) {
-				return new WP_Error( 'new_source_read_failed', $this->strings['fs_error'], $this->strings['dir_not_readable'] );
+				return ( $this->wp_upgrader_error_factory )( 'new_source_read_failed', $this->strings['fs_error'], $this->strings['dir_not_readable'] );
 			}
 
 			$source_files = array_keys( $dirlist );
@@ -677,7 +681,7 @@ class WP_Upgrader {
 			$_files = $wp_filesystem->dirlist( $remote_destination );
 			if ( ! empty( $_files ) ) {
 				$wp_filesystem->delete( $remote_source, true ); // Clear out the source files.
-				return new WP_Error( 'folder_exists', $this->strings['folder_exists'], $remote_destination );
+				return ( $this->wp_upgrader_error_factory )( 'folder_exists', $this->strings['folder_exists'], $remote_destination );
 			}
 		}
 
@@ -700,7 +704,7 @@ class WP_Upgrader {
 			// Create destination if needed.
 			if ( ! $wp_filesystem->exists( $remote_destination ) ) {
 				if ( ! $wp_filesystem->mkdir( $remote_destination, FS_CHMOD_DIR ) ) {
-					return new WP_Error( 'mkdir_failed_destination', $this->strings['mkdir_failed'], $remote_destination );
+					return ( $this->wp_upgrader_error_factory )( 'mkdir_failed_destination', $this->strings['mkdir_failed'], $remote_destination );
 				}
 			}
 			$result = \copy_dir( $source, $remote_destination );
@@ -1147,7 +1151,7 @@ class WP_Upgrader {
 		}
 
 		if ( ! $wp_filesystem->wp_content_dir() ) {
-			return new WP_Error( 'fs_no_content_dir', $this->strings['fs_no_content_dir'] );
+			return ( $this->wp_upgrader_error_factory )( 'fs_no_content_dir', $this->strings['fs_no_content_dir'] );
 		}
 
 		$dest_dir = $wp_filesystem->wp_content_dir() . 'upgrade-temp-backup/';
@@ -1161,7 +1165,7 @@ class WP_Upgrader {
 
 			if ( ! $wp_filesystem->mkdir( $sub_dir, FS_CHMOD_DIR ) ) {
 				// Could not create the backup directory.
-				return new WP_Error( 'fs_temp_backup_mkdir', $this->strings['temp_backup_mkdir_failed'] );
+				return ( $this->wp_upgrader_error_factory )( 'fs_temp_backup_mkdir', $this->strings['temp_backup_mkdir_failed'] );
 			}
 		}
 
@@ -1177,7 +1181,7 @@ class WP_Upgrader {
 		// Move to the temporary backup directory.
 		$result = \move_dir( $src, $dest, true );
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
-			return new WP_Error( 'fs_temp_backup_move', $this->strings['temp_backup_move_failed'] );
+			return ( $this->wp_upgrader_error_factory )( 'fs_temp_backup_move', $this->strings['temp_backup_move_failed'] );
 		}
 
 		return true;
@@ -1207,7 +1211,7 @@ class WP_Upgrader {
 	public function restore_temp_backup( array $temp_backups = array() ) {
 		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
-		$errors = new WP_Error();
+		$errors = ( $this->wp_upgrader_error_factory )();
 
 		if ( empty( $temp_backups ) ) {
 			$temp_backups = $this->temp_restores;
@@ -1276,7 +1280,7 @@ class WP_Upgrader {
 	public function delete_temp_backup( array $temp_backups = array() ) {
 		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
-		$errors = new WP_Error();
+		$errors = ( $this->wp_upgrader_error_factory )();
 
 		if ( empty( $temp_backups ) ) {
 			$temp_backups = $this->temp_backups;

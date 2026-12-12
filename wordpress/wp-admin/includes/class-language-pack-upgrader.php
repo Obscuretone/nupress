@@ -24,10 +24,10 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_filesystem' ) );
 	}
 
-	public function __construct( $skin = null, ?array $instance_dependencies = null ) {
+	public function __construct( $skin = null, ?array $instance_dependencies = null, ?callable $create_error = null ) {
 		$this->wp_instance_dependencies = $instance_dependencies;
 
-		parent::__construct( $skin );
+		parent::__construct( $skin, create_error: $create_error );
 	}
 
 
@@ -248,7 +248,7 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 		$remote_destination = $wp_filesystem->find_folder( WP_LANG_DIR );
 		if ( ! $wp_filesystem->exists( $remote_destination ) ) {
 			if ( ! $wp_filesystem->mkdir( $remote_destination, FS_CHMOD_DIR ) ) {
-				return new WP_Error( 'mkdir_failed_lang_dir', $this->strings['mkdir_failed'], $remote_destination );
+				return ( $this->wp_upgrader_error_factory )( 'mkdir_failed_lang_dir', $this->strings['mkdir_failed'], $remote_destination );
 			}
 		}
 
@@ -392,7 +392,7 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 		}
 
 		if ( ! $mo || ! $po ) {
-			return new WP_Error(
+			return ( $this->wp_upgrader_error_factory )(
 				'incompatible_archive_pomo',
 				$this->strings['incompatible_archive'],
 				sprintf(
@@ -514,12 +514,12 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 		}
 
 		if ( ! empty( $unwritable_files ) ) {
-			return new WP_Error( 'files_not_writable', $this->strings['files_not_writable'], implode( ', ', $unwritable_files ) );
+			return ( $this->wp_upgrader_error_factory )( 'files_not_writable', $this->strings['files_not_writable'], implode( ', ', $unwritable_files ) );
 		}
 
 		foreach ( $files as $file ) {
 			if ( ! $wp_filesystem->delete( $file ) ) {
-				return new WP_Error( 'remove_old_failed', $this->strings['remove_old_failed'] );
+				return ( $this->wp_upgrader_error_factory )( 'remove_old_failed', $this->strings['remove_old_failed'] );
 			}
 		}
 

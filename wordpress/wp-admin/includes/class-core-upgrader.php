@@ -30,10 +30,10 @@ class Core_Upgrader extends WP_Upgrader {
 		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@empty', '@read', 'wp_filesystem', 'wp_local_package', 'wp_version' ) );
 	}
 
-	public function __construct( $skin = null, ?array $instance_dependencies = null ) {
+	public function __construct( $skin = null, ?array $instance_dependencies = null, ?callable $create_error = null ) {
 		$this->wp_instance_dependencies = $instance_dependencies;
 
-		parent::__construct( $skin );
+		parent::__construct( $skin, create_error: $create_error );
 	}
 
 
@@ -96,7 +96,7 @@ class Core_Upgrader extends WP_Upgrader {
 
 		// Is an update available?
 		if ( ! isset( $current->response ) || 'latest' === $current->response ) {
-			return new WP_Error( 'up_to_date', $this->strings['up_to_date'] );
+			return ( $this->wp_upgrader_error_factory )( 'up_to_date', $this->strings['up_to_date'] );
 		}
 
 		$res = $this->fs_connect( array( ABSPATH, WP_CONTENT_DIR ), $parsed_args['allow_relaxed_file_ownership'] );
@@ -135,7 +135,7 @@ class Core_Upgrader extends WP_Upgrader {
 		// Lock to prevent multiple Core Updates occurring.
 		$lock = WP_Upgrader::create_lock( 'core_updater', 15 * MINUTE_IN_SECONDS );
 		if ( ! $lock ) {
-			return new WP_Error( 'locked', $this->strings['locked'] );
+			return ( $this->wp_upgrader_error_factory )( 'locked', $this->strings['locked'] );
 		}
 
 		$download = $this->download_package( $current->packages->$to_download, false );
@@ -176,7 +176,7 @@ class Core_Upgrader extends WP_Upgrader {
 		if ( ! $wp_filesystem->copy( $working_dir . '/wordpress/wp-admin/includes/update-core.php', $wp_dir . 'wp-admin/includes/update-core.php', true ) ) {
 			$wp_filesystem->delete( $working_dir, true );
 			WP_Upgrader::release_lock( 'core_updater' );
-			return new WP_Error( 'copy_failed_for_update_core_file', __( 'The update cannot be installed because some files could not be copied. This is usually due to inconsistent file permissions.' ), 'wp-admin/includes/update-core.php' );
+			return ( $this->wp_upgrader_error_factory )( 'copy_failed_for_update_core_file', __( 'The update cannot be installed because some files could not be copied. This is usually due to inconsistent file permissions.' ), 'wp-admin/includes/update-core.php' );
 		}
 		$wp_filesystem->chmod( $wp_dir . 'wp-admin/includes/update-core.php', FS_CHMOD_FILE );
 
@@ -185,7 +185,7 @@ class Core_Upgrader extends WP_Upgrader {
 
 		if ( ! function_exists( 'update_core' ) ) {
 			WP_Upgrader::release_lock( 'core_updater' );
-			return new WP_Error( 'copy_failed_space', $this->strings['copy_failed_space'] );
+			return ( $this->wp_upgrader_error_factory )( 'copy_failed_space', $this->strings['copy_failed_space'] );
 		}
 
 		$result = \update_core( $working_dir, $wp_dir );
@@ -219,7 +219,7 @@ class Core_Upgrader extends WP_Upgrader {
 				$rollback_result = $this->upgrade( $current, array_merge( $parsed_args, array( 'do_rollback' => true ) ) );
 
 				$original_result = $result;
-				$result          = new WP_Error(
+				$result          = ( $this->wp_upgrader_error_factory )(
 					'rollback_was_required',
 					$this->strings['rollback_was_required'],
 					(object) array(
