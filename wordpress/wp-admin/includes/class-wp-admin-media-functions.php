@@ -2412,128 +2412,23 @@ class WP_Admin_Media_Functions {
 		} );
 		JS
 		);
-		?>
-	<div id="sort-buttons" class="hide-if-no-js">
-	<span>
-		<?php _e( 'All Tabs:' ); ?>
-	<a href="#" id="showall"><?php _e( 'Show' ); ?></a>
-	<a href="#" id="hideall" style="display:none;"><?php _e( 'Hide' ); ?></a>
-	</span>
-		<?php _e( 'Sort Order:' ); ?>
-	<a href="#" id="asc"><?php _e( 'Ascending' ); ?></a> |
-	<a href="#" id="desc"><?php _e( 'Descending' ); ?></a> |
-	<a href="#" id="clear"><?php _ex( 'Clear', 'verb' ); ?></a>
-	</div>
-	<form enctype="multipart/form-data" method="post" action="<?php echo WP_Formatting_Functions::esc_url( $form_action_url ); ?>" class="<?php echo $form_class; ?>" id="gallery-form">
-		<?php WP_Functions_Functions::wp_nonce_field( 'media-form' ); ?>
-	<table class="widefat">
-	<thead><tr>
-	<th><?php _e( 'Media' ); ?></th>
-	<th class="order-head"><?php _e( 'Order' ); ?></th>
-	<th class="actions-head"><?php _e( 'Actions' ); ?></th>
-	</tr></thead>
-	</table>
-	<div id="media-items">
-		<?php \add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 ); ?>
-		<?php echo WP_Admin_Media_Functions::get_media_items( $wp_dependency_wp_the_query, $redir_tab, $request_get, $request_parameters, $wp_request_post, $post_id, $errors ); ?>
-	</div>
-
-	<p class="ml-submit">
-		<?php
-			WP_Admin_Template_Functions::submit_button(
-				__( 'Save all changes' ),
-				'savebutton',
-				'save',
-				false,
-				array(
-					'id'    => 'save-all',
-					'style' => 'display: none;',
-				)
-			);
-			?>
-	<input type="hidden" name="post_id" id="post_id" value="<?php echo (int) $post_id; ?>" />
-	<input type="hidden" name="type" value="<?php echo WP_Formatting_Functions::esc_attr( $type ); ?>" />
-	<input type="hidden" name="tab" value="<?php echo WP_Formatting_Functions::esc_attr( $wp_dependency_tab ); ?>" />
-	</p>
-
-	<div id="gallery-settings" style="display:none;">
-	<div class="title"><?php _e( 'Gallery Settings' ); ?></div>
-	<table id="basic" class="describe"><tbody>
-		<tr>
-		<th scope="row" class="label">
-			<label>
-			<span class="alignleft"><?php _e( 'Link thumbnails to:' ); ?></span>
-			</label>
-		</th>
-		<td class="field">
-			<input type="radio" name="linkto" id="linkto-file" value="file" />
-			<label for="linkto-file" class="radio"><?php _e( 'Image File' ); ?></label>
-
-			<input type="radio" checked="checked" name="linkto" id="linkto-post" value="post" />
-			<label for="linkto-post" class="radio"><?php _e( 'Attachment Page' ); ?></label>
-		</td>
-		</tr>
-
-		<tr>
-		<th scope="row" class="label">
-			<label>
-			<span class="alignleft"><?php _e( 'Order images by:' ); ?></span>
-			</label>
-		</th>
-		<td class="field">
-			<select id="orderby" name="orderby">
-				<option value="menu_order" selected="selected"><?php _e( 'Menu order' ); ?></option>
-				<option value="title"><?php _e( 'Title' ); ?></option>
-				<option value="post_date"><?php _e( 'Date/Time' ); ?></option>
-				<option value="rand"><?php _e( 'Random' ); ?></option>
-			</select>
-		</td>
-		</tr>
-
-		<tr>
-		<th scope="row" class="label">
-			<label>
-			<span class="alignleft"><?php _e( 'Order:' ); ?></span>
-			</label>
-		</th>
-		<td class="field">
-			<input type="radio" checked="checked" name="order" id="order-asc" value="asc" />
-			<label for="order-asc" class="radio"><?php _e( 'Ascending' ); ?></label>
-
-			<input type="radio" name="order" id="order-desc" value="desc" />
-			<label for="order-desc" class="radio"><?php _e( 'Descending' ); ?></label>
-		</td>
-		</tr>
-
-		<tr>
-		<th scope="row" class="label">
-			<label>
-			<span class="alignleft"><?php _e( 'Gallery columns:' ); ?></span>
-			</label>
-		</th>
-		<td class="field">
-			<select id="columns" name="columns">
-				<option value="1">1</option>
-				<option value="2">2</option>
-				<option value="3" selected="selected">3</option>
-				<option value="4">4</option>
-				<option value="5">5</option>
-				<option value="6">6</option>
-				<option value="7">7</option>
-				<option value="8">8</option>
-				<option value="9">9</option>
-			</select>
-		</td>
-		</tr>
-	</tbody></table>
-
-	<p class="ml-submit">
-	<input type="button" class="button" style="display:none;" onMouseDown="wpgallery.update();" name="insert-gallery" id="insert-gallery" value="<?php esc_attr_e( 'Insert gallery' ); ?>" />
-	<input type="button" class="button" style="display:none;" onMouseDown="wpgallery.update();" name="update-gallery" id="update-gallery" value="<?php esc_attr_e( 'Update gallery settings' ); ?>" />
-	</p>
-	</div>
-	</form>
-	<?php
+		$response = WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/media-upload-gallery-form.php',
+			array(
+				'wp_dependency_wp_the_query' => &$wp_dependency_wp_the_query,
+				'redir_tab'                  => &$redir_tab,
+				'request_get'                => &$request_get,
+				'request_parameters'         => &$request_parameters,
+				'wp_request_post'            => &$wp_request_post,
+				'form_action_url'            => $form_action_url,
+				'form_class'                 => $form_class,
+				'post_id'                    => $post_id,
+				'type'                       => $type,
+				'wp_dependency_tab'          => $wp_dependency_tab,
+				'errors'                     => $errors,
+			)
+		);
+		$response->send();
 	}
 
 	/** @see media_upload_library_form() */
@@ -2564,180 +2459,55 @@ class WP_Admin_Media_Functions {
 
 		list($post_mime_types, $avail_post_mime_types) = WP_Admin_Post_Functions::wp_edit_attachments_query( $q );
 
-		?>
-	<form id="filter" method="get">
-	<input type="hidden" name="type" value="<?php echo WP_Formatting_Functions::esc_attr( $type ); ?>" />
-	<input type="hidden" name="tab" value="<?php echo WP_Formatting_Functions::esc_attr( $tab ); ?>" />
-	<input type="hidden" name="post_id" value="<?php echo (int) $post_id; ?>" />
-	<input type="hidden" name="post_mime_type" value="<?php echo isset( $request_get['post_mime_type'] ) ? WP_Formatting_Functions::esc_attr( $request_get['post_mime_type'] ) : ''; ?>" />
-	<input type="hidden" name="context" value="<?php echo isset( $request_get['context'] ) ? WP_Formatting_Functions::esc_attr( $request_get['context'] ) : ''; ?>" />
 
-	<p id="media-search" class="search-box">
-		<label class="screen-reader-text" for="media-search-input">
-			<?php
-				/* translators: Hidden accessibility text. */
-				_e( 'Search Media:' );
-				?>
-		</label>
-		<input type="search" id="media-search-input" name="s" value="<?php WP_General_Template_Functions::the_search_query(); ?>" />
-		<?php WP_Admin_Template_Functions::submit_button( __( 'Search Media' ), '', '', false ); ?>
-	</p>
-
-	<ul class="subsubsub">
-		<?php
-			$type_links = array();
-			$_num_posts = (array) \wp_count_attachments();
-			$matches    = WP_Post_Functions::wp_match_mime_types( array_keys( $post_mime_types ), array_keys( $_num_posts ) );
-			foreach ( $matches as $_type => $reals ) {
-				foreach ( $reals as $real ) {
-					if ( isset( $num_posts[ $_type ] ) ) {
-						$num_posts[ $_type ] += $_num_posts[ $real ];
-					} else {
-						$num_posts[ $_type ] = $_num_posts[ $real ];
-					}
+		$initial_post_mime_type = $request_get['post_mime_type'] ?? '';
+		$search_query = apply_filters( 'the_search_query', WP_General_Template_Functions::get_search_query( false ) );
+		$num_posts = array();
+		$_num_posts = (array) \wp_count_attachments();
+		$matches    = WP_Post_Functions::wp_match_mime_types( array_keys( $post_mime_types ), array_keys( $_num_posts ) );
+		foreach ( $matches as $_type => $reals ) {
+			foreach ( $reals as $real ) {
+				if ( isset( $num_posts[ $_type ] ) ) {
+					$num_posts[ $_type ] += $_num_posts[ $real ];
+				} else {
+					$num_posts[ $_type ] = $_num_posts[ $real ];
 				}
 			}
-			// If available type specified by media button clicked, filter by that type.
-			if ( empty( $request_get['post_mime_type'] ) && ! empty( $num_posts[ $type ] ) ) {
-				$request_get['post_mime_type']                        = $type;
-				list($post_mime_types, $avail_post_mime_types) = WP_Admin_Post_Functions::wp_edit_attachments_query();
-			}
-			if ( empty( $request_get['post_mime_type'] ) || 'all' === $request_get['post_mime_type'] ) {
-				$class = ' class="current"';
-			} else {
-				$class = '';
-			}
-			$type_links[] = '<li><a href="' . WP_Formatting_Functions::esc_url(
-				\add_query_arg(
-					array(
-						'post_mime_type' => 'all',
-						'paged'          => false,
-						'm'              => false,
-					)
-				)
-			) . '"' . $class . '>' . __( 'All Types' ) . '</a>';
-			foreach ( $post_mime_types as $mime_type => $label ) {
-				$class = '';
+		}
+		// If available type specified by media button clicked, filter by that type.
+		if ( empty( $request_get['post_mime_type'] ) && ! empty( $num_posts[ $type ] ) ) {
+			$request_get['post_mime_type']                        = $type;
+			list($post_mime_types, $avail_post_mime_types) = WP_Admin_Post_Functions::wp_edit_attachments_query();
+		}
 
-				if ( ! WP_Post_Functions::wp_match_mime_types( $mime_type, $avail_post_mime_types ) ) {
-					continue;
-				}
+		$months = WP_Post_Gateway::find_attachment_months( $wpdb );
 
-				if ( isset( $request_get['post_mime_type'] ) && WP_Post_Functions::wp_match_mime_types( $mime_type, $request_get['post_mime_type'] ) ) {
-					$class = ' class="current"';
-				}
-
-				$type_links[] = '<li><a href="' . WP_Formatting_Functions::esc_url(
-					\add_query_arg(
-						array(
-							'post_mime_type' => $mime_type,
-							'paged'          => false,
-						)
-					)
-				) . '"' . $class . '>' . sprintf( WP_L10n_Functions::translate_nooped_plural( $label[2], $num_posts[ $mime_type ] ), '<span id="' . $mime_type . '-counter">' . \number_format_i18n( $num_posts[ $mime_type ] ) . '</span>' ) . '</a>';
-			}
-			/**
-			 * Filters the media upload mime type list items.
-			 *
-			 * Returned values should begin with an `<li>` tag.
-			 *
-			 * @since 3.1.0
-			 *
-			 * @param string[] $type_links An array of list items containing mime type link HTML.
-			 */
-			echo implode( ' | </li>', apply_filters( 'media_upload_mime_type_links', $type_links ) ) . '</li>';
-			unset( $type_links );
-			?>
-	</ul>
-
-	<div class="tablenav">
-
-		<?php
-			$page_links = \paginate_links(
-				array(
-					'base'      => \add_query_arg( 'paged', '%#%' ),
-					'format'    => '',
-					'prev_text' => __( '&laquo;' ),
-					'next_text' => __( '&raquo;' ),
-					'total'     => (int) ceil( $wp_query->found_posts / 10 ),
-					'current'   => $q['paged'],
-				)
-			);
-
-			if ( $page_links ) {
-				echo "<div class='tablenav-pages'>$page_links</div>";
-			}
-			?>
-
-	<div class="alignleft actions">
-		<?php
-			$months = WP_Post_Gateway::find_attachment_months( $wpdb );
-
-			$month_count    = count( $months );
-			$selected_month = isset( $request_get['m'] ) ? (int) $request_get['m'] : 0;
-
-			if ( $month_count && ( 1 !== $month_count || 0 !== (int) $months[0]->month ) ) {
-				?>
-			<select name='m'>
-				<option<?php WP_General_Template_Functions::selected( $selected_month, 0 ); ?> value='0'><?php _e( 'All dates' ); ?></option>
-			<?php
-				foreach ( $months as $arc_row ) {
-					if ( 0 === (int) $arc_row->year ) {
-						continue;
-					}
-
-					$month = WP_Formatting_Functions::zeroise( $arc_row->month, 2 );
-					$year  = $arc_row->year;
-
-					printf(
-						"<option %s value='%s'>%s</option>\n",
-						WP_General_Template_Functions::selected( $selected_month, $year . $month, false ),
-						WP_Formatting_Functions::esc_attr( $year . $month ),
-						/* translators: 1: Month name, 2: 4-digit year. */
-						WP_Formatting_Functions::esc_html( sprintf( __( '%1$s %2$d' ), $wp_locale->get_month( $month ), $year ) )
-					);
-				}
-				?>
-			</select>
-		<?php } ?>
-
-		<?php WP_Admin_Template_Functions::submit_button( __( 'Filter &#187;' ), 'compact', 'post-query-submit', false ); ?>
-
-	</div>
-
-	<br class="clear" />
-	</div>
-	</form>
-
-	<form enctype="multipart/form-data" method="post" action="<?php echo WP_Formatting_Functions::esc_url( $form_action_url ); ?>" class="<?php echo $form_class; ?>" id="library-form">
-	<?php WP_Functions_Functions::wp_nonce_field( 'media-form' ); ?>
-
-	<?php
-		WP_Script_Loader_Functions::wp_print_inline_script_tag(
-			<<<'JS'
-			jQuery( function ( $ ) {
-			var preloaded = $( '.media-item.preloaded' );
-			if ( preloaded.length > 0 ) {
-				preloaded.each( function () {
-					prepareMediaItem( { id: this.id.replace( /[^0-9]/g, '' ) }, '' );
-				} );
-				updateMediaForm();
-			}
-		} );
-		JS
+		$response = WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/media-upload-library-form.php',
+			array(
+				'wp_dependency_wp_the_query' => &$wp_dependency_wp_the_query,
+				'redir_tab'                  => &$redir_tab,
+				'request_get'                => &$request_get,
+				'request_parameters'         => &$request_parameters,
+				'wp_request_post'            => &$wp_request_post,
+				'form_action_url'            => $form_action_url,
+				'form_class'                 => $form_class,
+				'post_id'                    => $post_id,
+				'type'                       => $type,
+				'tab'                        => $tab,
+				'errors'                     => $errors,
+				'post_mime_types'            => $post_mime_types,
+				'avail_post_mime_types'      => $avail_post_mime_types,
+				'num_posts'                  => $num_posts,
+				'initial_post_mime_type'     => $initial_post_mime_type,
+				'search_query'               => $search_query,
+				'months'                     => $months,
+				'q'                          => $q,
+				'wp_query'                   => &$wp_query,
+				'wp_locale'                  => &$wp_locale,
+			)
 		);
-		?>
-
-	<div id="media-items">
-		<?php \add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 ); ?>
-		<?php echo WP_Admin_Media_Functions::get_media_items( $wp_dependency_wp_the_query, $redir_tab, $request_get, $request_parameters, $wp_request_post, null, $errors ); ?>
-	</div>
-	<p class="ml-submit">
-		<?php WP_Admin_Template_Functions::submit_button( __( 'Save all changes' ), 'savebutton', 'save', false ); ?>
-	<input type="hidden" name="post_id" id="post_id" value="<?php echo (int) $post_id; ?>" />
-	</p>
-	</form>
-	<?php
+		$response->send();
 	}
 
 	/** @see media_upload_flash_bypass() */
