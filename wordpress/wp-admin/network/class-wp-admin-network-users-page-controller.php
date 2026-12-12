@@ -1,6 +1,6 @@
 <?php
 /**
- * Handles deletion submissions from the Network Users screen.
+ * Handles submissions from the Network Users screen.
  *
  * @package WordPress
  * @subpackage Multisite
@@ -12,6 +12,82 @@ class WP_Admin_Network_Users_Page_Controller {
 		private Closure $current_user_can,
 		private Closure $delete_users
 	) {}
+
+	public function single_delete_confirmation( array &$query, array &$post ): WP_Page_Response|array {
+		$this->check_network_access();
+		($this->check_referer)( 'deleteuser' );
+
+		$id = (int) $query['id'];
+		if ( $id > 1 ) {
+			$post['allusers'] = array( $id );
+			return $this->delete_confirmation( $post['allusers'] );
+		}
+
+		return array( 'location' => WP_Link_Template_Functions::network_admin_url( 'users.php' ), 'safe' => false );
+	}
+
+	public function bulk_action( array &$post, array &$request ): WP_Page_Response|array {
+		$this->check_network_access();
+
+		if ( ! isset( $post['action'], $post['allusers'] ) ) {
+			$location = WP_Link_Template_Functions::network_admin_url( 'users.php' );
+			if ( ! empty( $request['paged'] ) ) {
+				$location = \add_query_arg( 'paged', (int) $request['paged'], $location );
+			}
+			return array( 'location' => $location, 'safe' => false );
+		}
+
+		($this->check_referer)( 'bulk-users-network' );
+		$action = $post['action'];
+		$users  = (array) $post['allusers'];
+
+		$userfunction = '';
+		foreach ( $users as $user_id ) {
+			if ( empty( $user_id ) ) {
+				continue;
+			}
+
+			switch ( $action ) {
+				case 'delete':
+					if ( ! ($this->current_user_can)( 'delete_users' ) ) {
+						\wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+					}
+					return $this->delete_confirmation( $users );
+				case 'spam':
+				case 'notspam':
+					$userfunction = $this->set_spam( $user_id, 'spam' === $action );
+					break;
+			}
+		}
+
+		if ( ! in_array( $action, array( 'delete', 'spam', 'notspam' ), true ) ) {
+			$sendback = \wp_get_referer();
+			$user_ids = (array) $post['allusers'];
+
+			/** This action is documented in wp-admin/network/site-themes.php */
+			$location = apply_filters( 'handle_network_bulk_actions-' . \get_current_screen()->id, $sendback, $action, $user_ids, 0 ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+		} else {
+			$location = \add_query_arg(
+				array( 'updated' => 'true', 'action' => $userfunction ),
+				\wp_get_referer()
+			);
+		}
+
+		return array( 'location' => $location, 'safe' => true );
+	}
+
+	private function check_network_access(): void {
+		if ( ! ($this->current_user_can)( 'manage_network_users' ) ) {
+			\wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+		}
+	}
+
+	private function delete_confirmation( array &$users ): WP_Page_Response {
+		return WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/network/user-delete-confirm.php',
+			array( 'users' => &$users )
+		);
+	}
 
 	public function delete( array &$post ): string {
 		($this->check_referer)( 'ms-users-delete' );

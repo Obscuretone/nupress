@@ -24,110 +24,35 @@ if ( isset( $_GET['action'] ) ) {
 		WP_User_Deletion_Transaction::delete_network_users( ... )
 	);
 
+	$result = null;
 	switch ( $_GET['action'] ) {
 		case 'deleteuser':
-			if ( ! WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
-				\wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
-			}
-
-			check_admin_referer( 'deleteuser' );
-
-			$id = (int) $_GET['id'];
-			if ( $id > 1 ) {
-				$_POST['allusers'] = array( $id ); // confirm_delete_users() can only handle arrays.
-
-				// Used in the HTML title tag.
-				$title       = __( 'Users' );
-				$parent_file = 'users.php';
-
-				require_once ABSPATH . 'wp-admin/admin-header.php';
-
-				WP_Page_Response::for_view(
-					ABSPATH . 'views/wp-admin/network/user-delete-confirm.php',
-					array( 'users' => $_POST['allusers'] )
-				)->send();
-
-				require_once ABSPATH . 'wp-admin/admin-footer.php';
-			} else {
-				wp_redirect( WP_Link_Template_Functions::network_admin_url( 'users.php' ) );
-			}
-			exit;
+			$result = $controller->single_delete_confirmation( $_GET, $_POST );
+			break;
 
 		case 'allusers':
-			if ( ! WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
-				\wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
-			}
-
-			if ( isset( $_POST['action'] ) && isset( $_POST['allusers'] ) ) {
-				check_admin_referer( 'bulk-users-network' );
-
-				$doaction     = $_POST['action'];
-				$userfunction = '';
-				$allusers     = (array) $_POST['allusers'];
-
-				foreach ( $allusers as $user_id ) {
-					if ( ! empty( $user_id ) ) {
-						switch ( $doaction ) {
-							case 'delete':
-								if ( ! WP_Capabilities_Functions::current_user_can( 'delete_users' ) ) {
-									\wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
-								}
-
-								// Used in the HTML title tag.
-								$title       = __( 'Users' );
-								$parent_file = 'users.php';
-
-								require_once ABSPATH . 'wp-admin/admin-header.php';
-
-								WP_Page_Response::for_view(
-									ABSPATH . 'views/wp-admin/network/user-delete-confirm.php',
-									array( 'users' => $allusers )
-								)->send();
-
-								require_once ABSPATH . 'wp-admin/admin-footer.php';
-								exit;
-
-							case 'spam':
-							case 'notspam':
-								$userfunction = $controller->set_spam( $user_id, 'spam' === $doaction );
-								break;
-						}
-					}
-				}
-
-				if ( ! in_array( $doaction, array( 'delete', 'spam', 'notspam' ), true ) ) {
-					$sendback = \wp_get_referer();
-					$user_ids = (array) $_POST['allusers'];
-
-					/** This action is documented in wp-admin/network/site-themes.php */
-					$sendback = apply_filters( 'handle_network_bulk_actions-' . \get_current_screen()->id, $sendback, $doaction, $user_ids, 0 ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
-
-					wp_safe_redirect( $sendback );
-					exit;
-				}
-
-				wp_safe_redirect(
-					\add_query_arg(
-						array(
-							'updated' => 'true',
-							'action'  => $userfunction,
-						),
-						\wp_get_referer()
-					)
-				);
-			} else {
-				$location = WP_Link_Template_Functions::network_admin_url( 'users.php' );
-
-				if ( ! empty( $_REQUEST['paged'] ) ) {
-					$location = \add_query_arg( 'paged', (int) $_REQUEST['paged'], $location );
-				}
-				wp_redirect( $location );
-			}
-			exit;
+			$result = $controller->bulk_action( $_POST, $_REQUEST );
+			break;
 
 		case 'dodelete':
 			wp_redirect( $controller->delete( $_POST ) );
 			exit;
+	}
+	if ( isset( $result ) ) {
+		if ( $result instanceof WP_Page_Response ) {
+			// Used in the HTML title tag.
+			$title       = __( 'Users' );
+			$parent_file = 'users.php';
+
+			require_once ABSPATH . 'wp-admin/admin-header.php';
+			$result->send();
+			require_once ABSPATH . 'wp-admin/admin-footer.php';
+		} elseif ( $result['safe'] ) {
+			wp_safe_redirect( $result['location'] );
+		} else {
+			wp_redirect( $result['location'] );
+		}
+		exit;
 	}
 }
 

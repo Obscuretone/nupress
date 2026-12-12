@@ -72,4 +72,25 @@ class Tests_Nupress_Network_Users_Page_Controller extends WP_UnitTestCase {
 			remove_filter( 'propagate_network_user_spam_to_blogs', $propagate, 10 );
 		}
 	}
+
+	public function test_bulk_delete_selection_checks_capabilities_and_only_builds_a_confirmation() {
+		$calls      = array();
+		$controller = new WP_Admin_Network_Users_Page_Controller(
+			static function ( $action ) use ( &$calls ) {
+				$calls[] = $action;
+			},
+			static function ( $capability ) use ( &$calls ) {
+				$calls[] = $capability;
+				return true;
+			},
+			static function () {
+				throw new LogicException( 'Selecting an account must not delete it.' );
+			}
+		);
+		$post    = array( 'action' => 'delete', 'allusers' => array( 42 ) );
+		$request = array();
+
+		$this->assertInstanceOf( WP_Page_Response::class, $controller->bulk_action( $post, $request ) );
+		$this->assertSame( array( 'manage_network_users', 'bulk-users-network', 'delete_users' ), $calls );
+	}
 }
