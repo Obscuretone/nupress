@@ -1290,15 +1290,17 @@ class WP_Post_Functions {
 	}
 
 	/** @see unregister_post_type() */
-	public static function unregister_post_type( &$post_type_meta_caps, &$wp_post_types, $post_type ) {
+	public static function unregister_post_type( &$post_type_meta_caps, &$wp_post_types, $post_type, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$post_type_object = WP_Post_Functions::get_post_type_object( $wp_post_types, $post_type );
 		if ( ! $post_type_object ) {
-			return new WP_Error( 'invalid_post_type', __( 'Invalid post type.' ) );
+			return $create_error( 'invalid_post_type', __( 'Invalid post type.' ) );
 		}
 
 		// Do not allow unregistering internal post types.
 		if ( $post_type_object->_builtin ) {
-			return new WP_Error( 'invalid_post_type', __( 'Unregistering a built-in post type is not allowed' ) );
+			return $create_error( 'invalid_post_type', __( 'Unregistering a built-in post type is not allowed' ) );
 		}
 
 		$post_type_object->remove_supports();
@@ -2932,7 +2934,9 @@ class WP_Post_Functions {
 	}
 
 	/** @see wp_update_post() */
-	public static function wp_update_post( $postarr = array(), $wp_error = false, $fire_after_hooks = true ) {
+	public static function wp_update_post( $postarr = array(), $wp_error = false, $fire_after_hooks = true, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( is_object( $postarr ) ) {
 			// Non-escaped post was passed.
 			$postarr = get_object_vars( $postarr );
@@ -2944,7 +2948,7 @@ class WP_Post_Functions {
 
 		if ( is_null( $post ) ) {
 			if ( $wp_error ) {
-				return new WP_Error( 'invalid_post', __( 'Invalid post ID.' ) );
+				return $create_error( 'invalid_post', __( 'Invalid post ID.' ) );
 			}
 			return 0;
 		}
@@ -5279,7 +5283,9 @@ class WP_Post_Functions {
 	}
 
 	/** @see register_post_type() */
-	public static function register_post_type( &$wp_post_types, $post_type, $args = array(), ?callable $create_post_type = null ) {
+	public static function register_post_type( &$wp_post_types, $post_type, $args = array(), ?callable $create_post_type = null, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$create_post_type ??= array( WP_Content_Registration_Factory::class, 'create_post_type' );
 
 		if ( ! is_array( $wp_post_types ) ) {
@@ -5291,7 +5297,7 @@ class WP_Post_Functions {
 
 		if ( empty( $post_type ) || strlen( $post_type ) > 20 ) {
 			WP_Functions_Functions::_doing_it_wrong( 'register_post_type', __( 'Post type names must be between 1 and 20 characters in length.' ), '4.2.0' );
-			return new WP_Error( 'post_type_length_invalid', __( 'Post type names must be between 1 and 20 characters in length.' ) );
+			return $create_error( 'post_type_length_invalid', __( 'Post type names must be between 1 and 20 characters in length.' ) );
 		}
 
 		$post_type_object = $create_post_type( $post_type, $args );
@@ -5596,7 +5602,9 @@ class WP_Post_Functions {
 	}
 
 	/** @see wp_insert_post() */
-	public static function wp_insert_post( &$wpdb, &$wp_dependency_post, &$_wp_post_type_features, &$wp_post_types, &$wp_post_statuses, &$_wp_suspend_cache_invalidation, &$wp_rewrite, $postarr, $wp_error = false, $fire_after_hooks = true ) {
+	public static function wp_insert_post( &$wpdb, &$wp_dependency_post, &$_wp_post_type_features, &$wp_post_types, &$wp_post_statuses, &$_wp_suspend_cache_invalidation, &$wp_rewrite, $postarr, $wp_error = false, $fire_after_hooks = true, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		// Capture original pre-sanitized array for passing into filters.
 		$unsanitized_postarr = $postarr;
 
@@ -5644,7 +5652,7 @@ class WP_Post_Functions {
 
 			if ( is_null( $post_before ) ) {
 				if ( $wp_error ) {
-					return new WP_Error( 'invalid_post', __( 'Invalid post ID.' ) );
+					return $create_error( 'invalid_post', __( 'Invalid post ID.' ) );
 				}
 				return 0;
 			}
@@ -5693,7 +5701,7 @@ class WP_Post_Functions {
 		 */
 		if ( apply_filters( 'wp_insert_post_empty_content', $maybe_empty, $postarr ) ) {
 			if ( $wp_error ) {
-				return new WP_Error( 'empty_content', __( 'Content, title, and excerpt are empty.' ) );
+				return $create_error( 'empty_content', __( 'Content, title, and excerpt are empty.' ) );
 			} else {
 				return 0;
 			}
@@ -5769,7 +5777,7 @@ class WP_Post_Functions {
 
 		if ( ! $post_date ) {
 			if ( $wp_error ) {
-				return new WP_Error( 'invalid_date', __( 'Invalid date.' ) );
+				return $create_error( 'invalid_date', __( 'Invalid date.' ) );
 			} else {
 				return 0;
 			}
@@ -5999,7 +6007,7 @@ class WP_Post_Functions {
 						$message = __( 'Could not update post in the database.' );
 					}
 
-					return new WP_Error( 'db_update_error', $message, $wpdb->last_error );
+					return $create_error( 'db_update_error', $message, $wpdb->last_error );
 				} else {
 					return 0;
 				}
@@ -6031,7 +6039,7 @@ class WP_Post_Functions {
 						$message = __( 'Could not insert post into the database.' );
 					}
 
-					return new WP_Error( 'db_insert_error', $message, $wpdb->last_error );
+					return $create_error( 'db_insert_error', $message, $wpdb->last_error );
 				} else {
 					return 0;
 				}
@@ -6162,7 +6170,7 @@ class WP_Post_Functions {
 
 			if ( 'default' !== $postarr['page_template'] && ! isset( $page_templates[ $postarr['page_template'] ] ) ) {
 				if ( $wp_error ) {
-					return new WP_Error( 'invalid_page_template', __( 'Invalid page template.' ) );
+					return $create_error( 'invalid_page_template', __( 'Invalid page template.' ) );
 				}
 
 				WP_Post_Functions::update_post_meta( $post_id, '_wp_page_template', 'default' );

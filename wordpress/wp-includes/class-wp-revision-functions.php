@@ -277,7 +277,9 @@ class WP_Revision_Functions {
 	}
 
 	/** @see _wp_put_post_revision() */
-	public static function _wp_put_post_revision( $post = null, $autosave = false ) {
+	public static function _wp_put_post_revision( $post = null, $autosave = false, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( is_object( $post ) ) {
 			$post = get_object_vars( $post );
 		} elseif ( ! is_array( $post ) ) {
@@ -285,11 +287,11 @@ class WP_Revision_Functions {
 		}
 
 		if ( ! $post || empty( $post['ID'] ) ) {
-			return new WP_Error( 'invalid_post', __( 'Invalid post ID.' ) );
+			return $create_error( 'invalid_post', __( 'Invalid post ID.' ) );
 		}
 
 		if ( isset( $post['post_type'] ) && 'revision' === $post['post_type'] ) {
-			return new WP_Error( 'post_type', __( 'Cannot create a revision of a revision' ) );
+			return $create_error( 'post_type', __( 'Cannot create a revision of a revision' ) );
 		}
 
 		$post = WP_Revision_Functions::_wp_post_revision_data( $post, $autosave );
@@ -508,17 +510,19 @@ class WP_Revision_Functions {
 	}
 
 	/** @see wp_get_latest_revision_id_and_total_count() */
-	public static function wp_get_latest_revision_id_and_total_count( $post = 0, ?callable $create_query = null ) {
+	public static function wp_get_latest_revision_id_and_total_count( $post = 0, ?callable $create_query = null, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
 
 		$post = \get_post( $post );
 
 		if ( ! $post ) {
-			return new WP_Error( 'invalid_post', __( 'Invalid post.' ) );
+			return $create_error( 'invalid_post', __( 'Invalid post.' ) );
 		}
 
 		if ( ! WP_Revision_Functions::wp_revisions_enabled( $post ) ) {
-			return new WP_Error( 'revisions_not_enabled', __( 'Revisions not enabled.' ) );
+			return $create_error( 'revisions_not_enabled', __( 'Revisions not enabled.' ) );
 		}
 
 		$args = array(
