@@ -20,6 +20,9 @@ declare( strict_types = 1 );
  */
 final class WP_Ability_Category {
 
+	/** @var callable */
+	private $create_invalid_argument = array( WP_Exception_Factory::class, 'create_invalid_argument' );
+
 	/**
 	 * The unique slug for the ability category.
 	 *
@@ -73,9 +76,10 @@ final class WP_Ability_Category {
 	 * }
 	 * @throws InvalidArgumentException If an argument is invalid.
 	 */
-	public function __construct( string $slug, array $args ) {
+	public function __construct( string $slug, array $args, ?callable $create_invalid_argument = null ) {
+		$this->create_invalid_argument = $create_invalid_argument ?? $this->create_invalid_argument;
 		if ( empty( $slug ) ) {
-			throw new InvalidArgumentException(
+			throw ( $this->create_invalid_argument )(
 				__( 'The ability category slug cannot be empty.' )
 			);
 		}
@@ -85,7 +89,7 @@ final class WP_Ability_Category {
 		$properties = $this->prepare_properties( $args );
 
 		foreach ( $properties as $property_name => $property_value ) {
-			if ( ! property_exists( $this, $property_name ) ) {
+			if ( 'create_invalid_argument' === $property_name || ! property_exists( $this, $property_name ) ) {
 				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
@@ -128,20 +132,20 @@ final class WP_Ability_Category {
 	protected function prepare_properties( array $args ): array {
 		// Required args must be present and of the correct type.
 		if ( empty( $args['label'] ) || ! is_string( $args['label'] ) ) {
-			throw new InvalidArgumentException(
+			throw ( $this->create_invalid_argument )(
 				__( 'The ability category properties must contain a `label` string.' )
 			);
 		}
 
 		if ( empty( $args['description'] ) || ! is_string( $args['description'] ) ) {
-			throw new InvalidArgumentException(
+			throw ( $this->create_invalid_argument )(
 				__( 'The ability category properties must contain a `description` string.' )
 			);
 		}
 
 		// Optional args only need to be of the correct type if they are present.
 		if ( isset( $args['meta'] ) && ! is_array( $args['meta'] ) ) {
-			throw new InvalidArgumentException(
+			throw ( $this->create_invalid_argument )(
 				__( 'The ability category properties should provide a valid `meta` array.' )
 			);
 		}
@@ -201,7 +205,7 @@ final class WP_Ability_Category {
 	 *                        This is a security hardening measure to prevent unserialization of the ability category.
 	 */
 	public function __wakeup(): void {
-		throw new LogicException( __CLASS__ . ' should never be unserialized.' );
+		throw WP_Exception_Factory::create_logic_exception( __CLASS__ . ' should never be unserialized.' );
 	}
 
 	/**
@@ -212,6 +216,6 @@ final class WP_Ability_Category {
 	 *                        This is a security hardening measure to prevent serialization of the ability category.
 	 */
 	public function __sleep(): array {
-		throw new LogicException( __CLASS__ . ' should never be serialized.' );
+		throw WP_Exception_Factory::create_logic_exception( __CLASS__ . ' should never be serialized.' );
 	}
 }

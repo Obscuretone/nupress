@@ -90,7 +90,7 @@ final class WP_Abilities_Registry {
 	 *
 	 * @phpstan-param lowercase-string&non-falsy-string $name
 	 */
-	public function register( string $name, array $args ): ?WP_Ability {
+	public function register( string $name, array $args, ?callable $create = null ): ?WP_Ability {
 		if ( ! preg_match( '/^[a-z0-9-]+\/[a-z0-9-]+$/', $name ) ) {
 			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
@@ -191,7 +191,8 @@ final class WP_Abilities_Registry {
 
 		try {
 			// WP_Ability::prepare_properties() will throw an exception if the properties are invalid.
-			$ability = new $ability_class( $name, $args );
+			$create ??= array( WP_Abilities_Factory::class, 'create_ability' );
+			$ability = $create( $ability_class, $name, $args );
 		} catch ( InvalidArgumentException $e ) {
 			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
@@ -299,7 +300,7 @@ final class WP_Abilities_Registry {
 	 *
 	 * @return WP_Abilities_Registry|null The main registry instance, or null when `init` action has not fired.
 	 */
-	public static function get_instance(): ?self {
+	public static function get_instance( ?callable $create_registry = null ): ?self {
 		if ( ! \did_action( 'init' ) ) {
 			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
@@ -314,7 +315,8 @@ final class WP_Abilities_Registry {
 		}
 
 		if ( null === self::$instance ) {
-			self::$instance = new self();
+			$create_registry ??= array( WP_Abilities_Factory::class, 'create_registry' );
+			self::$instance = $create_registry();
 
 			// Ensure ability category registry is initialized first to allow categories to be registered
 			// before abilities that depend on them.
@@ -344,7 +346,7 @@ final class WP_Abilities_Registry {
 	 *                        This is a security hardening measure to prevent unserialization of the registry.
 	 */
 	public function __wakeup(): void {
-		throw new LogicException( __CLASS__ . ' should never be unserialized.' );
+		throw WP_Exception_Factory::create_logic_exception( __CLASS__ . ' should never be unserialized.' );
 	}
 
 	/**
@@ -355,6 +357,6 @@ final class WP_Abilities_Registry {
 	 *                        This is a security hardening measure to prevent serialization of the registry.
 	 */
 	public function __sleep(): array {
-		throw new LogicException( __CLASS__ . ' should never be serialized.' );
+		throw WP_Exception_Factory::create_logic_exception( __CLASS__ . ' should never be serialized.' );
 	}
 }

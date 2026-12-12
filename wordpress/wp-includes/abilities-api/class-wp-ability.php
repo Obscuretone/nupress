@@ -20,6 +20,12 @@ declare( strict_types = 1 );
  */
 class WP_Ability {
 
+	/** @var callable */
+	private $create_invalid_argument = array( WP_Exception_Factory::class, 'create_invalid_argument' );
+
+	/** @var callable */
+	private $create_sentinel = array( WP_Abilities_Factory::class, 'create_sentinel' );
+
 	/** @var callable Factory for WordPress error objects. */
 	private $wp_ability_error_factory = array( WP_Error_Factory::class, 'create' );
 
@@ -194,14 +200,16 @@ class WP_Ability {
 	 *     }
 	 * }
 	 */
-	public function __construct( string $name, array $args, ?callable $create_error = null ) {
+	public function __construct( string $name, array $args, ?callable $create_error = null, ?callable $create_invalid_argument = null, ?callable $create_sentinel = null ) {
+		$this->create_invalid_argument = $create_invalid_argument ?? $this->create_invalid_argument;
+		$this->create_sentinel         = $create_sentinel ?? $this->create_sentinel;
 		$this->wp_ability_error_factory = $create_error ?? $this->wp_ability_error_factory;
 		$this->name = $name;
 
 		$properties = $this->prepare_properties( $args );
 
 		foreach ( $properties as $property_name => $property_value ) {
-			if ( 'wp_ability_error_factory' === $property_name || ! property_exists( $this, $property_name ) ) {
+			if ( in_array( $property_name, array( 'wp_ability_error_factory', 'create_invalid_argument', 'create_sentinel' ), true ) || ! property_exists( $this, $property_name ) ) {
 				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
@@ -309,32 +317,32 @@ class WP_Ability {
 	protected function prepare_properties( array $args ): array {
 		// Required args must be present and of the correct type.
 		if ( empty( $args['label'] ) || ! is_string( $args['label'] ) ) {
-			throw new InvalidArgumentException(
+			throw ( $this->create_invalid_argument )(
 				__( 'The ability properties must contain a `label` string.' )
 			);
 		}
 
 		if ( empty( $args['description'] ) || ! is_string( $args['description'] ) ) {
-			throw new InvalidArgumentException(
+			throw ( $this->create_invalid_argument )(
 				__( 'The ability properties must contain a `description` string.' )
 			);
 		}
 
 		if ( empty( $args['category'] ) || ! is_string( $args['category'] ) ) {
-			throw new InvalidArgumentException(
+			throw ( $this->create_invalid_argument )(
 				__( 'The ability properties must contain a `category` string.' )
 			);
 		}
 
 		// If we are not overriding `ability_class` parameter during instantiation, then we need to validate the execute_callback.
 		if ( get_class( $this ) === self::class && ( empty( $args['execute_callback'] ) || ! is_callable( $args['execute_callback'] ) ) ) {
-			throw new InvalidArgumentException(
+			throw ( $this->create_invalid_argument )(
 				__( 'The ability properties must contain a valid `execute_callback` function.' )
 			);
 		}
 
 		if ( isset( $args['required_capabilities'] ) && ! self::is_valid_capability_list( $args['required_capabilities'] ) ) {
-			throw new InvalidArgumentException(
+			throw ( $this->create_invalid_argument )(
 				__( 'The ability properties should provide a valid `required_capabilities` list of non-empty strings.' )
 			);
 		}
@@ -346,12 +354,12 @@ class WP_Ability {
 		if ( get_class( $this ) === self::class ) {
 			if ( isset( $args['permission_callback'] ) ) {
 				if ( ! is_callable( $args['permission_callback'] ) ) {
-					throw new InvalidArgumentException(
+					throw ( $this->create_invalid_argument )(
 						__( 'The ability properties must provide a valid `permission_callback` function.' )
 					);
 				}
 			} elseif ( empty( $args['required_capabilities'] ) ) {
-				throw new InvalidArgumentException(
+				throw ( $this->create_invalid_argument )(
 					__( 'The ability properties must provide a valid `permission_callback` function or a non-empty `required_capabilities` list.' )
 				);
 			}
@@ -359,37 +367,37 @@ class WP_Ability {
 
 		// Optional args only need to be of the correct type if they are present.
 		if ( isset( $args['input_schema'] ) && ! is_array( $args['input_schema'] ) ) {
-			throw new InvalidArgumentException(
+			throw ( $this->create_invalid_argument )(
 				__( 'The ability properties should provide a valid `input_schema` definition.' )
 			);
 		}
 
 		if ( isset( $args['output_schema'] ) && ! is_array( $args['output_schema'] ) ) {
-			throw new InvalidArgumentException(
+			throw ( $this->create_invalid_argument )(
 				__( 'The ability properties should provide a valid `output_schema` definition.' )
 			);
 		}
 
 		if ( isset( $args['meta'] ) && ! is_array( $args['meta'] ) ) {
-			throw new InvalidArgumentException(
+			throw ( $this->create_invalid_argument )(
 				__( 'The ability properties should provide a valid `meta` array.' )
 			);
 		}
 
 		if ( isset( $args['meta']['annotations'] ) && ! is_array( $args['meta']['annotations'] ) ) {
-			throw new InvalidArgumentException(
+			throw ( $this->create_invalid_argument )(
 				__( 'The ability meta should provide a valid `annotations` array.' )
 			);
 		}
 
 		if ( isset( $args['meta']['show_in_rest'] ) && ! is_bool( $args['meta']['show_in_rest'] ) ) {
-			throw new InvalidArgumentException(
+			throw ( $this->create_invalid_argument )(
 				__( 'The ability meta should provide a valid `show_in_rest` boolean.' )
 			);
 		}
 
 		if ( isset( $args['meta']['public'] ) && ! is_bool( $args['meta']['public'] ) ) {
-			throw new InvalidArgumentException(
+			throw ( $this->create_invalid_argument )(
 				__( 'The ability meta should provide a valid `public` boolean.' )
 			);
 		}
@@ -1022,7 +1030,7 @@ class WP_Ability {
 		 */
 		do_action( 'wp_ability_invoked', $this->name, $input, $this );
 
-		$pre_execute_sentinel = new WP_Filter_Sentinel();
+		$pre_execute_sentinel = ( $this->create_sentinel )();
 
 		/**
 		 * Filters whether to short-circuit ability execution.
@@ -1120,7 +1128,7 @@ class WP_Ability {
 	 *                        This is a security hardening measure to prevent unserialization of the ability.
 	 */
 	public function __wakeup(): void {
-		throw new LogicException( __CLASS__ . ' should never be unserialized.' );
+		throw WP_Exception_Factory::create_logic_exception( __CLASS__ . ' should never be unserialized.' );
 	}
 
 	/**
@@ -1131,6 +1139,6 @@ class WP_Ability {
 	 *                        This is a security hardening measure to prevent serialization of the ability.
 	 */
 	public function __sleep(): array {
-		throw new LogicException( __CLASS__ . ' should never be serialized.' );
+		throw WP_Exception_Factory::create_logic_exception( __CLASS__ . ' should never be serialized.' );
 	}
 }
