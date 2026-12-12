@@ -135,78 +135,34 @@ $screen->set_help_sidebar(
 );
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
-?>
 
-<div class="wrap">
-	<h1><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
+$reminder_message = null;
+if ( ! empty( $_GET['admin_email_remind_later'] ) ) {
+	/** This filter is documented in wp-login.php */
+	$remind_interval = (int) apply_filters( 'admin_email_remind_interval', 3 * DAY_IN_SECONDS );
+	$postponed_time  = \get_option( 'admin_email_lifespan' );
 
-	<?php
-	if ( ! empty( $_GET['admin_email_remind_later'] ) ) :
-		/** This filter is documented in wp-login.php */
-		$remind_interval = (int) apply_filters( 'admin_email_remind_interval', 3 * DAY_IN_SECONDS );
-		$postponed_time  = \get_option( 'admin_email_lifespan' );
+	/*
+	 * Calculate how many seconds it's been since the reminder was postponed.
+	 * This allows us to not show it if the query arg is set, but visited due to caches, bookmarks or similar.
+	 */
+	$time_passed = time() - ( $postponed_time - $remind_interval );
 
-		/*
-		 * Calculate how many seconds it's been since the reminder was postponed.
-		 * This allows us to not show it if the query arg is set, but visited due to caches, bookmarks or similar.
-		 */
-		$time_passed = time() - ( $postponed_time - $remind_interval );
-
-		// Only show the dashboard notice if it's been less than a minute since the message was postponed.
-		if ( $time_passed < MINUTE_IN_SECONDS ) :
-			$message = sprintf(
-				/* translators: %s: Human-readable time interval. */
-				__( 'The admin email verification page will reappear after %s.' ),
-				WP_Formatting_Functions::human_time_diff( time() + $remind_interval )
-			);
-			WP_Functions_Functions::wp_admin_notice(
-				$message,
-				array(
-					'type'        => 'success',
-					'dismissible' => true,
-				)
-			);
-		endif;
-	endif;
-	?>
-
-<?php
-if ( WP_Plugin_Functions::has_action( 'welcome_panel' ) && WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) :
-	$classes = 'welcome-panel';
-
-	$option = (int) WP_User_Functions::get_user_meta( WP_User_Functions::get_current_user_id(), 'show_welcome_panel', true );
-	// 0 = hide, 1 = toggled to show or single site creator, 2 = multisite site owner.
-	$hide = ( 0 === $option || ( 2 === $option && wp_get_current_user()->user_email !== \get_option( 'admin_email' ) ) );
-	if ( $hide ) {
-		$classes .= ' hidden';
+	// Only show the dashboard notice if it's been less than a minute since the message was postponed.
+	if ( $time_passed < MINUTE_IN_SECONDS ) {
+		$reminder_message = sprintf(
+			/* translators: %s: Human-readable time interval. */
+			__( 'The admin email verification page will reappear after %s.' ),
+			WP_Formatting_Functions::human_time_diff( time() + $remind_interval )
+		);
 	}
-	?>
+}
 
-	<div id="welcome-panel" class="<?php echo WP_Formatting_Functions::esc_attr( $classes ); ?>">
-		<?php WP_Functions_Functions::wp_nonce_field( 'welcome-panel-nonce', 'welcomepanelnonce', false ); ?>
-		<a class="welcome-panel-close" href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( '?welcome=0' ) ); ?>" aria-label="<?php esc_attr_e( 'Dismiss the welcome panel' ); ?>"><?php _e( 'Dismiss' ); ?></a>
-		<?php
-		/**
-		 * Fires when adding content to the welcome panel on the admin dashboard.
-		 *
-		 * To remove the default welcome panel, use remove_action():
-		 *
-		 *     remove_action( 'welcome_panel', 'wp_welcome_panel' );
-		 *
-		 * @since 3.5.0
-		 */
-		do_action( 'welcome_panel' );
-		?>
-	</div>
-<?php endif; ?>
-
-	<div id="dashboard-widgets-wrap">
-	<?php WP_Admin_Dashboard_Functions::wp_dashboard(); ?>
-	</div><!-- dashboard-widgets-wrap -->
-
-</div><!-- wrap -->
-
-<?php
-WP_Admin_Dashboard_Functions::wp_print_community_events_templates();
-
-require_once ABSPATH . 'wp-admin/admin-footer.php';
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/index.php',
+	array(
+		'title'            => &$title,
+		'reminder_message' => $reminder_message,
+	)
+);
+$response->send();
