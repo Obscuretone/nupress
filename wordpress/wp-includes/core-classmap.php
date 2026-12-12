@@ -347,6 +347,7 @@ return array(
 	'wp_font_face' => 'wp-includes/fonts/class-wp-font-face.php',
 	'wp_font_face_resolver' => 'wp-includes/fonts/class-wp-font-face-resolver.php',
 	'wp_font_library' => 'wp-includes/fonts/class-wp-font-library.php',
+	'wp_font_library_factory' => 'wp-includes/fonts/class-wp-font-library-factory.php',
 	'wp_font_utils' => 'wp-includes/fonts/class-wp-font-utils.php',
 	'wp_fonts_functions' => 'wp-includes/class-wp-fonts-functions.php',
 	'wp_formatting_functions' => 'wp-includes/class-wp-formatting-functions.php',

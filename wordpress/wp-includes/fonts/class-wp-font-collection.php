@@ -41,6 +41,9 @@ final class WP_Font_Collection {
 	 */
 	private $src;
 
+	/** @var callable */
+	private $create_error;
+
 	/**
 	 * WP_Font_Collection constructor.
 	 *
@@ -50,7 +53,9 @@ final class WP_Font_Collection {
 	 *                     and underscores. See sanitize_title().
 	 * @param array  $args Font collection data. See wp_register_font_collection() for information on accepted arguments.
 	 */
-	public function __construct( string $slug, array $args ) {
+	public function __construct( string $slug, array $args, ?callable $create_error = null ) {
+		$this->create_error = $create_error ?? array( WP_Error_Factory::class, 'create' );
+
 		$this->slug = WP_Formatting_Functions::sanitize_title( $slug );
 		if ( $this->slug !== $slug ) {
 			WP_Functions_Functions::_doing_it_wrong(
@@ -121,7 +126,7 @@ final class WP_Font_Collection {
 			// translators: %s: File path or URL to font collection JSON file.
 			$message = __( 'Font collection JSON file is invalid or does not exist.' );
 			WP_Functions_Functions::_doing_it_wrong( __METHOD__, $message, '6.5.0' );
-			return new WP_Error( 'font_collection_json_missing', $message );
+			return ( $this->create_error )( 'font_collection_json_missing', $message );
 		}
 
 		$data = $url ? $this->load_from_url( $url ) : $this->load_from_file( $file );
@@ -158,7 +163,7 @@ final class WP_Font_Collection {
 	private function load_from_file( $file ) {
 		$data = WP_Functions_Functions::wp_json_file_decode( $file, array( 'associative' => true ) );
 		if ( empty( $data ) ) {
-			return new WP_Error( 'font_collection_decode_error', __( 'Error decoding the font collection JSON file contents.' ) );
+			return ( $this->create_error )( 'font_collection_decode_error', __( 'Error decoding the font collection JSON file contents.' ) );
 		}
 
 		return $this->sanitize_and_validate_data( $data, array( 'font_families' ) );
@@ -181,7 +186,7 @@ final class WP_Font_Collection {
 		if ( false === $data ) {
 			$response = WP_HTTP_Functions::wp_safe_remote_get( $url );
 			if ( WP_Load_Functions::is_wp_error( $response ) || 200 !== WP_HTTP_Functions::wp_remote_retrieve_response_code( $response ) ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'font_collection_request_error',
 					sprintf(
 						// translators: %s: Font collection URL.
@@ -193,7 +198,7 @@ final class WP_Font_Collection {
 
 			$data = json_decode( WP_HTTP_Functions::wp_remote_retrieve_body( $response ), true );
 			if ( empty( $data ) ) {
-				return new WP_Error( 'font_collection_decode_error', __( 'Error decoding the font collection data from the HTTP response JSON.' ) );
+				return ( $this->create_error )( 'font_collection_decode_error', __( 'Error decoding the font collection data from the HTTP response JSON.' ) );
 			}
 
 			// Make sure the data is valid before storing it in a transient.
@@ -230,7 +235,7 @@ final class WP_Font_Collection {
 					$property
 				);
 				WP_Functions_Functions::_doing_it_wrong( __METHOD__, $message, '6.5.0' );
-				return new WP_Error( 'font_collection_missing_property', $message );
+				return ( $this->create_error )( 'font_collection_missing_property', $message );
 			}
 		}
 

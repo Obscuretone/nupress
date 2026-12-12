@@ -32,6 +32,17 @@ class WP_Font_Library {
 	 */
 	private static $instance = null;
 
+	/** @var callable */
+	private $create_collection = array( WP_Font_Library_Factory::class, 'create_collection' );
+
+	/** @var callable */
+	private $create_error = array( WP_Error_Factory::class, 'create' );
+
+	public function __construct( ?callable $create_collection = null, ?callable $create_error = null ) {
+		$this->create_collection = $create_collection ?? $this->create_collection;
+		$this->create_error      = $create_error ?? $this->create_error;
+	}
+
 	/**
 	 * Register a new font collection.
 	 *
@@ -44,7 +55,7 @@ class WP_Font_Library {
 	 *                                     or WP_Error object on failure.
 	 */
 	public function register_font_collection( string $slug, array $args ) {
-		$new_collection = new WP_Font_Collection( $slug, $args );
+		$new_collection = ( $this->create_collection )( $slug, $args );
 
 		if ( $this->is_collection_registered( $new_collection->slug ) ) {
 			$error_message = sprintf(
@@ -57,7 +68,7 @@ class WP_Font_Library {
 				$error_message,
 				'6.5.0'
 			);
-			return new WP_Error( 'font_collection_registration_error', $error_message );
+			return ( $this->create_error )( 'font_collection_registration_error', $error_message );
 		}
 		$this->collections[ $new_collection->slug ] = $new_collection;
 		return $new_collection;
@@ -133,7 +144,7 @@ class WP_Font_Library {
 	 * @return WP_Font_Library The main instance.
 	 */
 	public static function get_instance() {
-		self::$instance ??= new self();
+		self::$instance ??= WP_Font_Library_Factory::create_library();
 
 		return self::$instance;
 	}
