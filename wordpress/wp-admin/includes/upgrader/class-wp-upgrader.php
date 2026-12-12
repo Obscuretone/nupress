@@ -1068,37 +1068,7 @@ class WP_Upgrader {
 
 	/** @internal Implements create_lock with the supplied database. */
 	private static function create_lock_with_database( &$wpdb, $lock_name, $release_timeout = null ) {
-		if ( ! $release_timeout ) {
-			$release_timeout = HOUR_IN_SECONDS;
-		}
-		$lock_option = $lock_name . '.lock';
-
-		// Try to lock.
-		$lock_result = WP_Option_Gateway::insert_lock( $wpdb, $lock_option, time(), 'off' );
-
-		if ( ! $lock_result ) {
-			$lock_result = \get_option( $lock_option );
-
-			// If a lock couldn't be created, and there isn't a lock, bail.
-			if ( ! $lock_result ) {
-				return false;
-			}
-
-			// Check to see if the lock is still valid. If it is, bail.
-			if ( $lock_result > ( time() - $release_timeout ) ) {
-				return false;
-			}
-
-			// There must exist an expired lock, clear it and re-gain it.
-			WP_Upgrader::release_lock( $lock_name );
-
-			return self::create_lock_with_database( $wpdb, $lock_name, $release_timeout );
-		}
-
-		// Update the lock, as by this point we've definitely got a lock, just need to fire the actions.
-		\update_option( $lock_option, time(), false );
-
-		return true;
+		return WP_Upgrade_Transaction::acquire_upgrader_lock( $wpdb, $lock_name, $release_timeout );
 	}
 
 	/**
@@ -1112,7 +1082,7 @@ class WP_Upgrader {
 	 * @return bool True if the lock was successfully released. False on failure.
 	 */
 	public static function release_lock( $lock_name ) {
-		return \delete_option( $lock_name . '.lock' );
+		return WP_Upgrade_Transaction::release_upgrader_lock( $lock_name );
 	}
 
 	/**

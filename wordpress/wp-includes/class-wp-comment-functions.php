@@ -2837,57 +2837,7 @@ class WP_Comment_Functions {
 
 	/** @see _wp_batch_update_comment_type() */
 	public static function _wp_batch_update_comment_type( &$wpdb ) {
-		$lock_name = 'update_comment_type.lock';
-
-		// Try to lock.
-		$lock_result = WP_Option_Gateway::insert_lock( $wpdb, $lock_name, time() );
-
-		if ( ! $lock_result ) {
-			$lock_result = \get_option( $lock_name );
-
-			// Bail if we were unable to create a lock, or if the existing lock is still valid.
-			if ( ! $lock_result || ( $lock_result > ( time() - HOUR_IN_SECONDS ) ) ) {
-				WP_Cron_Functions::wp_schedule_single_event( time() + ( 5 * MINUTE_IN_SECONDS ), 'wp_update_comment_type_batch' );
-				return;
-			}
-		}
-
-		// Update the lock, as by this point we've definitely got a lock, just need to fire the actions.
-		\update_option( $lock_name, time() );
-
-		// Check if there's still an empty comment type.
-		$empty_comment_type = WP_Comment_Gateway::find_untyped_id( $wpdb );
-
-		// No empty comment type, we're done here.
-		if ( ! $empty_comment_type ) {
-			\update_option( 'finished_updating_comment_type', true );
-			\delete_option( $lock_name );
-			return;
-		}
-
-		// Empty comment type found? We'll need to run this script again.
-		WP_Cron_Functions::wp_schedule_single_event( time() + ( 2 * MINUTE_IN_SECONDS ), 'wp_update_comment_type_batch' );
-
-		/**
-		 * Filters the comment batch size for updating the comment type.
-		 *
-		 * @since 5.5.0
-		 *
-		 * @param int $comment_batch_size The comment batch size. Default 100.
-		 */
-		$comment_batch_size = (int) apply_filters( 'wp_update_comment_type_batch_size', 100 );
-
-		// Get the IDs of the comments to update.
-		$comment_ids = WP_Comment_Gateway::find_untyped_ids( $wpdb, $comment_batch_size );
-
-		if ( $comment_ids ) {
-			WP_Comment_Gateway::update_untyped_comments( $wpdb, $comment_ids );
-
-			// Make sure to clean the comment cache.
-			WP_Comment_Functions::clean_comment_cache( $comment_ids );
-		}
-
-		\delete_option( $lock_name );
+		return WP_Upgrade_Transaction::update_comment_type_batch( $wpdb );
 	}
 
 	/** @see _wp_check_for_scheduled_update_comment_type() */

@@ -665,6 +665,7 @@ return array(
 	'wp_translation_file_php' => 'wp-includes/l10n/class-wp-translation-file-php.php',
 	'wp_translations' => 'wp-includes/l10n/class-wp-translations.php',
 	'wp_update_functions' => 'wp-includes/class-wp-update-functions.php',
+	'wp_upgrade_transaction' => 'wp-includes/class-wp-upgrade-transaction.php',
 	'wp_upgrader' => 'wp-admin/includes/upgrader/class-wp-upgrader.php',
 	'wp_upgrader_factory' => 'wp-admin/includes/class-wp-upgrader-factory.php',
 	'wp_upgrader_skin' => 'wp-admin/includes/class-wp-upgrader-skin.php',
