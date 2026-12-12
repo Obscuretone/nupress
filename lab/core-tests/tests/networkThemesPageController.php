@@ -37,4 +37,25 @@ class Tests_Nupress_Network_Themes_Page_Controller extends WP_UnitTestCase {
 
 		$this->assertSame( array( 'one', 'two' ), $controller->update_selection( $query, $post ) );
 	}
+
+	/** @group ms-required */
+	public function test_active_theme_is_excluded_after_nonce_check() {
+		$user_id = self::factory()->user->create();
+		grant_super_admin( $user_id );
+		wp_set_current_user( $user_id );
+		$controller = new WP_Admin_Network_Themes_Page_Controller(
+			function ( $action ) {
+				$this->assertSame( 'bulk-themes', $action );
+			},
+			static fn () => null,
+			static fn () => null
+		);
+		$request = array( 'checked' => array( get_option( 'stylesheet' ) ) );
+
+		try {
+			$this->assertSame( array( 'error' => 'main' ), $controller->delete_selection( $request ) );
+		} finally {
+			revoke_super_admin( $user_id );
+		}
+	}
 }

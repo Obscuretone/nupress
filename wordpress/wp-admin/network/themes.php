@@ -66,30 +66,13 @@ if ( $action ) {
 			require_once ABSPATH . 'wp-admin/admin-footer.php';
 			exit;
 		case 'delete-selected':
-			if ( ! WP_Capabilities_Functions::current_user_can( 'delete_themes' ) ) {
-				\wp_die( __( 'Sorry, you are not allowed to delete themes for this site.' ) );
-			}
-
-			check_admin_referer( 'bulk-themes' );
-
-			$themes = isset( $_REQUEST['checked'] ) ? (array) $_REQUEST['checked'] : array();
-
-			if ( empty( $themes ) ) {
-				wp_safe_redirect( \add_query_arg( 'error', 'none', $referer ) );
+			$selection = $controller->delete_selection( $_REQUEST );
+			if ( isset( $selection['error'] ) ) {
+				wp_safe_redirect( \add_query_arg( 'error', $selection['error'], $referer ) );
 				exit;
 			}
-
-			$themes = array_diff( $themes, array( \get_option( 'stylesheet' ), \get_option( 'template' ) ) );
-
-			if ( empty( $themes ) ) {
-				wp_safe_redirect( \add_query_arg( 'error', 'main', $referer ) );
-				exit;
-			}
-
-			$theme_info = array();
-			foreach ( $themes as $key => $theme ) {
-				$theme_info[ $theme ] = \wp_get_theme( $theme );
-			}
+			$themes     = $selection['themes'];
+			$theme_info = $selection['theme_info'];
 
 			require ABSPATH . 'wp-admin/update.php';
 
@@ -98,16 +81,7 @@ if ( $action ) {
 			if ( ! isset( $_REQUEST['verify-delete'] ) ) {
 				WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'jquery' );
 				require_once ABSPATH . 'wp-admin/admin-header.php';
-				$themes_to_delete = count( $themes );
-				WP_Page_Response::for_view(
-					ABSPATH . 'views/wp-admin/network/themes-confirm-delete.php',
-					array(
-						'themes_to_delete' => $themes_to_delete,
-						'theme_info'       => $theme_info,
-						'themes'           => $themes,
-						'request_uri'      => $_SERVER['REQUEST_URI'],
-					)
-				)->send();
+				$controller->delete_confirmation( $themes, $theme_info, $_SERVER['REQUEST_URI'] )->send();
 
 				require_once ABSPATH . 'wp-admin/admin-footer.php';
 				exit;

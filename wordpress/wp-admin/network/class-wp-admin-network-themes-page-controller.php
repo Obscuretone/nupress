@@ -67,4 +67,40 @@ class WP_Admin_Network_Themes_Page_Controller {
 			array( 'title' => $title, 'url' => $url )
 		);
 	}
+
+	public function delete_selection( array &$request ): array {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_themes' ) ) {
+			\wp_die( __( 'Sorry, you are not allowed to delete themes for this site.' ) );
+		}
+
+		($this->check_referer)( 'bulk-themes' );
+		$themes = (array) ( $request['checked'] ?? array() );
+		if ( empty( $themes ) ) {
+			return array( 'error' => 'none' );
+		}
+
+		$themes = array_diff( $themes, array( \get_option( 'stylesheet' ), \get_option( 'template' ) ) );
+		if ( empty( $themes ) ) {
+			return array( 'error' => 'main' );
+		}
+
+		$theme_info = array();
+		foreach ( $themes as $theme ) {
+			$theme_info[ $theme ] = \wp_get_theme( $theme );
+		}
+
+		return array( 'themes' => $themes, 'theme_info' => $theme_info );
+	}
+
+	public function delete_confirmation( array $themes, array $theme_info, string $request_uri ): WP_Page_Response {
+		return WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/network/themes-confirm-delete.php',
+			array(
+				'themes_to_delete' => count( $themes ),
+				'theme_info'       => $theme_info,
+				'themes'           => $themes,
+				'request_uri'      => $request_uri,
+			)
+		);
+	}
 }
