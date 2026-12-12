@@ -1,0 +1,130 @@
+<?php
+/**
+ * Media settings administration view.
+ *
+ * @package WordPress
+ * @subpackage Administration
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+require_once ABSPATH . 'wp-admin/admin-header.php';
+
+?>
+
+<div class="wrap">
+<h1><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
+
+<form action="options.php" method="post">
+<?php WP_Admin_Plugin_Functions::settings_fields( 'media' ); ?>
+
+<h2 id="wp-settings-section-image-sizes" class="title"><?php _e( 'Image sizes' ); ?></h2>
+<p><?php _e( 'The sizes listed below determine the maximum dimensions in pixels to use when adding an image to the Media Library.' ); ?></p>
+
+<table class="form-table" role="presentation">
+<?php $thumbnail_size_title = __( 'Thumbnail size' ); ?>
+<tr>
+<th scope="row"><?php echo WP_Formatting_Functions::esc_html( $thumbnail_size_title ); ?></th>
+<td><fieldset><legend class="screen-reader-text"><span><?php echo WP_Formatting_Functions::esc_html( $thumbnail_size_title ); ?></span></legend>
+<label for="thumbnail_size_w"><?php _e( 'Width' ); ?></label>
+<input name="thumbnail_size_w" type="number" step="1" min="0" id="thumbnail_size_w" value="<?php WP_Option_Functions::form_option( 'thumbnail_size_w' ); ?>" class="small-text" />
+<br />
+<label for="thumbnail_size_h"><?php _e( 'Height' ); ?></label>
+<input name="thumbnail_size_h" type="number" step="1" min="0" id="thumbnail_size_h" value="<?php WP_Option_Functions::form_option( 'thumbnail_size_h' ); ?>" class="small-text" />
+</fieldset>
+<input name="thumbnail_crop" type="checkbox" id="thumbnail_crop" value="1"<?php WP_General_Template_Functions::checked( '1', \get_option( 'thumbnail_crop' ) ); ?> />
+<label for="thumbnail_crop"><?php _e( 'Crop thumbnail to exact dimensions (normally thumbnails are proportional)' ); ?></label>
+</td>
+</tr>
+
+<?php $medium_size_title = __( 'Medium size' ); ?>
+<tr>
+<th scope="row"><?php echo WP_Formatting_Functions::esc_html( $medium_size_title ); ?></th>
+<td><fieldset><legend class="screen-reader-text"><span><?php echo WP_Formatting_Functions::esc_html( $medium_size_title ); ?></span></legend>
+<label for="medium_size_w"><?php _e( 'Max Width' ); ?></label>
+<input name="medium_size_w" type="number" step="1" min="0" id="medium_size_w" value="<?php WP_Option_Functions::form_option( 'medium_size_w' ); ?>" class="small-text" />
+<br />
+<label for="medium_size_h"><?php _e( 'Max Height' ); ?></label>
+<input name="medium_size_h" type="number" step="1" min="0" id="medium_size_h" value="<?php WP_Option_Functions::form_option( 'medium_size_h' ); ?>" class="small-text" />
+</fieldset></td>
+</tr>
+
+<?php $large_size_title = __( 'Large size' ); ?>
+<tr>
+<th scope="row"><?php echo WP_Formatting_Functions::esc_html( $large_size_title ); ?></th>
+<td><fieldset><legend class="screen-reader-text"><span><?php echo WP_Formatting_Functions::esc_html( $large_size_title ); ?></span></legend>
+<label for="large_size_w"><?php _e( 'Max Width' ); ?></label>
+<input name="large_size_w" type="number" step="1" min="0" id="large_size_w" value="<?php WP_Option_Functions::form_option( 'large_size_w' ); ?>" class="small-text" />
+<br />
+<label for="large_size_h"><?php _e( 'Max Height' ); ?></label>
+<input name="large_size_h" type="number" step="1" min="0" id="large_size_h" value="<?php WP_Option_Functions::form_option( 'large_size_h' ); ?>" class="small-text" />
+</fieldset></td>
+</tr>
+
+<?php \do_settings_fields( 'media', 'default' ); ?>
+</table>
+
+<?php
+if ( isset( $wp_settings['media']['embeds'] ) ) :
+	?>
+<h2 id="wp-settings-section-embeds" class="title"><?php _e( 'Embeds' ); ?></h2>
+<table class="form-table" role="presentation">
+	<?php \do_settings_fields( 'media', 'embeds' ); ?>
+</table>
+<?php endif; ?>
+
+<?php if ( ! WP_Load_Functions::is_multisite() ) : ?>
+<h2 id="wp-settings-section-uploading-files" class="title"><?php _e( 'Uploading Files' ); ?></h2>
+<table class="form-table" role="presentation">
+	<?php
+	/*
+	 * If upload_url_path is not the default (empty),
+	 * or upload_path is not the default ('wp-content/uploads' or empty),
+	 * they can be edited, otherwise they're locked.
+	 */
+	if ( \get_option( 'upload_url_path' )
+		|| \get_option( 'upload_path' ) && 'wp-content/uploads' !== \get_option( 'upload_path' ) ) :
+		?>
+<tr>
+<th scope="row"><label for="upload_path"><?php _e( 'Store uploads in this folder' ); ?></label></th>
+<td><input name="upload_path" type="text" id="upload_path" value="<?php echo WP_Formatting_Functions::esc_attr( \get_option( 'upload_path' ) ); ?>" class="regular-text code" />
+<p class="description">
+		<?php
+		/* translators: %s: wp-content/uploads */
+		printf( __( 'Default is %s' ), '<code>wp-content/uploads</code>' );
+		?>
+</p>
+</td>
+</tr>
+
+<tr>
+<th scope="row"><label for="upload_url_path"><?php _e( 'Full URL path to files' ); ?></label></th>
+<td><input name="upload_url_path" type="text" id="upload_url_path" value="<?php echo WP_Formatting_Functions::esc_attr( \get_option( 'upload_url_path' ) ); ?>" class="regular-text code" />
+<p class="description"><?php _e( 'Configuring this is optional. By default, it should be blank.' ); ?></p>
+</td>
+</tr>
+<?php endif; ?>
+<tr>
+<td colspan="2" class="td-full">
+<label for="uploads_use_yearmonth_folders">
+<input name="uploads_use_yearmonth_folders" type="checkbox" id="uploads_use_yearmonth_folders" value="1"<?php WP_General_Template_Functions::checked( '1', \get_option( 'uploads_use_yearmonth_folders' ) ); ?> />
+	<?php _e( 'Organize my uploads into month- and year-based folders' ); ?>
+</label>
+</td>
+</tr>
+
+	<?php \do_settings_fields( 'media', 'uploads' ); ?>
+</table>
+<?php endif; ?>
+
+<?php \do_settings_sections( 'media' ); ?>
+
+<?php WP_Admin_Template_Functions::submit_button(); ?>
+
+</form>
+
+</div>
+
+<?php require_once ABSPATH . 'wp-admin/admin-footer.php'; ?>
