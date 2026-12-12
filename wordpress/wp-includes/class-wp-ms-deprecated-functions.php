@@ -338,7 +338,9 @@ class WP_MS_Deprecated_Functions {
 	}
 
 	/** @see update_user_status() */
-	public static function update_user_status( &$wpdb, $id, $pref, $value, $deprecated = null ) {
+	public static function update_user_status( &$wpdb, $id, $pref, $value, $deprecated = null, ?callable $create_user = null ) {
+		$create_user ??= array( WP_User_Factory::class, 'create' );
+
 		WP_Functions_Functions::_deprecated_function( 'update_user_status', '5.3.0', 'wp_update_user()' );
 
 		if ( null !== $deprecated ) {
@@ -347,7 +349,7 @@ class WP_MS_Deprecated_Functions {
 
 		$wpdb->update( $wpdb->users, array( WP_Formatting_Functions::sanitize_key( $pref ) => $value ), array( 'ID' => $id ) );
 
-		$user = new WP_User( $id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+		$user = $create_user( $id, '', 0 );
 		WP_User_Functions::clean_user_cache( $user );
 
 		if ( 'spam' === $pref ) {

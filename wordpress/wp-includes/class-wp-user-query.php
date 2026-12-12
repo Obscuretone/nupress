@@ -17,6 +17,9 @@
 #[AllowDynamicProperties]
 class WP_User_Query {
 
+	/** @var callable Factory for user objects. */
+	private $create_user = array( WP_User_Factory::class, 'create' );
+
 	/** @var callable Factory for meta queries. */
 	private $create_meta_query = array( WP_Query_Factory::class, 'create_meta_query' );
 
@@ -88,7 +91,8 @@ class WP_User_Query {
 	 * @param callable|null $database Supplies the active database connection by reference.
 	 * @param callable|null $role_manager Supplies the active role manager by reference.
 	 */
-	public function __construct( $query = null, ?callable $database = null, ?callable $role_manager = null, ?callable $create_meta_query = null, ?callable $create_date_query = null ) {
+	public function __construct( $query = null, ?callable $database = null, ?callable $role_manager = null, ?callable $create_meta_query = null, ?callable $create_date_query = null, ?callable $create_user = null ) {
+		$this->create_user = $create_user ?? $this->create_user;
 		$this->create_meta_query = $create_meta_query ?? $this->create_meta_query;
 		$this->create_date_query = $create_date_query ?? $this->create_date_query;
 		$this->database = $database ?? '_wp_current_database';
@@ -907,9 +911,9 @@ class WP_User_Query {
 			$r = array();
 			foreach ( $this->results as $userid ) {
 				if ( 'all_with_meta' === $qv['fields'] ) {
-					$r[ $userid ] = new WP_User( $userid, '', $qv['blog_id'], _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+					$r[ $userid ] = ( $this->create_user )( $userid, '', $qv['blog_id'] );
 				} else {
-					$r[] = new WP_User( $userid, '', $qv['blog_id'], _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+					$r[] = ( $this->create_user )( $userid, '', $qv['blog_id'] );
 				}
 			}
 

@@ -110,13 +110,15 @@ class WP_Admin_MS_Functions {
 	}
 
 	/** @see wpmu_delete_user() */
-	public static function wpmu_delete_user( &$wpdb, $id ) {
+	public static function wpmu_delete_user( &$wpdb, $id, ?callable $create_user = null ) {
+		$create_user ??= array( WP_User_Factory::class, 'create' );
+
 		if ( ! is_numeric( $id ) ) {
 			return false;
 		}
 
 		$id   = (int) $id;
-		$user = new WP_User( $id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+		$user = $create_user( $id, '', 0 );
 
 		if ( ! $user->exists() ) {
 			return false;

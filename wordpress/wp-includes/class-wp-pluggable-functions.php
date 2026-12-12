@@ -7,7 +7,9 @@
 
 class WP_Pluggable_Functions {
 	/** @see wp_set_current_user() */
-	public static function wp_set_current_user( &$current_user, $id, $name = '' ) {
+	public static function wp_set_current_user( &$current_user, $id, $name = '', ?callable $create_user = null ) {
+		$create_user ??= array( WP_User_Factory::class, 'create' );
+
 		// If `$id` matches the current user, there is nothing to do.
 		if ( isset( $current_user )
 		&& ( $current_user instanceof WP_User )
@@ -17,7 +19,7 @@ class WP_Pluggable_Functions {
 			return $current_user;
 		}
 
-		$current_user = new WP_User( $id, $name, 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+		$current_user = $create_user( $id, $name, 0 );
 
 		\setup_userdata( $current_user->ID );
 
@@ -42,14 +44,16 @@ class WP_Pluggable_Functions {
 	}
 
 	/** @see get_user_by() */
-	public static function get_user_by( $field, $value ) {
+	public static function get_user_by( $field, $value, ?callable $create_user = null ) {
+		$create_user ??= array( WP_User_Factory::class, 'create' );
+
 		$userdata = WP_User::get_data_by( $field, $value );
 
 		if ( ! $userdata ) {
 			return false;
 		}
 
-		$user = new WP_User( 0, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+		$user = $create_user( 0, '', 0 );
 		$user->init( $userdata );
 
 		return $user;

@@ -2972,7 +2972,9 @@ class WP_Admin_Media_Functions {
 	}
 
 	/** @see attachment_submitbox_metadata() */
-	public static function attachment_submitbox_metadata() {
+	public static function attachment_submitbox_metadata( ?callable $create_user = null ) {
+		$create_user ??= array( WP_User_Factory::class, 'create' );
+
 		$post          = \get_post();
 		$attachment_id = $post->ID;
 
@@ -2991,7 +2993,7 @@ class WP_Admin_Media_Functions {
 
 		$att_url = \wp_get_attachment_url( $attachment_id );
 
-		$author = new WP_User( $post->post_author, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+		$author = $create_user( $post->post_author, '', 0 );
 
 		$uploaded_by_name = __( '(no author)' );
 		$uploaded_by_link = '';

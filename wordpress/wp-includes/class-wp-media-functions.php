@@ -3204,7 +3204,9 @@ class WP_Media_Functions {
 	}
 
 	/** @see wp_prepare_attachment_for_js() */
-	public static function wp_prepare_attachment_for_js( $attachment ) {
+	public static function wp_prepare_attachment_for_js( $attachment, ?callable $create_user = null ) {
+		$create_user ??= array( WP_User_Factory::class, 'create' );
+
 		$attachment = \get_post( $attachment );
 
 		if ( ! $attachment ) {
@@ -3255,7 +3257,7 @@ class WP_Media_Functions {
 			'meta'          => false,
 		);
 
-		$author = new WP_User( $attachment->post_author, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+		$author = $create_user( $attachment->post_author, '', 0 );
 
 		if ( $author->exists() ) {
 			$author_name            = $author->display_name ? $author->display_name : $author->nickname;

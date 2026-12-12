@@ -283,13 +283,15 @@ class WP_Admin_User_Functions {
 	}
 
 	/** @see wp_delete_user() */
-	public static function wp_delete_user( &$wpdb, $id, $reassign = null ) {
+	public static function wp_delete_user( &$wpdb, $id, $reassign = null, ?callable $create_user = null ) {
+		$create_user ??= array( WP_User_Factory::class, 'create' );
+
 		if ( ! is_numeric( $id ) ) {
 			return false;
 		}
 
 		$id   = (int) $id;
-		$user = new WP_User( $id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+		$user = $create_user( $id, '', 0 );
 
 		if ( ! $user->exists() ) {
 			return false;
@@ -405,10 +407,12 @@ class WP_Admin_User_Functions {
 	}
 
 	/** @see wp_revoke_user() */
-	public static function wp_revoke_user( $id ) {
+	public static function wp_revoke_user( $id, ?callable $create_user = null ) {
+		$create_user ??= array( WP_User_Factory::class, 'create' );
+
 		$id = (int) $id;
 
-		$user = new WP_User( $id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+		$user = $create_user( $id, '', 0 );
 		$user->remove_all_caps();
 	}
 

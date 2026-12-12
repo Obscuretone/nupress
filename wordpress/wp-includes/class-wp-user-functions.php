@@ -1021,9 +1021,11 @@ class WP_User_Functions {
 	}
 
 	/** @see clean_user_cache() */
-	public static function clean_user_cache( $user ) {
+	public static function clean_user_cache( $user, ?callable $create_user = null ) {
+		$create_user ??= array( WP_User_Factory::class, 'create' );
+
 		if ( is_numeric( $user ) ) {
-			$user = new WP_User( $user, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+			$user = $create_user( $user, '', 0 );
 		}
 
 		if ( ! $user->exists() ) {
@@ -3139,8 +3141,11 @@ All at ###SITENAME###
 		$user,
 		$username,
 		#[\SensitiveParameter]
-		$password
+		$password,
+		?callable $create_user = null
 	) {
+		$create_user ??= array( WP_User_Factory::class, 'create' );
+
 		if ( $user instanceof WP_User ) {
 			return $user;
 		}
@@ -3148,7 +3153,7 @@ All at ###SITENAME###
 		if ( empty( $username ) && empty( $password ) ) {
 			$user_id = wp_validate_auth_cookie();
 			if ( $user_id ) {
-				return new WP_User( $user_id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+				return $create_user( $user_id, '', 0 );
 			}
 
 			if ( $auth_secure_cookie ) {
@@ -3440,7 +3445,9 @@ All at ###SITENAME###
 	}
 
 	/** @see wp_insert_user() */
-	public static function wp_insert_user( &$wpdb, $userdata ) {
+	public static function wp_insert_user( &$wpdb, $userdata, ?callable $create_user = null ) {
+		$create_user ??= array( WP_User_Factory::class, 'create' );
+
 		if ( $userdata instanceof stdClass ) {
 			$userdata = get_object_vars( $userdata );
 		} elseif ( $userdata instanceof WP_User ) {
@@ -3795,7 +3802,7 @@ All at ###SITENAME###
 			$user_id = (int) $wpdb->insert_id;
 		}
 
-		$user = new WP_User( $user_id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+		$user = $create_user( $user_id, '', 0 );
 
 		if ( ! $update ) {
 			/** This action is documented in wp-includes/pluggable.php */

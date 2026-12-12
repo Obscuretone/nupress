@@ -2633,8 +2633,11 @@ class WP_Admin_Upgrade_Functions {
 		$deprecated = '',
 		#[\SensitiveParameter]
 		$user_password = '',
-		$language = ''
+		$language = '',
+		?callable $create_user = null
 	) {
+		$create_user ??= array( WP_User_Factory::class, 'create' );
+
 		if ( ! empty( $deprecated ) ) {
 			WP_Functions_Functions::_deprecated_argument( 'wp_install', '2.6.0' );
 		}
@@ -2705,7 +2708,7 @@ class WP_Admin_Upgrade_Functions {
 			$message = __( 'User already exists. Password inherited.' );
 		}
 
-		$user = new WP_User( $user_id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+		$user = $create_user( $user_id, '', 0 );
 		$user->set_role( 'administrator' );
 
 		if ( $user_created ) {
@@ -2741,7 +2744,9 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see wp_install_defaults() */
-	public static function wp_install_defaults( &$wpdb, &$wp_rewrite, &$table_prefix, $user_id ) {
+	public static function wp_install_defaults( &$wpdb, &$wp_rewrite, &$table_prefix, $user_id, ?callable $create_user = null ) {
+		$create_user ??= array( WP_User_Factory::class, 'create' );
+
 		// Default category.
 		$cat_name = __( 'Uncategorized' );
 		/* translators: Default category slug. */
@@ -3022,7 +3027,7 @@ Commenter avatars come from <a href="%s">Gravatar</a>.'
 			$wp_rewrite->init();
 			$wp_rewrite->flush_rules();
 
-			$user = new WP_User( $user_id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+			$user = $create_user( $user_id, '', 0 );
 			$wpdb->update( $wpdb->options, array( 'option_value' => $user->user_email ), array( 'option_name' => 'admin_email' ) );
 
 			// Remove all perms except for the login user.
@@ -3051,9 +3056,12 @@ Commenter avatars come from <a href="%s">Gravatar</a>.'
 		$blog_url,
 		$user_id,
 		#[\SensitiveParameter]
-		$password
+		$password,
+		?callable $create_user = null
 	) {
-		$user      = new WP_User( $user_id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+		$create_user ??= array( WP_User_Factory::class, 'create' );
+
+		$user      = $create_user( $user_id, '', 0 );
 		$email     = $user->user_email;
 		$name      = $user->user_login;
 		$login_url = WP_General_Template_Functions::wp_login_url();

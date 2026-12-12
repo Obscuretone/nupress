@@ -16,6 +16,9 @@
  */
 class WP_REST_Comments_Controller extends WP_REST_Controller {
 
+	/** @var callable Factory for user objects. */
+	private $create_user = array( WP_User_Factory::class, 'create' );
+
 	/** @var callable Factory for comment queries. */
 	private $wp_query_factory = array( WP_Query_Factory::class, 'create_comment_query' );
 	/** @var array<string, callable>|null The configured dependencies. */
@@ -67,7 +70,8 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 *
 	 * @since 4.7.0
 	 */
-	public function __construct( ?array $instance_dependencies = null, ?callable $create_query = null, ?callable $create_response = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_query = null, ?callable $create_response = null, ?callable $create_user = null ) {
+		$this->create_user = $create_user ?? $this->create_user;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_query_factory = $create_query ?? $this->wp_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
@@ -1890,7 +1894,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( isset( $request['author'] ) ) {
-			$user = new WP_User( $request['author'], '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+			$user = ( $this->create_user )( $request['author'], '', 0 );
 
 			if ( $user->exists() ) {
 				$prepared_comment['user_id']              = $user->ID;
