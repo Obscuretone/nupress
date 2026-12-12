@@ -56,4 +56,27 @@ class Tests_Nupress_CommentGateway extends WP_UnitTestCase {
 		$this->assertNull( WP_Comment_Gateway::find_duplicate_id( $wpdb, $post_id, 0, 'Fixture', 'other@example.test', 'Duplicate fixture' ) );
 		$this->assertNull( WP_Comment_Gateway::find_duplicate_id( $wpdb, $post_id, $id, 'Fixture', null, 'Duplicate fixture' ) );
 	}
+
+	public function test_query_gateway_uses_filtered_clauses_and_retains_the_request() {
+		global $wpdb;
+
+		$post_id = self::factory()->post->create();
+		$id      = self::factory()->comment->create( array( 'comment_post_ID' => $post_id ) );
+		self::factory()->comment->create( array( 'comment_post_ID' => $post_id ) );
+
+		$query  = new WP_Comment_Query();
+		$filter = function ( $clauses, $current_query ) use ( $wpdb, $id, $query ) {
+			$this->assertSame( $query, $current_query );
+			$clauses['where'] .= $wpdb->prepare( " AND {$wpdb->comments}.comment_ID = %d", $id );
+			return $clauses;
+		};
+
+		add_filter( 'comments_clauses', $filter, 10, 2 );
+		try {
+			$this->assertSame( array( $id ), $query->query( array( 'post_id' => $post_id, 'fields' => 'ids' ) ) );
+			$this->assertStringContainsString( "{$wpdb->comments}.comment_ID = {$id}", $query->request );
+		} finally {
+			remove_filter( 'comments_clauses', $filter, 10 );
+		}
+	}
 }

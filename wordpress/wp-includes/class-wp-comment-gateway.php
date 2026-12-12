@@ -161,4 +161,8 @@ class WP_Comment_Gateway {
 		AND comment_ID IN ({$comment_id_list})" // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		);
 	}
+
+	public static function find_by_id( $wpdb, $comment_id ) {
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->comments WHERE comment_ID = %d LIMIT 1", $comment_id ) );
+	}
 }
