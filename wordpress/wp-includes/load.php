@@ -99,6 +99,69 @@ function _wp_load_plugin_api(): void {
 	WP_Plugin_Functions::load_legacy_api( $wp_filter, $wp_actions, $wp_filters, $wp_current_filter );
 }
 
+/** @internal Executes a theme template with the legacy template variables and hooks. */
+function _wp_render_theme_template( &$posts, &$post, &$wp_did_header, &$wp_query, &$wp_rewrite, &$wpdb, &$wp_version, &$wp, &$id, &$comment, &$user_ID, $_template_file, $load_once = true, $args = array() ) {
+	/** @var array{ s?: scalar, ... } $query_vars */
+	$query_vars = $wp_query->query_vars;
+	if ( is_array( $query_vars ) ) {
+		/*
+		 * This use of extract() cannot be removed. There are many possible ways that
+		 * templates could depend on variables that it creates existing, and no way to
+		 * detect and deprecate it.
+		 *
+		 * Passing the EXTR_SKIP flag is the safest option, ensuring globals and
+		 * function variables cannot be overwritten.
+		 */
+		// phpcs:ignore WordPress.PHP.DontExtract.extract_extract
+		extract( $query_vars, EXTR_SKIP );
+	}
+
+	if ( isset( $s ) ) {
+		$s = WP_Formatting_Functions::esc_attr( (string) $s );
+	}
+
+	/**
+	 * Fires before a template file is loaded.
+	 *
+	 * @since 6.1.0
+	 *
+	 * @param string $_template_file The full path to the template file.
+	 * @param bool   $load_once      Whether to require_once or require.
+	 * @param array  $args           Additional arguments passed to the template.
+	 */
+	do_action( 'wp_before_load_template', $_template_file, $load_once, $args );
+
+	if ( $load_once ) {
+		require_once $_template_file;
+	} else {
+		require $_template_file;
+	}
+
+	/**
+	 * Fires after a template file is loaded.
+	 *
+	 * @since 6.1.0
+	 *
+	 * @param string $_template_file The full path to the template file.
+	 * @param bool   $load_once      Whether to require_once or require.
+	 * @param array  $args           Additional arguments passed to the template.
+	 */
+	do_action( 'wp_after_load_template', $_template_file, $load_once, $args );
+}
+
+/** @internal Renders a WordPress response view with its named variables. */
+function _wp_render_page_view( string $_view, array $_variables ): void {
+	extract( $_variables, EXTR_SKIP | EXTR_REFS );
+	require $_view;
+}
+
+/** @internal Captures a theme search form with the values available to that template. */
+function _wp_render_search_form( $search_form_template, &$args, &$format, &$defaults, &$echo ) {
+	ob_start();
+	require $search_form_template;
+	return ob_get_clean();
+}
+
 /** @internal Supplies the active database connection to core composition code. */
 function &_wp_current_database() {
 	global $wpdb;

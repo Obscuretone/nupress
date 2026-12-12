@@ -4251,9 +4251,7 @@ class WP_General_Template_Functions {
 		$search_form_template = \locate_template( 'searchform.php' );
 
 		if ( '' !== $search_form_template ) {
-			ob_start();
-			require $search_form_template;
-			$form = ob_get_clean();
+			$form = _wp_render_search_form( $search_form_template, $args, $format, $defaults, $echo );
 		} else {
 			// Build a string containing an aria-label to use for the search form.
 			if ( $args['aria_label'] ) {

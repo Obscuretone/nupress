@@ -38,7 +38,6 @@ class WP_Page_Response {
 			return;
 		}
 
-		extract( $this->variables, EXTR_SKIP | EXTR_REFS );
-		require $this->view;
+		_wp_render_page_view( $this->view, $this->variables );
 	}
 }
