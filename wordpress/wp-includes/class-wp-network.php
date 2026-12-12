@@ -130,7 +130,7 @@ class WP_Network {
 			return false;
 		}
 
-		return new WP_Network( $_network );
+		return WP_Multisite_Factory::create_network( $_network );
 	}
 
 	/**

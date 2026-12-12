@@ -100,7 +100,9 @@ class WP_MS_Load_Functions {
 	}
 
 	/** @see get_site_by_path() */
-	public static function get_site_by_path( $domain, $path, $segments = null ) {
+	public static function get_site_by_path( $domain, $path, $segments = null, ?callable $create_site = null ) {
+		$create_site ??= array( WP_Multisite_Factory::class, 'create_site' );
+
 		$path_segments = array_filter( explode( '/', trim( $path, '/' ) ) );
 
 		/**
@@ -152,7 +154,7 @@ class WP_MS_Load_Functions {
 		$pre = apply_filters( 'pre_get_site_by_path', null, $domain, $path, $segments, $paths );
 		if ( null !== $pre ) {
 			if ( false !== $pre && ! $pre instanceof WP_Site ) {
-				$pre = new WP_Site( $pre );
+				$pre = $create_site( $pre );
 			}
 			return $pre;
 		}

@@ -238,7 +238,9 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see get_site() */
-	public static function get_site( $site = null ) {
+	public static function get_site( $site = null, ?callable $create_site = null ) {
+		$create_site ??= array( WP_Multisite_Factory::class, 'create_site' );
+
 		if ( empty( $site ) ) {
 			$site = \get_current_blog_id();
 		}
@@ -246,7 +248,7 @@ class WP_MS_Site_Functions {
 		if ( $site instanceof WP_Site ) {
 			$_site = $site;
 		} elseif ( is_object( $site ) ) {
-			$_site = new WP_Site( $site );
+			$_site = $create_site( $site );
 		} else {
 			$_site = WP_Site::get_instance( $site, _wp_current_database() );
 		}
@@ -629,7 +631,9 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see clean_blog_cache() */
-	public static function clean_blog_cache( &$_wp_suspend_cache_invalidation, $blog ) {
+	public static function clean_blog_cache( &$_wp_suspend_cache_invalidation, $blog, ?callable $create_site = null ) {
+		$create_site ??= array( WP_Multisite_Factory::class, 'create_site' );
+
 		if ( ! empty( $_wp_suspend_cache_invalidation ) ) {
 			return;
 		}
@@ -646,7 +650,7 @@ class WP_MS_Site_Functions {
 			}
 
 			// Make sure a WP_Site object exists even when the site has been deleted.
-			$blog = new WP_Site(
+			$blog = $create_site(
 				(object) array(
 					'blog_id' => $blog_id,
 					'domain'  => null,
@@ -739,12 +743,14 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see wp_maybe_transition_site_statuses_on_update() */
-	public static function wp_maybe_transition_site_statuses_on_update( $new_site, $old_site = null ) {
+	public static function wp_maybe_transition_site_statuses_on_update( $new_site, $old_site = null, ?callable $create_site = null ) {
+		$create_site ??= array( WP_Multisite_Factory::class, 'create_site' );
+
 		$site_id = $new_site->id;
 
 		// Use the default values for a site if no previous state is given.
 		if ( ! $old_site ) {
-			$old_site = new WP_Site( new stdClass() );
+			$old_site = $create_site( new stdClass() );
 		}
 
 		if ( $new_site->spam !== $old_site->spam ) {

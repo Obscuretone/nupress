@@ -198,7 +198,7 @@ final class WP_Site {
 			return false;
 		}
 
-		return new WP_Site( $_site );
+		return WP_Multisite_Factory::create_site( $_site );
 	}
 
 	/**

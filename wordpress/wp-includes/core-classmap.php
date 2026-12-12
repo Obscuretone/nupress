@@ -421,6 +421,7 @@ return array(
 	'wp_ms_sites_list_table' => 'wp-admin/includes/class-wp-ms-sites-list-table.php',
 	'wp_ms_themes_list_table' => 'wp-admin/includes/class-wp-ms-themes-list-table.php',
 	'wp_ms_users_list_table' => 'wp-admin/includes/class-wp-ms-users-list-table.php',
+	'wp_multisite_factory' => 'wp-includes/class-wp-multisite-factory.php',
 	'wp_nav_menu_functions' => 'wp-includes/class-wp-nav-menu-functions.php',
 	'wp_nav_menu_template_functions' => 'wp-includes/class-wp-nav-menu-template-functions.php',
 	'wp_nav_menu_widget' => 'wp-includes/widgets/class-wp-nav-menu-widget.php',

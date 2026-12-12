@@ -7,7 +7,9 @@
 
 class WP_MS_Network_Functions {
 	/** @see get_network() */
-	public static function get_network( &$current_site, $network = null ) {
+	public static function get_network( &$current_site, $network = null, ?callable $create_network = null ) {
+		$create_network ??= array( WP_Multisite_Factory::class, 'create_network' );
+
 		if ( empty( $network ) && isset( $current_site ) ) {
 			$network = $current_site;
 		}
@@ -15,7 +17,7 @@ class WP_MS_Network_Functions {
 		if ( $network instanceof WP_Network ) {
 			$_network = $network;
 		} elseif ( is_object( $network ) ) {
-			$_network = new WP_Network( $network );
+			$_network = $create_network( $network );
 		} else {
 			$_network = WP_Network::get_instance( $network );
 		}
