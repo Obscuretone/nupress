@@ -62,9 +62,9 @@ if ( $action ) {
 
 			require_once ABSPATH . 'wp-admin/admin-header.php';
 
-			$controller->update_response( $title, $themes )->send();
-			require_once ABSPATH . 'wp-admin/admin-footer.php';
-			exit;
+			$response = $controller->update_response( $title, $themes );
+			global $hook_suffix;
+			return WP_Admin_Template_Functions::with_admin_footer( $response, $hook_suffix )->finish( __FILE__, true );
 		case 'delete-selected':
 			$selection = $controller->delete_selection( $_REQUEST );
 			if ( isset( $selection['error'] ) ) {
@@ -81,10 +81,9 @@ if ( $action ) {
 			if ( ! isset( $_REQUEST['verify-delete'] ) ) {
 				WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'jquery' );
 				require_once ABSPATH . 'wp-admin/admin-header.php';
-				$controller->delete_confirmation( $themes, $theme_info, $_SERVER['REQUEST_URI'] )->send();
-
-				require_once ABSPATH . 'wp-admin/admin-footer.php';
-				exit;
+				$response = $controller->delete_confirmation( $themes, $theme_info, $_SERVER['REQUEST_URI'] );
+				global $hook_suffix;
+				return WP_Admin_Template_Functions::with_admin_footer( $response, $hook_suffix )->finish( __FILE__, true );
 			} // End if verify-delete.
 
 			wp_redirect( $controller->delete_selected( $themes, $_REQUEST, $s, \delete_theme( ... ) ) );

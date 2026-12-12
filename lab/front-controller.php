@@ -18,9 +18,12 @@ $_SERVER['SCRIPT_FILENAME'] = '/var/www/html' . $_SERVER['SCRIPT_NAME'];
 if ( '' !== $_lab_route['path_info'] ) {
 	$_SERVER['PATH_INFO'] = $_lab_route['path_info'];
 }
+define( 'WP_PAGE_RESPONSE_TARGET', realpath( $_SERVER['SCRIPT_FILENAME'] ) );
+if ( '' !== $_lab_route['setup'] ) {
+	require_once '/var/www/html/' . $_lab_route['setup'];
+}
 unset( $_lab_route );
 
-define( 'WP_PAGE_RESPONSE_TARGET', realpath( $_SERVER['SCRIPT_FILENAME'] ) );
 $_lab_response = require $_SERVER['SCRIPT_FILENAME'];
 if ( $_lab_response instanceof WP_Page_Response ) {
 	$_lab_response->send();

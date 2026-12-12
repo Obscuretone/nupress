@@ -72,9 +72,9 @@ if ( $action ) {
 			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 			require_once ABSPATH . 'wp-admin/admin-header.php';
 
-			$controller->update_response( $title, $plugins )->send();
-			require_once ABSPATH . 'wp-admin/admin-footer.php';
-			exit;
+			$response = $controller->update_response( $title, $plugins );
+			global $hook_suffix;
+			return WP_Admin_Template_Functions::with_admin_footer( $response, $hook_suffix )->finish( __FILE__, true );
 
 		case 'error_scrape':
 			$controller->error_scrape( $plugin );
@@ -101,10 +101,9 @@ if ( $action ) {
 				WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'jquery' );
 				require_once ABSPATH . 'wp-admin/admin-header.php';
 
-				$controller->delete_confirmation( $plugins, $plugin )->send();
-
-				require_once ABSPATH . 'wp-admin/admin-footer.php';
-				exit;
+				$response = $controller->delete_confirmation( $plugins, $plugin );
+				global $hook_suffix;
+				return WP_Admin_Template_Functions::with_admin_footer( $response, $hook_suffix )->finish( __FILE__, true );
 			} else {
 				$plugins_to_delete = count( $plugins );
 			} // End if verify-delete.

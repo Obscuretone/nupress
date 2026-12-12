@@ -2,12 +2,12 @@
 /** Resolves lab URLs to the private WordPress page scripts exposed to HTTP. */
 
 final class WP_Lab_Page_Router {
-	/** @return array{page: string, path_info: string}|null */
+	/** @return array{page: string, setup: string, path_info: string}|null */
 	public static function resolve( string $request_uri, array $public_pages ): ?array {
 		$pages = array();
 		foreach ( $public_pages as $route ) {
-			[ $url, $page ] = explode( ' ', $route, 2 );
-			$pages[ $url ] = $page;
+			[ $url, $page, $setup ] = array_pad( explode( ' ', $route, 3 ), 3, '' );
+			$pages[ $url ] = array( 'page' => $page, 'setup' => $setup, 'path_info' => '' );
 		}
 
 		$path = explode( '?', $request_uri, 2 )[0];
@@ -20,16 +20,18 @@ final class WP_Lab_Page_Router {
 		}
 
 		if ( isset( $pages[ $path ] ) ) {
-			return array( 'page' => $pages[ $path ], 'path_info' => '' );
+			return $pages[ $path ];
 		}
 
 		if ( preg_match( '~^(/[^?]+?\.php)(/.*)?$~Di', $path, $parts ) ) {
 			if ( ! isset( $pages[ $parts[1] ] ) ) {
 				return null;
 			}
-			return array( 'page' => $pages[ $parts[1] ], 'path_info' => $parts[2] ?? '' );
+			$page = $pages[ $parts[1] ];
+			$page['path_info'] = $parts[2] ?? '';
+			return $page;
 		}
 
-		return array( 'page' => 'index.php', 'path_info' => '' );
+		return $pages['/index.php'];
 	}
 }

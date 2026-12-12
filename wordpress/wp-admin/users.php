@@ -140,7 +140,7 @@ switch ( $wp_list_table->current_action() ) {
 		list( $user_ids, $all_user_ids ) = $selection;
 
 		require_once ABSPATH . 'wp-admin/admin-header.php';
-		WP_Page_Response::for_view(
+		$response = WP_Page_Response::for_view(
 			ABSPATH . 'views/wp-admin/users-confirm-delete.php',
 			array(
 				'referer'      => &$referer,
@@ -149,8 +149,9 @@ switch ( $wp_list_table->current_action() ) {
 				'current_user' => &$current_user,
 				'wpdb'         => &$wpdb,
 			)
-		)->send();
-		break;
+		);
+		global $hook_suffix;
+		return WP_Admin_Template_Functions::with_admin_footer( $response, $hook_suffix )->finish( __FILE__ );
 
 	case 'doremove':
 		wp_redirect( $controller->remove_users( $_REQUEST, $redirect, $update, $blog_id ) );
@@ -165,14 +166,15 @@ switch ( $wp_list_table->current_action() ) {
 		$user_ids = $selection;
 
 		require_once ABSPATH . 'wp-admin/admin-header.php';
-		WP_Page_Response::for_view(
+		$response = WP_Page_Response::for_view(
 			ABSPATH . 'views/wp-admin/users-confirm-remove.php',
 			array(
 				'referer'  => &$referer,
 				'user_ids' => &$user_ids,
 			)
-		)->send();
-		break;
+		);
+		global $hook_suffix;
+		return WP_Admin_Template_Functions::with_admin_footer( $response, $hook_suffix )->finish( __FILE__ );
 
 	default:
 		if ( ! empty( $_GET['_wp_http_referer'] ) ) {

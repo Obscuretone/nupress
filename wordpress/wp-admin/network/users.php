@@ -45,8 +45,8 @@ if ( isset( $_GET['action'] ) ) {
 			$parent_file = 'users.php';
 
 			require_once ABSPATH . 'wp-admin/admin-header.php';
-			$result->send();
-			require_once ABSPATH . 'wp-admin/admin-footer.php';
+			global $hook_suffix;
+			return WP_Admin_Template_Functions::with_admin_footer( $result, $hook_suffix )->finish( __FILE__, true );
 		} elseif ( $result['safe'] ) {
 			wp_safe_redirect( $result['location'] );
 		} else {
