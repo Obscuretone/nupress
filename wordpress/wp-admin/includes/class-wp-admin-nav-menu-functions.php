@@ -7,7 +7,9 @@
 
 class WP_Admin_Nav_Menu_Functions {
 	/** @see _wp_ajax_menu_quick_search() */
-	public static function _wp_ajax_menu_quick_search( $request = array(), ?callable $create_query = null ) {
+	public static function _wp_ajax_menu_quick_search( $request = array(), ?callable $create_query = null, ?callable $create_component = null ) {
+		$create_component ??= array( WP_Admin_Factory::class, 'create' );
+
 		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
 
 		$args            = array();
@@ -21,7 +23,7 @@ class WP_Admin_Nav_Menu_Functions {
 		}
 
 		if ( 'markup' === $response_format ) {
-			$args['walker'] = new Walker_Nav_Menu_Checklist( false, _wp_compose_instance_dependencies( array( '_nav_menu_placeholder', 'nav_menu_selected_id' ) ) );
+			$args['walker'] = $create_component( Walker_Nav_Menu_Checklist::class, false, _wp_compose_instance_dependencies( array( '_nav_menu_placeholder', 'nav_menu_selected_id' ) ) );
 		}
 
 		if ( 'get-post-item' === $type ) {
@@ -399,7 +401,9 @@ class WP_Admin_Nav_Menu_Functions {
 	}
 
 	/** @see wp_get_nav_menu_to_edit() */
-	public static function wp_get_nav_menu_to_edit( $menu_id = 0, ?callable $create_error = null ) {
+	public static function wp_get_nav_menu_to_edit( $menu_id = 0, ?callable $create_error = null, ?callable $create_component = null ) {
+		$create_component ??= array( WP_Admin_Factory::class, 'create' );
+
 		$create_error ??= array( WP_Error_Factory::class, 'create' );
 
 		$menu = WP_Nav_Menu_Functions::wp_get_nav_menu_object( $menu_id );
@@ -427,7 +431,7 @@ class WP_Admin_Nav_Menu_Functions {
 			$walker_class_name = apply_filters( 'wp_edit_nav_menu_walker', 'Walker_Nav_Menu_Edit', $menu_id );
 
 			if ( class_exists( $walker_class_name ) ) {
-				$walker = new $walker_class_name();
+				$walker = $create_component( $walker_class_name );
 			} else {
 				return $create_error(
 					'menu_walker_not_exist',
@@ -721,7 +725,9 @@ class WP_Admin_Nav_Menu_Functions {
 	}
 
 	/** @see wp_nav_menu_item_post_type_meta_box() */
-	public static function wp_nav_menu_item_post_type_meta_box( &$_nav_menu_placeholder, &$nav_menu_selected_id, &$request_parameters, &$one_theme_location_no_menus, $data_object, $box, ?callable $create_query = null ) {
+	public static function wp_nav_menu_item_post_type_meta_box( &$_nav_menu_placeholder, &$nav_menu_selected_id, &$request_parameters, &$one_theme_location_no_menus, $data_object, $box, ?callable $create_query = null, ?callable $create_component = null ) {
+		$create_component ??= array( WP_Admin_Factory::class, 'create' );
+
 		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
 
 		$post_type_name = $box['args']->name;
@@ -869,7 +875,7 @@ class WP_Admin_Nav_Menu_Functions {
 			);
 		}
 
-		$walker = new Walker_Nav_Menu_Checklist( $db_fields, _wp_compose_instance_dependencies( array( '_nav_menu_placeholder', 'nav_menu_selected_id' ) ) );
+		$walker = $create_component( Walker_Nav_Menu_Checklist::class, $db_fields, _wp_compose_instance_dependencies( array( '_nav_menu_placeholder', 'nav_menu_selected_id' ) ) );
 
 		$current_tab = 'most-recent';
 
@@ -1152,7 +1158,9 @@ class WP_Admin_Nav_Menu_Functions {
 	}
 
 	/** @see wp_nav_menu_item_taxonomy_meta_box() */
-	public static function wp_nav_menu_item_taxonomy_meta_box( &$nav_menu_selected_id, &$request_parameters, &$one_theme_location_no_menus, $data_object, $box ) {
+	public static function wp_nav_menu_item_taxonomy_meta_box( &$nav_menu_selected_id, &$request_parameters, &$one_theme_location_no_menus, $data_object, $box, ?callable $create_component = null ) {
+		$create_component ??= array( WP_Admin_Factory::class, 'create' );
+
 		$taxonomy_name = $box['args']->name;
 		$taxonomy      = \get_taxonomy( $taxonomy_name );
 		$tab_name      = $taxonomy_name . '-tab';
@@ -1223,7 +1231,7 @@ class WP_Admin_Nav_Menu_Functions {
 			);
 		}
 
-		$walker = new Walker_Nav_Menu_Checklist( $db_fields, _wp_compose_instance_dependencies( array( '_nav_menu_placeholder', 'nav_menu_selected_id' ) ) );
+		$walker = $create_component( Walker_Nav_Menu_Checklist::class, $db_fields, _wp_compose_instance_dependencies( array( '_nav_menu_placeholder', 'nav_menu_selected_id' ) ) );
 
 		$current_tab = 'most-used';
 

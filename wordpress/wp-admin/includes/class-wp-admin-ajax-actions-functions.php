@@ -250,7 +250,9 @@ class WP_Admin_Ajax_Actions_Functions {
 	}
 
 	/** @see wp_ajax_get_community_events() */
-	public static function wp_ajax_get_community_events( &$wp_request_post ) {
+	public static function wp_ajax_get_community_events( &$wp_request_post, ?callable $create_component = null ) {
+		$create_component ??= array( WP_Admin_Factory::class, 'create' );
+
 		class_exists( 'WP_Community_Events' );
 
 		check_ajax_referer( 'community_events' );
@@ -259,7 +261,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		$timezone       = isset( $wp_request_post['timezone'] ) ? WP_Formatting_Functions::wp_unslash( $wp_request_post['timezone'] ) : '';
 		$user_id        = WP_User_Functions::get_current_user_id();
 		$saved_location = \get_user_option( 'community-events-location', $user_id );
-		$events_client  = new WP_Community_Events( $user_id, $saved_location );
+		$events_client  = $create_component( WP_Community_Events::class, $user_id, $saved_location );
 		$events         = $events_client->get_events( $search, $timezone );
 		$ip_changed     = false;
 
@@ -4451,7 +4453,9 @@ class WP_Admin_Ajax_Actions_Functions {
 	}
 
 	/** @see wp_ajax_add_menu_item() */
-	public static function wp_ajax_add_menu_item( &$wp_request_post ) {
+	public static function wp_ajax_add_menu_item( &$wp_request_post, ?callable $create_component = null ) {
+		$create_component ??= array( WP_Admin_Factory::class, 'create' );
+
 		check_ajax_referer( 'add-menu_item', 'menu-settings-column-nonce' );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
@@ -4527,7 +4531,7 @@ class WP_Admin_Ajax_Actions_Functions {
 				'before'      => '',
 				'link_after'  => '',
 				'link_before' => '',
-				'walker'      => new $walker_class_name(),
+				'walker'      => $create_component( $walker_class_name ),
 			);
 
 			echo WP_Nav_Menu_Template_Functions::walk_nav_menu_tree( $menu_items, 0, (object) $args );

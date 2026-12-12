@@ -7,7 +7,9 @@
 
 class WP_Admin_Page_Press_This_Functions {
 	/** @see wp_load_press_this() */
-	public static function wp_load_press_this() {
+	public static function wp_load_press_this( ?callable $create_component = null ) {
+		$create_component ??= array( WP_Admin_Factory::class, 'create' );
+
 		$plugin_slug = 'press-this';
 		$plugin_file = 'press-this/press-this-plugin.php';
 
@@ -19,7 +21,7 @@ class WP_Admin_Page_Press_This_Functions {
 			);
 		} elseif ( WP_Admin_Plugin_Functions::is_plugin_active( $plugin_file ) ) {
 			include WP_PLUGIN_DIR . '/press-this/class-wp-press-this-plugin.php';
-			$wp_press_this = new WP_Press_This_Plugin(); // @phpstan-ignore class.notFound
+			$wp_press_this = $create_component( WP_Press_This_Plugin::class ); // @phpstan-ignore class.notFound
 			$wp_press_this->html();
 		} elseif ( WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {
 			if ( file_exists( WP_PLUGIN_DIR . '/' . $plugin_file ) ) {

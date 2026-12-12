@@ -7,7 +7,9 @@
 
 class WP_Admin_Bar_Functions {
 	/** @see _wp_admin_bar_init() */
-	public static function _wp_admin_bar_init( &$wp_admin_bar, &$show_admin_bar, &$pagenow ) {
+	public static function _wp_admin_bar_init( &$wp_admin_bar, &$show_admin_bar, &$pagenow, ?callable $create_component = null ) {
+		$create_component ??= array( WP_Admin_Factory::class, 'create' );
+
 		if ( ! WP_Admin_Bar_Functions::is_admin_bar_showing( $show_admin_bar, $pagenow ) ) {
 			return false;
 		}
@@ -26,7 +28,7 @@ class WP_Admin_Bar_Functions {
 		 */
 		$admin_bar_class = apply_filters( 'wp_admin_bar_class', 'WP_Admin_Bar' );
 		if ( class_exists( $admin_bar_class ) ) {
-			$wp_admin_bar = new $admin_bar_class();
+			$wp_admin_bar = $create_component( $admin_bar_class );
 		} else {
 			return false;
 		}

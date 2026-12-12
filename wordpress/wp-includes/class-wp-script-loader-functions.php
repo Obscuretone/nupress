@@ -1785,7 +1785,9 @@ class WP_Script_Loader_Functions {
 	}
 
 	/** @see wp_localize_community_events() */
-	public static function wp_localize_community_events() {
+	public static function wp_localize_community_events( ?callable $create_component = null ) {
+		$create_component ??= array( WP_Admin_Factory::class, 'create' );
+
 		if ( ! WP_Functions_Wp_Scripts_Functions::wp_script_is( 'dashboard' ) ) {
 			return;
 		}
@@ -1809,7 +1811,7 @@ class WP_Script_Loader_Functions {
 			WP_User_Functions::update_user_meta( $user_id, 'community-events-location', $saved_location );
 		}
 
-		$events_client = new WP_Community_Events( $user_id, $saved_location );
+		$events_client = $create_component( WP_Community_Events::class, $user_id, $saved_location );
 
 		WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 			'dashboard',

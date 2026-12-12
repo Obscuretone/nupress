@@ -1710,7 +1710,9 @@ class WP_Admin_File_Functions {
 	}
 
 	/** @see WP_Filesystem() */
-	public static function WP_Filesystem( &$wp_filesystem, &$wp_dependency__wp_filesystem_direct_method, $args = false, $context = false, $allow_relaxed_file_ownership = false ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
+	public static function WP_Filesystem( &$wp_filesystem, &$wp_dependency__wp_filesystem_direct_method, $args = false, $context = false, $allow_relaxed_file_ownership = false, ?callable $create_component = null ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
+		$create_component ??= array( WP_Admin_Factory::class, 'create' );
+
 		class_exists( 'WP_Filesystem_Base' );
 
 		$method = WP_Admin_File_Functions::get_filesystem_method( $wp_dependency__wp_filesystem_direct_method, $args, $context, $allow_relaxed_file_ownership );
@@ -1741,7 +1743,7 @@ class WP_Admin_File_Functions {
 		}
 		$method = "WP_Filesystem_$method";
 
-		$wp_filesystem = new $method( $args );
+		$wp_filesystem = $create_component( $method, $args );
 
 		/*
 		 * Define the timeouts for the connections. Only available after the constructor is called

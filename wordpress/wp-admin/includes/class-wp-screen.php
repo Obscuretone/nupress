@@ -391,7 +391,7 @@ final class WP_Screen {
 				return $screen;
 			}
 		} else {
-			$screen     = new self();
+			$screen     = WP_Admin_Factory::create_screen();
 			$screen->id = $id;
 		}
 
