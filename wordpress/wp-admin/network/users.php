@@ -189,61 +189,17 @@ if ( isset( $_GET['action'] ) ) {
 				\wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 			}
 
-			/*
-			 * Validate that every "reassign" choice has a real target before making
-			 * any changes. The confirmation form blocks this client-side, so this is
-			 * a defense-in-depth guard against an invalid reassignment (e.g. content
-			 * reassigned to the non-existent user "-1") when JavaScript is bypassed.
-			 * Bail out entirely so the deletion is all-or-nothing.
-			 */
-			if ( ! empty( $_POST['blog'] ) && is_array( $_POST['blog'] ) && ! empty( $_POST['delete'] ) ) {
-				foreach ( $_POST['blog'] as $id => $blogs ) {
-					foreach ( $blogs as $blogid => $reassign_user_id ) {
-						if ( isset( $_POST['delete'][ $blogid ][ $id ] )
-							&& 'reassign' === $_POST['delete'][ $blogid ][ $id ]
-							&& (int) $reassign_user_id < 1
-						) {
-							wp_redirect(
-								\add_query_arg(
-									array( 'error' => 'missing_reassign' ),
-									WP_Link_Template_Functions::network_admin_url( 'users.php' )
-								)
-							);
-							exit;
-						}
-					}
-				}
+			$result = WP_User_Deletion_Transaction::delete_network_users(
+				$_POST['user'] ?? array(),
+				$_POST['blog'] ?? array(),
+				$_POST['delete'] ?? array()
+			);
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
+				wp_redirect( \add_query_arg( 'error', $result->get_error_code(), WP_Link_Template_Functions::network_admin_url( 'users.php' ) ) );
+				exit;
 			}
 
-			if ( ! empty( $_POST['blog'] ) && is_array( $_POST['blog'] ) ) {
-				foreach ( $_POST['blog'] as $id => $users ) {
-					foreach ( $users as $blogid => $user_id ) {
-						if ( ! WP_Capabilities_Functions::current_user_can( 'delete_user', $id ) ) {
-							continue;
-						}
-
-						if ( ! empty( $_POST['delete'] ) && 'reassign' === $_POST['delete'][ $blogid ][ $id ] ) {
-							\remove_user_from_blog( $id, $blogid, (int) $user_id );
-						} else {
-							\remove_user_from_blog( $id, $blogid );
-						}
-					}
-				}
-			}
-
-			$i = 0;
-
-			if ( is_array( $_POST['user'] ) && ! empty( $_POST['user'] ) ) {
-				foreach ( $_POST['user'] as $id ) {
-					if ( ! WP_Capabilities_Functions::current_user_can( 'delete_user', $id ) ) {
-						continue;
-					}
-					\wpmu_delete_user( $id );
-					++$i;
-				}
-			}
-
-			if ( 1 === $i ) {
+			if ( 1 === $result ) {
 				$deletefunction = 'delete';
 			} else {
 				$deletefunction = 'all_delete';

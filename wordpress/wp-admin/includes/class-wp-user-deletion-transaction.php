@@ -180,4 +180,134 @@ class WP_User_Deletion_Transaction {
 
 		return true;
 	}
+
+	public static function delete_network_users( $user_ids, $blog_choices, $delete_options ) {
+		/*
+		 * Validate that every "reassign" choice has a real target before making
+		 * any changes. The confirmation form blocks this client-side, so this is
+		 * a defense-in-depth guard against an invalid reassignment (e.g. content
+		 * reassigned to the non-existent user "-1") when JavaScript is bypassed.
+		 * Bail out entirely so the deletion is all-or-nothing.
+		 */
+		if ( ! empty( $blog_choices ) && is_array( $blog_choices ) && ! empty( $delete_options ) ) {
+			foreach ( $blog_choices as $id => $blogs ) {
+				foreach ( $blogs as $blogid => $reassign_user_id ) {
+					if ( isset( $delete_options[ $blogid ][ $id ] )
+						&& 'reassign' === $delete_options[ $blogid ][ $id ]
+						&& (int) $reassign_user_id < 1
+					) {
+						return WP_Error_Factory::create( 'missing_reassign' );
+					}
+				}
+			}
+		}
+
+		if ( ! empty( $blog_choices ) && is_array( $blog_choices ) ) {
+			foreach ( $blog_choices as $id => $users ) {
+				foreach ( $users as $blogid => $user_id ) {
+					if ( ! WP_Capabilities_Functions::current_user_can( 'delete_user', $id ) ) {
+						continue;
+					}
+
+					if ( ! empty( $delete_options ) && 'reassign' === $delete_options[ $blogid ][ $id ] ) {
+						\remove_user_from_blog( $id, $blogid, (int) $user_id );
+					} else {
+						\remove_user_from_blog( $id, $blogid );
+					}
+				}
+			}
+		}
+
+		$deleted = 0;
+
+		if ( is_array( $user_ids ) && ! empty( $user_ids ) ) {
+			foreach ( $user_ids as $id ) {
+				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_user', $id ) ) {
+					continue;
+				}
+				\wpmu_delete_user( $id );
+				++$deleted;
+			}
+		}
+
+		return $deleted;
+	}
+
+	public static function remove_site_user( $wpdb, $user_id, $blog_id = 0, $reassign = 0, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
+		$user_id = (int) $user_id;
+		$blog_id = (int) $blog_id;
+
+		\switch_to_blog( $blog_id );
+
+		/**
+		 * Fires before a user is removed from a site.
+		 *
+		 * @since MU (3.0.0)
+		 * @since 5.4.0 Added the `$reassign` parameter.
+		 *
+		 * @param int $user_id  ID of the user being removed.
+		 * @param int $blog_id  ID of the blog the user is being removed from.
+		 * @param int $reassign ID of the user to whom to reassign posts.
+		 */
+		do_action( 'remove_user_from_blog', $user_id, $blog_id, $reassign );
+
+		/*
+		 * If being removed from the primary blog, set a new primary
+		 * if the user is assigned to multiple blogs.
+		 */
+		$primary_blog = (int) WP_User_Functions::get_user_meta( $user_id, 'primary_blog', true );
+		if ( $primary_blog === $blog_id ) {
+			$new_id     = '';
+			$new_domain = '';
+			$blogs      = \get_blogs_of_user( $user_id );
+			foreach ( (array) $blogs as $blog ) {
+				if ( $blog->userblog_id === $blog_id ) {
+					continue;
+				}
+				$new_id     = $blog->userblog_id;
+				$new_domain = $blog->domain;
+				break;
+			}
+
+			WP_User_Functions::update_user_meta( $user_id, 'primary_blog', $new_id );
+			WP_User_Functions::update_user_meta( $user_id, 'source_domain', $new_domain );
+		}
+
+		$user = get_userdata( $user_id );
+		if ( ! $user ) {
+			\restore_current_blog();
+			return $create_error( 'user_does_not_exist', __( 'That user does not exist.' ) );
+		}
+
+		$user->remove_all_caps();
+
+		$blogs = \get_blogs_of_user( $user_id );
+		if ( count( $blogs ) === 0 ) {
+			WP_User_Functions::update_user_meta( $user_id, 'primary_blog', '' );
+			WP_User_Functions::update_user_meta( $user_id, 'source_domain', '' );
+		}
+
+		if ( $reassign ) {
+			$reassign = (int) $reassign;
+			$post_ids = WP_Post_Gateway::find_author_post_ids( $wpdb, $user_id );
+			$link_ids = WP_Bookmark_Gateway::find_owner_link_ids( $wpdb, $user_id );
+
+			if ( ! empty( $post_ids ) ) {
+				WP_Post_Gateway::reassign_author_posts( $wpdb, $user_id, $reassign );
+				array_walk( $post_ids, 'clean_post_cache' );
+			}
+
+			if ( ! empty( $link_ids ) ) {
+				WP_Bookmark_Gateway::reassign_owner_links( $wpdb, $user_id, $reassign );
+				array_walk( $link_ids, 'clean_bookmark_cache' );
+			}
+		}
+
+		WP_User_Functions::clean_user_cache( $user_id );
+		\restore_current_blog();
+
+		return true;
+	}
 }
