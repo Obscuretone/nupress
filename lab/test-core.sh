@@ -72,11 +72,13 @@ sudo -n docker run --rm --network "$run" --user "$(id -u):$(id -g)" --cpus 2 \
     --tmpfs /tmp:exec,size=1g --entrypoint /bin/sh \
     -v "$fixtures:/fixtures:ro" -v "$PWD/wordpress:/candidate:ro" \
     -v "$PWD/lab/core-tests/chapter04-test-source-paths.php:/test-source-paths.php:ro" \
+    -v "$PWD/lab/core-tests/tests:/nupress-tests:ro" \
     -v "$PWD/lab/wp-tests-config.php:/test-config.php:ro" "$wordpress_image" -ec '
         mkdir -p /tmp/suite/build /tmp/suite/src/wp-includes
         cp -a /candidate/. /tmp/suite/build/
         cd /fixtures/wordpress-develop
         cp -a tests /tmp/suite/
+        cp -a /nupress-tests /tmp/suite/tests/phpunit/tests/nupress
         cp phpunit.xml.dist SECURITY.md package.json package-lock.json composer.json /tmp/suite/
         cp src/wp-includes/version.php /tmp/suite/src/wp-includes/
         # The upstream Atom parser test requires the class through its source-tree path.
