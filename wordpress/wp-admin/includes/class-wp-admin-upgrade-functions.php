@@ -257,7 +257,7 @@ class WP_Admin_Upgrade_Functions {
 	/** @see upgrade_100() */
 	public static function upgrade_100( &$wpdb ) {
 		// Get the title and ID of every post, post_name to check if it already has a value.
-		$posts = $wpdb->get_results( "SELECT ID, post_title, post_name FROM $wpdb->posts WHERE post_name = ''" );
+		$posts = WP_Legacy_Upgrade_Gateway::read_posts_without_slugs( $wpdb );
 		if ( $posts ) {
 			foreach ( $posts as $post ) {
 				if ( '' === $post->post_name ) {
@@ -267,7 +267,7 @@ class WP_Admin_Upgrade_Functions {
 			}
 		}
 
-		$categories = $wpdb->get_results( "SELECT cat_ID, cat_name, category_nicename FROM $wpdb->categories" );
+		$categories = WP_Legacy_Upgrade_Gateway::read_legacy_category_slugs( $wpdb );
 		foreach ( $categories as $category ) {
 			if ( '' === $category->category_nicename ) {
 				$newtitle = WP_Formatting_Functions::sanitize_title( $category->cat_name );
@@ -281,7 +281,7 @@ class WP_Admin_Upgrade_Functions {
 		AND option_value LIKE %s";
 		$wpdb->query( $wpdb->prepare( $sql, $wpdb->esc_like( 'links_rating_image' ) . '%', $wpdb->esc_like( 'wp-links/links-images/' ) . '%' ) );
 
-		$done_ids = $wpdb->get_results( "SELECT DISTINCT post_id FROM $wpdb->post2cat" );
+		$done_ids = WP_Legacy_Upgrade_Gateway::read_migrated_post_ids( $wpdb );
 		if ( $done_ids ) :
 			$done_posts = array();
 			foreach ( $done_ids as $done_id ) :
@@ -325,7 +325,7 @@ class WP_Admin_Upgrade_Functions {
 	/** @see upgrade_110() */
 	public static function upgrade_110( &$wpdb ) {
 		// Set user_nicename.
-		$users = $wpdb->get_results( "SELECT ID, user_nickname, user_nicename FROM $wpdb->users" );
+		$users = WP_Legacy_Upgrade_Gateway::read_legacy_user_nicknames( $wpdb );
 		foreach ( $users as $user ) {
 			if ( '' === $user->user_nicename ) {
 				$newname = WP_Formatting_Functions::sanitize_title( $user->user_nickname );
@@ -355,25 +355,21 @@ class WP_Admin_Upgrade_Functions {
 		 * MAX(post_date_gmt) can't be '0000-00-00 00:00:00'.
 		 * <michel_v> I just slapped myself silly for not thinking about it earlier.
 		 */
-		$got_gmt_fields = ( '0000-00-00 00:00:00' !== $wpdb->get_var( "SELECT MAX(post_date_gmt) FROM $wpdb->posts" ) );
+		$got_gmt_fields = ( '0000-00-00 00:00:00' !== WP_Legacy_Upgrade_Gateway::get_latest_legacy_gmt_date( $wpdb ) );
 
 		if ( ! $got_gmt_fields ) {
 
 			// Add or subtract time to all dates, to get GMT dates.
 			$add_hours   = (int) $diff_gmt_weblogger;
 			$add_minutes = (int) ( 60 * ( $diff_gmt_weblogger - $add_hours ) );
-			$wpdb->query( "UPDATE $wpdb->posts SET post_date_gmt = DATE_ADD(post_date, INTERVAL '$add_hours:$add_minutes' HOUR_MINUTE)" );
-			$wpdb->query( "UPDATE $wpdb->posts SET post_modified = post_date" );
-			$wpdb->query( "UPDATE $wpdb->posts SET post_modified_gmt = DATE_ADD(post_modified, INTERVAL '$add_hours:$add_minutes' HOUR_MINUTE) WHERE post_modified != '0000-00-00 00:00:00'" );
-			$wpdb->query( "UPDATE $wpdb->comments SET comment_date_gmt = DATE_ADD(comment_date, INTERVAL '$add_hours:$add_minutes' HOUR_MINUTE)" );
-			$wpdb->query( "UPDATE $wpdb->users SET user_registered = DATE_ADD(user_registered, INTERVAL '$add_hours:$add_minutes' HOUR_MINUTE)" );
+			WP_Legacy_Upgrade_Gateway::convert_legacy_timestamps( $wpdb, $add_hours, $add_minutes );
 		}
 	}
 
 	/** @see upgrade_130() */
 	public static function upgrade_130( &$wpdb ) {
 		// Remove extraneous backslashes.
-		$posts = $wpdb->get_results( "SELECT ID, post_title, post_content, post_excerpt, guid, post_date, post_name, post_status, post_author FROM $wpdb->posts" );
+		$posts = WP_Legacy_Upgrade_Gateway::read_legacy_post_content( $wpdb );
 		if ( $posts ) {
 			foreach ( $posts as $post ) {
 				$post_content = addslashes( WP_Admin_Upgrade_Functions::deslash( $post->post_content ) );
@@ -391,7 +387,7 @@ class WP_Admin_Upgrade_Functions {
 		}
 
 		// Remove extraneous backslashes.
-		$comments = $wpdb->get_results( "SELECT comment_ID, comment_author, comment_content FROM $wpdb->comments" );
+		$comments = WP_Legacy_Upgrade_Gateway::read_legacy_comments( $wpdb );
 		if ( $comments ) {
 			foreach ( $comments as $comment ) {
 				$comment_content = WP_Admin_Upgrade_Functions::deslash( $comment->comment_content );
@@ -402,7 +398,7 @@ class WP_Admin_Upgrade_Functions {
 		}
 
 		// Remove extraneous backslashes.
-		$links = $wpdb->get_results( "SELECT link_id, link_name, link_description FROM $wpdb->links" );
+		$links = WP_Legacy_Upgrade_Gateway::read_legacy_bookmark_content( $wpdb );
 		if ( $links ) {
 			foreach ( $links as $link ) {
 				$link_name        = WP_Admin_Upgrade_Functions::deslash( $link->link_name );

@@ -114,4 +114,44 @@ class WP_Legacy_Upgrade_Gateway {
 
 		return $wpdb->get_results( "SELECT $select FROM $wpdb->post2cat GROUP BY post_id, category_id" );
 	}
+
+	public static function read_posts_without_slugs( $wpdb ) {
+		return $wpdb->get_results( "SELECT ID, post_title, post_name FROM $wpdb->posts WHERE post_name = ''" );
+	}
+
+	public static function read_legacy_category_slugs( $wpdb ) {
+		return $wpdb->get_results( "SELECT cat_ID, cat_name, category_nicename FROM $wpdb->categories" );
+	}
+
+	public static function read_migrated_post_ids( $wpdb ) {
+		return $wpdb->get_results( "SELECT DISTINCT post_id FROM $wpdb->post2cat" );
+	}
+
+	public static function read_legacy_user_nicknames( $wpdb ) {
+		return $wpdb->get_results( "SELECT ID, user_nickname, user_nicename FROM $wpdb->users" );
+	}
+
+	public static function read_legacy_post_content( $wpdb ) {
+		return $wpdb->get_results( "SELECT ID, post_title, post_content, post_excerpt, guid, post_date, post_name, post_status, post_author FROM $wpdb->posts" );
+	}
+
+	public static function read_legacy_comments( $wpdb ) {
+		return $wpdb->get_results( "SELECT comment_ID, comment_author, comment_content FROM $wpdb->comments" );
+	}
+
+	public static function read_legacy_bookmark_content( $wpdb ) {
+		return $wpdb->get_results( "SELECT link_id, link_name, link_description FROM $wpdb->links" );
+	}
+
+	public static function get_latest_legacy_gmt_date( $wpdb ) {
+		return $wpdb->get_var( "SELECT MAX(post_date_gmt) FROM $wpdb->posts" );
+	}
+
+	public static function convert_legacy_timestamps( $wpdb, $add_hours, $add_minutes ) {
+		$wpdb->query( "UPDATE $wpdb->posts SET post_date_gmt = DATE_ADD(post_date, INTERVAL '$add_hours:$add_minutes' HOUR_MINUTE)" );
+		$wpdb->query( "UPDATE $wpdb->posts SET post_modified = post_date" );
+		$wpdb->query( "UPDATE $wpdb->posts SET post_modified_gmt = DATE_ADD(post_modified, INTERVAL '$add_hours:$add_minutes' HOUR_MINUTE) WHERE post_modified != '0000-00-00 00:00:00'" );
+		$wpdb->query( "UPDATE $wpdb->comments SET comment_date_gmt = DATE_ADD(comment_date, INTERVAL '$add_hours:$add_minutes' HOUR_MINUTE)" );
+		$wpdb->query( "UPDATE $wpdb->users SET user_registered = DATE_ADD(user_registered, INTERVAL '$add_hours:$add_minutes' HOUR_MINUTE)" );
+	}
 }
