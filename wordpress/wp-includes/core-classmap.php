@@ -130,6 +130,7 @@ return array(
 	'wp_admin_upgrade_functions' => 'wp-admin/includes/class-wp-admin-upgrade-functions.php',
 	'wp_admin_user_edit_page_controller' => 'wp-admin/class-wp-admin-user-edit-page-controller.php',
 	'wp_admin_user_functions' => 'wp-admin/includes/class-wp-admin-user-functions.php',
+	'wp_admin_user_new_page_controller' => 'wp-admin/class-wp-admin-user-new-page-controller.php',
 	'wp_admin_users_page_controller' => 'wp-admin/class-wp-admin-users-page-controller.php',
 	'wp_admin_widgets_functions' => 'wp-admin/includes/class-wp-admin-widgets-functions.php',
 	'wp_ai_client_ability_function_resolver' => 'wp-includes/ai-client/class-wp-ai-client-ability-function-resolver.php',
