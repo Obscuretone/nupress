@@ -6,10 +6,15 @@
  */
 
 class WP_Build_Routes_Functions {
+	/** Returns the version and URL from the generated build metadata. */
+	public static function get_build_constants(): array {
+		return _wp_read_generated_manifest( __DIR__ . '/constants.php' );
+	}
+
 	/** @see wp_register_page_routes() */
 	public static function wp_register_page_routes( $page_routes, $register_function_name ) {
 		// Load build constants
-		$build_constants = require __DIR__ . '/constants.php';
+		$build_constants = self::get_build_constants();
 
 		foreach ( $page_routes as $route ) {
 			$content_handle = null;
@@ -19,7 +24,7 @@ class WP_Build_Routes_Functions {
 			if ( $route['has_content'] ) {
 				$content_asset_path = __DIR__ . "/routes/{$route['name']}/content.min.asset.php";
 				if ( file_exists( $content_asset_path ) ) {
-					$content_asset = require $content_asset_path;
+					$content_asset = _wp_read_generated_manifest( $content_asset_path );
 					$content_handle = 'wp/routes/' . $route['name'] . '/content';
 					$extension = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '.js' : '.min.js';
 					// Deregister first to override any previously registered version
@@ -38,7 +43,7 @@ class WP_Build_Routes_Functions {
 			if ( $route['has_route'] ) {
 				$route_asset_path = __DIR__ . "/routes/{$route['name']}/route.min.asset.php";
 				if ( file_exists( $route_asset_path ) ) {
-					$route_asset = require $route_asset_path;
+					$route_asset = _wp_read_generated_manifest( $route_asset_path );
 					$route_handle = 'wp/routes/' . $route['name'] . '/route';
 					$extension = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '.js' : '.min.js';
 					// Deregister first to override any previously registered version

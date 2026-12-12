@@ -79,7 +79,7 @@ class WP_Build_Pages_Font_Library_Page_Functions {
 	/** @see wp_font_library_render_page() */
 	public static function wp_font_library_render_page( &$hook_suffix, &$wp_font_library_menu_items, &$wp_font_library_routes ) {
 		// Load build constants
-		$build_constants = require __DIR__ . '/../../constants.php';
+		$build_constants = WP_Build_Routes_Functions::get_build_constants();
 
 		// Set current screen
 		WP_Admin_Screen_Functions::set_current_screen();
@@ -119,7 +119,7 @@ class WP_Build_Pages_Font_Library_Page_Functions {
 			$asset_file = ABSPATH . WPINC . '/js/dist/script-modules/boot/index.min.asset.php';
 		}
 		if ( file_exists( $asset_file ) ) {
-			$asset = require $asset_file;
+			$asset = _wp_read_generated_manifest( $asset_file );
 
 			// This script serves two purposes:
 			// 1. It ensures all the globals that are made available to the modules are loaded.

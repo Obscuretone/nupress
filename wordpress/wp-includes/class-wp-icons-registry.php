@@ -545,7 +545,7 @@ class WP_Icons_Registry {
 			$this->dashicon_replacements = array();
 
 			$manifest_path = ABSPATH . WPINC . '/assets/icon-library-manifest.php';
-			$manifest      = is_readable( $manifest_path ) ? include $manifest_path : array();
+			$manifest      = is_readable( $manifest_path ) ? _wp_read_generated_manifest( $manifest_path, false ) : array();
 
 			foreach ( is_array( $manifest ) ? $manifest : array() as $icon_name => $icon_data ) {
 				if (

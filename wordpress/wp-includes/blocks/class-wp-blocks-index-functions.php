@@ -32,7 +32,7 @@ class WP_Blocks_Index_Functions {
 
 		static $core_blocks_meta;
 		if ( ! $core_blocks_meta ) {
-			$core_blocks_meta = require BLOCKS_PATH . 'blocks-json.php';
+			$core_blocks_meta = _wp_read_generated_manifest( BLOCKS_PATH . 'blocks-json.php' );
 		}
 
 		$files          = false;

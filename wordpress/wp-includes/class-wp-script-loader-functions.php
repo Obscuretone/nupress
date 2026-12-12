@@ -3666,7 +3666,7 @@ class WP_Script_Loader_Functions {
 		 *     'api-fetch.js' => array(...
 		 */
 		$assets_file = ABSPATH . WPINC . '/assets/script-loader-packages.php';
-		$assets      = file_exists( $assets_file ) ? include $assets_file : array();
+		$assets      = file_exists( $assets_file ) ? _wp_read_generated_manifest( $assets_file, false ) : array();
 
 		foreach ( $assets as $file_name => $package_data ) {
 			$basename = str_replace( '.js', '', basename( $file_name ) );

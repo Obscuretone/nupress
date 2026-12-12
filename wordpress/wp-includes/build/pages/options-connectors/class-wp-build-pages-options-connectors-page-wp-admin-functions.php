@@ -100,7 +100,7 @@ class WP_Build_Pages_Options_Connectors_Page_Wp_Admin_Functions {
 		}
 
 		// Load build constants
-		$build_constants = require __DIR__ . '/../../constants.php';
+		$build_constants = WP_Build_Routes_Functions::get_build_constants();
 
 		/**
 		 * Fires when the options-connectors admin page is initialized so extensions can register routes and menu items.
@@ -120,7 +120,7 @@ class WP_Build_Pages_Options_Connectors_Page_Wp_Admin_Functions {
 			$asset_file = ABSPATH . WPINC . '/js/dist/script-modules/boot/index.min.asset.php';
 		}
 		if ( file_exists( $asset_file ) ) {
-			$asset = require $asset_file;
+			$asset = _wp_read_generated_manifest( $asset_file );
 
 			// This script serves two purposes:
 			// 1. It ensures all the globals that are made available to the modules are loaded.

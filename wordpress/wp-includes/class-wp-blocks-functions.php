@@ -2130,7 +2130,7 @@ class WP_Blocks_Functions {
 		$module_uri       = WP_Blocks_Functions::get_block_asset_url( $module_path_norm );
 
 		/** @var array{ dependencies?: list<non-falsy-string|array{id: non-falsy-string, import?: 'static'|'dynamic'}>, version?: string|false|null, ... } $module_asset */
-		$module_asset        = ! empty( $module_asset_path ) ? require $module_asset_path : array();
+		$module_asset        = ! empty( $module_asset_path ) ? _wp_read_generated_manifest( $module_asset_path ) : array();
 		$module_dependencies = $module_asset['dependencies'] ?? array();
 		$block_version       = $metadata['version'] ?? false;
 		$module_version      = $module_asset['version'] ?? $block_version;
@@ -2192,7 +2192,7 @@ class WP_Blocks_Functions {
 
 		// Asset file for blocks is optional. See https://core.trac.wordpress.org/ticket/60460.
 		/** @var array{ handle?: non-falsy-string, dependencies?: list<non-falsy-string>, version?: string|false|null, ... } $script_asset */
-		$script_asset  = ! empty( $script_asset_path ) ? require $script_asset_path : array();
+		$script_asset  = ! empty( $script_asset_path ) ? _wp_read_generated_manifest( $script_asset_path ) : array();
 		$script_handle = $script_asset['handle'] ??
 			WP_Blocks_Functions::generate_block_asset_handle( $metadata['name'], $field_name, $index );
 		if ( WP_Functions_Wp_Scripts_Functions::wp_script_is( $script_handle, 'registered' ) ) {

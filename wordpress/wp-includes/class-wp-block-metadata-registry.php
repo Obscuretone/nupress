@@ -172,7 +172,7 @@ class WP_Block_Metadata_Registry {
 
 		if ( null === $collection['metadata'] ) {
 			// Load the manifest file if not already loaded
-			$collection['metadata'] = require $collection['manifest'];
+			$collection['metadata'] = _wp_read_generated_manifest( $collection['manifest'] );
 		}
 
 		// Get the block name from the path.
@@ -211,7 +211,7 @@ class WP_Block_Metadata_Registry {
 
 		if ( null === $collection['metadata'] ) {
 			// Load the manifest file if not already loaded.
-			$collection['metadata'] = require $collection['manifest'];
+			$collection['metadata'] = _wp_read_generated_manifest( $collection['manifest'] );
 		}
 
 		return array_map(

@@ -42,6 +42,22 @@ function _wp_render_admin_header(): void {
 	}
 }
 
+/**
+ * Reads metadata returned by a generated PHP asset or manifest file.
+ *
+ * @internal
+ * @param string $path     Path to a generated file.
+ * @param bool   $required Whether a read failure is fatal.
+ * @return mixed The value returned by the generated file.
+ */
+function _wp_read_generated_manifest( string $path, bool $required = true ) {
+	if ( $required ) {
+		return require $path;
+	}
+
+	return include $path;
+}
+
 /** @internal Supplies the active database connection to core composition code. */
 function &_wp_current_database() {
 	global $wpdb;

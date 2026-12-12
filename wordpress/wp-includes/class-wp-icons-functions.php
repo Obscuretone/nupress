@@ -128,7 +128,7 @@ class WP_Icons_Functions {
 		 *     dashicons?: non-empty-list<non-falsy-string>
 		 * }> $collection
 		 */
-		$collection = include $manifest_path;
+		$collection = _wp_read_generated_manifest( $manifest_path, false );
 
 		if ( empty( $collection ) ) {
 			WP_Functions_Functions::wp_trigger_error(
