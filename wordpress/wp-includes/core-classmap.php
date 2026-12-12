@@ -288,6 +288,7 @@ return array(
 	'wp_comment_query_gateway' => 'wp-includes/class-wp-comment-query-gateway.php',
 	'wp_comment_template_functions' => 'wp-includes/class-wp-comment-template-functions.php',
 	'wp_comments_list_table' => 'wp-admin/includes/class-wp-comments-list-table.php',
+	'wp_comments_post_page_controller' => 'class-wp-comments-post-page-controller.php',
 	'wp_community_events' => 'wp-admin/includes/class-wp-community-events.php',
 	'wp_connector_registry' => 'wp-includes/class-wp-connector-registry.php',
 	'wp_connectors_functions' => 'wp-includes/class-wp-connectors-functions.php',
