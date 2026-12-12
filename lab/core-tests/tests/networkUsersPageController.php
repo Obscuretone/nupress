@@ -24,4 +24,23 @@ class Tests_Nupress_Network_Users_Page_Controller extends WP_UnitTestCase {
 			$calls
 		);
 	}
+
+	/** @group ms-required */
+	public function test_spam_action_rejects_a_network_administrator() {
+		$id = self::factory()->user->create();
+		grant_super_admin( $id );
+		$controller = new WP_Admin_Network_Users_Page_Controller(
+			static fn () => null,
+			static fn () => true,
+			static fn () => null
+		);
+
+		$this->expectException( WPDieException::class );
+		$this->expectExceptionMessage( 'is a network administrator.' );
+		try {
+			$controller->set_spam( $id, true );
+		} finally {
+			revoke_super_admin( $id );
+		}
+	}
 }

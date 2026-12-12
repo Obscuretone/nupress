@@ -18,6 +18,12 @@ if ( isset( $_GET['action'] ) ) {
 	/** This action is documented in wp-admin/network/edit.php */
 	do_action( 'wpmuadminedit' );
 
+	$controller = new WP_Admin_Network_Users_Page_Controller(
+		check_admin_referer( ... ),
+		WP_Capabilities_Functions::current_user_can( ... ),
+		WP_User_Deletion_Transaction::delete_network_users( ... )
+	);
+
 	switch ( $_GET['action'] ) {
 		case 'deleteuser':
 			if ( ! WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
@@ -82,74 +88,8 @@ if ( isset( $_GET['action'] ) ) {
 								exit;
 
 							case 'spam':
-								$user = get_userdata( $user_id );
-								if ( WP_Capabilities_Functions::is_super_admin( $user->ID ) ) {
-									\wp_die(
-										sprintf(
-											/* translators: %s: User login. */
-											__( 'Warning! User cannot be modified. The user %s is a network administrator.' ),
-											WP_Formatting_Functions::esc_html( $user->user_login )
-										),
-										403
-									);
-								}
-
-								$userfunction = 'all_spam';
-
-								/**
-								 * Filters whether to propagate the blog status when a user is marked as spam.
-								 *
-								 * @since 7.0.0
-								 *
-								 * @param bool $propagate Whether to propagate the blog status. Default false.
-								 * @param int  $user_id   User ID.
-								 */
-								if ( apply_filters( 'propagate_network_user_spam_to_blogs', false, $user_id ) ) {
-									foreach ( \get_blogs_of_user( $user_id, true ) as $details ) {
-										// Assuming the main site is not a spam.
-										if ( ! WP_Functions_Functions::is_main_site( $details->userblog_id ) ) {
-											\update_blog_status( $details->userblog_id, 'spam', '1' );
-										}
-									}
-								}
-
-								$user_data         = $user->to_array();
-								$user_data['spam'] = '1';
-
-								WP_User_Functions::wp_update_user( $user_data );
-								break;
-
 							case 'notspam':
-								$user = get_userdata( $user_id );
-
-								if ( WP_Capabilities_Functions::is_super_admin( $user->ID ) ) {
-									\wp_die(
-										sprintf(
-											/* translators: %s: User login. */
-											__( 'Warning! User cannot be modified. The user %s is a network administrator.' ),
-											WP_Formatting_Functions::esc_html( $user->user_login )
-										),
-										403
-									);
-								}
-
-								$userfunction = 'all_notspam';
-								$blogs        = \get_blogs_of_user( $user_id, true );
-
-								/** This filter is documented in wp-admin/network/users.php */
-								if ( apply_filters( 'propagate_network_user_spam_to_blogs', false, $user_id ) ) {
-									foreach ( \get_blogs_of_user( $user_id, true ) as $details ) {
-										if ( ! WP_Functions_Functions::is_main_site( $details->userblog_id ) && WP_Load_Functions::get_current_network_id() === $details->site_id ) {
-											// Assuming main site is never a spam and part of the current network.
-											\update_blog_status( $details->userblog_id, 'spam', '0' );
-										}
-									}
-								}
-
-								$user_data         = $user->to_array();
-								$user_data['spam'] = '0';
-
-								WP_User_Functions::wp_update_user( $user_data );
+								$userfunction = $controller->set_spam( $user_id, 'spam' === $doaction );
 								break;
 						}
 					}
@@ -186,11 +126,6 @@ if ( isset( $_GET['action'] ) ) {
 			exit;
 
 		case 'dodelete':
-			$controller = new WP_Admin_Network_Users_Page_Controller(
-				check_admin_referer( ... ),
-				WP_Capabilities_Functions::current_user_can( ... ),
-				WP_User_Deletion_Transaction::delete_network_users( ... )
-			);
 			wp_redirect( $controller->delete( $_POST ) );
 			exit;
 	}
