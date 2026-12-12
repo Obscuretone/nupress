@@ -1,0 +1,31 @@
+<?php
+
+class Tests_Post_Page_Controller extends WP_UnitTestCase {
+	public function test_post_trash_restore_and_delete_actions_use_their_own_nonces() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$post_id = self::factory()->post->create( array( 'post_status' => 'draft' ) );
+		$type = get_post_type_object( 'post' );
+		$sendback = admin_url( 'edit.php' );
+		$nonce_actions = array();
+		$controller = new WP_Admin_Post_Page_Controller(
+			static function ( $action ) use ( &$nonce_actions ) {
+				$nonce_actions[] = $action;
+			}
+		);
+
+		$post = get_post( $post_id );
+		$this->assertSame( add_query_arg( array( 'trashed' => 1, 'ids' => $post_id ), $sendback ), $controller->trash( $post_id, $post, $type, $sendback ) );
+		$this->assertSame( 'trash', get_post_status( $post_id ) );
+
+		$post = get_post( $post_id );
+		$restored_url = add_query_arg( array( 'untrashed' => 1, 'ids' => $post_id ), $sendback );
+		$this->assertSame( $restored_url, $controller->untrash( $post_id, $post, $type, $sendback ) );
+		$this->assertSame( 'draft', get_post_status( $post_id ) );
+
+		$post = get_post( $post_id );
+		$sendback = admin_url( 'edit.php' );
+		$this->assertSame( add_query_arg( 'deleted', 1, $sendback ), $controller->delete( $post_id, $post, $type, $sendback ) );
+		$this->assertNull( get_post( $post_id ) );
+		$this->assertSame( array( "trash-post_$post_id", "untrash-post_$post_id", "delete-post_$post_id" ), $nonce_actions );
+	}
+}
