@@ -213,51 +213,16 @@ if ( 'upgrade-core' === $action ) {
 	\wp_version_check( array(), $force_check );
 
 	require_once ABSPATH . 'wp-admin/admin-header.php';
-	?>
-	<div class="wrap">
-	<h1><?php _e( 'WordPress Updates' ); ?></h1>
-	<p><?php _e( 'Updates may take several minutes to complete. If there is no feedback after 5 minutes, or if there are errors please refer to the Help section above.' ); ?></p>
 
-	<?php
-	if ( $upgrade_error ) {
-		if ( 'themes' === $upgrade_error ) {
-			$theme_updates = WP_Admin_Update_Functions::get_theme_updates();
-			if ( ! empty( $theme_updates ) ) {
-				WP_Functions_Functions::wp_admin_notice(
-					__( 'Please select one or more themes to update.' ),
-					array(
-						'additional_classes' => array( 'error' ),
-					)
-				);
-			}
-		} else {
-			$plugin_updates = WP_Admin_Update_Functions::get_plugin_updates();
-			if ( ! empty( $plugin_updates ) ) {
-				WP_Functions_Functions::wp_admin_notice(
-					__( 'Please select one or more plugins to update.' ),
-					array(
-						'additional_classes' => array( 'error' ),
-					)
-				);
-			}
-		}
+	$selection_notice = '';
+	if ( 'themes' === $upgrade_error && WP_Admin_Update_Functions::get_theme_updates() ) {
+		$selection_notice = __( 'Please select one or more themes to update.' );
+	} elseif ( 'plugins' === $upgrade_error && WP_Admin_Update_Functions::get_plugin_updates() ) {
+		$selection_notice = __( 'Please select one or more plugins to update.' );
 	}
 
 	$translation_updates_status = isset( $_GET['translation_updates'] ) ? WP_Formatting_Functions::wp_unslash( $_GET['translation_updates'] ) : '';
-	if ( is_string( $translation_updates_status ) ) {
-		$translation_updates_status = WP_Formatting_Functions::sanitize_key( $translation_updates_status );
-	} else {
-		$translation_updates_status = '';
-	}
-
-	if ( 'deferred' === $translation_updates_status ) {
-		WP_Functions_Functions::wp_admin_notice(
-			__( 'The unchecked translation updates will remain available until you select them.' ),
-			array(
-				'type' => 'success',
-			)
-		);
-	}
+	$translation_updates_status = is_string( $translation_updates_status ) ? WP_Formatting_Functions::sanitize_key( $translation_updates_status ) : '';
 
 	$last_update_check = false;
 	$current           = WP_Option_Functions::get_site_transient( 'update_core' );
@@ -266,45 +231,16 @@ if ( 'upgrade-core' === $action ) {
 		$last_update_check = $current->last_checked + (int) ( (float) \get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
 	}
 
-	echo '<h2 class="wp-current-version">';
-	/* translators: Current version of WordPress. */
-	printf( __( 'Current version: %s' ), WP_Formatting_Functions::esc_html( WP_Functions_Functions::wp_get_wp_version() ) );
-	echo '</h2>';
 
-	echo '<p class="update-last-checked">';
-
-	printf(
-		/* translators: 1: Date, 2: Time. */
-		__( 'Last checked on %1$s at %2$s.' ),
-		/* translators: Last update date format. See https://www.php.net/manual/datetime.format.php */
-		WP_Functions_Functions::date_i18n( __( 'F j, Y' ), $last_update_check ),
-		/* translators: Last update time format. See https://www.php.net/manual/datetime.format.php */
-		WP_Functions_Functions::date_i18n( __( 'g:i a T' ), $last_update_check )
+	$response = WP_Page_Response::for_view(
+		ABSPATH . 'views/wp-admin/update-core.php',
+		array(
+			'selection_notice'           => $selection_notice,
+			'translation_updates_status' => $translation_updates_status,
+			'last_update_check'          => $last_update_check,
+		)
 	);
-	echo ' <a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::self_admin_url( 'update-core.php?force-check=1' ) ) . '">' . __( 'Check again.' ) . '</a>';
-	echo '</p>';
-
-	if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
-		\core_auto_updates_settings();
-		WP_Admin_Page_Update_Core_Functions::core_upgrade_preamble();
-	}
-	if ( WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
-		WP_Admin_Page_Update_Core_Functions::list_plugin_updates();
-	}
-	if ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
-		WP_Admin_Page_Update_Core_Functions::list_theme_updates();
-	}
-	if ( WP_Capabilities_Functions::current_user_can( 'update_languages' ) ) {
-		WP_Admin_Page_Update_Core_Functions::list_translation_updates();
-	}
-
-	/**
-	 * Fires after the core, plugin, and theme update tables.
-	 *
-	 * @since 2.9.0
-	 */
-	do_action( 'core_upgrade_preamble' );
-	echo '</div>';
+	$response->send();
 
 	WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 		'updates',
@@ -376,12 +312,11 @@ if ( 'upgrade-core' === $action ) {
 	$title = __( 'Update Plugins' );
 
 	require_once ABSPATH . 'wp-admin/admin-header.php';
-	?>
-	<div class="wrap">
-		<h1><?php _e( 'Update Plugins' ); ?></h1>
-		<iframe src="<?php echo $url; ?>" style="width: 100%; height: 100%; min-height: 750px;" frameborder="0" title="<?php esc_attr_e( 'Update progress' ); ?>"></iframe>
-	</div>
-	<?php
+	$response = WP_Page_Response::for_view(
+		ABSPATH . 'views/wp-admin/update-core-progress.php',
+		array( 'title' => $title, 'url' => $url )
+	);
+	$response->send();
 
 	WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 		'updates',
@@ -417,12 +352,11 @@ if ( 'upgrade-core' === $action ) {
 	$title = __( 'Update Themes' );
 
 	require_once ABSPATH . 'wp-admin/admin-header.php';
-	?>
-	<div class="wrap">
-		<h1><?php _e( 'Update Themes' ); ?></h1>
-		<iframe src="<?php echo $url; ?>" style="width: 100%; height: 100%; min-height: 750px;" frameborder="0" title="<?php esc_attr_e( 'Update progress' ); ?>"></iframe>
-	</div>
-	<?php
+	$response = WP_Page_Response::for_view(
+		ABSPATH . 'views/wp-admin/update-core-progress.php',
+		array( 'title' => $title, 'url' => $url )
+	);
+	$response->send();
 
 	WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 		'updates',
