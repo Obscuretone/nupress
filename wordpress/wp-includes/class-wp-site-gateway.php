@@ -33,4 +33,13 @@ class WP_Site_Gateway {
 	public static function find_by_id( $wpdb, $site_id ) {
 		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->blogs} WHERE blog_id = %d LIMIT 1", $site_id ) );
 	}
+
+	public static function find_registration_site_ids_by_ip( $wpdb, $ip, $wild ) {
+		return $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT blog_id FROM {$wpdb->registration_log} WHERE {$wpdb->registration_log}.IP LIKE %s",
+				$wpdb->esc_like( $ip ) . ( ! empty( $wild ) ? '%' : '' )
+			)
+		);
+	}
 }

@@ -770,23 +770,8 @@ class WP_List_Table {
 		$months = apply_filters( 'pre_months_dropdown_query', false, $post_type );
 
 		if ( ! is_array( $months ) ) {
-			$extra_checks = "AND post_status != 'auto-draft'";
-			if ( ! isset( $this->list_table_state()->request->data( 'query' )['post_status'] ) || 'trash' !== $this->list_table_state()->request->data( 'query' )['post_status'] ) {
-				$extra_checks .= " AND post_status != 'trash'";
-			} elseif ( isset( $this->list_table_state()->request->data( 'query' )['post_status'] ) ) {
-				$extra_checks = $wpdb->prepare( ' AND post_status = %s', $this->list_table_state()->request->data( 'query' )['post_status'] );
-			}
-
-			$months = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT DISTINCT YEAR( post_date ) AS year, MONTH( post_date ) AS month
-					FROM $wpdb->posts
-					WHERE post_type = %s
-					$extra_checks
-					ORDER BY post_date DESC",
-					$post_type
-				)
-			);
+			$trash = 'trash' === ( $this->list_table_state()->request->data( 'query' )['post_status'] ?? null );
+			$months = WP_Post_Gateway::find_list_table_months( $wpdb, $post_type, $trash );
 		}
 
 		/**

@@ -413,4 +413,66 @@ class WP_Post_Gateway {
 			)
 		);
 	}
+
+	public static function find_list_table_months( $wpdb, $post_type, $trash ) {
+		$status_clause = $trash ? "AND post_status = 'trash'" : "AND post_status NOT IN ('auto-draft', 'trash')";
+
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT DISTINCT YEAR( post_date ) AS year, MONTH( post_date ) AS month
+				FROM $wpdb->posts
+				WHERE post_type = %s
+				$status_clause
+				ORDER BY post_date DESC",
+				$post_type
+			)
+		);
+	}
+
+	public static function count_visible_author_posts( $wpdb, $post_type, $user_id, $exclude_states ) {
+		$exclude_states = $exclude_states ? array_values( $exclude_states ) : array( '' );
+		$placeholders   = implode( ',', array_fill( 0, count( $exclude_states ), '%s' ) );
+		$args           = array_merge( array( $post_type ), $exclude_states, array( $user_id ) );
+
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT( 1 )
+				FROM $wpdb->posts
+				WHERE post_type = %s
+				AND post_status NOT IN ($placeholders)
+				AND post_author = %d",
+				$args
+			)
+		);
+	}
+
+	public static function count_visible_sticky_posts( $wpdb, $post_type, $sticky_posts ) {
+		$ids = implode( ', ', array_map( 'absint', $sticky_posts ) );
+
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT( 1 )
+				FROM $wpdb->posts
+				WHERE post_type = %s
+				AND post_status NOT IN ('trash', 'auto-draft')
+				AND ID IN ($ids)",
+				$post_type
+			)
+		);
+	}
+
+	public static function count_privacy_requests_by_status( $wpdb, $post_type, $request_type ) {
+		return (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT post_status, COUNT( * ) AS num_posts
+				FROM {$wpdb->posts}
+				WHERE post_type = %s
+				AND post_name = %s
+				GROUP BY post_status",
+				$post_type,
+				$request_type
+			),
+			ARRAY_A
+		);
+	}
 }
