@@ -156,163 +156,36 @@ if ( WP_Widgets_Functions::wp_use_widgets_block_editor() ) {
 
 $admin_title = sprintf( $wp_customize->get_document_title_template(), __( 'Loading&hellip;' ) );
 
-?>
-<title><?php echo WP_Formatting_Functions::esc_html( $admin_title ); ?></title>
-
-<script>
-var ajaxurl = <?php echo WP_Functions_Functions::wp_json_encode( WP_Link_Template_Functions::admin_url( 'admin-ajax.php', 'relative' ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?>,
-	pagenow = 'customize';
-</script>
-
-<?php
-/**
- * Fires when Customizer control styles are printed.
- *
- * @since 3.4.0
- */
-do_action( 'customize_controls_print_styles' );
-
-/**
- * Fires when Customizer control scripts are printed.
- *
- * @since 3.4.0
- */
-do_action( 'customize_controls_print_scripts' );
-
-/**
- * Fires in head section of Customizer controls.
- *
- * @since 5.5.0
- */
-do_action( 'customize_controls_head' );
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/customize-head.php',
+	array( 'admin_title' => $admin_title )
+);
+$response->send();
 
 /** This filter is documented in wp-admin/admin-header.php */
 $additional_body_class = apply_filters( 'admin_body_class', '' );
 if ( is_string( $additional_body_class ) && '' !== $additional_body_class ) {
 	$body_class .= ' ' . $additional_body_class;
 }
-?>
-</head>
-<body class="<?php echo WP_Formatting_Functions::esc_attr( $body_class ); ?>">
-<div class="wp-full-overlay expanded">
-	<form id="customize-controls" class="wrap wp-full-overlay-sidebar">
-		<div id="customize-header-actions" class="wp-full-overlay-header">
-			<?php
-			$compatible_wp  = \is_wp_version_compatible( $wp_customize->theme()->get( 'RequiresWP' ) );
-			$compatible_php = WP_Functions_Functions::is_php_version_compatible( $wp_customize->theme()->get( 'RequiresPHP' ) );
-			?>
-			<?php if ( $compatible_wp && $compatible_php ) : ?>
-				<?php $save_text = $wp_customize->is_theme_active() ? __( 'Publish' ) : __( 'Activate &amp; Publish' ); ?>
-				<div id="customize-save-button-wrapper" class="customize-save-button-wrapper" >
-					<?php WP_Admin_Template_Functions::submit_button( $save_text, 'primary compact save', 'save', false ); ?>
-					<button id="publish-settings" class="publish-settings button-primary button-compact button dashicons dashicons-admin-generic" aria-label="<?php esc_attr_e( 'Publish Settings' ); ?>" aria-expanded="false" disabled></button>
-				</div>
-			<?php else : ?>
-				<?php $save_text = _x( 'Cannot Activate', 'theme' ); ?>
-				<div id="customize-save-button-wrapper" class="customize-save-button-wrapper disabled" >
-					<button class="button button-primary button-compact disabled" aria-label="<?php esc_attr_e( 'Publish Settings' ); ?>" aria-expanded="false" disabled><?php echo $save_text; ?></button>
-				</div>
-			<?php endif; ?>
-			<span class="spinner"></span>
-			<button type="button" class="customize-controls-preview-toggle">
-				<span class="controls"><?php _e( 'Customize' ); ?></span>
-				<span class="preview"><?php echo esc_html_x( 'Preview', 'noun' ); ?></span>
-			</button>
-			<a class="customize-controls-close" href="<?php echo WP_Formatting_Functions::esc_url( $wp_customize->get_return_url() ); ?>">
-				<span class="screen-reader-text">
-					<?php
-					/* translators: Hidden accessibility text. */
-					_e( 'Close the Customizer and go back to the previous page' );
-					?>
-				</span>
-			</a>
-		</div>
 
-		<div id="customize-sidebar-outer-content">
-			<div id="customize-outer-theme-controls">
-				<ul class="customize-outer-pane-parent"><?php // Outer panel and sections are not implemented, but its here as a placeholder to avoid any side-effect in api.Section. ?></ul>
-			</div>
-		</div>
+$compatible_wp  = \is_wp_version_compatible( $wp_customize->theme()->get( 'RequiresWP' ) );
+$compatible_php = WP_Functions_Functions::is_php_version_compatible( $wp_customize->theme()->get( 'RequiresPHP' ) );
+$can_publish    = $compatible_wp && $compatible_php;
+$save_text      = _x( 'Cannot Activate', 'theme' );
+if ( $can_publish ) {
+	$save_text = $wp_customize->is_theme_active() ? __( 'Publish' ) : __( 'Activate &amp; Publish' );
+}
 
-		<div id="widgets-right" class="wp-clearfix"><!-- For Widget Customizer, many widgets try to look for instances under div#widgets-right, so we have to add that ID to a container div in the Customizer for compat -->
-			<div id="customize-notifications-area" class="customize-control-notifications-container">
-				<ul></ul>
-			</div>
-			<div class="wp-full-overlay-sidebar-content" tabindex="-1">
-				<div id="customize-info" class="accordion-section customize-info" data-block-theme="<?php echo (int) \wp_is_block_theme(); ?>">
-					<div class="accordion-section-title">
-						<h2 class="preview-notice">
-						<?php
-							/* translators: %s: The site/panel title in the Customizer. */
-							printf( __( 'You are customizing %s' ), '<strong class="panel-title site-title">' . \get_bloginfo( 'name', 'display' ) . '</strong>' );
-						?>
-						</h2>
-						<button type="button" class="customize-help-toggle dashicons dashicons-editor-help" aria-expanded="false"><span class="screen-reader-text">
-							<?php
-							/* translators: Hidden accessibility text. */
-							_e( 'Help' );
-							?>
-						</span></button>
-					</div>
-					<div class="customize-panel-description">
-						<p>
-							<?php
-							_e( 'The Customizer allows you to preview changes to your site before publishing them. You can navigate to different pages on your site within the preview. Edit shortcuts are shown for some editable elements. The Customizer is intended for use with non-block themes.' );
-							?>
-						</p>
-						<p>
-							<?php
-							_e( '<a href="https://wordpress.org/documentation/article/customizer/">Documentation on Customizer</a>' );
-							?>
-						</p>
-					</div>
-				</div>
-
-				<div id="customize-theme-controls">
-					<ul class="customize-pane-parent"><?php // Panels and sections are managed here via JavaScript ?></ul>
-				</div>
-			</div>
-		</div>
-
-		<div id="customize-footer-actions" class="wp-full-overlay-footer">
-			<button type="button" class="collapse-sidebar button" aria-expanded="true" aria-label="<?php echo esc_attr_x( 'Hide Controls', 'label for hide controls button without length constraints' ); ?>">
-				<span class="collapse-sidebar-arrow" aria-hidden="true"></span>
-				<span class="collapse-sidebar-label"><?php _ex( 'Hide Controls', 'short (~12 characters) label for hide controls button' ); ?></span>
-			</button>
-			<?php $previewable_devices = $wp_customize->get_previewable_devices(); ?>
-			<?php if ( ! empty( $previewable_devices ) ) : ?>
-			<div class="devices-wrapper" role="group" aria-label="<?php echo esc_attr_x( 'Responsive Views', 'label for responsive previews group' ); ?>">
-				<div class="devices">
-					<?php foreach ( (array) $previewable_devices as $device => $settings ) : ?>
-						<?php
-						if ( empty( $settings['label'] ) ) {
-							continue;
-						}
-						$active = ! empty( $settings['default'] );
-						$class  = 'preview-' . $device;
-						if ( $active ) {
-							$class .= ' active';
-						}
-						?>
-						<button type="button" class="<?php echo WP_Formatting_Functions::esc_attr( $class ); ?>" aria-pressed="<?php echo $active ? 'true' : 'false'; ?>" data-device="<?php echo WP_Formatting_Functions::esc_attr( $device ); ?>">
-							<span class="devices__preview-label"><?php echo WP_Formatting_Functions::esc_html( $settings['label'] ); ?></span>
-						</button>
-					<?php endforeach; ?>
-				</div>
-			</div>
-			<?php endif; ?>
-		</div>
-	</form>
-	<div id="customize-preview" class="wp-full-overlay-main"></div>
-	<?php
-
-	/**
-	 * Prints templates, control scripts, and settings in the footer.
-	 *
-	 * @since 3.4.0
-	 */
-	do_action( 'customize_controls_print_footer_scripts' );
-	?>
-</div>
-</body>
-</html>
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/customize.php',
+	array(
+		'body_class'          => $body_class,
+		'can_publish'         => $can_publish,
+		'save_text'           => $save_text,
+		'return_url'          => $wp_customize->get_return_url(),
+		'block_theme'         => \wp_is_block_theme(),
+		'site_name'           => \get_bloginfo( 'name', 'display' ),
+		'previewable_devices' => $wp_customize->get_previewable_devices(),
+	)
+);
+$response->send();
