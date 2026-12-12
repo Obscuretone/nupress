@@ -118,16 +118,7 @@ global $wpdb;
 
 // Execute confirmed email change. See send_confirmation_on_profile_email().
 if ( IS_PROFILE_PAGE && isset( $_GET['newuseremail'] ) && $current_user->ID ) {
-	$new_email = WP_User_Functions::get_user_meta( $current_user->ID, '_new_email', true );
-	if ( $new_email && hash_equals( $new_email['hash'], $_GET['newuseremail'] ) ) {
-		$user             = WP_Object_Factory::create_std_class();
-		$user->ID         = $current_user->ID;
-		$user->user_email = WP_Formatting_Functions::esc_html( trim( $new_email['newemail'] ) );
-		if ( WP_Load_Functions::is_multisite() && WP_Signup_Gateway::find_login( $wpdb, $current_user->user_login ) ) {
-			WP_Signup_Gateway::update_email( $wpdb, $user->user_email, $current_user->user_login );
-		}
-		WP_User_Functions::wp_update_user( $user );
-		WP_User_Functions::delete_user_meta( $current_user->ID, '_new_email' );
+	if ( WP_User_Profile_Transaction::confirm_email_change( $wpdb, $current_user, $_GET['newuseremail'] ) ) {
 		wp_redirect( \add_query_arg( array( 'updated' => 'true' ), WP_Link_Template_Functions::self_admin_url( 'profile.php' ) ) );
 		die();
 	} else {
@@ -170,14 +161,7 @@ switch ( $action ) {
 			do_action( 'edit_user_profile_update', $user_id );
 		}
 
-		// Update the email address in signups, if present.
-		if ( WP_Load_Functions::is_multisite() ) {
-			$user = get_userdata( $user_id );
-
-			if ( $user->user_login && isset( $_POST['email'] ) && WP_Formatting_Functions::is_email( $_POST['email'] ) && WP_Signup_Gateway::find_login( $wpdb, $user->user_login ) ) {
-				WP_Signup_Gateway::update_email( $wpdb, $_POST['email'], $user_login );
-			}
-		}
+		WP_User_Profile_Transaction::sync_signup_email( $wpdb, $user_id, $user_login ?? null, $_POST['email'] ?? null );
 
 		// Update the user.
 		$errors = \edit_user( $user_id );

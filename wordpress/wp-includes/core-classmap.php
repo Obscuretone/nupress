@@ -667,6 +667,7 @@ return array(
 	'wp_user_functions' => 'wp-includes/class-wp-user-functions.php',
 	'wp_user_gateway' => 'wp-includes/class-wp-user-gateway.php',
 	'wp_user_meta_session_tokens' => 'wp-includes/class-wp-user-meta-session-tokens.php',
+	'wp_user_profile_transaction' => 'wp-admin/includes/class-wp-user-profile-transaction.php',
 	'wp_user_query' => 'wp-includes/class-wp-user-query.php',
 	'wp_user_query_gateway' => 'wp-includes/class-wp-user-query-gateway.php',
 	'wp_user_request' => 'wp-includes/class-wp-user-request.php',

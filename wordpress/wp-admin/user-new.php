@@ -246,8 +246,7 @@ Please click the following link to confirm the invite:
 			);
 
 			if ( isset( $_POST['noconfirmation'] ) && WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
-				$key      = WP_Signup_Gateway::find_activation_key( $wpdb, $new_user_login, $new_user_email );
-				$new_user = \wpmu_activate_signup( $key );
+				$new_user = WP_User_Profile_Transaction::activate_site_signup( $wpdb, $new_user_login, $new_user_email );
 				if ( WP_Load_Functions::is_wp_error( $new_user ) ) {
 					$redirect = \add_query_arg( array( 'update' => 'addnoconfirmation' ), 'user-new.php' );
 				} elseif ( ! \is_user_member_of_blog( $new_user['user_id'] ) ) {
