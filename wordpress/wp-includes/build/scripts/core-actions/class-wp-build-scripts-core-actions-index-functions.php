@@ -13,11 +13,6 @@ class WP_Build_Scripts_Core_Actions_Index_Functions {
 		$design_types   = array( 'wp_block', 'wp_template', 'wp_template_part' );
 		$definitions    = array();
 
-		// Each file is required in its own variable scope.
-		$require = static function ( $file ) {
-			return require $file;
-		};
-
 		foreach ( \get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
 			$name       = $post_type->name;
 			$can_create = WP_Capabilities_Functions::current_user_can( $post_type->cap->create_posts );
@@ -53,7 +48,7 @@ class WP_Build_Scripts_Core_Actions_Index_Functions {
 				list( $module, $id ) = explode( '/', $key );
 				if ( ! isset( $definitions[ $key ] ) ) {
 					// The id comes first, like in the actions registered directly.
-					$definitions[ $key ] = array_merge( array( 'id' => $id ), $require( __DIR__ . "/{$key}/action.php" ) );
+					$definitions[ $key ] = array_merge( array( 'id' => $id ), _wp_read_generated_manifest( __DIR__ . "/{$key}/action.php" ) );
 				}
 				WP_Entity_Actions_Functions::wp_register_entity_actions( 'core', 'postType', $name, array( $definitions[ $key ] ), "@wordpress/core-actions/{$module}" );
 			}
