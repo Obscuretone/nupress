@@ -128,15 +128,7 @@ if ( ! empty( $trackback_url ) && ! empty( $title ) ) {
 	$comment_content      = "<strong>$title</strong>\n\n$excerpt";
 	$comment_type         = 'trackback';
 
-	$dupe = $wpdb->get_results(
-		$wpdb->prepare(
-			"SELECT * FROM $wpdb->comments WHERE comment_post_ID = %d AND comment_author_url = %s",
-			$comment_post_id,
-			$comment_author_url
-		)
-	);
-
-	if ( $dupe ) {
+	if ( WP_Comment_Gateway::has_comment_from_url( $wpdb, $comment_post_id, $comment_author_url ) ) {
 		WP_Page_Wp_Trackback_Functions::trackback_response( 1, __( 'There is already a ping from that URL for this post.' ) );
 	}
 

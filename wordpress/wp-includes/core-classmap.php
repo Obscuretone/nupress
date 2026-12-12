@@ -273,6 +273,7 @@ return array(
 	'wp_comment' => 'wp-includes/class-wp-comment.php',
 	'wp_comment_factory' => 'wp-includes/class-wp-comment-factory.php',
 	'wp_comment_functions' => 'wp-includes/class-wp-comment-functions.php',
+	'wp_comment_gateway' => 'wp-includes/class-wp-comment-gateway.php',
 	'wp_comment_query' => 'wp-includes/class-wp-comment-query.php',
 	'wp_comment_template_functions' => 'wp-includes/class-wp-comment-template-functions.php',
 	'wp_comments_list_table' => 'wp-admin/includes/class-wp-comments-list-table.php',
