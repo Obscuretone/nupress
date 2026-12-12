@@ -14,6 +14,11 @@ function _wp_load_admin_api(): void {
 	require_once ABSPATH . 'wp-admin/includes/admin.php';
 }
 
+/** @internal Loads the site's object-cache drop-in. */
+function _wp_load_object_cache_dropin( &$wp_filter, &$_wp_using_ext_object_cache, &$blog_id ): void {
+	require_once WP_CONTENT_DIR . '/object-cache.php';
+}
+
 /** @internal Runs the site's installation drop-in, if present. */
 function _wp_load_installation_dropin( &$wpdb ): void {
 	$file = WP_CONTENT_DIR . '/install.php';

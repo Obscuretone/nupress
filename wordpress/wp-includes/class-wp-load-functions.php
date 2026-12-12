@@ -1281,7 +1281,7 @@ class WP_Load_Functions {
 				 * that an external object cache is being used.
 				 */
 				if ( file_exists( WP_CONTENT_DIR . '/object-cache.php' ) ) {
-					require_once WP_CONTENT_DIR . '/object-cache.php';
+					_wp_load_object_cache_dropin( $wp_filter, $_wp_using_ext_object_cache, $blog_id );
 
 					if ( function_exists( 'wp_cache_init' ) ) {
 						WP_Load_Functions::wp_using_ext_object_cache( $_wp_using_ext_object_cache, true );
@@ -1304,10 +1304,10 @@ class WP_Load_Functions {
 		}
 
 		if ( ! WP_Load_Functions::wp_using_ext_object_cache( $_wp_using_ext_object_cache ) ) {
-			require_once ABSPATH . WPINC . '/cache.php';
+			WP_Cache_Functions::register_legacy_functions();
 		}
 
-		require_once ABSPATH . WPINC . '/cache-compat.php';
+		WP_Cache_Compat_Functions::register_legacy_functions();
 
 		/*
 		 * If cache supports reset, reset instead of init if already

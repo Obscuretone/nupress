@@ -54,3 +54,9 @@ replace_test_source(
 	'#^\t?function (\w+)#m',
 	'#^\t{0,3}function (\w+)#m'
 );
+
+replace_test_source(
+	'tests/phpunit/tests/pluggable/signatures.php',
+	"\$test_files[] = 'wp-includes/cache.php';",
+	"\$test_files[] = 'wp-includes/class-wp-cache-functions.php';"
+);
