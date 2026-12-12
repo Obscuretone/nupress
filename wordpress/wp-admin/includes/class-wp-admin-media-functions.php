@@ -35,7 +35,7 @@ class WP_Admin_Media_Functions {
 		$post_id = (int) $request_parameters['post_id'];
 
 		if ( $post_id ) {
-			$attachments = (int) $wpdb->get_var( $wpdb->prepare( "SELECT count(*) FROM $wpdb->posts WHERE post_type = 'attachment' AND post_status != 'trash' AND post_parent = %d", $post_id ) );
+			$attachments = (int) WP_Post_Gateway::count_nontrashed_attachments( $wpdb, $post_id );
 		}
 
 		if ( empty( $attachments ) ) {
@@ -1942,13 +1942,7 @@ class WP_Admin_Media_Functions {
 		}
 
 		if ( ! empty( $ids ) ) {
-			$ids_string = implode( ',', $ids );
-
-			if ( 'attach' === $action ) {
-				$result = $wpdb->query( $wpdb->prepare( "UPDATE $wpdb->posts SET post_parent = %d WHERE post_type = 'attachment' AND ID IN ( $ids_string )", $parent_id ) );
-			} else {
-				$result = $wpdb->query( "UPDATE $wpdb->posts SET post_parent = 0 WHERE post_type = 'attachment' AND ID IN ( $ids_string )" );
-			}
+			$result = WP_Post_Gateway::set_attachment_parents( $wpdb, $ids, 'attach' === $action ? $parent_id : 0 );
 		}
 
 		if ( isset( $result ) ) {
@@ -2850,12 +2844,7 @@ class WP_Admin_Media_Functions {
 
 	<div class="alignleft actions">
 		<?php
-			$months = $wpdb->get_results(
-				"SELECT DISTINCT YEAR( post_date ) AS year, MONTH( post_date ) AS month
-			FROM $wpdb->posts
-			WHERE post_type = 'attachment'
-			ORDER BY post_date DESC"
-			);
+			$months = WP_Post_Gateway::find_attachment_months( $wpdb );
 
 			$month_count    = count( $months );
 			$selected_month = isset( $request_get['m'] ) ? (int) $request_get['m'] : 0;

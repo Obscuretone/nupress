@@ -350,4 +350,23 @@ class WP_Post_Gateway {
 	public static function find_old_published_post( $wpdb ) {
 		return $wpdb->get_row( "SELECT ID FROM $wpdb->posts WHERE post_date < DATE_SUB(NOW(), INTERVAL 1 MONTH) AND post_status = 'publish'" );
 	}
+
+	public static function count_nontrashed_attachments( $wpdb, $post_id ) {
+		return $wpdb->get_var( $wpdb->prepare( "SELECT count(*) FROM $wpdb->posts WHERE post_type = 'attachment' AND post_status != 'trash' AND post_parent = %d", $post_id ) );
+	}
+
+	public static function set_attachment_parents( $wpdb, $ids, $parent_id ) {
+		$ids_string = implode( ',', array_map( 'intval', $ids ) );
+
+		return $wpdb->query( $wpdb->prepare( "UPDATE $wpdb->posts SET post_parent = %d WHERE post_type = 'attachment' AND ID IN ( $ids_string )", $parent_id ) );
+	}
+
+	public static function find_attachment_months( $wpdb ) {
+		return $wpdb->get_results(
+			"SELECT DISTINCT YEAR( post_date ) AS year, MONTH( post_date ) AS month
+		FROM $wpdb->posts
+		WHERE post_type = 'attachment'
+		ORDER BY post_date DESC"
+		);
+	}
 }

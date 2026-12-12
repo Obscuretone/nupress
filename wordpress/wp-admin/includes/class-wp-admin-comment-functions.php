@@ -8,19 +8,7 @@
 class WP_Admin_Comment_Functions {
 	/** @see comment_exists() */
 	public static function comment_exists( &$wpdb, $comment_author, $comment_date, $timezone = 'blog' ) {
-		$date_field = 'comment_date';
-		if ( 'gmt' === $timezone ) {
-			$date_field = 'comment_date_gmt';
-		}
-
-		return $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT comment_post_ID FROM $wpdb->comments
-			WHERE comment_author = %s AND $date_field = %s",
-				stripslashes( $comment_author ),
-				stripslashes( $comment_date )
-			)
-		);
+		return WP_Comment_Gateway::find_post_id_by_author_and_date( $wpdb, stripslashes( $comment_author ), stripslashes( $comment_date ), $timezone );
 	}
 
 	/** @see edit_comment() */
@@ -249,10 +237,8 @@ class WP_Admin_Comment_Functions {
 		} else {
 			$post_id_array = $post_id;
 		}
-		$post_id_array = array_map( 'intval', $post_id_array );
-		$post_id_in    = "'" . implode( "', '", $post_id_array ) . "'";
 
-		$pending = $wpdb->get_results( "SELECT comment_post_ID, COUNT(comment_ID) as num_comments FROM $wpdb->comments WHERE comment_post_ID IN ( $post_id_in ) AND comment_approved = '0' AND comment_type NOT IN ( 'note', 'reaction' ) GROUP BY comment_post_ID", ARRAY_A );
+		$pending = WP_Comment_Gateway::count_pending_by_post_ids( $wpdb, $post_id_array );
 
 		if ( $single ) {
 			if ( empty( $pending ) ) {
