@@ -174,81 +174,16 @@ $parent_file  = 'sites.php';
 $submenu_file = 'sites.php';
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
-?>
 
-<div class="wrap">
-<h1 id="edit-site"><?php echo $title; ?></h1>
-<p class="edit-site-actions"><a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_home_url( $id, '/' ) ); ?>"><?php _e( 'Visit' ); ?></a> | <a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_admin_url( $id ) ); ?>"><?php _e( 'Dashboard' ); ?></a></p>
-<?php
-
-\network_edit_site_nav(
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/network/site-themes.php',
 	array(
-		'blog_id'  => $id,
-		'selected' => 'site-themes',
+		'title'          => &$title,
+		'id'             => $id,
+		'wp_list_table'  => $wp_list_table,
+		'enabled_count'  => $_GET['enabled'] ?? null,
+		'disabled_count' => $_GET['disabled'] ?? null,
+		'no_selection'   => 'none' === ( $_GET['error'] ?? null ),
 	)
 );
-
-if ( isset( $_GET['enabled'] ) ) {
-	$enabled = WP_Load_Functions::absint( $_GET['enabled'] );
-	if ( 1 === $enabled ) {
-		$message = __( 'Theme enabled.' );
-	} else {
-		/* translators: %s: Number of themes. */
-		$message = _n( '%s theme enabled.', '%s themes enabled.', $enabled );
-	}
-
-	WP_Functions_Functions::wp_admin_notice(
-		sprintf( $message, \number_format_i18n( $enabled ) ),
-		array(
-			'type'        => 'success',
-			'dismissible' => true,
-			'id'          => 'message',
-		)
-	);
-} elseif ( isset( $_GET['disabled'] ) ) {
-	$disabled = WP_Load_Functions::absint( $_GET['disabled'] );
-	if ( 1 === $disabled ) {
-		$message = __( 'Theme disabled.' );
-	} else {
-		/* translators: %s: Number of themes. */
-		$message = _n( '%s theme disabled.', '%s themes disabled.', $disabled );
-	}
-
-	WP_Functions_Functions::wp_admin_notice(
-		sprintf( $message, \number_format_i18n( $disabled ) ),
-		array(
-			'type'        => 'success',
-			'dismissible' => true,
-			'id'          => 'message',
-		)
-	);
-} elseif ( isset( $_GET['error'] ) && 'none' === $_GET['error'] ) {
-	WP_Functions_Functions::wp_admin_notice(
-		__( 'No theme selected.' ),
-		array(
-			'type'        => 'error',
-			'dismissible' => true,
-			'id'          => 'message',
-		)
-	);
-}
-?>
-
-<p><?php _e( 'Network enabled themes are not shown on this screen.' ); ?></p>
-
-<form method="get">
-<?php $wp_list_table->search_box( __( 'Search installed themes' ), 'theme' ); ?>
-<input type="hidden" name="id" value="<?php echo WP_Formatting_Functions::esc_attr( $id ); ?>" />
-</form>
-
-<?php $wp_list_table->views(); ?>
-
-<form method="post" action="site-themes.php?action=update-site">
-	<input type="hidden" name="id" value="<?php echo WP_Formatting_Functions::esc_attr( $id ); ?>" />
-
-<?php $wp_list_table->display(); ?>
-
-</form>
-
-</div>
-<?php require_once ABSPATH . 'wp-admin/admin-footer.php'; ?>
+$response->send();
