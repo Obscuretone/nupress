@@ -24,33 +24,16 @@ if ( isset( $_GET['action'] ) ) {
 	$theme  = isset( $_REQUEST['theme'] ) ? urldecode( $_REQUEST['theme'] ) : '';
 	$action = $_REQUEST['action'] ?? '';
 
+	$controller = new WP_Admin_Update_Page_Controller( check_admin_referer( ... ) );
+
 	if ( 'update-selected' === $action ) {
-		if ( ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
-			\wp_die( __( 'Sorry, you are not allowed to update plugins for this site.' ) );
-		}
-
-		check_admin_referer( 'bulk-update-plugins' );
-
-		if ( isset( $_GET['plugins'] ) ) {
-			$plugins = explode( ',', stripslashes( $_GET['plugins'] ) );
-		} elseif ( isset( $_POST['checked'] ) ) {
-			$plugins = (array) $_POST['checked'];
-		} else {
-			$plugins = array();
-		}
-
-		$plugins = array_map( 'urldecode', $plugins );
-
-		$url   = 'update.php?action=update-selected&amp;plugins=' . urlencode( implode( ',', $plugins ) );
-		$nonce = 'bulk-update-plugins';
+		$plugins = $controller->bulk_selection( 'plugins', $_GET, $_POST );
+		list( $url, $nonce ) = $controller->bulk_upgrade_context( 'plugins', $plugins );
 
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 		\iframe_header();
 
-		$upgrader = WP_Upgrader_Factory::create_plugin_upgrader(
-			WP_Upgrader_Factory::create_skin( Bulk_Plugin_Upgrader_Skin::class, compact( 'nonce', 'url' ) )
-		);
-		$upgrader->bulk_upgrade( $plugins );
+		$controller->bulk_upgrade( 'plugins', $plugins, $url, $nonce );
 
 		\iframe_footer();
 
@@ -80,16 +63,8 @@ if ( isset( $_GET['action'] ) ) {
 		require_once ABSPATH . 'wp-admin/admin-footer.php';
 
 	} elseif ( 'activate-plugin' === $action ) {
-		if ( ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
-			\wp_die( __( 'Sorry, you are not allowed to update plugins for this site.' ) );
-		}
-
-		check_admin_referer( 'activate-plugin_' . $plugin );
-		if ( ! isset( $_GET['failure'] ) && ! isset( $_GET['success'] ) ) {
-			wp_redirect( WP_Link_Template_Functions::admin_url( 'update.php?action=activate-plugin&failure=true&plugin=' . urlencode( $plugin ) . '&_wpnonce=' . $_GET['_wpnonce'] ) );
-			\activate_plugin( $plugin, '', ! empty( $_GET['networkwide'] ), true );
-			wp_redirect( WP_Link_Template_Functions::admin_url( 'update.php?action=activate-plugin&success=true&plugin=' . urlencode( $plugin ) . '&_wpnonce=' . $_GET['_wpnonce'] ) );
-			die();
+		if ( $controller->reactivate_plugin( $plugin, $_GET ) ) {
+			exit;
 		}
 		\iframe_header( __( 'Plugin Reactivation' ) );
 		$failure  = isset( $_GET['failure'] );
@@ -244,34 +219,16 @@ if ( isset( $_GET['action'] ) ) {
 
 		require_once ABSPATH . 'wp-admin/admin-footer.php';
 	} elseif ( 'update-selected-themes' === $action ) {
-		if ( ! WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
-			\wp_die( __( 'Sorry, you are not allowed to update themes for this site.' ) );
-		}
-
-		check_admin_referer( 'bulk-update-themes' );
-
-		if ( isset( $_GET['themes'] ) ) {
-			$themes = explode( ',', stripslashes( $_GET['themes'] ) );
-		} elseif ( isset( $_POST['checked'] ) ) {
-			$themes = (array) $_POST['checked'];
-		} else {
-			$themes = array();
-		}
-
-		$themes = array_map( 'urldecode', $themes );
-
-		$url   = 'update.php?action=update-selected-themes&amp;themes=' . urlencode( implode( ',', $themes ) );
-		$nonce = 'bulk-update-themes';
+		$themes = $controller->bulk_selection( 'themes', $_GET, $_POST );
+		list( $url, $nonce ) = $controller->bulk_upgrade_context( 'themes', $themes );
 
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 		\iframe_header();
 
-		$upgrader = WP_Upgrader_Factory::create_theme_upgrader(
-			WP_Upgrader_Factory::create_skin( Bulk_Theme_Upgrader_Skin::class, compact( 'nonce', 'url' ) )
-		);
-		$upgrader->bulk_upgrade( $themes );
+		$controller->bulk_upgrade( 'themes', $themes, $url, $nonce );
 
 		\iframe_footer();
+
 	} elseif ( 'install-theme' === $action ) {
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'install_themes' ) ) {
