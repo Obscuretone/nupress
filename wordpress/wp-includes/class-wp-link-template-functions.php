@@ -3348,8 +3348,6 @@ class WP_Link_Template_Functions {
 
 		if ( $in_same_term || ! empty( $excluded_terms ) ) {
 			if ( $in_same_term ) {
-				$join  .= " INNER JOIN $wpdb->term_relationships AS tr ON p.ID = tr.object_id INNER JOIN $wpdb->term_taxonomy AS tt ON tr.term_taxonomy_id = tt.term_taxonomy_id";
-				$where .= $wpdb->prepare( 'AND tt.taxonomy = %s', $taxonomy );
 
 				if ( ! WP_Taxonomy_Functions::is_object_in_taxonomy( $post->post_type, $taxonomy ) ) {
 					return '';
@@ -3366,13 +3364,11 @@ class WP_Link_Template_Functions {
 					return '';
 				}
 
-				$term_array = array_map( 'intval', $term_array );
-
-				$where .= ' AND tt.term_id IN (' . implode( ',', $term_array ) . ')';
+				list( $join, $where ) = WP_Post_Gateway::build_adjacent_term_clauses( $wpdb, $taxonomy, $term_array );
 			}
 
 			if ( ! empty( $excluded_terms ) ) {
-				$where .= " AND p.ID NOT IN ( SELECT tr.object_id FROM $wpdb->term_relationships tr LEFT JOIN $wpdb->term_taxonomy tt ON (tr.term_taxonomy_id = tt.term_taxonomy_id) WHERE tt.term_id IN (" . implode( ',', array_map( 'intval', $excluded_terms ) ) . ') )';
+				$where .= WP_Post_Gateway::build_adjacent_excluded_terms( $wpdb, $excluded_terms );
 			}
 		}
 
@@ -3396,9 +3392,9 @@ class WP_Link_Template_Functions {
 			$where         .= " AND ( p.post_status = 'publish'";
 			foreach ( $private_states as $state ) {
 				if ( WP_Capabilities_Functions::current_user_can( $read_private_cap ) ) {
-					$where .= $wpdb->prepare( ' OR p.post_status = %s', $state );
+					$where .= WP_Post_Gateway::build_adjacent_private_state( $wpdb, $state );
 				} else {
-					$where .= $wpdb->prepare( ' OR (p.post_author = %d AND p.post_status = %s)', $user_id, $state );
+					$where .= WP_Post_Gateway::build_adjacent_private_state( $wpdb, $state, $user_id );
 				}
 			}
 			$where .= ' )';
@@ -3406,7 +3402,6 @@ class WP_Link_Template_Functions {
 			$where .= " AND p.post_status = 'publish'";
 		}
 
-		$comparison_operator = $previous ? '<' : '>';
 		$order               = $previous ? 'DESC' : 'ASC';
 
 		/**
@@ -3432,7 +3427,7 @@ class WP_Link_Template_Functions {
 		$join = apply_filters( "get_{$adjacent}_post_join", $join, $in_same_term, $excluded_terms, $taxonomy, $post );
 
 		// Prepare the where clause for the adjacent post query.
-		$where_prepared = $wpdb->prepare( "WHERE (p.post_date $comparison_operator %s OR (p.post_date = %s AND p.ID $comparison_operator %d)) AND p.post_type = %s $where", $current_post_date, $current_post_date, $post->ID, $post->post_type ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $comparison_operator is a string literal, either '<' or '>'.
+		$where_prepared = WP_Post_Gateway::build_adjacent_post_where( $wpdb, $previous, $current_post_date, $post->ID, $post->post_type, $where );
 
 		/**
 		 * Filters the WHERE clause in the SQL for an adjacent post query.
@@ -3477,7 +3472,7 @@ class WP_Link_Template_Functions {
 		 * @param WP_Post $post     WP_Post object.
 		 * @param string  $order    Sort order. 'DESC' for previous post, 'ASC' for next.
 		 */
-		$sort = apply_filters( "get_{$adjacent}_post_sort", "ORDER BY p.post_date $order, p.ID $order LIMIT 1", $post, $order );
+		$sort = apply_filters( "get_{$adjacent}_post_sort", WP_Post_Gateway::build_adjacent_post_order( $order ), $post, $order );
 
 		$query        = WP_Post_Gateway::build_adjacent_post_request( $wpdb, $join, $where, $sort );
 		$key          = md5( $query );

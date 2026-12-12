@@ -135,4 +135,33 @@ class WP_User_Query_Gateway {
 	public static function count_legacy_search_ids( $wpdb, $from, $where ) {
 		return $wpdb->get_var( "SELECT COUNT(DISTINCT($wpdb->users.ID))" . $from . $where );
 	}
+
+	public static function build_legacy_search_clauses( $wpdb, $first_user, $users_per_page, $search_term, $role, $is_multisite ) {
+		$limit = $wpdb->prepare(" LIMIT %d, %d", $first_user, $users_per_page);
+		$orderby = ' ORDER BY user_login';
+
+		$search_sql = '';
+		if ( $search_term ) {
+			$searches = array();
+			$search_sql = 'AND (';
+			foreach ( array('user_login', 'user_nicename', 'user_email', 'user_url', 'display_name') as $col )
+				$searches[] = $wpdb->prepare( $col . ' LIKE %s', '%' . WP_Deprecated_Functions::like_escape($search_term) . '%' );
+			$search_sql .= implode(' OR ', $searches);
+			$search_sql .= ')';
+		}
+
+		$from = " FROM $wpdb->users";
+		$where = " WHERE 1=1 $search_sql";
+
+		if ( $role ) {
+			$from .= " INNER JOIN $wpdb->usermeta ON $wpdb->users.ID = $wpdb->usermeta.user_id";
+			$where .= $wpdb->prepare(" AND $wpdb->usermeta.meta_key = '{$wpdb->prefix}capabilities' AND $wpdb->usermeta.meta_value LIKE %s", '%' . $role . '%');
+		} elseif ( $is_multisite ) {
+			$level_key = $wpdb->prefix . 'capabilities'; // WPMU site admins don't have user_levels.
+			$from .= ", $wpdb->usermeta";
+			$where .= " AND $wpdb->users.ID = $wpdb->usermeta.user_id AND meta_key = '{$level_key}'";
+		}
+
+		return array( $limit, $orderby, $from, $where );
+	}
 }

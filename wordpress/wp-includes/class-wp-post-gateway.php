@@ -788,4 +788,34 @@ class WP_Post_Gateway {
 	public static function find_two_published_post_authors( $wpdb ) {
 		return (array) $wpdb->get_col( "SELECT DISTINCT post_author FROM $wpdb->posts WHERE post_type = 'post' AND post_status = 'publish' LIMIT 2" );
 	}
+
+	public static function build_adjacent_term_clauses( $wpdb, $taxonomy, $term_ids ) {
+		$join  = " INNER JOIN $wpdb->term_relationships AS tr ON p.ID = tr.object_id INNER JOIN $wpdb->term_taxonomy AS tt ON tr.term_taxonomy_id = tt.term_taxonomy_id";
+		$where = $wpdb->prepare( 'AND tt.taxonomy = %s', $taxonomy );
+		$where .= ' AND tt.term_id IN (' . implode( ',', array_map( 'intval', $term_ids ) ) . ')';
+
+		return array( $join, $where );
+	}
+
+	public static function build_adjacent_excluded_terms( $wpdb, $excluded_terms ) {
+		return " AND p.ID NOT IN ( SELECT tr.object_id FROM $wpdb->term_relationships tr LEFT JOIN $wpdb->term_taxonomy tt ON (tr.term_taxonomy_id = tt.term_taxonomy_id) WHERE tt.term_id IN (" . implode( ',', array_map( 'intval', $excluded_terms ) ) . ') )';
+	}
+
+	public static function build_adjacent_private_state( $wpdb, $state, $user_id = null ) {
+		if ( null === $user_id ) {
+			return $wpdb->prepare( ' OR p.post_status = %s', $state );
+		}
+
+		return $wpdb->prepare( ' OR (p.post_author = %d AND p.post_status = %s)', $user_id, $state );
+	}
+
+	public static function build_adjacent_post_where( $wpdb, $previous, $date, $post_id, $post_type, $where ) {
+		$comparison_operator = $previous ? '<' : '>';
+
+		return $wpdb->prepare( "WHERE (p.post_date $comparison_operator %s OR (p.post_date = %s AND p.ID $comparison_operator %d)) AND p.post_type = %s $where", $date, $date, $post_id, $post_type );
+	}
+
+	public static function build_adjacent_post_order( $order ) {
+		return "ORDER BY p.post_date $order, p.ID $order LIMIT 1";
+	}
 }
