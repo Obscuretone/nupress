@@ -187,7 +187,9 @@ class WP_Nav_Menu_Functions {
 	}
 
 	/** @see wp_update_nav_menu_object() */
-	public static function wp_update_nav_menu_object( $menu_id = 0, $menu_data = array() ) {
+	public static function wp_update_nav_menu_object( $menu_id = 0, $menu_data = array(), ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		// expected_slashed ($menu_data)
 		$menu_id = (int) $menu_id;
 
@@ -208,7 +210,7 @@ class WP_Nav_Menu_Functions {
 			isset( $_possible_existing->term_id ) &&
 			$_possible_existing->term_id !== $menu_id
 		) {
-			return new WP_Error(
+			return $create_error(
 				'menu_exists',
 				sprintf(
 					/* translators: %s: Menu name. */
@@ -223,7 +225,7 @@ class WP_Nav_Menu_Functions {
 			$menu_exists = WP_Taxonomy_Functions::get_term_by( 'name', $menu_data['menu-name'], 'nav_menu' );
 
 			if ( $menu_exists ) {
-				return new WP_Error(
+				return $create_error(
 					'menu_exists',
 					sprintf(
 						/* translators: %s: Menu name. */
@@ -279,19 +281,21 @@ class WP_Nav_Menu_Functions {
 	}
 
 	/** @see wp_update_nav_menu_item() */
-	public static function wp_update_nav_menu_item( $menu_id = 0, $menu_item_db_id = 0, $menu_item_data = array(), $fire_after_hooks = true ) {
+	public static function wp_update_nav_menu_item( $menu_id = 0, $menu_item_db_id = 0, $menu_item_data = array(), $fire_after_hooks = true, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$menu_id         = (int) $menu_id;
 		$menu_item_db_id = (int) $menu_item_db_id;
 
 		// Make sure that we don't convert non-nav_menu_item objects into nav_menu_item objects.
 		if ( ! empty( $menu_item_db_id ) && ! WP_Nav_Menu_Functions::is_nav_menu_item( $menu_item_db_id ) ) {
-			return new WP_Error( 'update_nav_menu_item_failed', __( 'The given object ID is not that of a menu item.' ) );
+			return $create_error( 'update_nav_menu_item_failed', __( 'The given object ID is not that of a menu item.' ) );
 		}
 
 		$menu = WP_Nav_Menu_Functions::wp_get_nav_menu_object( $menu_id );
 
 		if ( ! $menu && 0 !== $menu_id ) {
-			return new WP_Error( 'invalid_menu_id', __( 'Invalid menu ID.' ) );
+			return $create_error( 'invalid_menu_id', __( 'Invalid menu ID.' ) );
 		}
 
 		if ( WP_Load_Functions::is_wp_error( $menu ) ) {

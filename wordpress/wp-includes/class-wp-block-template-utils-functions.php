@@ -188,16 +188,15 @@ class WP_Block_Template_Utils_Functions {
 	}
 
 	/** @see _get_block_templates_paths() */
-	public static function _get_block_templates_paths( $base_directory ) {
+	public static function _get_block_templates_paths( $base_directory, ?callable $create_template_files = null ) {
 		static $template_path_list = array();
 		if ( isset( $template_path_list[ $base_directory ] ) ) {
 			return $template_path_list[ $base_directory ];
 		}
 		$path_list = array();
 		if ( is_dir( $base_directory ) ) {
-			$nested_files      = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $base_directory ) );
-			$nested_html_files = new RegexIterator( $nested_files, '/^.+\.html$/i', RecursiveRegexIterator::GET_MATCH );
-			foreach ( $nested_html_files as $path => $file ) {
+			$create_template_files ??= array( WP_Block_Template_Factory::class, 'create_template_files' );
+			foreach ( $create_template_files( $base_directory ) as $path => $file ) {
 				$path_list[] = $path;
 			}
 		}
@@ -584,11 +583,13 @@ class WP_Block_Template_Utils_Functions {
 	}
 
 	/** @see _build_block_template_object_from_post_object() */
-	public static function _build_block_template_object_from_post_object( $post, $terms = array(), $meta = array(), ?callable $create_template = null ) {
+	public static function _build_block_template_object_from_post_object( $post, $terms = array(), $meta = array(), ?callable $create_template = null, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$create_template ??= array( WP_Block_Template_Factory::class, 'create_template' );
 
 		if ( empty( $terms['wp_theme'] ) ) {
-			return new WP_Error( 'template_missing_theme', __( 'No theme is defined for this template.' ) );
+			return $create_error( 'template_missing_theme', __( 'No theme is defined for this template.' ) );
 		}
 		$theme = $terms['wp_theme'];
 
@@ -631,7 +632,9 @@ class WP_Block_Template_Utils_Functions {
 	}
 
 	/** @see _build_block_template_result_from_post() */
-	public static function _build_block_template_result_from_post( $post ) {
+	public static function _build_block_template_result_from_post( $post, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$post_id = WP_Revision_Functions::wp_is_post_revision( $post );
 		if ( ! $post_id ) {
 			$post_id = $post;
@@ -647,7 +650,7 @@ class WP_Block_Template_Utils_Functions {
 		}
 
 		if ( ! $terms ) {
-			return new WP_Error( 'template_missing_theme', __( 'No theme is defined for this template.' ) );
+			return $create_error( 'template_missing_theme', __( 'No theme is defined for this template.' ) );
 		}
 
 		$terms = array(
@@ -666,7 +669,7 @@ class WP_Block_Template_Utils_Functions {
 			'is_wp_suggestion' => WP_Post_Functions::get_post_meta( $parent_post->ID, 'is_wp_suggestion', true ),
 		);
 
-		$template = WP_Block_Template_Utils_Functions::_build_block_template_object_from_post_object( $post, $terms, $meta );
+		$template = WP_Block_Template_Utils_Functions::_build_block_template_object_from_post_object( $post, $terms, $meta, create_error: $create_error );
 
 		if ( WP_Load_Functions::is_wp_error( $template ) ) {
 			return $template;
@@ -966,13 +969,15 @@ class WP_Block_Template_Utils_Functions {
 	}
 
 	/** @see wp_generate_block_templates_export_file() */
-	public static function wp_generate_block_templates_export_file( ?callable $create_zip = null ) {
-		$create_zip ??= array( WP_Zip_Factory::class, 'create_zip' );
+	public static function wp_generate_block_templates_export_file( ?callable $create_zip = null, ?callable $create_theme_files = null, ?callable $create_error = null ) {
+		$create_zip         ??= array( WP_Zip_Factory::class, 'create_zip' );
+		$create_theme_files ??= array( WP_Block_Template_Factory::class, 'create_theme_files' );
+		$create_error       ??= array( WP_Error_Factory::class, 'create' );
 
 		$wp_version = WP_Functions_Functions::wp_get_wp_version();
 
 		if ( ! class_exists( 'ZipArchive' ) ) {
-			return new WP_Error( 'missing_zip_package', __( 'Zip Export not supported.' ) );
+			return $create_error( 'missing_zip_package', __( 'Zip Export not supported.' ) );
 		}
 
 		$obscura    = wp_generate_password( 12, false, false );
@@ -981,7 +986,7 @@ class WP_Block_Template_Utils_Functions {
 
 		$zip = $create_zip();
 		if ( true !== $zip->open( $filename, ZipArchive::CREATE | ZipArchive::OVERWRITE ) ) {
-			return new WP_Error( 'unable_to_create_zip', __( 'Unable to open export file (archive) for writing.' ) );
+			return $create_error( 'unable_to_create_zip', __( 'Unable to open export file (archive) for writing.' ) );
 		}
 
 		$zip->addEmptyDir( 'templates' );
@@ -991,10 +996,7 @@ class WP_Block_Template_Utils_Functions {
 		$theme_path = wp_normalize_path( WP_Theme_Functions::get_stylesheet_directory() );
 
 		// Create recursive directory iterator.
-		$theme_files = new RecursiveIteratorIterator(
-			new RecursiveDirectoryIterator( $theme_path ),
-			RecursiveIteratorIterator::LEAVES_ONLY
-		);
+		$theme_files = $create_theme_files( $theme_path );
 
 		// Make a copy of the current theme.
 		foreach ( $theme_files as $file ) {
