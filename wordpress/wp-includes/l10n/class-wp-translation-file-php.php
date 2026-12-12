@@ -21,7 +21,7 @@ class WP_Translation_File_PHP extends WP_Translation_File {
 	protected function parse_file() {
 		$this->parsed = true;
 
-		$result = include $this->file;
+		$result = _wp_read_generated_manifest( $this->file, false );
 		if ( ! $result || ! is_array( $result ) ) {
 			$this->error = 'Invalid data';
 			return;

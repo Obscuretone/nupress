@@ -495,7 +495,7 @@ final class _WP_Editors {
 						if ( ! empty( $mce_external_languages ) ) {
 							foreach ( $mce_external_languages as $name => $path ) {
 								if ( @is_file( $path ) && @is_readable( $path ) ) {
-									include_once $path;
+									_wp_load_editor_translation( $path, $strings, $mce_locale, $editor_id );
 									$ext_plugins   .= $strings . "\n";
 									$loaded_langs[] = $name;
 								}

@@ -1614,7 +1614,7 @@ class WP_Admin_Plugin_Functions {
 			define( 'WP_UNINSTALL_PLUGIN', $file );
 
 			\wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $file );
-			include_once WP_PLUGIN_DIR . '/' . dirname( $file ) . '/uninstall.php';
+			_wp_load_plugin_entry_file( WP_PLUGIN_DIR . '/' . dirname( $file ) . '/uninstall.php', get_defined_vars() );
 
 			return true;
 		}
@@ -1626,7 +1626,7 @@ class WP_Admin_Plugin_Functions {
 			unset( $uninstallable_plugins );
 
 			\wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $file );
-			include_once WP_PLUGIN_DIR . '/' . $file;
+			_wp_load_plugin_entry_file( WP_PLUGIN_DIR . '/' . $file, get_defined_vars() );
 
 			WP_Plugin_Functions::add_action( "uninstall_{$file}", $callable );
 
@@ -1650,7 +1650,7 @@ class WP_Admin_Plugin_Functions {
 		}
 
 		\wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $plugin );
-		include_once WP_PLUGIN_DIR . '/' . $plugin;
+		_wp_load_plugin_entry_file( WP_PLUGIN_DIR . '/' . $plugin, array( 'plugin' => $plugin ) );
 	}
 
 	/** Registers the public functions declared by plugin.php. */

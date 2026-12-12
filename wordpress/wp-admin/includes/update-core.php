@@ -1406,6 +1406,12 @@ function _preload_old_requests_classes_and_interfaces( $to ) {
 	return WP_Admin_Update_Core_Functions::_preload_old_requests_classes_and_interfaces( $_old_requests_files, $wp_filesystem, $wp_version, $to );
 }
 
+/** @internal Loads a Requests definition before core replaces its installed copy. */
+function _wp_load_old_requests_file( $path ): void {
+	require_once $path;
+}
+
+
 /**
  * Redirect to the About WordPress page after a successful upgrade.
  *

@@ -5,6 +5,22 @@
  * @package WordPress
  */
 
+/**
+ * Reads metadata returned by a generated PHP asset or manifest file.
+ *
+ * @internal
+ * @param string $path     Path to a generated file.
+ * @param bool   $required Whether a read failure is fatal.
+ * @return mixed The value returned by the generated file.
+ */
+function _wp_read_generated_manifest( string $path, bool $required = true ) {
+	if ( $required ) {
+		return require $path;
+	}
+
+	return include $path;
+}
+
 /** @internal Starts the bundled SimplePie autoloader on demand. */
 function _wp_load_simplepie_library(): void {
 	if ( ! class_exists( 'SimplePie\SimplePie', false ) ) {

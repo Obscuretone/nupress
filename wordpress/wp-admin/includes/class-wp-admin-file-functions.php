@@ -1739,7 +1739,7 @@ class WP_Admin_File_Functions {
 				return null;
 			}
 
-			require_once $abstraction_file;
+			_wp_load_filesystem_transport( $abstraction_file );
 		}
 		$method = "WP_Filesystem_$method";
 

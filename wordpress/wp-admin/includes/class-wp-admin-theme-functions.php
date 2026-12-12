@@ -1003,7 +1003,7 @@ class WP_Admin_Theme_Functions {
 				if ( ! defined( 'WP_SANDBOX_SCRAPING' ) ) {
 					define( 'WP_SANDBOX_SCRAPING', true );
 				}
-				include $functions_path;
+				_wp_load_theme_functions( $functions_path );
 				ob_clean();
 			}
 		}

@@ -433,7 +433,7 @@ class WP_Widget_Text extends WP_Widget {
 	 * @since 4.9.3
 	 */
 	public function enqueue_preview_scripts() {
-		require_once dirname( __DIR__ ) . '/media.php';
+		_wp_load_media_api();
 
 		WP_Media_Functions::wp_playlist_scripts( 'audio' );
 		WP_Media_Functions::wp_playlist_scripts( 'video' );

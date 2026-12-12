@@ -1221,7 +1221,7 @@ class WP_L10n_Functions {
 
 	/** @see wp_get_l10n_php_file_data() */
 	public static function wp_get_l10n_php_file_data( $php_file ) {
-		$data = (array) include $php_file;
+		$data = (array) _wp_read_generated_manifest( $php_file, false );
 
 		unset( $data['messages'] );
 		$headers = array(

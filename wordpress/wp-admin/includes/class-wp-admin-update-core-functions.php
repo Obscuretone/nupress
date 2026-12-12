@@ -723,7 +723,7 @@ class WP_Admin_Update_Core_Functions {
 				continue;
 			}
 
-			require_once $to . $file;
+			\_wp_load_old_requests_file( $to . $file );
 		}
 	}
 

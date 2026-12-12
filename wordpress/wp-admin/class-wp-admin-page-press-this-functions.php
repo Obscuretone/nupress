@@ -20,7 +20,7 @@ class WP_Admin_Page_Press_This_Functions {
 				403
 			);
 		} elseif ( WP_Admin_Plugin_Functions::is_plugin_active( $plugin_file ) ) {
-			include WP_PLUGIN_DIR . '/press-this/class-wp-press-this-plugin.php';
+			_wp_load_press_this_plugin();
 			$wp_press_this = $create_component( WP_Press_This_Plugin::class ); // @phpstan-ignore class.notFound
 			$wp_press_this->html();
 		} elseif ( WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {

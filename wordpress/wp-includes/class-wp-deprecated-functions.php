@@ -3428,7 +3428,7 @@ class WP_Deprecated_Functions {
 
 		WP_Functions_Functions::_deprecated_function( 'wp_ajax_press_this_save_post', '4.9.0' );
 		if ( WP_Admin_Plugin_Functions::is_plugin_active( 'press-this/press-this-plugin.php' ) ) {
-			include WP_PLUGIN_DIR . '/press-this/class-wp-press-this-plugin.php';
+			_wp_load_press_this_plugin();
 			$wp_press_this = $create_component( WP_Press_This_Plugin::class );
 			$wp_press_this->save_post();
 		} else {
@@ -3442,7 +3442,7 @@ class WP_Deprecated_Functions {
 
 		WP_Functions_Functions::_deprecated_function( 'wp_ajax_press_this_add_category', '4.9.0' );
 		if ( WP_Admin_Plugin_Functions::is_plugin_active( 'press-this/press-this-plugin.php' ) ) {
-			include WP_PLUGIN_DIR . '/press-this/class-wp-press-this-plugin.php';
+			_wp_load_press_this_plugin();
 			$wp_press_this = $create_component( WP_Press_This_Plugin::class );
 			$wp_press_this->add_category();
 		} else {

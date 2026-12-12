@@ -48,22 +48,6 @@ function _wp_render_admin_header(): void {
 }
 
 /**
- * Reads metadata returned by a generated PHP asset or manifest file.
- *
- * @internal
- * @param string $path     Path to a generated file.
- * @param bool   $required Whether a read failure is fatal.
- * @return mixed The value returned by the generated file.
- */
-function _wp_read_generated_manifest( string $path, bool $required = true ) {
-	if ( $required ) {
-		return require $path;
-	}
-
-	return include $path;
-}
-
-/**
  * Reads release and platform requirements from a WordPress version file.
  *
  * @internal
@@ -189,6 +173,59 @@ function _wp_render_search_form( $search_form_template, &$args, &$format, &$defa
 	ob_start();
 	require $search_form_template;
 	return ob_get_clean();
+}
+
+/** @internal Loads the copied core update implementation. */
+function _wp_load_core_update_api(): void {
+	require_once ABSPATH . 'wp-admin/includes/update-core.php';
+}
+
+/** @internal Loads a plugin entry point in its uninstall or sandbox scope. */
+function _wp_load_plugin_entry_file( $_path, array $_variables ): void {
+	extract( $_variables, EXTR_SKIP | EXTR_REFS );
+	include_once $_path;
+}
+
+/** @internal Loads external TinyMCE translations and exposes their strings. */
+function _wp_load_editor_translation( $path, &$strings, $mce_locale, $editor_id ): void {
+	include_once $path;
+}
+
+/** @internal Loads the bundled audio and video metadata library. */
+function _wp_load_media_metadata_library(): void {
+	if ( ! class_exists( 'getID3', false ) ) {
+		require ABSPATH . WPINC . '/ID3/getid3.php';
+	}
+}
+
+/** @internal Loads the bundled FTP transport library. */
+function _wp_load_ftp_library() {
+	return require_once ABSPATH . 'wp-admin/includes/class-ftp.php';
+}
+
+/** @internal Loads a filesystem transport supplied through the filesystem method filter. */
+function _wp_load_filesystem_transport( $abstraction_file ): void {
+	require_once $abstraction_file;
+}
+
+/** @internal Loads the implementation of the optional Press This plugin. */
+function _wp_load_press_this_plugin(): void {
+	include WP_PLUGIN_DIR . '/press-this/class-wp-press-this-plugin.php';
+}
+
+/** @internal Loads a theme's functions during the theme resume check. */
+function _wp_load_theme_functions( $functions_path ): void {
+	include $functions_path;
+}
+
+/** @internal Loads the file associated with a supported theme feature. */
+function _wp_load_required_theme_file( $feature, $file ): void {
+	require $file;
+}
+
+/** @internal Loads the media functions for the Customizer preview. */
+function _wp_load_media_api(): void {
+	require_once __DIR__ . '/media.php';
 }
 
 /** @internal Loads the optional site database implementation. */

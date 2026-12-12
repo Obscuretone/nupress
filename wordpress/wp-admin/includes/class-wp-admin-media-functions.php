@@ -2868,9 +2868,7 @@ class WP_Admin_Media_Functions {
 			define( 'GETID3_TEMP_DIR', WP_Functions_Functions::get_temp_dir() );
 		}
 
-		if ( ! class_exists( 'getID3', false ) ) {
-			require ABSPATH . WPINC . '/ID3/getid3.php';
-		}
+		_wp_load_media_metadata_library();
 
 		$create_reader ??= array( WP_Media_Factory::class, 'create_metadata_reader' );
 		$id3 = $create_reader();
@@ -2974,9 +2972,7 @@ class WP_Admin_Media_Functions {
 			define( 'GETID3_TEMP_DIR', WP_Functions_Functions::get_temp_dir() );
 		}
 
-		if ( ! class_exists( 'getID3', false ) ) {
-			require ABSPATH . WPINC . '/ID3/getid3.php';
-		}
+		_wp_load_media_metadata_library();
 
 		$create_reader ??= array( WP_Media_Factory::class, 'create_metadata_reader' );
 		$id3 = $create_reader();

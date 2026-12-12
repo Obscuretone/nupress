@@ -3322,7 +3322,7 @@ class WP_Theme_Functions {
 	/** @see require_if_theme_supports() */
 	public static function require_if_theme_supports( $feature, $file ) {
 		if ( \current_theme_supports( $feature ) ) {
-			require $file;
+			_wp_load_required_theme_file( $feature, $file );
 			return true;
 		}
 		return false;
