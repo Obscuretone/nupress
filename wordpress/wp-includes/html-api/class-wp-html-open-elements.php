@@ -847,6 +847,6 @@ class WP_HTML_Open_Elements {
 	 * @since 6.6.0
 	 */
 	public function __wakeup() {
-		throw new \LogicException( __CLASS__ . ' should never be unserialized' );
+		throw WP_Exception_Factory::create_logic_exception( __CLASS__ . ' should never be unserialized' );
 	}
 }

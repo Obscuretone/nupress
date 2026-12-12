@@ -125,6 +125,6 @@ class WP_HTML_Token {
 	 * @since 6.4.2
 	 */
 	public function __wakeup() {
-		throw new \LogicException( __CLASS__ . ' should never be unserialized' );
+		throw WP_Exception_Factory::create_logic_exception( __CLASS__ . ' should never be unserialized' );
 	}
 }

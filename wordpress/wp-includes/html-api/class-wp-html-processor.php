@@ -643,7 +643,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 
 		$this->last_error = self::ERROR_UNSUPPORTED;
 
-		$this->unsupported_exception = new WP_HTML_Unsupported_Exception(
+		$this->unsupported_exception = WP_HTML_Factory::create_unsupported_exception(
 			$message,
 			$this->state->current_token->node_name,
 			$here->start,
@@ -5192,7 +5192,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 	private function bookmark_token() {
 		if ( ! parent::set_bookmark( (string) ++$this->bookmark_counter ) ) {
 			$this->last_error = self::ERROR_EXCEEDED_MAX_BOOKMARKS;
-			throw new Exception( 'could not allocate bookmark' );
+			throw WP_Exception_Factory::create_exception( 'could not allocate bookmark' );
 		}
 
 		return "{$this->bookmark_counter}";

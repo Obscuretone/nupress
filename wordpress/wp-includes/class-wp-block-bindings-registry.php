@@ -263,11 +263,11 @@ final class WP_Block_Bindings_Registry {
 			return;
 		}
 		if ( ! is_array( $this->sources ) ) {
-			throw new UnexpectedValueException();
+			throw WP_Exception_Factory::create_unexpected_value();
 		}
 		foreach ( $this->sources as $value ) {
 			if ( ! $value instanceof WP_Block_Bindings_Source ) {
-				throw new UnexpectedValueException();
+				throw WP_Exception_Factory::create_unexpected_value();
 			}
 		}
 	}
@@ -282,7 +282,7 @@ final class WP_Block_Bindings_Registry {
 	 * @return WP_Block_Bindings_Registry The main instance.
 	 */
 	public static function get_instance() {
-		self::$instance ??= new self();
+		self::$instance ??= WP_Registry_Factory::create( self::class );
 
 		return self::$instance;
 	}

@@ -60,7 +60,7 @@ class WP_Block_Supports {
 	 * @return WP_Block_Supports The main instance.
 	 */
 	public static function get_instance() {
-		self::$instance ??= new self();
+		self::$instance ??= WP_Registry_Factory::create( self::class );
 
 		return self::$instance;
 	}

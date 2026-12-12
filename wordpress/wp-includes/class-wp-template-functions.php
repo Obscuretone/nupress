@@ -554,7 +554,7 @@ class WP_Template_Functions {
 			static function ( int $level, string $message, ?string $file = null, ?int $line = null ) use ( &$error_log, &$did_just_catch ) {
 				// Switch a user error to an exception so that it can be caught and the buffer can be returned.
 				if ( E_USER_ERROR === $level ) {
-					throw new Exception( __( 'User error triggered:' ) . ' ' . $message );
+					throw WP_Exception_Factory::create_exception( __( 'User error triggered:' ) . ' ' . $message );
 				}
 
 				// Display a caught exception as an error since it prevents any of the output buffer filters from applying.

@@ -113,7 +113,7 @@ class WP_Entity_Actions_Registry {
 	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
-			self::$instance = new self();
+			self::$instance = WP_Registry_Factory::create( self::class );
 		}
 
 		return self::$instance;

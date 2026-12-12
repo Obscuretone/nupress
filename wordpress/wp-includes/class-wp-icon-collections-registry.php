@@ -235,7 +235,7 @@ class WP_Icon_Collections_Registry {
 	 * @return WP_Icon_Collections_Registry The main instance.
 	 */
 	public static function get_instance() {
-		self::$instance ??= new self();
+		self::$instance ??= WP_Registry_Factory::create( self::class );
 
 		return self::$instance;
 	}

@@ -576,7 +576,7 @@ class WP_Icons_Registry {
 	 * @return WP_Icons_Registry The main instance.
 	 */
 	public static function get_instance() {
-		self::$instance ??= new self();
+		self::$instance ??= WP_Registry_Factory::create_icons_registry();
 
 		return self::$instance;
 	}

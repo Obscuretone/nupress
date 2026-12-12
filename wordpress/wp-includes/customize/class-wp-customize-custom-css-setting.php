@@ -65,10 +65,10 @@ final class WP_Customize_Custom_CSS_Setting extends WP_Customize_Setting {
 	public function __construct( $manager, $id, $args = array(), ?callable $create_error = null ) {
 		parent::__construct( $manager, $id, $args, create_error: $create_error );
 		if ( 'custom_css' !== $this->id_data['base'] ) {
-			throw new Exception( 'Expected custom_css id_base.' );
+			throw WP_Exception_Factory::create_exception( 'Expected custom_css id_base.' );
 		}
 		if ( 1 !== count( $this->id_data['keys'] ) || empty( $this->id_data['keys'][0] ) ) {
-			throw new Exception( 'Expected single stylesheet key.' );
+			throw WP_Exception_Factory::create_exception( 'Expected single stylesheet key.' );
 		}
 		$this->stylesheet = $this->id_data['keys'][0];
 	}

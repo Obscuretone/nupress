@@ -1497,7 +1497,7 @@ class WP_Pluggable_Functions {
 
 		// Ensure the algorithm is supported by the hash_hmac function.
 		if ( ! in_array( $algo, hash_hmac_algos(), true ) ) {
-			throw new InvalidArgumentException(
+			throw WP_Exception_Factory::create_invalid_argument(
 				sprintf(
 					/* translators: 1: Name of a cryptographic hash algorithm. 2: List of supported algorithms. */
 					__( 'Unsupported hashing algorithm: %1$s. Supported algorithms are: %2$s' ),

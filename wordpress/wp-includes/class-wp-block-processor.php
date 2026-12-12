@@ -1853,7 +1853,7 @@ class WP_Block_Processor {
 	 * @return never
 	 */
 	public function get_attributes() {
-		throw new Exception( 'Lazy attribute parsing not yet supported' );
+		throw WP_Exception_Factory::create_exception( 'Lazy attribute parsing not yet supported' );
 	}
 
 	/**

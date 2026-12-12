@@ -26,4 +26,8 @@ final class WP_Exception_Factory {
 	public static function create_bad_method_call( string $message ): BadMethodCallException {
 		return new BadMethodCallException( $message );
 	}
+
+	public static function create_unexpected_value(): UnexpectedValueException {
+		return new UnexpectedValueException();
+	}
 }

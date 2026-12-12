@@ -823,14 +823,14 @@ final class WP_Theme implements ArrayAccess {
 	 */
 	public function __wakeup() {
 		if ( $this->parent && ! $this->parent instanceof self ) {
-			throw new UnexpectedValueException();
+			throw WP_Exception_Factory::create_unexpected_value();
 		}
 		if ( $this->headers && ! is_array( $this->headers ) ) {
-			throw new UnexpectedValueException();
+			throw WP_Exception_Factory::create_unexpected_value();
 		}
 		foreach ( $this->headers as $value ) {
 			if ( ! is_string( $value ) ) {
-				throw new UnexpectedValueException();
+				throw WP_Exception_Factory::create_unexpected_value();
 			}
 		}
 		$this->headers_sanitized = array();

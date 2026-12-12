@@ -260,11 +260,11 @@ final class WP_Block_Patterns_Registry {
 			return;
 		}
 		if ( ! is_array( $this->registered_patterns ) ) {
-			throw new UnexpectedValueException();
+			throw WP_Exception_Factory::create_unexpected_value();
 		}
 		foreach ( $this->registered_patterns as $value ) {
 			if ( ! is_array( $value ) ) {
-				throw new UnexpectedValueException();
+				throw WP_Exception_Factory::create_unexpected_value();
 			}
 		}
 		$this->registered_patterns_outside_init = array();
@@ -280,7 +280,7 @@ final class WP_Block_Patterns_Registry {
 	 * @return WP_Block_Patterns_Registry The main instance.
 	 */
 	public static function get_instance() {
-		self::$instance ??= new self();
+		self::$instance ??= WP_Registry_Factory::create( self::class );
 
 		return self::$instance;
 	}

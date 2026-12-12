@@ -81,4 +81,15 @@ final class WP_HTML_Factory {
 
 		return $create( $name, $public_id, $system_id, $force_quirks );
 	}
+
+	public static function create_unsupported_exception(
+		string $message,
+		string $token_name,
+		int $token_at,
+		string $token,
+		array $stack_of_open_elements,
+		array $active_formatting_elements
+	): WP_HTML_Unsupported_Exception {
+		return new WP_HTML_Unsupported_Exception( $message, $token_name, $token_at, $token, $stack_of_open_elements, $active_formatting_elements );
+	}
 }

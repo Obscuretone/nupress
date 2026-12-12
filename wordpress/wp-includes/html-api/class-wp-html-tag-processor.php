@@ -5455,6 +5455,6 @@ class WP_HTML_Tag_Processor {
 	 * @since 6.9.2
 	 */
 	public function __wakeup() {
-		throw new \LogicException( __CLASS__ . ' should never be unserialized' );
+		throw WP_Exception_Factory::create_logic_exception( __CLASS__ . ' should never be unserialized' );
 	}
 }

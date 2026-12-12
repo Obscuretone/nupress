@@ -104,6 +104,6 @@ final class WP_Block_Bindings_Source {
 	 * @since 6.5.0
 	 */
 	public function __wakeup() {
-		throw new \LogicException( __CLASS__ . ' should never be unserialized' );
+		throw WP_Exception_Factory::create_logic_exception( __CLASS__ . ' should never be unserialized' );
 	}
 }

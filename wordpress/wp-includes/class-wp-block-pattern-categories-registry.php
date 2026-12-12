@@ -157,7 +157,7 @@ final class WP_Block_Pattern_Categories_Registry {
 	 * @return WP_Block_Pattern_Categories_Registry The main instance.
 	 */
 	public static function get_instance() {
-		self::$instance ??= new self();
+		self::$instance ??= WP_Registry_Factory::create( self::class );
 
 		return self::$instance;
 	}

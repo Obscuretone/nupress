@@ -134,11 +134,11 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 	 */
 	public function __construct( WP_Customize_Manager $manager, $id, array $args = array() ) {
 		if ( empty( $manager->nav_menus ) ) {
-			throw new Exception( 'Expected WP_Customize_Manager::$nav_menus to be set.' );
+			throw WP_Exception_Factory::create_exception( 'Expected WP_Customize_Manager::$nav_menus to be set.' );
 		}
 
 		if ( ! preg_match( self::ID_PATTERN, $id, $matches ) ) {
-			throw new Exception( "Illegal widget setting ID: $id" );
+			throw WP_Exception_Factory::create_exception( "Illegal widget setting ID: $id" );
 		}
 
 		$this->term_id = (int) $matches['id'];

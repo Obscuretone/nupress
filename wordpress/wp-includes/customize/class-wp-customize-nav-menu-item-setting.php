@@ -167,11 +167,11 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 	public function __construct( WP_Customize_Manager $manager, $id, array $args = array(), ?callable $create_post = null, ?callable $create_error = null ) {
 		$this->create_post = $create_post ?? $this->create_post;
 		if ( empty( $manager->nav_menus ) ) {
-			throw new Exception( 'Expected WP_Customize_Manager::$nav_menus to be set.' );
+			throw WP_Exception_Factory::create_exception( 'Expected WP_Customize_Manager::$nav_menus to be set.' );
 		}
 
 		if ( ! preg_match( self::ID_PATTERN, $id, $matches ) ) {
-			throw new Exception( "Illegal widget setting ID: $id" );
+			throw WP_Exception_Factory::create_exception( "Illegal widget setting ID: $id" );
 		}
 
 		$this->post_id = (int) $matches['id'];
@@ -183,7 +183,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 		if ( isset( $this->value ) ) {
 			$this->populate_value();
 			foreach ( array_diff( array_keys( $this->default ), array_keys( $this->value ) ) as $missing ) {
-				throw new Exception( "Supplied nav_menu_item value missing property: $missing" );
+				throw WP_Exception_Factory::create_exception( "Supplied nav_menu_item value missing property: $missing" );
 			}
 		}
 	}
