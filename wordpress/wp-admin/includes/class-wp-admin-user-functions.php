@@ -273,7 +273,7 @@ class WP_Admin_User_Functions {
 
 	/** @see get_users_drafts() */
 	public static function get_users_drafts( &$wpdb, $user_id ) {
-		$query = $wpdb->prepare( "SELECT ID, post_title FROM $wpdb->posts WHERE post_type = 'post' AND post_status = 'draft' AND post_author = %d ORDER BY post_modified DESC", $user_id );
+		$query = WP_Post_Gateway::build_user_drafts_request( $wpdb, $user_id );
 
 		/**
 		 * Filters the SQL query string for the user's drafts query.
@@ -283,7 +283,7 @@ class WP_Admin_User_Functions {
 		 * @param string $query The user's drafts query string.
 		 */
 		$query = apply_filters( 'get_users_drafts', $query );
-		return $wpdb->get_results( $query );
+		return WP_Post_Gateway::fetch_user_drafts( $wpdb, $query );
 	}
 
 	/** @see wp_delete_user() */
@@ -343,8 +343,7 @@ class WP_Admin_User_Functions {
 			 * @param int      $id                   User ID.
 			 */
 			$post_types_to_delete = apply_filters( 'post_types_to_delete_with_user', $post_types_to_delete, $id );
-			$post_types_to_delete = implode( "', '", $post_types_to_delete );
-			$post_ids             = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_author = %d AND post_type IN ('$post_types_to_delete')", $id ) );
+			$post_ids = WP_Post_Gateway::find_author_posts_by_types( $wpdb, $id, $post_types_to_delete );
 			if ( $post_ids ) {
 				foreach ( $post_ids as $post_id ) {
 					\wp_delete_post( $post_id );
@@ -352,7 +351,7 @@ class WP_Admin_User_Functions {
 			}
 
 			// Clean links.
-			$link_ids = $wpdb->get_col( $wpdb->prepare( "SELECT link_id FROM $wpdb->links WHERE link_owner = %d", $id ) );
+			$link_ids = WP_Bookmark_Gateway::find_owner_link_ids( $wpdb, $id );
 
 			if ( $link_ids ) {
 				foreach ( $link_ids as $link_id ) {
@@ -360,15 +359,15 @@ class WP_Admin_User_Functions {
 				}
 			}
 		} else {
-			$post_ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_author = %d", $id ) );
-			$wpdb->update( $wpdb->posts, array( 'post_author' => $reassign ), array( 'post_author' => $id ) );
+			$post_ids = WP_Post_Gateway::find_author_post_ids( $wpdb, $id );
+			WP_Post_Gateway::reassign_author_posts( $wpdb, $id, $reassign );
 			if ( ! empty( $post_ids ) ) {
 				foreach ( $post_ids as $post_id ) {
 					\clean_post_cache( $post_id );
 				}
 			}
-			$link_ids = $wpdb->get_col( $wpdb->prepare( "SELECT link_id FROM $wpdb->links WHERE link_owner = %d", $id ) );
-			$wpdb->update( $wpdb->links, array( 'link_owner' => $reassign ), array( 'link_owner' => $id ) );
+			$link_ids = WP_Bookmark_Gateway::find_owner_link_ids( $wpdb, $id );
+			WP_Bookmark_Gateway::reassign_owner_links( $wpdb, $id, $reassign );
 			if ( ! empty( $link_ids ) ) {
 				foreach ( $link_ids as $link_id ) {
 					WP_Bookmark_Functions::clean_bookmark_cache( $link_id );
@@ -380,12 +379,12 @@ class WP_Admin_User_Functions {
 		if ( WP_Load_Functions::is_multisite() ) {
 			\remove_user_from_blog( $id, \get_current_blog_id() );
 		} else {
-			$meta = $wpdb->get_col( $wpdb->prepare( "SELECT umeta_id FROM $wpdb->usermeta WHERE user_id = %d", $id ) );
+			$meta = WP_User_Gateway::find_metadata_ids( $wpdb, $id );
 			foreach ( $meta as $mid ) {
 				\delete_metadata_by_mid( 'user', $mid );
 			}
 
-			$wpdb->delete( $wpdb->users, array( 'ID' => $id ) );
+			WP_User_Gateway::delete( $wpdb, $id );
 		}
 
 		WP_User_Functions::clean_user_cache( $user );

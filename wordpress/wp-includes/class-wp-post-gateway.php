@@ -293,4 +293,26 @@ class WP_Post_Gateway {
 	public static function fetch_authors_counts( $wpdb, $request ) {
 		return $wpdb->get_results( $request, ARRAY_N );
 	}
+
+	public static function build_user_drafts_request( $wpdb, $user_id ) {
+		return $wpdb->prepare( "SELECT ID, post_title FROM $wpdb->posts WHERE post_type = 'post' AND post_status = 'draft' AND post_author = %d ORDER BY post_modified DESC", $user_id );
+	}
+
+	public static function fetch_user_drafts( $wpdb, $request ) {
+		return $wpdb->get_results( $request );
+	}
+
+	public static function find_author_posts_by_types( $wpdb, $user_id, $post_types ) {
+		$types = implode( "', '", \esc_sql( $post_types ) );
+
+		return $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_author = %d AND post_type IN ('$types')", $user_id ) );
+	}
+
+	public static function find_author_post_ids( $wpdb, $user_id ) {
+		return $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_author = %d", $user_id ) );
+	}
+
+	public static function reassign_author_posts( $wpdb, $user_id, $new_author_id ) {
+		return $wpdb->update( $wpdb->posts, array( 'post_author' => $new_author_id ), array( 'post_author' => $user_id ) );
+	}
 }

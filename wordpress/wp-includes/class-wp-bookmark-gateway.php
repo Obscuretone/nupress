@@ -1,0 +1,16 @@
+<?php
+/**
+ * Database access for bookmarks.
+ *
+ * @package WordPress
+ */
+
+class WP_Bookmark_Gateway {
+	public static function find_owner_link_ids( $wpdb, $user_id ) {
+		return $wpdb->get_col( $wpdb->prepare( "SELECT link_id FROM $wpdb->links WHERE link_owner = %d", $user_id ) );
+	}
+
+	public static function reassign_owner_links( $wpdb, $user_id, $new_owner_id ) {
+		return $wpdb->update( $wpdb->links, array( 'link_owner' => $new_owner_id ), array( 'link_owner' => $user_id ) );
+	}
+}

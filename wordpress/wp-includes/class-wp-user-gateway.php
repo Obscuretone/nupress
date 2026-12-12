@@ -83,4 +83,12 @@ class WP_User_Gateway {
 			)
 		);
 	}
+
+	public static function find_metadata_ids( $wpdb, $user_id ) {
+		return $wpdb->get_col( $wpdb->prepare( "SELECT umeta_id FROM $wpdb->usermeta WHERE user_id = %d", $user_id ) );
+	}
+
+	public static function delete( $wpdb, $user_id ) {
+		return $wpdb->delete( $wpdb->users, array( 'ID' => $user_id ) );
+	}
 }

@@ -40,4 +40,20 @@ class Tests_Nupress_UserGateway extends WP_UnitTestCase {
 			remove_action( 'pre_user_query', $limit );
 		}
 	}
+
+	public function test_reassigning_a_deleted_users_bookmark_refreshes_a_warmed_lookup() {
+		$owner = self::factory()->user->create();
+		$new_owner = self::factory()->user->create();
+		$link = wp_insert_link(
+			array(
+				'link_name'  => 'Gateway bookmark',
+				'link_url'   => 'https://example.test/gateway-bookmark',
+				'link_owner' => $owner,
+			)
+		);
+
+		$this->assertSame( $owner, (int) get_bookmark( $link )->link_owner );
+		$this->assertTrue( wp_delete_user( $owner, $new_owner ) );
+		$this->assertSame( $new_owner, (int) get_bookmark( $link )->link_owner );
+	}
 }

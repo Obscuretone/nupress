@@ -31,7 +31,7 @@ class WP_MS_Site_Functions {
 			return $prepared_data;
 		}
 
-		if ( false === $wpdb->insert( $wpdb->blogs, $prepared_data ) ) {
+		if ( false === WP_Site_Gateway::insert( $wpdb, $prepared_data ) ) {
 			return $create_error( 'db_insert_error', __( 'Could not insert site into the database.' ), $wpdb->last_error );
 		}
 
@@ -134,7 +134,7 @@ class WP_MS_Site_Functions {
 			return $data;
 		}
 
-		if ( false === $wpdb->update( $wpdb->blogs, $data, array( 'blog_id' => $old_site->id ) ) ) {
+		if ( false === WP_Site_Gateway::update( $wpdb, $old_site->id, $data ) ) {
 			return $create_error( 'db_update_error', __( 'Could not update site in the database.' ), $wpdb->last_error );
 		}
 
@@ -208,13 +208,13 @@ class WP_MS_Site_Functions {
 		do_action( 'wp_uninitialize_site', $old_site );
 
 		if ( \is_site_meta_supported() ) {
-			$blog_meta_ids = $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->blogmeta WHERE blog_id = %d ", $old_site->id ) );
+			$blog_meta_ids = WP_Site_Gateway::find_metadata_ids( $wpdb, $old_site->id );
 			foreach ( $blog_meta_ids as $mid ) {
 				\delete_metadata_by_mid( 'blog', $mid );
 			}
 		}
 
-		if ( false === $wpdb->delete( $wpdb->blogs, array( 'blog_id' => $old_site->id ) ) ) {
+		if ( false === WP_Site_Gateway::delete( $wpdb, $old_site->id ) ) {
 			return $create_error( 'db_delete_error', __( 'Could not delete site from the database.' ), $wpdb->last_error );
 		}
 
@@ -279,7 +279,7 @@ class WP_MS_Site_Functions {
 	public static function _prime_site_caches( &$wpdb, $ids, $update_meta_cache = true ) {
 		$non_cached_ids = WP_Functions_Functions::_get_non_cached_ids( $ids, 'sites' );
 		if ( ! empty( $non_cached_ids ) ) {
-			$fresh_sites = $wpdb->get_results( sprintf( "SELECT * FROM $wpdb->blogs WHERE blog_id IN (%s)", implode( ',', array_map( 'intval', $non_cached_ids ) ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			$fresh_sites = WP_Site_Gateway::find_by_ids( $wpdb, $non_cached_ids );
 
 			WP_MS_Site_Functions::update_site_cache( $fresh_sites, false );
 		}
@@ -629,7 +629,7 @@ class WP_MS_Site_Functions {
 		}
 
 		$suppress = $wpdb->suppress_errors();
-		$result   = (bool) $wpdb->get_results( "DESCRIBE {$wpdb->posts}" );
+		$result   = WP_Site_Gateway::has_posts_table( $wpdb );
 		$wpdb->suppress_errors( $suppress );
 
 		if ( $switch ) {

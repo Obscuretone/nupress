@@ -184,7 +184,7 @@ final class WP_Site {
 			&&
 			! is_numeric( $_site )
 		) {
-			$_site = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->blogs} WHERE blog_id = %d LIMIT 1", $site_id ) );
+			$_site = WP_Site_Gateway::find_by_id( $wpdb, $site_id );
 
 			if ( empty( $_site ) || WP_Load_Functions::is_wp_error( $_site ) ) {
 				$_site = -1;
