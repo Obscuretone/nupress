@@ -55,9 +55,11 @@ class WP_Page_Wp_Signup_Functions {
 	}
 
 	/** @see show_blog_form() */
-	public static function show_blog_form( &$request_post, $blogname = '', $blog_title = '', $errors = '' ) {
+	public static function show_blog_form( &$request_post, $blogname = '', $blog_title = '', $errors = '', ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! WP_Load_Functions::is_wp_error( $errors ) ) {
-			$errors = new WP_Error();
+			$errors = $create_error();
 		}
 
 		$current_network = \get_network();
@@ -195,9 +197,11 @@ class WP_Page_Wp_Signup_Functions {
 	}
 
 	/** @see show_user_form() */
-	public static function show_user_form( $user_name = '', $user_email = '', $errors = '' ) {
+	public static function show_user_form( $user_name = '', $user_email = '', $errors = '', ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! WP_Load_Functions::is_wp_error( $errors ) ) {
-			$errors = new WP_Error();
+			$errors = $create_error();
 		}
 
 		// Username.
@@ -247,11 +251,13 @@ class WP_Page_Wp_Signup_Functions {
 	}
 
 	/** @see signup_another_blog() */
-	public static function signup_another_blog( $blogname = '', $blog_title = '', $errors = '' ) {
+	public static function signup_another_blog( $blogname = '', $blog_title = '', $errors = '', ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$current_user = wp_get_current_user();
 
 		if ( ! WP_Load_Functions::is_wp_error( $errors ) ) {
-			$errors = new WP_Error();
+			$errors = $create_error();
 		}
 
 		$signup_defaults = array(
@@ -461,9 +467,11 @@ class WP_Page_Wp_Signup_Functions {
 	}
 
 	/** @see signup_user() */
-	public static function signup_user( &$active_signup, &$request_post, $user_name = '', $user_email = '', $errors = '' ) {
+	public static function signup_user( &$active_signup, &$request_post, $user_name = '', $user_email = '', $errors = '', ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! WP_Load_Functions::is_wp_error( $errors ) ) {
-			$errors = new WP_Error();
+			$errors = $create_error();
 		}
 
 		$signup_for = isset( $request_post['signup_for'] ) ? WP_Formatting_Functions::esc_html( $request_post['signup_for'] ) : 'blog';
@@ -580,9 +588,11 @@ class WP_Page_Wp_Signup_Functions {
 	}
 
 	/** @see signup_blog() */
-	public static function signup_blog( $user_name = '', $user_email = '', $blogname = '', $blog_title = '', $errors = '' ) {
+	public static function signup_blog( $user_name = '', $user_email = '', $blogname = '', $blog_title = '', $errors = '', ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! WP_Load_Functions::is_wp_error( $errors ) ) {
-			$errors = new WP_Error();
+			$errors = $create_error();
 		}
 
 		$signup_blog_defaults = array(

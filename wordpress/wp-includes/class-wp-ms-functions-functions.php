@@ -100,14 +100,16 @@ class WP_MS_Functions_Functions {
 	}
 
 	/** @see add_user_to_blog() */
-	public static function add_user_to_blog( $blog_id, $user_id, $role ) {
+	public static function add_user_to_blog( $blog_id, $user_id, $role, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		\switch_to_blog( $blog_id );
 
 		$user = get_userdata( $user_id );
 
 		if ( ! $user ) {
 			\restore_current_blog();
-			return new WP_Error( 'user_does_not_exist', __( 'The requested user does not exist.' ) );
+			return $create_error( 'user_does_not_exist', __( 'The requested user does not exist.' ) );
 		}
 
 		/**
@@ -130,7 +132,7 @@ class WP_MS_Functions_Functions {
 				return $can_add_user;
 			}
 
-			return new WP_Error( 'user_cannot_be_added', __( 'User cannot be added to this site.' ) );
+			return $create_error( 'user_cannot_be_added', __( 'User cannot be added to this site.' ) );
 		}
 
 		if ( ! WP_User_Functions::get_user_meta( $user_id, 'primary_blog', true ) ) {
@@ -161,7 +163,9 @@ class WP_MS_Functions_Functions {
 	}
 
 	/** @see remove_user_from_blog() */
-	public static function remove_user_from_blog( &$wpdb, $user_id, $blog_id = 0, $reassign = 0 ) {
+	public static function remove_user_from_blog( &$wpdb, $user_id, $blog_id = 0, $reassign = 0, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$user_id = (int) $user_id;
 		$blog_id = (int) $blog_id;
 
@@ -204,7 +208,7 @@ class WP_MS_Functions_Functions {
 		$user = get_userdata( $user_id );
 		if ( ! $user ) {
 			\restore_current_blog();
-			return new WP_Error( 'user_does_not_exist', __( 'That user does not exist.' ) );
+			return $create_error( 'user_does_not_exist', __( 'That user does not exist.' ) );
 		}
 
 		$user->remove_all_caps();
@@ -322,8 +326,10 @@ class WP_MS_Functions_Functions {
 	}
 
 	/** @see wpmu_validate_user_signup() */
-	public static function wpmu_validate_user_signup( &$wpdb, $user_name, $user_email ) {
-		$errors = new WP_Error();
+	public static function wpmu_validate_user_signup( &$wpdb, $user_name, $user_email, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
+		$errors = $create_error();
 
 		$orig_username = $user_name;
 		$user_name     = preg_replace( '/\s+/', '', WP_Formatting_Functions::sanitize_user( $user_name, true ) );
@@ -457,13 +463,15 @@ class WP_MS_Functions_Functions {
 	}
 
 	/** @see wpmu_validate_blog_signup() */
-	public static function wpmu_validate_blog_signup( &$wpdb, &$domain, $blogname, $blog_title, $user = '' ) {
+	public static function wpmu_validate_blog_signup( &$wpdb, &$domain, $blogname, $blog_title, $user = '', ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$current_network = \get_network();
 		$base            = $current_network->path;
 
 		$blog_title = strip_tags( $blog_title );
 
-		$errors        = new WP_Error();
+		$errors        = $create_error();
 		$illegal_names = WP_Option_Functions::get_site_option( 'illegal_names' );
 
 		if ( ! is_array( $illegal_names ) ) {
@@ -709,7 +717,9 @@ class WP_MS_Functions_Functions {
 	}
 
 	/** @see wpmu_create_blog() */
-	public static function wpmu_create_blog( $domain, $path, $title, $user_id, $options = array(), $network_id = 1 ) {
+	public static function wpmu_create_blog( $domain, $path, $title, $user_id, $options = array(), $network_id = 1, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$defaults = array(
 			'public' => 0,
 		);
@@ -720,7 +730,7 @@ class WP_MS_Functions_Functions {
 
 		// Check if the domain has been used already. We should return an error message.
 		if ( WP_MS_Functions_Functions::domain_exists( $domain, $path, $network_id ) ) {
-			return new WP_Error( 'blog_taken', __( 'Sorry, that site already exists!' ) );
+			return $create_error( 'blog_taken', __( 'Sorry, that site already exists!' ) );
 		}
 
 		if ( ! WP_Load_Functions::wp_installing() ) {
@@ -1874,20 +1884,23 @@ All at ###SITENAME###
 	public static function wpmu_activate_signup(
 		&$wpdb,
 		#[\SensitiveParameter]
-		$key
+		$key,
+		?callable $create_error = null
 	) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		/** @var object{ signup_id: string, domain: string, path: string, title: string, user_login: string, user_email: string, registered: string, activated: string, active: string, activation_key: string, meta: string|null }|null $signup */
 		$signup = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->signups WHERE activation_key = %s", $key ) );
 
 		if ( empty( $signup ) ) {
-			return new WP_Error( 'invalid_key', __( 'Invalid activation key.' ) );
+			return $create_error( 'invalid_key', __( 'Invalid activation key.' ) );
 		}
 
 		if ( $signup->active ) {
 			if ( empty( $signup->domain ) ) {
-				return new WP_Error( 'already_active', __( 'The user is already active.' ), $signup );
+				return $create_error( 'already_active', __( 'The user is already active.' ), $signup );
 			} else {
-				return new WP_Error( 'already_active', __( 'The site is already active.' ), $signup );
+				return $create_error( 'already_active', __( 'The site is already active.' ), $signup );
 			}
 		}
 
@@ -1908,7 +1921,7 @@ All at ###SITENAME###
 		}
 
 		if ( ! $user_id ) {
-			return new WP_Error( 'create_user', __( 'Could not create user' ), $signup );
+			return $create_error( 'create_user', __( 'Could not create user' ), $signup );
 		}
 
 		$now = WP_Functions_Functions::current_time( 'mysql', true );
@@ -1924,7 +1937,7 @@ All at ###SITENAME###
 			);
 
 			if ( isset( $user_already_exists ) ) {
-				return new WP_Error( 'user_already_exists', __( 'That username is already activated.' ), $signup );
+				return $create_error( 'user_already_exists', __( 'That username is already activated.' ), $signup );
 			}
 
 			/**
@@ -1945,7 +1958,7 @@ All at ###SITENAME###
 			);
 		}
 
-		$blog_id = WP_MS_Functions_Functions::wpmu_create_blog( $signup->domain, $signup->path, $signup->title, $user_id, $meta, WP_Load_Functions::get_current_network_id() );
+		$blog_id = WP_MS_Functions_Functions::wpmu_create_blog( $signup->domain, $signup->path, $signup->title, $user_id, $meta, WP_Load_Functions::get_current_network_id(), $create_error );
 
 		// TODO: What to do if we create a user but cannot create a blog?
 		if ( WP_Load_Functions::is_wp_error( $blog_id ) ) {
