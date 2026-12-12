@@ -153,6 +153,12 @@
  * }|non-empty-string|null
  */
 class WP_HTML_Processor extends WP_HTML_Tag_Processor {
+	/** @var callable Factory for tree construction tokens. */
+	private $create_token = array( WP_HTML_Factory::class, 'create_token' );
+
+	/** @var callable Factory for parser stack events. */
+	private $create_stack_event = array( WP_HTML_Factory::class, 'create_stack_event' );
+
 	/**
 	 * The maximum number of bookmarks allowed to exist at any given time.
 	 *
@@ -395,8 +401,20 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 	 * @param string      $html                                  HTML to process.
 	 * @param string|null $use_the_static_create_methods_instead This constructor should not be called manually.
 	 */
-	public function __construct( $html, $use_the_static_create_methods_instead = null, ?callable $create_span = null, ?callable $create_text_replacement = null ) {
-		parent::__construct( $html, $create_span, $create_text_replacement );
+	public function __construct(
+		$html,
+		$use_the_static_create_methods_instead = null,
+		?callable $create_span = null,
+		?callable $create_text_replacement = null,
+		?callable $create_attribute_token = null,
+		?WP_HTML_Processor_State $state = null,
+		?callable $create_token = null,
+		?callable $create_stack_event = null
+	) {
+		$this->create_token       = $create_token ?? $this->create_token;
+		$this->create_stack_event = $create_stack_event ?? $this->create_stack_event;
+
+		parent::__construct( $html, $create_span, $create_text_replacement, $create_attribute_token );
 
 		if ( self::CONSTRUCTOR_UNLOCK_CODE !== $use_the_static_create_methods_instead ) {
 			WP_Functions_Functions::_doing_it_wrong(
@@ -410,14 +428,14 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 			);
 		}
 
-		$this->state = new WP_HTML_Processor_State();
+		$this->state = $state ?? WP_HTML_Factory::create_processor_state();
 
 		$this->state->stack_of_open_elements->set_push_handler(
 			function ( WP_HTML_Token $token ): void {
 				$is_virtual            = ! isset( $this->state->current_token ) || $this->is_tag_closer();
 				$same_node             = isset( $this->state->current_token ) && $token->node_name === $this->state->current_token->node_name;
 				$provenance            = ( ! $same_node || $is_virtual ) ? 'virtual' : 'real';
-				$this->element_queue[] = new WP_HTML_Stack_Event( $token, WP_HTML_Stack_Event::PUSH, $provenance );
+				$this->element_queue[] = ( $this->create_stack_event )( $token, WP_HTML_Stack_Event::PUSH, $provenance );
 
 				$this->change_parsing_namespace( $token->integration_node_type ? 'html' : $token->namespace );
 			}
@@ -428,7 +446,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 				$is_virtual            = ! isset( $this->state->current_token ) || ! $this->is_tag_closer();
 				$same_node             = isset( $this->state->current_token ) && $token->node_name === $this->state->current_token->node_name;
 				$provenance            = ( ! $same_node || $is_virtual ) ? 'virtual' : 'real';
-				$this->element_queue[] = new WP_HTML_Stack_Event( $token, WP_HTML_Stack_Event::POP, $provenance );
+				$this->element_queue[] = ( $this->create_stack_event )( $token, WP_HTML_Stack_Event::POP, $provenance );
 
 				$adjusted_current_node = $this->get_adjusted_current_node();
 
@@ -541,12 +559,15 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 
 		$fragment_processor->wp_create_span             = $this->wp_create_span;
 		$fragment_processor->wp_create_text_replacement = $this->wp_create_text_replacement;
+		$fragment_processor->wp_create_attribute_token  = $this->wp_create_attribute_token;
+		$fragment_processor->create_token                = $this->create_token;
+		$fragment_processor->create_stack_event          = $this->create_stack_event;
 
 		$fragment_processor->compat_mode = $this->compat_mode;
 
 		// @todo Create "fake" bookmarks for non-existent but implied nodes.
 		$fragment_processor->bookmarks['root-node'] = ( $this->wp_create_span )( 0, 0 );
-		$root_node                                  = new WP_HTML_Token(
+		$root_node                                  = ( $this->create_token )(
 			'root-node',
 			'HTML',
 			false
@@ -1089,7 +1110,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 				throw $e;
 			}
 
-			$this->state->current_token = new WP_HTML_Token(
+			$this->state->current_token = ( $this->create_token )(
 				$bookmark_name,
 				$token_name,
 				$this->has_self_closing_flag(),
@@ -5668,7 +5689,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 				 * It's handled in full parsers by advancing the processor state.
 				 */
 				$this->state->stack_of_open_elements->push(
-					new WP_HTML_Token(
+					( $this->create_token )(
 						'root-node',
 						'HTML',
 						false
@@ -6351,7 +6372,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 
 		$this->bookmarks[ $name ] = ( $this->wp_create_span )( $here->start, 0 );
 
-		$token = new WP_HTML_Token( $name, $token_name, false );
+		$token = ( $this->create_token )( $name, $token_name, false );
 		$this->insert_html_element( $token );
 		return $token;
 	}

@@ -35,6 +35,13 @@
  * @link https://html.spec.whatwg.org/#list-of-active-formatting-elements
  */
 class WP_HTML_Active_Formatting_Elements {
+
+	/** @var callable Factory for formatting markers. */
+	private $create_token = array( WP_HTML_Factory::class, 'create_token' );
+
+	public function __construct( ?callable $create_token = null ) {
+		$this->create_token = $create_token ?? $this->create_token;
+	}
 	/**
 	 * Holds the stack of active formatting element references.
 	 *
@@ -100,7 +107,7 @@ class WP_HTML_Active_Formatting_Elements {
 	 * @since 6.7.0
 	 */
 	public function insert_marker(): void {
-		$this->push( new WP_HTML_Token( null, 'marker', false ) );
+		$this->push( ( $this->create_token )( null, 'marker', false ) );
 	}
 
 	/**

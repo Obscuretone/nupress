@@ -7,8 +7,8 @@
 
 /** @internal */
 final class WP_HTML_Factory {
-	public static function create_tag_processor( $html, ?callable $create_span = null, ?callable $create_text_replacement = null ): WP_HTML_Tag_Processor {
-		return new WP_HTML_Tag_Processor( $html, $create_span, $create_text_replacement );
+	public static function create_tag_processor( $html, ?callable $create_span = null, ?callable $create_text_replacement = null, ?callable $create_attribute_token = null ): WP_HTML_Tag_Processor {
+		return new WP_HTML_Tag_Processor( $html, $create_span, $create_text_replacement, $create_attribute_token );
 	}
 
 	public static function create_span( int $start, int $length ): WP_HTML_Span {
@@ -17,5 +17,29 @@ final class WP_HTML_Factory {
 
 	public static function create_text_replacement( int $start, int $length, string $text ): WP_HTML_Text_Replacement {
 		return new WP_HTML_Text_Replacement( $start, $length, $text );
+	}
+
+	public static function create_token( ?string $bookmark_name, string $node_name, bool $has_self_closing_flag, ?callable $on_destroy = null ): WP_HTML_Token {
+		return new WP_HTML_Token( $bookmark_name, $node_name, $has_self_closing_flag, $on_destroy );
+	}
+
+	public static function create_attribute_token( $name, $value_start, $value_length, $start, $length, $is_true ): WP_HTML_Attribute_Token {
+		return new WP_HTML_Attribute_Token( $name, $value_start, $value_length, $start, $length, $is_true );
+	}
+
+	public static function create_stack_event( WP_HTML_Token $token, string $operation, string $provenance ): WP_HTML_Stack_Event {
+		return new WP_HTML_Stack_Event( $token, $operation, $provenance );
+	}
+
+	public static function create_open_elements(): WP_HTML_Open_Elements {
+		return new WP_HTML_Open_Elements();
+	}
+
+	public static function create_active_formatting_elements(): WP_HTML_Active_Formatting_Elements {
+		return new WP_HTML_Active_Formatting_Elements();
+	}
+
+	public static function create_processor_state(): WP_HTML_Processor_State {
+		return new WP_HTML_Processor_State( self::create_open_elements(), self::create_active_formatting_elements() );
 	}
 }

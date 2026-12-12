@@ -416,6 +416,9 @@
  * }|non-empty-string|null
  */
 class WP_HTML_Tag_Processor {
+	/** @var callable Factory for attribute tokens. */
+	protected $wp_create_attribute_token = array( WP_HTML_Factory::class, 'create_attribute_token' );
+
 
 	/** @var callable Factory for byte spans. */
 	protected $wp_create_span = array( WP_HTML_Factory::class, 'create_span' );
@@ -881,7 +884,8 @@ class WP_HTML_Tag_Processor {
 	 *
 	 * @param string $html HTML to process.
 	 */
-	public function __construct( $html, ?callable $create_span = null, ?callable $create_text_replacement = null ) {
+	public function __construct( $html, ?callable $create_span = null, ?callable $create_text_replacement = null, ?callable $create_attribute_token = null ) {
+		$this->wp_create_attribute_token = $create_attribute_token ?? $this->wp_create_attribute_token;
 		$this->wp_create_span             = $create_span ?? $this->wp_create_span;
 		$this->wp_create_text_replacement = $create_text_replacement ?? $this->wp_create_text_replacement;
 
@@ -2367,7 +2371,7 @@ class WP_HTML_Tag_Processor {
 
 		// If an attribute is listed many times, only use the first declaration and ignore the rest.
 		if ( ! isset( $this->attributes[ $comparable_name ] ) ) {
-			$this->attributes[ $comparable_name ] = new WP_HTML_Attribute_Token(
+			$this->attributes[ $comparable_name ] = ( $this->wp_create_attribute_token )(
 				$attribute_name,
 				$value_start,
 				$value_length,

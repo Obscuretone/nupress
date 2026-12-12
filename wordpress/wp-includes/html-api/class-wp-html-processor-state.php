@@ -452,8 +452,8 @@ class WP_HTML_Processor_State {
 	 *
 	 * @see WP_HTML_Processor
 	 */
-	public function __construct() {
-		$this->stack_of_open_elements     = new WP_HTML_Open_Elements();
-		$this->active_formatting_elements = new WP_HTML_Active_Formatting_Elements();
+	public function __construct( ?WP_HTML_Open_Elements $open_elements = null, ?WP_HTML_Active_Formatting_Elements $formatting_elements = null ) {
+		$this->stack_of_open_elements     = $open_elements ?? WP_HTML_Factory::create_open_elements();
+		$this->active_formatting_elements = $formatting_elements ?? WP_HTML_Factory::create_active_formatting_elements();
 	}
 }
