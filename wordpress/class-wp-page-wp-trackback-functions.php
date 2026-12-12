@@ -10,18 +10,13 @@ class WP_Page_Wp_Trackback_Functions {
 	public static function trackback_response( $error = 0, $error_message = '' ) {
 		header( 'Content-Type: text/xml; charset=' . \get_option( 'blog_charset' ) );
 
+		WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-trackback.php',
+			array( 'error' => (bool) $error, 'error_message' => $error_message )
+		)->send();
+
 		if ( $error ) {
-			echo '<?xml version="1.0" encoding="utf-8"?' . ">\n";
-			echo "<response>\n";
-			echo "<error>1</error>\n";
-			echo '<message>' . WP_Formatting_Functions::esc_xml( $error_message ) . "</message>\n";
-			echo '</response>';
 			die();
-		} else {
-			echo '<?xml version="1.0" encoding="utf-8"?' . ">\n";
-			echo "<response>\n";
-			echo "<error>0</error>\n";
-			echo '</response>';
 		}
 	}
 }
