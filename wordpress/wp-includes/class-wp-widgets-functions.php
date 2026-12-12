@@ -851,6 +851,30 @@ class WP_Widgets_Functions {
 		return compact( 'title', 'url', 'link', 'items', 'error', 'show_summary', 'show_author', 'show_date' );
 	}
 
+	/** Makes the built-in widget classes available before registration hooks run. */
+	public static function load_default_widget_classes(): void {
+		class_exists( WP_Widget_Pages::class );
+		class_exists( WP_Widget_Links::class );
+		class_exists( WP_Widget_Search::class );
+		class_exists( WP_Widget_Archives::class );
+		class_exists( WP_Widget_Media::class );
+		class_exists( WP_Widget_Media_Audio::class );
+		class_exists( WP_Widget_Media_Image::class );
+		class_exists( WP_Widget_Media_Video::class );
+		class_exists( WP_Widget_Media_Gallery::class );
+		class_exists( WP_Widget_Meta::class );
+		class_exists( WP_Widget_Calendar::class );
+		class_exists( WP_Widget_Text::class );
+		class_exists( WP_Widget_Categories::class );
+		class_exists( WP_Widget_Recent_Posts::class );
+		class_exists( WP_Widget_Recent_Comments::class );
+		class_exists( WP_Widget_RSS::class );
+		class_exists( WP_Widget_Tag_Cloud::class );
+		class_exists( WP_Nav_Menu_Widget::class );
+		class_exists( WP_Widget_Custom_HTML::class );
+		class_exists( WP_Widget_Block::class );
+	}
+
 	/** @see wp_widgets_init() */
 	public static function wp_widgets_init() {
 		if ( ! \is_blog_installed() ) {

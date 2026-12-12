@@ -6621,7 +6621,7 @@ All at ###SITENAME###
 			return;
 		}
 
-		require_once ABSPATH . WPINC . '/default-widgets.php';
+		WP_Widgets_Functions::load_default_widget_classes();
 
 		WP_Plugin_Functions::add_action( '_admin_menu', 'wp_widgets_add_menu' );
 	}
