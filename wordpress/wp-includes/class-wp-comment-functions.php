@@ -1155,19 +1155,19 @@ class WP_Comment_Functions {
 		}
 
 		// Move children up a level.
-		$children = $wpdb->get_col( $wpdb->prepare( "SELECT comment_ID FROM $wpdb->comments WHERE comment_parent = %d", $comment->comment_ID ) );
+		$children = WP_Comment_Gateway::find_child_ids( $wpdb, $comment->comment_ID );
 		if ( ! empty( $children ) ) {
-			$wpdb->update( $wpdb->comments, array( 'comment_parent' => $comment->comment_parent ), array( 'comment_parent' => $comment->comment_ID ) );
+			WP_Comment_Gateway::reparent_children( $wpdb, $comment->comment_ID, $comment->comment_parent );
 			WP_Comment_Functions::clean_comment_cache( $children );
 		}
 
 		// Delete metadata.
-		$meta_ids = $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->commentmeta WHERE comment_id = %d", $comment->comment_ID ) );
+		$meta_ids = WP_Comment_Gateway::find_meta_ids( $wpdb, $comment->comment_ID );
 		foreach ( $meta_ids as $mid ) {
 			\delete_metadata_by_mid( 'comment', $mid );
 		}
 
-		if ( ! $wpdb->delete( $wpdb->comments, array( 'comment_ID' => $comment->comment_ID ) ) ) {
+		if ( ! WP_Comment_Gateway::delete( $wpdb, $comment->comment_ID ) ) {
 			return false;
 		}
 
@@ -1576,7 +1576,7 @@ class WP_Comment_Functions {
 			'user_id'
 		);
 
-		if ( ! $wpdb->insert( $wpdb->comments, $compacted ) ) {
+		if ( ! WP_Comment_Gateway::insert( $wpdb, $compacted ) ) {
 			return false;
 		}
 
@@ -1897,7 +1897,7 @@ class WP_Comment_Functions {
 
 		$comment_old = clone WP_Comment_Functions::get_comment( $wp_dependency_comment, $comment_id );
 
-		if ( ! $wpdb->update( $wpdb->comments, array( 'comment_approved' => $status ), array( 'comment_ID' => $comment_old->comment_ID ) ) ) {
+		if ( ! WP_Comment_Gateway::update( $wpdb, $comment_old->comment_ID, array( 'comment_approved' => $status ) ) ) {
 			if ( $wp_error ) {
 				return $create_error( 'db_update_error', __( 'Could not update comment status.' ), $wpdb->last_error );
 			} else {
@@ -2043,7 +2043,7 @@ class WP_Comment_Functions {
 
 		$data = WP_Functions_Functions::wp_array_slice_assoc( $data, $keys );
 
-		$result = $wpdb->update( $wpdb->comments, $data, array( 'comment_ID' => $comment_id ) );
+		$result = WP_Comment_Gateway::update( $wpdb, $comment_id, $data );
 
 		if ( false === $result ) {
 			if ( $wp_error ) {
@@ -2155,7 +2155,7 @@ class WP_Comment_Functions {
 		$new = apply_filters( 'pre_wp_update_comment_count_now', null, $old, $post_id );
 
 		if ( is_null( $new ) ) {
-			$new = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->comments WHERE comment_post_ID = %d AND comment_approved = '1' AND comment_type NOT IN ( 'note', 'reaction' )", $post_id ) );
+			$new = WP_Comment_Gateway::count_approved_for_post( $wpdb, $post_id );
 		} else {
 			$new = (int) $new;
 		}
@@ -2446,7 +2446,7 @@ class WP_Comment_Functions {
 	public static function _prime_comment_caches( &$wpdb, $comment_ids, $update_meta_cache = true ) {
 		$non_cached_ids = WP_Functions_Functions::_get_non_cached_ids( $comment_ids, 'comment' );
 		if ( ! empty( $non_cached_ids ) ) {
-			$fresh_comments = $wpdb->get_results( sprintf( "SELECT $wpdb->comments.* FROM $wpdb->comments WHERE comment_ID IN (%s)", implode( ',', array_map( 'intval', $non_cached_ids ) ) ) );
+			$fresh_comments = WP_Comment_Gateway::find_by_ids( $wpdb, $non_cached_ids );
 
 			WP_Comment_Functions::update_comment_cache( $fresh_comments, false );
 		}
@@ -2921,11 +2921,7 @@ class WP_Comment_Functions {
 				continue;
 			}
 
-			$args = array(
-				'comment_ID' => $comment_id,
-			);
-
-			$updated = $wpdb->update( $wpdb->comments, $anonymized_comment, $args );
+			$updated = WP_Comment_Gateway::update( $wpdb, $comment_id, $anonymized_comment );
 
 			if ( $updated ) {
 				$items_removed = true;
