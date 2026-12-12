@@ -611,7 +611,9 @@ All at ###SITENAME###
 	}
 
 	/** @see wp_privacy_generate_personal_data_export_file() */
-	public static function wp_privacy_generate_personal_data_export_file( $request_id ) {
+	public static function wp_privacy_generate_personal_data_export_file( $request_id, ?callable $create_zip = null ) {
+		$create_zip ??= array( WP_Zip_Factory::class, 'create_zip' );
+
 		if ( ! class_exists( 'ZipArchive' ) ) {
 			WP_Functions_Functions::wp_send_json_error( __( 'Unable to generate personal data export file. ZipArchive not available.' ) );
 		}
@@ -839,7 +841,7 @@ All at ###SITENAME###
 			WP_Functions_Functions::wp_delete_file( $archive_pathname );
 		}
 
-		$zip = new ZipArchive();
+		$zip = $create_zip();
 		if ( true === $zip->open( $archive_pathname, ZipArchive::CREATE ) ) {
 			if ( ! $zip->addFile( $json_report_pathname, 'export.json' ) ) {
 				$error = __( 'Unable to archive the personal data export file (JSON format).' );

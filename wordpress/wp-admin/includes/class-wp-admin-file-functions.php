@@ -1006,7 +1006,7 @@ class WP_Admin_File_Functions {
 	}
 
 	/** @see unzip_file() */
-	public static function unzip_file( &$wp_filesystem, $file, $to, ?callable $create_error = null ) {
+	public static function unzip_file( &$wp_filesystem, $file, $to, ?callable $create_error = null, ?callable $create_zip = null, ?callable $create_pclzip = null ) {
 		$create_error ??= array( WP_Error_Factory::class, 'create' );
 
 		if ( ! $wp_filesystem || ! is_object( $wp_filesystem ) ) {
@@ -1048,7 +1048,7 @@ class WP_Admin_File_Functions {
 		 * @param bool $ziparchive Whether to use ZipArchive. Default true.
 		 */
 		if ( class_exists( 'ZipArchive', false ) && apply_filters( 'unzip_file_use_ziparchive', true ) ) {
-			$result = WP_Admin_File_Functions::_unzip_file_ziparchive( $wp_filesystem, $file, $to, $needed_dirs, $create_error );
+			$result = WP_Admin_File_Functions::_unzip_file_ziparchive( $wp_filesystem, $file, $to, $needed_dirs, $create_error, $create_zip );
 			if ( true === $result ) {
 				return $result;
 			} elseif ( WP_Load_Functions::is_wp_error( $result ) ) {
@@ -1058,14 +1058,15 @@ class WP_Admin_File_Functions {
 			}
 		}
 		// Fall through to PclZip if ZipArchive is not available, or encountered an error opening the file.
-		return WP_Admin_File_Functions::_unzip_file_pclzip( $wp_filesystem, $file, $to, $needed_dirs, $create_error );
+		return WP_Admin_File_Functions::_unzip_file_pclzip( $wp_filesystem, $file, $to, $needed_dirs, $create_error, $create_pclzip );
 	}
 
 	/** @see _unzip_file_ziparchive() */
-	public static function _unzip_file_ziparchive( &$wp_filesystem, $file, $to, $needed_dirs = array(), ?callable $create_error = null ) {
+	public static function _unzip_file_ziparchive( &$wp_filesystem, $file, $to, $needed_dirs = array(), ?callable $create_error = null, ?callable $create_zip = null ) {
+		$create_zip ??= array( WP_Zip_Factory::class, 'create_zip' );
 		$create_error ??= array( WP_Error_Factory::class, 'create' );
 
-		$z = new ZipArchive();
+		$z = $create_zip();
 
 		$zopen = $z->open( $file, ZIPARCHIVE::CHECKCONS );
 
@@ -1555,10 +1556,13 @@ class WP_Admin_File_Functions {
 	}
 
 	/** @see wp_zip_file_is_valid() */
-	public static function wp_zip_file_is_valid( $file ) {
+	public static function wp_zip_file_is_valid( $file, ?callable $create_zip = null, ?callable $create_pclzip = null ) {
+		$create_zip ??= array( WP_Zip_Factory::class, 'create_zip' );
+		$create_pclzip ??= array( WP_Zip_Factory::class, 'create_pclzip' );
+
 		/** This filter is documented in wp-admin/includes/file.php */
 		if ( class_exists( 'ZipArchive', false ) && apply_filters( 'unzip_file_use_ziparchive', true ) ) {
-			$archive          = new ZipArchive();
+			$archive          = $create_zip();
 			$archive_is_valid = $archive->open( $file, ZipArchive::CHECKCONS );
 			if ( true === $archive_is_valid ) {
 				$archive->close();
@@ -1569,21 +1573,22 @@ class WP_Admin_File_Functions {
 		// Fall through to PclZip if ZipArchive is not available, or encountered an error opening the file.
 		require_once ABSPATH . 'wp-admin/includes/class-pclzip.php';
 
-		$archive          = new PclZip( $file );
+		$archive          = $create_pclzip( $file );
 		$archive_is_valid = is_array( $archive->properties() );
 
 		return $archive_is_valid;
 	}
 
 	/** @see _unzip_file_pclzip() */
-	public static function _unzip_file_pclzip( &$wp_filesystem, $file, $to, $needed_dirs = array(), ?callable $create_error = null ) {
+	public static function _unzip_file_pclzip( &$wp_filesystem, $file, $to, $needed_dirs = array(), ?callable $create_error = null, ?callable $create_pclzip = null ) {
+		$create_pclzip ??= array( WP_Zip_Factory::class, 'create_pclzip' );
 		$create_error ??= array( WP_Error_Factory::class, 'create' );
 
 		WP_Functions_Functions::mbstring_binary_safe_encoding();
 
 		require_once ABSPATH . 'wp-admin/includes/class-pclzip.php';
 
-		$archive = new PclZip( $file );
+		$archive = $create_pclzip( $file );
 
 		$archive_files = $archive->extract( PCLZIP_OPT_EXTRACT_AS_STRING );
 

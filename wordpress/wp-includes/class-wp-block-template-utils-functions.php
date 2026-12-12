@@ -966,7 +966,9 @@ class WP_Block_Template_Utils_Functions {
 	}
 
 	/** @see wp_generate_block_templates_export_file() */
-	public static function wp_generate_block_templates_export_file() {
+	public static function wp_generate_block_templates_export_file( ?callable $create_zip = null ) {
+		$create_zip ??= array( WP_Zip_Factory::class, 'create_zip' );
+
 		$wp_version = WP_Functions_Functions::wp_get_wp_version();
 
 		if ( ! class_exists( 'ZipArchive' ) ) {
@@ -977,7 +979,7 @@ class WP_Block_Template_Utils_Functions {
 		$theme_name = basename( WP_Theme_Functions::get_stylesheet() );
 		$filename   = WP_Functions_Functions::get_temp_dir() . $theme_name . $obscura . '.zip';
 
-		$zip = new ZipArchive();
+		$zip = $create_zip();
 		if ( true !== $zip->open( $filename, ZipArchive::CREATE | ZipArchive::OVERWRITE ) ) {
 			return new WP_Error( 'unable_to_create_zip', __( 'Unable to open export file (archive) for writing.' ) );
 		}
