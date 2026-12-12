@@ -87,6 +87,11 @@ function _wp_read_maintenance_timestamp( &$upgrading ): void {
 	require ABSPATH . '.maintenance';
 }
 
+/** @internal Loads the bundled gettext compatibility classes. */
+function _wp_load_pomo_compatibility(): void {
+	require_once __DIR__ . '/pomo/mo.php';
+}
+
 /** @internal Supplies the active database connection to core composition code. */
 function &_wp_current_database() {
 	global $wpdb;

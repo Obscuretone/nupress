@@ -1393,13 +1393,13 @@ class WP_Load_Functions {
 		$wp_local_package = _wp_read_release_metadata( ABSPATH . WPINC . '/version.php' )['locale'];
 
 		// Translation and localization.
-		require_once ABSPATH . WPINC . '/pomo/mo.php';
+		_wp_load_pomo_compatibility();
 		class_exists( 'WP_Translation_Controller' );
 		class_exists( 'WP_Translations' );
 		class_exists( 'WP_Translation_File' );
 		class_exists( 'WP_Translation_File_MO' );
 		class_exists( 'WP_Translation_File_PHP' );
-		require_once ABSPATH . WPINC . '/l10n.php';
+		WP_L10n_Functions::register_legacy_functions();
 		class_exists( 'WP_Textdomain_Registry' );
 		class_exists( 'WP_Locale' );
 		class_exists( 'WP_Locale_Switcher' );

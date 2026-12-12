@@ -120,7 +120,7 @@ class_exists( 'WP_Meta_Query' );
 class_exists( 'WP_MatchesMapRegex' );
 class_exists( 'WP' );
 class_exists( 'WP_Error' );
-require ABSPATH . WPINC . '/pomo/mo.php';
+_wp_load_pomo_compatibility();
 class_exists( 'WP_Translation_Controller' );
 class_exists( 'WP_Translations' );
 class_exists( 'WP_Translation_File' );
@@ -172,7 +172,7 @@ if ( SHORTINIT ) {
 }
 
 // Load the L10n library.
-require_once ABSPATH . WPINC . '/l10n.php';
+WP_L10n_Functions::register_legacy_functions();
 class_exists( 'WP_Textdomain_Registry' );
 class_exists( 'WP_Locale' );
 class_exists( 'WP_Locale_Switcher' );
