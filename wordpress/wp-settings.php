@@ -51,7 +51,8 @@ class_exists( 'WP_Recovery_Mode_Email_Service' );
 class_exists( 'WP_Recovery_Mode' );
 WP_Error_Protection_Functions::register_legacy_functions();
 WP_Default_Constants_Functions::register_legacy_functions();
-require_once ABSPATH . WPINC . '/plugin.php';
+global $wp_filter, $wp_actions, $wp_filters, $wp_current_filter;
+WP_Plugin_Functions::load_legacy_api( $wp_filter, $wp_actions, $wp_filters, $wp_current_filter );
 
 /**
  * If not already configured, `$blog_id` will default to 1 in a single site

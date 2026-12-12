@@ -92,6 +92,13 @@ function _wp_load_pomo_compatibility(): void {
 	require_once __DIR__ . '/pomo/mo.php';
 }
 
+/** @internal Initializes the Plugin API when early bootstrap needs its hooks. */
+function _wp_load_plugin_api(): void {
+	global $wp_filter, $wp_actions, $wp_filters, $wp_current_filter;
+
+	WP_Plugin_Functions::load_legacy_api( $wp_filter, $wp_actions, $wp_filters, $wp_current_filter );
+}
+
 /** @internal Supplies the active database connection to core composition code. */
 function &_wp_current_database() {
 	global $wpdb;

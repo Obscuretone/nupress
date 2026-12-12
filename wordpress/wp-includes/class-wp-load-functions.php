@@ -1405,7 +1405,7 @@ class WP_Load_Functions {
 		class_exists( 'WP_Locale_Switcher' );
 
 		// General libraries.
-		require_once ABSPATH . WPINC . '/plugin.php';
+		_wp_load_plugin_api();
 
 		$locales   = array();
 		$locations = array();
