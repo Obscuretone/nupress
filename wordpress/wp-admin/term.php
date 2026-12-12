@@ -71,5 +71,14 @@ if ( 'post' !== $post_type ) {
 );
 WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'admin-tags' );
 require_once ABSPATH . 'wp-admin/admin-header.php';
-require ABSPATH . 'wp-admin/edit-tag-form.php';
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'wp-admin/edit-tag-form.php',
+	array(
+		'tag'      => &$tag,
+		'tag_ID'   => $tag_ID,
+		'tax'      => $tax,
+		'taxonomy' => $taxonomy,
+	)
+);
+$response->send();
 require_once ABSPATH . 'wp-admin/admin-footer.php';
