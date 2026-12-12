@@ -233,7 +233,9 @@ class WP_Admin_Plugin_Install_Functions {
 	}
 
 	/** @see plugins_api() */
-	public static function plugins_api( $action, $args = array() ) {
+	public static function plugins_api( $action, $args = array(), ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( is_array( $args ) ) {
 			$args = (object) $args;
 		}
@@ -313,7 +315,7 @@ class WP_Admin_Plugin_Install_Functions {
 			}
 
 			if ( WP_Load_Functions::is_wp_error( $request ) ) {
-				$res = new WP_Error(
+				$res = $create_error(
 					'plugins_api_failed',
 					sprintf(
 						/* translators: %s: Support forums URL. */
@@ -328,7 +330,7 @@ class WP_Admin_Plugin_Install_Functions {
 					// Object casting is required in order to match the info/1.0 format.
 					$res = (object) $res;
 				} elseif ( null === $res ) {
-					$res = new WP_Error(
+					$res = $create_error(
 						'plugins_api_failed',
 						sprintf(
 							/* translators: %s: Support forums URL. */
@@ -340,7 +342,7 @@ class WP_Admin_Plugin_Install_Functions {
 				}
 
 				if ( isset( $res->error ) ) {
-					$res = new WP_Error( 'plugins_api_failed', $res->error );
+					$res = $create_error( 'plugins_api_failed', $res->error );
 				}
 			}
 		} elseif ( ! WP_Load_Functions::is_wp_error( $res ) ) {

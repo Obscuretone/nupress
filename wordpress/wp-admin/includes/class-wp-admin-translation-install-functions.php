@@ -74,9 +74,11 @@ class WP_Admin_Translation_Install_Functions {
 	}
 
 	/** @see translations_api() */
-	public static function translations_api( $type, $args = null ) {
+	public static function translations_api( $type, $args = null, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! in_array( $type, array( 'plugins', 'themes', 'core' ), true ) ) {
-			return new WP_Error( 'invalid_type', __( 'Invalid translation type.' ) );
+			return $create_error( 'invalid_type', __( 'Invalid translation type.' ) );
 		}
 
 		/**
@@ -128,7 +130,7 @@ class WP_Admin_Translation_Install_Functions {
 			}
 
 			if ( WP_Load_Functions::is_wp_error( $request ) ) {
-				$res = new WP_Error(
+				$res = $create_error(
 					'translations_api_failed',
 					sprintf(
 						/* translators: %s: Support forums URL. */
@@ -140,7 +142,7 @@ class WP_Admin_Translation_Install_Functions {
 			} else {
 				$res = json_decode( WP_HTTP_Functions::wp_remote_retrieve_body( $request ), true );
 				if ( ! is_object( $res ) && ! is_array( $res ) ) {
-					$res = new WP_Error(
+					$res = $create_error(
 						'translations_api_failed',
 						sprintf(
 							/* translators: %s: Support forums URL. */
