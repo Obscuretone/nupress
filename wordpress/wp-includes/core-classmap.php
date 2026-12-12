@@ -376,6 +376,7 @@ return array(
 	'wp_http_cookie' => 'wp-includes/class-wp-http-cookie.php',
 	'wp_http_curl' => 'wp-includes/class-wp-http-curl.php',
 	'wp_http_encoding' => 'wp-includes/class-wp-http-encoding.php',
+	'wp_http_factory' => 'wp-includes/class-wp-http-factory.php',
 	'wp_http_fsockopen' => 'wp-includes/class-wp-http-streams.php',
 	'wp_http_functions' => 'wp-includes/class-wp-http-functions.php',
 	'wp_http_proxy' => 'wp-includes/class-wp-http-proxy.php',

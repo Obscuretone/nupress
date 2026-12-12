@@ -22,7 +22,19 @@ class WP_Http {
 	/** @var callable Factory for WordPress error objects. */
 	private $wp_http_error_factory = array( WP_Error_Factory::class, 'create' );
 
-	public function __construct( ?callable $create_error = null ) {
+	/** @var callable Factory for proxy objects. */
+	private $create_proxy = array( WP_Http_Factory::class, 'create_proxy' );
+
+	/** @var callable Factory for requests hooks objects. */
+	private $create_requests_hooks = array( WP_Http_Factory::class, 'create_requests_hooks' );
+
+	/** @var callable Factory for requests response objects. */
+	private $create_requests_response = array( WP_Http_Factory::class, 'create_requests_response' );
+
+	public function __construct( ?callable $create_error = null, ?callable $create_proxy = null, ?callable $create_requests_hooks = null, ?callable $create_requests_response = null ) {
+		$this->create_proxy = $create_proxy ?? $this->create_proxy;
+		$this->create_requests_hooks = $create_requests_hooks ?? $this->create_requests_hooks;
+		$this->create_requests_response = $create_requests_response ?? $this->create_requests_response;
 		$this->wp_http_error_factory = $create_error ?? $this->wp_http_error_factory;
 	}
 
@@ -336,7 +348,7 @@ class WP_Http {
 			'timeout'   => $parsed_args['timeout'],
 			'useragent' => $parsed_args['user-agent'],
 			'blocking'  => $parsed_args['blocking'],
-			'hooks'     => new WP_HTTP_Requests_Hooks( $url, $parsed_args ),
+			'hooks'     => ( $this->create_requests_hooks )( $url, $parsed_args ),
 		);
 
 		// Ensure redirects follow browser behavior.
@@ -392,7 +404,7 @@ class WP_Http {
 		$options['verify'] = apply_filters( 'https_ssl_verify', $options['verify'], $url );
 
 		// Check for proxies.
-		$proxy = new WP_HTTP_Proxy();
+		$proxy = ( $this->create_proxy )();
 		if ( $proxy->is_enabled() && $proxy->send_through_proxy( $url ) ) {
 			$options['proxy'] = new WpOrg\Requests\Proxy\Http( $proxy->host() . ':' . $proxy->port() );
 
@@ -410,7 +422,7 @@ class WP_Http {
 			$requests_response = WpOrg\Requests\Requests::request( $url, $headers, $data, $type, $options );
 
 			// Convert the response into an array.
-			$http_response = new WP_HTTP_Requests_Response( $requests_response, $parsed_args['filename'] );
+			$http_response = ( $this->create_requests_response )( $requests_response, $parsed_args['filename'] );
 			$response      = $http_response->to_array();
 
 			// Add the original object to the array.
@@ -786,7 +798,7 @@ class WP_Http {
 				$newheaders[ $key ] = $value;
 			}
 			if ( 'set-cookie' === $key ) {
-				$cookies[] = new WP_Http_Cookie( $value, $url );
+				$cookies[] = WP_Http_Factory::create_cookie( $value, $url );
 			}
 		}
 
@@ -816,7 +828,7 @@ class WP_Http {
 			// Upgrade any name => value cookie pairs to WP_Http_Cookie instances.
 			foreach ( $r['cookies'] as $name => $value ) {
 				if ( ! is_object( $value ) ) {
-					$r['cookies'][ $name ] = new WP_Http_Cookie(
+					$r['cookies'][ $name ] = WP_Http_Factory::create_cookie(
 						array(
 							'name'  => $name,
 							'value' => $value,

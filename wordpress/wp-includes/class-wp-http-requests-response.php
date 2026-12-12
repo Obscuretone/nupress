@@ -15,6 +15,9 @@
  * @see WP_HTTP_Response
  */
 class WP_HTTP_Requests_Response extends WP_HTTP_Response {
+
+	/** @var callable Factory for HTTP cookie objects. */
+	private $create_cookie = array( WP_Http_Factory::class, 'create_cookie' );
 	/**
 	 * Requests Response object.
 	 *
@@ -39,7 +42,8 @@ class WP_HTTP_Requests_Response extends WP_HTTP_Response {
 	 * @param \WpOrg\Requests\Response $response HTTP response.
 	 * @param string                   $filename Optional. File name. Default empty.
 	 */
-	public function __construct( WpOrg\Requests\Response $response, $filename = '' ) {
+	public function __construct( WpOrg\Requests\Response $response, $filename = '', ?callable $create_cookie = null ) {
+		$this->create_cookie = $create_cookie ?? $this->create_cookie;
 		$this->response = $response;
 		$this->filename = $filename;
 	}
@@ -160,7 +164,7 @@ class WP_HTTP_Requests_Response extends WP_HTTP_Response {
 	public function get_cookies() {
 		$cookies = array();
 		foreach ( $this->response->cookies as $cookie ) {
-			$cookies[] = new WP_Http_Cookie(
+			$cookies[] = ( $this->create_cookie )(
 				array(
 					'name'      => $cookie->name,
 					'value'     => urldecode( $cookie->value ),

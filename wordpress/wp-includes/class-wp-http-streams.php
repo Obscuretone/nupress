@@ -21,7 +21,11 @@ class WP_Http_Streams {
 	/** @var callable Factory for WordPress error objects. */
 	private $wp_http_error_factory = array( WP_Error_Factory::class, 'create' );
 
-	public function __construct( ?callable $create_error = null ) {
+	/** @var callable Factory for proxy objects. */
+	private $create_proxy = array( WP_Http_Factory::class, 'create_proxy' );
+
+	public function __construct( ?callable $create_error = null, ?callable $create_proxy = null ) {
+		$this->create_proxy = $create_proxy ?? $this->create_proxy;
 		$this->wp_http_error_factory = $create_error ?? $this->wp_http_error_factory;
 	}
 	/**
@@ -119,7 +123,7 @@ class WP_Http_Streams {
 			$ssl_verify = apply_filters( 'https_ssl_verify', $ssl_verify, $url );
 		}
 
-		$proxy = new WP_HTTP_Proxy();
+		$proxy = ( $this->create_proxy )();
 
 		$context = stream_context_create(
 			array(
