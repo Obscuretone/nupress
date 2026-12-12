@@ -369,4 +369,48 @@ class WP_Post_Gateway {
 		ORDER BY post_date DESC"
 		);
 	}
+
+	public static function find_page_parents( $wpdb ) {
+		return $wpdb->get_results( "SELECT ID, post_parent FROM $wpdb->posts WHERE post_type = 'page'" );
+	}
+
+	public static function find_id_matching_fields( $wpdb, $fields ) {
+		if ( empty( $fields ) ) {
+			return 0;
+		}
+
+		$query = "SELECT ID FROM $wpdb->posts WHERE 1=1";
+		$args  = array();
+		foreach ( $fields as $field => $value ) {
+			$query .= ' AND %i = %s';
+			$args[] = $field;
+			$args[] = $value;
+		}
+
+		return (int) $wpdb->get_var( $wpdb->prepare( $query, $args ) );
+	}
+
+	public static function find_orphaned_menu_item_ids( $wpdb, $delete_timestamp ) {
+		return $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT ID FROM $wpdb->posts AS p
+			LEFT JOIN $wpdb->postmeta AS m ON p.ID = m.post_id
+			WHERE post_type = 'nav_menu_item' AND post_status = 'draft'
+			AND meta_key = '_menu_item_orphaned' AND meta_value < %d",
+				$delete_timestamp
+			)
+		);
+	}
+
+	public static function find_child_pages_by_menu_order( $wpdb, $parent_page ) {
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT ID, post_parent, post_title
+			FROM $wpdb->posts
+			WHERE post_parent = %d AND post_type = 'page'
+			ORDER BY menu_order",
+				$parent_page
+			)
+		);
+	}
 }

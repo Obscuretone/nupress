@@ -98,4 +98,40 @@ class WP_Metadata_Gateway {
 
 		return $wpdb->query( "INSERT INTO $table ( $column, meta_key, meta_value ) VALUES " . implode( ', ', $values ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 	}
+
+	public static function find_post_meta_keys( $wpdb ) {
+		return $wpdb->get_col(
+			"SELECT meta_key
+		FROM $wpdb->postmeta
+		GROUP BY meta_key
+		ORDER BY meta_key"
+		);
+	}
+
+	public static function find_post_meta_rows( $wpdb, $post_id ) {
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT meta_key, meta_value, meta_id, post_id
+			FROM $wpdb->postmeta WHERE post_id = %d
+			ORDER BY meta_key,meta_id",
+				$post_id
+			),
+			ARRAY_A
+		);
+	}
+
+	public static function find_public_post_meta_keys( $wpdb, $limit ) {
+		return $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT meta_key
+			FROM $wpdb->postmeta
+			WHERE meta_key NOT BETWEEN '_' AND '_z'
+			HAVING meta_key NOT LIKE %s
+			ORDER BY meta_key
+			LIMIT %d",
+				$wpdb->esc_like( '_' ) . '%',
+				$limit
+			)
+		);
+	}
 }

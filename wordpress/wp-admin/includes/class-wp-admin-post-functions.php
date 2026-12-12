@@ -545,7 +545,7 @@ class WP_Admin_Post_Functions {
 
 		if ( isset( $post_data['post_parent'] ) && (int) $post_data['post_parent'] ) {
 			$parent   = (int) $post_data['post_parent'];
-			$pages    = $wpdb->get_results( "SELECT ID, post_parent FROM $wpdb->posts WHERE post_type = 'page'" );
+			$pages    = WP_Post_Gateway::find_page_parents( $wpdb );
 			$children = array();
 
 			for ( $i = 0; $i < 50 && $parent > 0; $i++ ) {
@@ -802,39 +802,26 @@ class WP_Admin_Post_Functions {
 		$post_type    = WP_Formatting_Functions::wp_unslash( WP_Post_Functions::sanitize_post_field( 'post_type', $type, 0, 'db' ) );
 		$post_status  = WP_Formatting_Functions::wp_unslash( WP_Post_Functions::sanitize_post_field( 'post_status', $status, 0, 'db' ) );
 
-		$query = "SELECT ID FROM $wpdb->posts WHERE 1=1";
-		$args  = array();
+		$fields = array_intersect_key(
+			array(
+				'post_date'    => $post_date,
+				'post_title'   => $post_title,
+				'post_content' => $post_content,
+				'post_type'    => $post_type,
+				'post_status'  => $post_status,
+			),
+			array_filter(
+				array(
+					'post_date'    => $date,
+					'post_title'   => $title,
+					'post_content' => $content,
+					'post_type'    => $type,
+					'post_status'  => $status,
+				)
+			)
+		);
 
-		if ( ! empty( $date ) ) {
-			$query .= ' AND post_date = %s';
-			$args[] = $post_date;
-		}
-
-		if ( ! empty( $title ) ) {
-			$query .= ' AND post_title = %s';
-			$args[] = $post_title;
-		}
-
-		if ( ! empty( $content ) ) {
-			$query .= ' AND post_content = %s';
-			$args[] = $post_content;
-		}
-
-		if ( ! empty( $type ) ) {
-			$query .= ' AND post_type = %s';
-			$args[] = $post_type;
-		}
-
-		if ( ! empty( $status ) ) {
-			$query .= ' AND post_status = %s';
-			$args[] = $post_status;
-		}
-
-		if ( ! empty( $args ) ) {
-			return (int) $wpdb->get_var( $wpdb->prepare( $query, $args ) );
-		}
-
-		return 0;
+		return WP_Post_Gateway::find_id_matching_fields( $wpdb, $fields );
 	}
 
 	/** @see wp_write_post() */
@@ -962,14 +949,7 @@ class WP_Admin_Post_Functions {
 
 	/** @see get_meta_keys() */
 	public static function get_meta_keys( &$wpdb ) {
-		$keys = $wpdb->get_col(
-			"SELECT meta_key
-		FROM $wpdb->postmeta
-		GROUP BY meta_key
-		ORDER BY meta_key"
-		);
-
-		return $keys;
+		return WP_Metadata_Gateway::find_post_meta_keys( $wpdb );
 	}
 
 	/** @see get_post_meta_by_id() */
@@ -979,15 +959,7 @@ class WP_Admin_Post_Functions {
 
 	/** @see has_meta() */
 	public static function has_meta( &$wpdb, $post_id ) {
-		return $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT meta_key, meta_value, meta_id, post_id
-			FROM $wpdb->postmeta WHERE post_id = %d
-			ORDER BY meta_key,meta_id",
-				$post_id
-			),
-			ARRAY_A
-		);
+		return WP_Metadata_Gateway::find_post_meta_rows( $wpdb, $post_id );
 	}
 
 	/** @see update_meta() */

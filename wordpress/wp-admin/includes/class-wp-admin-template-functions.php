@@ -334,15 +334,7 @@ class WP_Admin_Template_Functions {
 	/** @see parent_dropdown() */
 	public static function parent_dropdown( &$wpdb, $default_page = 0, $parent_page = 0, $level = 0, $post = null ) {
 		$post  = \get_post( $post );
-		$items = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT ID, post_parent, post_title
-			FROM $wpdb->posts
-			WHERE post_parent = %d AND post_type = 'page'
-			ORDER BY menu_order",
-				$parent_page
-			)
-		);
+		$items = WP_Post_Gateway::find_child_pages_by_menu_order( $wpdb, $parent_page );
 
 		if ( $items ) {
 			foreach ( $items as $item ) {
@@ -1669,18 +1661,7 @@ class WP_Admin_Template_Functions {
 			 */
 			$limit = apply_filters( 'postmeta_form_limit', 30 );
 
-			$keys = $wpdb->get_col(
-				$wpdb->prepare(
-					"SELECT DISTINCT meta_key
-				FROM $wpdb->postmeta
-				WHERE meta_key NOT BETWEEN '_' AND '_z'
-				HAVING meta_key NOT LIKE %s
-				ORDER BY meta_key
-				LIMIT %d",
-					$wpdb->esc_like( '_' ) . '%',
-					$limit
-				)
-			);
+			$keys = WP_Metadata_Gateway::find_public_post_meta_keys( $wpdb, $limit );
 		}
 
 		if ( $keys ) {
