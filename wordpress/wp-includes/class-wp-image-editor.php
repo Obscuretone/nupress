@@ -13,6 +13,9 @@
  */
 #[AllowDynamicProperties]
 abstract class WP_Image_Editor {
+	/** @var callable Factory for WordPress error objects. */
+	protected $wp_image_error_factory = array( WP_Error_Factory::class, 'create' );
+
 	protected $file              = null;
 	protected $size              = null;
 	protected $mime_type         = null;
@@ -28,7 +31,8 @@ abstract class WP_Image_Editor {
 	 *
 	 * @param string $file Path to the file to load.
 	 */
-	public function __construct( $file ) {
+	public function __construct( $file, ?callable $create_error = null ) {
+		$this->wp_image_error_factory = $create_error ?? $this->wp_image_error_factory;
 		$this->file = $file;
 	}
 
@@ -302,7 +306,7 @@ abstract class WP_Image_Editor {
 			$this->quality = $quality;
 			return true;
 		} else {
-			return new WP_Error( 'invalid_image_quality', __( 'Attempted to set image quality outside of the range [1,100].' ) );
+			return ( $this->wp_image_error_factory )( 'invalid_image_quality', __( 'Attempted to set image quality outside of the range [1,100].' ) );
 		}
 	}
 

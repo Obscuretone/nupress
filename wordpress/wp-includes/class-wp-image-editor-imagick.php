@@ -157,7 +157,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 
 		// Only allow loading files or streams.
 		if ( ! $is_file && ! $is_stream ) {
-			return new WP_Error( 'error_loading_image', __( 'File does not exist?' ), $this->file );
+			return ( $this->wp_image_error_factory )( 'error_loading_image', __( 'File does not exist?' ), $this->file );
 		}
 
 		// Establish the provided filename based on the kind of resource being loaded.
@@ -183,7 +183,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 
 			// This URL can not be parsed, so it is not a valid image resource.
 			if ( false === $url_path ) {
-				return new WP_Error( 'error_loading_image', __( 'File is not an image.' ), $this->file );
+				return ( $this->wp_image_error_factory )( 'error_loading_image', __( 'File is not an image.' ), $this->file );
 			}
 
 			/**
@@ -253,7 +253,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 			$file_data = false;
 		}
 		if ( false === $file_data ) {
-			return new WP_Error( 'error_loading_image', __( 'File does not exist?' ), $this->file );
+			return ( $this->wp_image_error_factory )( 'error_loading_image', __( 'File does not exist?' ), $this->file );
 		}
 
 		$pdf_extensions = array(
@@ -268,7 +268,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 		$has_pdf_extension = in_array( $file_extension, $pdf_extensions, true );
 		$has_pdf_signature = str_starts_with( $file_data, '%PDF-' );
 		if ( $has_pdf_extension && ! $has_pdf_signature ) {
-			return new WP_Error( 'invalid_image', __( 'File is not an image.' ), $this->file );
+			return ( $this->wp_image_error_factory )( 'invalid_image', __( 'File is not an image.' ), $this->file );
 		}
 
 		$ps_formats = array(
@@ -307,7 +307,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 			str_starts_with( $file_data, "\xC5\xD0\xD3\xC6" ) ||
 			str_starts_with( $file_data, "\xFFWPC" )
 		) {
-			return new WP_Error( 'invalid_image', __( 'File is not an image.' ), $this->file );
+			return ( $this->wp_image_error_factory )( 'invalid_image', __( 'File is not an image.' ), $this->file );
 		}
 
 		$compressed_extensions = array(
@@ -330,7 +330,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 			str_starts_with( $file_data, 'BZh' ) || // bzip2
 			str_starts_with( $file_data, "\x1F\x9D" ) // compress
 		) {
-			return new WP_Error( 'invalid_image', __( 'File is not an image.' ), $this->file );
+			return ( $this->wp_image_error_factory )( 'invalid_image', __( 'File is not an image.' ), $this->file );
 		}
 
 		try {
@@ -360,7 +360,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 			}
 
 			if ( ! $this->image->valid() ) {
-				return new WP_Error( 'invalid_image', __( 'File is not an image.' ), $this->file );
+				return ( $this->wp_image_error_factory )( 'invalid_image', __( 'File is not an image.' ), $this->file );
 			}
 
 			// Select the first frame to handle animated images properly.
@@ -374,7 +374,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 
 			$this->mime_type = $this->get_mime_type( $this->image->getImageFormat() );
 		} catch ( Exception $e ) {
-			return new WP_Error( 'invalid_image', $e->getMessage(), $this->file );
+			return ( $this->wp_image_error_factory )( 'invalid_image', $e->getMessage(), $this->file );
 		}
 
 		$updated_size = $this->update_size();
@@ -436,7 +436,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 					$this->image->setCompressionQuality( $quality );
 			}
 		} catch ( Exception $e ) {
-			return new WP_Error( 'image_quality_error', $e->getMessage() );
+			return ( $this->wp_image_error_factory )( 'image_quality_error', $e->getMessage() );
 		}
 		return true;
 	}
@@ -458,7 +458,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 			try {
 				$size = $this->image->getImageGeometry();
 			} catch ( Exception $e ) {
-				return new WP_Error( 'invalid_image', __( 'Could not read image size.' ), $this->file );
+				return ( $this->wp_image_error_factory )( 'invalid_image', __( 'Could not read image size.' ), $this->file );
 			}
 		}
 
@@ -563,7 +563,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 
 		$dims = WP_Media_Functions::image_resize_dimensions( $this->size['width'], $this->size['height'], $max_w, $max_h, $crop );
 		if ( ! $dims ) {
-			return new WP_Error( 'error_getting_dimensions', __( 'Could not calculate resized image dimensions' ) );
+			return ( $this->wp_image_error_factory )( 'error_getting_dimensions', __( 'Could not calculate resized image dimensions' ) );
 		}
 
 		list( $dst_x, $dst_y, $src_x, $src_y, $dst_w, $dst_h, $src_w, $src_h ) = $dims;
@@ -804,7 +804,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 				$this->image->setImageDepth( $max_depth );
 			}
 		} catch ( Exception $e ) {
-			return new WP_Error( 'image_resize_error', $e->getMessage() );
+			return ( $this->wp_image_error_factory )( 'image_resize_error', $e->getMessage() );
 		}
 	}
 
@@ -869,7 +869,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 	 */
 	public function make_subsize( $size_data ) {
 		if ( ! isset( $size_data['width'] ) && ! isset( $size_data['height'] ) ) {
-			return new WP_Error( 'image_subsize_create_error', __( 'Cannot resize the image. Both width and height are not set.' ) );
+			return ( $this->wp_image_error_factory )( 'image_subsize_create_error', __( 'Cannot resize the image. Both width and height are not set.' ) );
 		}
 
 		$orig_size  = $this->size;
@@ -880,7 +880,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 		$size_data['crop']   ??= false;
 
 		if ( ( $this->size['width'] === $size_data['width'] ) && ( $this->size['height'] === $size_data['height'] ) ) {
-			return new WP_Error( 'image_subsize_create_error', __( 'The image already has the requested size.' ) );
+			return ( $this->wp_image_error_factory )( 'image_subsize_create_error', __( 'The image already has the requested size.' ) );
 		}
 
 		$resized = $this->resize( $size_data['width'], $size_data['height'], $size_data['crop'] );
@@ -949,7 +949,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 				return $this->update_size();
 			}
 		} catch ( Exception $e ) {
-			return new WP_Error( 'image_crop_error', $e->getMessage() );
+			return ( $this->wp_image_error_factory )( 'image_crop_error', $e->getMessage() );
 		}
 
 		return $this->update_size();
@@ -984,7 +984,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 
 			$this->image->setImagePage( $this->size['width'], $this->size['height'], 0, 0 );
 		} catch ( Exception $e ) {
-			return new WP_Error( 'image_rotate_error', $e->getMessage() );
+			return ( $this->wp_image_error_factory )( 'image_rotate_error', $e->getMessage() );
 		}
 
 		return true;
@@ -1014,7 +1014,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 				$this->image->setImageOrientation( Imagick::ORIENTATION_TOPLEFT );
 			}
 		} catch ( Exception $e ) {
-			return new WP_Error( 'image_flip_error', $e->getMessage() );
+			return ( $this->wp_image_error_factory )( 'image_flip_error', $e->getMessage() );
 		}
 
 		return true;
@@ -1035,7 +1035,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 		if ( is_callable( array( $this->image, 'setImageOrientation' ) ) && defined( 'Imagick::ORIENTATION_TOPLEFT' ) ) {
 			return parent::maybe_exif_rotate();
 		} else {
-			return new WP_Error( 'write_exif_error', __( 'The image cannot be rotated because the embedded meta data cannot be updated.' ) );
+			return ( $this->wp_image_error_factory )( 'write_exif_error', __( 'The image cannot be rotated because the embedded meta data cannot be updated.' ) );
 		}
 	}
 
@@ -1068,7 +1068,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 			try {
 				$this->image->setImageFormat( strtoupper( $this->get_extension( $this->mime_type ) ) );
 			} catch ( Exception $e ) {
-				return new WP_Error( 'image_save_error', $e->getMessage(), $this->file );
+				return ( $this->wp_image_error_factory )( 'image_save_error', $e->getMessage(), $this->file );
 			}
 		}
 
@@ -1090,7 +1090,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 				// Imagick::ALPHACHANNEL_REMOVE mapped to RemoveAlphaChannel in PHP imagick 3.2.0b2.
 				$this->image->setImageAlphaChannel( defined( 'Imagick::ALPHACHANNEL_REMOVE' ) ? Imagick::ALPHACHANNEL_REMOVE : 12 );
 			} catch ( Exception $e ) {
-				return new WP_Error( 'pdf_alpha_process_failed', $e->getMessage() );
+				return ( $this->wp_image_error_factory )( 'pdf_alpha_process_failed', $e->getMessage() );
 			}
 		}
 
@@ -1128,7 +1128,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 
 			$this->image->setImageFormat( strtoupper( $this->get_extension( $mime_type ) ) );
 		} catch ( Exception $e ) {
-			return new WP_Error( 'image_save_error', $e->getMessage(), $filename );
+			return ( $this->wp_image_error_factory )( 'image_save_error', $e->getMessage(), $filename );
 		}
 
 		if ( method_exists( $this->image, 'setInterlaceScheme' )
@@ -1158,7 +1158,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 				$this->image->setInterlaceScheme( $orig_interlace );
 			}
 		} catch ( Exception $e ) {
-			return new WP_Error( 'image_save_error', $e->getMessage(), $filename );
+			return ( $this->wp_image_error_factory )( 'image_save_error', $e->getMessage(), $filename );
 		}
 
 		// Set correct file permissions.
@@ -1193,7 +1193,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 			 * Checks for exact type due to: https://www.php.net/manual/en/function.file-put-contents.php
 			 */
 			if ( file_put_contents( $filename, $image->getImageBlob() ) === false ) {
-				return new WP_Error(
+				return ( $this->wp_image_error_factory )(
 					'image_save_error',
 					sprintf(
 						/* translators: %s: PHP function name. */
@@ -1209,7 +1209,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 			$dirname = dirname( $filename );
 
 			if ( ! WP_Functions_Functions::wp_mkdir_p( $dirname ) ) {
-				return new WP_Error(
+				return ( $this->wp_image_error_factory )(
 					'image_save_error',
 					sprintf(
 						/* translators: %s: Directory path. */
@@ -1222,7 +1222,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 			try {
 				return $image->writeImage( $filename );
 			} catch ( Exception $e ) {
-				return new WP_Error( 'image_save_error', $e->getMessage(), $filename );
+				return ( $this->wp_image_error_factory )( 'image_save_error', $e->getMessage(), $filename );
 			}
 		}
 	}
@@ -1249,7 +1249,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 			// Reset image to original format.
 			$this->image->setImageFormat( $this->get_extension( $this->mime_type ) );
 		} catch ( Exception $e ) {
-			return new WP_Error( 'image_stream_error', $e->getMessage() );
+			return ( $this->wp_image_error_factory )( 'image_stream_error', $e->getMessage() );
 		}
 
 		return true;
@@ -1265,7 +1265,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 	protected function strip_meta() {
 
 		if ( ! is_callable( array( $this->image, 'getImageProfiles' ) ) ) {
-			return new WP_Error(
+			return ( $this->wp_image_error_factory )(
 				'image_strip_meta_error',
 				sprintf(
 					/* translators: %s: ImageMagick method name. */
@@ -1276,7 +1276,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 		}
 
 		if ( ! is_callable( array( $this->image, 'removeImageProfile' ) ) ) {
-			return new WP_Error(
+			return ( $this->wp_image_error_factory )(
 				'image_strip_meta_error',
 				sprintf(
 					/* translators: %s: ImageMagick method name. */
@@ -1311,7 +1311,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 				}
 			}
 		} catch ( Exception $e ) {
-			return new WP_Error( 'image_strip_meta_error', $e->getMessage() );
+			return ( $this->wp_image_error_factory )( 'image_strip_meta_error', $e->getMessage() );
 		}
 
 		return true;
@@ -1336,7 +1336,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 			// Only load the first page.
 			return $this->file . '[0]';
 		} catch ( Exception $e ) {
-			return new WP_Error( 'pdf_setup_failed', $e->getMessage(), $this->file );
+			return ( $this->wp_image_error_factory )( 'pdf_setup_failed', $e->getMessage(), $this->file );
 		}
 	}
 
@@ -1386,6 +1386,6 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 			}
 		}
 
-		return new WP_Error( 'invalid_image', __( 'File is not an image.' ), $this->file );
+		return ( $this->wp_image_error_factory )( 'invalid_image', __( 'File is not an image.' ), $this->file );
 	}
 }
