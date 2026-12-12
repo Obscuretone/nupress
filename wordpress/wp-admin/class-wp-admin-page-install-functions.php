@@ -8,7 +8,7 @@
 class WP_Admin_Page_Install_Functions {
 	/** @see display_header() */
 	public static function display_header( $body_classes = '' ) {
-		header( 'Content-Type: text/html; charset=utf-8' );
+		WP_Page_Response::for_headers( array( 'Content-Type: text/html; charset=utf-8' ) )->send();
 		if ( \is_rtl() ) {
 			$body_classes .= 'rtl';
 		}

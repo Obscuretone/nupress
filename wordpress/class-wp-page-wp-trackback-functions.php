@@ -8,7 +8,7 @@
 class WP_Page_Wp_Trackback_Functions {
 	/** @see trackback_response() */
 	public static function trackback_response( $error = 0, $error_message = '' ) {
-		header( 'Content-Type: text/xml; charset=' . \get_option( 'blog_charset' ) );
+		WP_Page_Response::for_headers( array( 'Content-Type: text/xml; charset=' . \get_option( 'blog_charset' ) ) )->send();
 
 		WP_Page_Response::for_view(
 			ABSPATH . 'views/wp-trackback.php',

@@ -11,9 +11,14 @@ if ( 'POST' !== $_SERVER['REQUEST_METHOD'] ) {
 		$protocol = 'HTTP/1.0';
 	}
 
-	header( 'Allow: POST' );
-	header( "$protocol 405 Method Not Allowed" );
-	header( 'Content-Type: text/plain' );
+	require_once __DIR__ . '/wp-includes/class-wp-page-response.php';
+	WP_Page_Response::for_headers(
+		array(
+			'Allow: POST',
+			"$protocol 405 Method Not Allowed",
+			'Content-Type: text/plain',
+		)
+	)->send();
 	exit;
 }
 

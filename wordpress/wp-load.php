@@ -76,7 +76,8 @@ if ( file_exists( ABSPATH . 'wp-config.php' ) ) {
 
 	// Redirect to setup-config.php.
 	if ( ! str_contains( $_SERVER['REQUEST_URI'], 'setup-config' ) ) {
-		header( 'Location: ' . $path );
+		require_once ABSPATH . WPINC . '/class-wp-page-response.php';
+		WP_Page_Response::for_headers( array( 'Location: ' . $path ) )->send();
 		exit;
 	}
 
