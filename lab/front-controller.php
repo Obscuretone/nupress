@@ -1,0 +1,23 @@
+<?php
+/** Dispatches requests from the lab's public document root. */
+
+require '/lab/public-page-router.php';
+
+$_lab_route = WP_Lab_Page_Router::resolve( $_SERVER['REQUEST_URI'] ?? '/', file( '/lab/public-php-routes.txt', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES ) );
+if ( null === $_lab_route ) {
+	http_response_code( 404 );
+	header( 'Content-Type: text/html; charset=UTF-8' );
+	echo '<!doctype html><html lang="en"><title>Page not found</title><h1>Page not found</h1></html>';
+	return;
+}
+
+// Legacy bootstrap uses these values to identify the selected page script.
+$_SERVER['SCRIPT_NAME']     = '/' . $_lab_route['page'];
+$_SERVER['PHP_SELF']        = $_SERVER['SCRIPT_NAME'] . $_lab_route['path_info'];
+$_SERVER['SCRIPT_FILENAME'] = '/var/www/html' . $_SERVER['SCRIPT_NAME'];
+if ( '' !== $_lab_route['path_info'] ) {
+	$_SERVER['PATH_INFO'] = $_lab_route['path_info'];
+}
+unset( $_lab_route );
+
+require $_SERVER['SCRIPT_FILENAME'];

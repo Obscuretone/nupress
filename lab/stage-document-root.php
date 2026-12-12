@@ -1,5 +1,5 @@
 <?php
-/** Builds the lab document root from explicit routes and public assets. */
+/** Builds the lab document root from the front controller and public assets. */
 
 if ($argc !== 4) {
 	fwrite(STDERR, "Usage: stage-document-root.php application-root public-root php-routes\n");
@@ -29,15 +29,18 @@ if ($routes === false) {
 }
 
 foreach ($routes as $route) {
-	if (! preg_match('~^(?:[A-Za-z0-9-]+/)*[A-Za-z0-9-]+\.php$~D', $route) || ! is_file("$app/$route")) {
-		throw new RuntimeException("Invalid PHP route: $route");
+	[$url, $page] = explode(' ', $route, 2);
+	if (! preg_match('~^/[A-Za-z0-9./-]+$~D', $url)
+		|| ! preg_match('~^(?:[A-Za-z0-9-]+/)*[A-Za-z0-9-]+\.php$~D', $page)
+		|| ! is_file("$app/$page")
+	) {
+		throw new RuntimeException("Invalid public route: $route");
 	}
-	$destination = "$public/$route";
-	prepare_parent($destination);
-	$source = var_export("$app/$route", true);
-	if (file_put_contents($destination, "<?php\nrequire $source;\n") === false) {
-		throw new RuntimeException("Cannot write $destination");
-	}
+}
+
+$front_controller = "$public/index.php";
+if (! copy(__DIR__ . '/front-controller.php', $front_controller) || ! chmod($front_controller, 0644)) {
+	throw new RuntimeException('Cannot publish the front controller.');
 }
 
 $asset_directories = [
@@ -75,4 +78,4 @@ foreach ($asset_directories as $directory) {
 		++$count;
 	}
 }
-printf("Staged %d PHP routes and %d static assets.\n", count($routes), $count);
+printf("Staged a front controller for %d PHP routes and %d static assets.\n", count($routes), $count);
