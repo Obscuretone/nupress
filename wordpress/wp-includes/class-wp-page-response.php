@@ -5,6 +5,12 @@
  * @package WordPress
  */
 
+/** @internal Renders a WordPress response view with its named variables. */
+function _wp_render_page_view( string $_view, array $_variables ): void {
+	extract( $_variables, EXTR_SKIP | EXTR_REFS );
+	require $_view;
+}
+
 class WP_Page_Response {
 	private function __construct(
 		private ?string $view,

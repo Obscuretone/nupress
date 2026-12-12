@@ -57,4 +57,11 @@ require "/core/wp-admin/includes/ajax-actions.php";
 if ( ! function_exists( "get_bookmarks" ) || ! function_exists( "wp_ajax_nopriv_heartbeat" ) ) { exit( 1 ); }
 '
 printf '%s\n' 'PASS legacy content and AJAX paths can register their functions twice.'
+
+for asset in scripts styles; do
+    php -d display_errors=stderr "/core/wp-admin/load-$asset.php" > "$root/$asset.html" 2> "$root/$asset.err"
+    test ! -s "$root/$asset.err"
+    grep -q 'are no longer concatenated' "$root/$asset.html"
+done
+printf '%s\n' 'PASS legacy asset endpoints render without loading WordPress.'
 SH

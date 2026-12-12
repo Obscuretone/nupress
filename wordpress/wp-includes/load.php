@@ -143,12 +143,6 @@ function _wp_render_theme_template( &$posts, &$post, &$wp_did_header, &$wp_query
 	do_action( 'wp_after_load_template', $_template_file, $load_once, $args );
 }
 
-/** @internal Renders a WordPress response view with its named variables. */
-function _wp_render_page_view( string $_view, array $_variables ): void {
-	extract( $_variables, EXTR_SKIP | EXTR_REFS );
-	require $_view;
-}
-
 /** @internal Captures a block's PHP template with its public rendering arguments. */
 function _wp_render_block_template( $template_path, $attributes, $content, $block ) {
 	ob_start();
