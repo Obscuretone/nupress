@@ -28,33 +28,31 @@ class WP_Admin_List_Table_Functions {
 
 		$core_classes = array(
 			// Site Admin.
-			'WP_Posts_List_Table'                         => 'posts',
-			'WP_Media_List_Table'                         => 'media',
-			'WP_Terms_List_Table'                         => 'terms',
-			'WP_Users_List_Table'                         => 'users',
-			'WP_Comments_List_Table'                      => 'comments',
-			'WP_Post_Comments_List_Table'                 => array( 'comments', 'post-comments' ),
-			'WP_Links_List_Table'                         => 'links',
-			'WP_Plugin_Install_List_Table'                => 'plugin-install',
-			'WP_Themes_List_Table'                        => 'themes',
-			'WP_Theme_Install_List_Table'                 => array( 'themes', 'theme-install' ),
-			'WP_Plugins_List_Table'                       => 'plugins',
-			'WP_Application_Passwords_List_Table'         => 'application-passwords',
+			'WP_Posts_List_Table',
+			'WP_Media_List_Table',
+			'WP_Terms_List_Table',
+			'WP_Users_List_Table',
+			'WP_Comments_List_Table',
+			'WP_Post_Comments_List_Table',
+			'WP_Links_List_Table',
+			'WP_Plugin_Install_List_Table',
+			'WP_Themes_List_Table',
+			'WP_Theme_Install_List_Table',
+			'WP_Plugins_List_Table',
+			'WP_Application_Passwords_List_Table',
 
 			// Network Admin.
-			'WP_MS_Sites_List_Table'                      => 'ms-sites',
-			'WP_MS_Users_List_Table'                      => 'ms-users',
-			'WP_MS_Themes_List_Table'                     => 'ms-themes',
+			'WP_MS_Sites_List_Table',
+			'WP_MS_Users_List_Table',
+			'WP_MS_Themes_List_Table',
 
 			// Privacy requests tables.
-			'WP_Privacy_Data_Export_Requests_List_Table'  => 'privacy-data-export-requests',
-			'WP_Privacy_Data_Removal_Requests_List_Table' => 'privacy-data-removal-requests',
+			'WP_Privacy_Data_Export_Requests_List_Table',
+			'WP_Privacy_Data_Removal_Requests_List_Table',
 		);
 
-		if ( isset( $core_classes[ $class_name ] ) ) {
-			foreach ( (array) $core_classes[ $class_name ] as $required ) {
-				require_once ABSPATH . 'wp-admin/includes/class-wp-' . $required . '-list-table.php';
-			}
+		if ( in_array( $class_name, $core_classes, true ) ) {
+			class_exists( $class_name );
 
 			if ( isset( $args['screen'] ) ) {
 				$args['screen'] = WP_Admin_Template_Functions::convert_to_screen( $args['screen'] );
@@ -81,7 +79,7 @@ class WP_Admin_List_Table_Functions {
 				$class_name = $custom_class_name;
 			}
 
-			if ( isset( $core_classes[ $class_name ] ) ) {
+			if ( in_array( $class_name, $core_classes, true ) ) {
 				return $create_component( $class_name, $args, $list_table_state );
 			}
 

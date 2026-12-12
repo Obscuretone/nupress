@@ -1234,7 +1234,7 @@ class WP_Load_Functions {
 
 	/** @see require_wp_db() */
 	public static function require_wp_db( &$wpdb, ?callable $create_database = null ) {
-		require_once ABSPATH . WPINC . '/class-wpdb.php';
+		WP_Database_Factory::load_legacy_bindings();
 
 		if ( file_exists( WP_CONTENT_DIR . '/db.php' ) ) {
 			require_once WP_CONTENT_DIR . '/db.php';
