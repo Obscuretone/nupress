@@ -560,7 +560,7 @@ class WP_Update_Functions {
 	public static function wp_maybe_auto_update( ?callable $create_automatic_updater = null ) {
 		$create_automatic_updater ??= array( WP_Upgrader_Factory::class, 'create_automatic_updater' );
 
-		require_once ABSPATH . 'wp-admin/includes/admin.php';
+		_wp_load_admin_api();
 		WP_Upgrader_Factory::load_legacy_classes();
 
 		$upgrader = $create_automatic_updater();

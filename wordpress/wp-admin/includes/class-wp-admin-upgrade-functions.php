@@ -2929,6 +2929,40 @@ https://wordpress.org/
 		do_action( 'wp_upgrade', $wp_db_version, $wp_current_db_version );
 	}
 
+	/** Loads installation dependencies for callers outside the installer entry point. */
+	public static function load_legacy_api( &$wpdb ): void {
+		if ( ! self::begin_legacy_bootstrap() ) {
+			return;
+		}
+
+		_wp_load_installation_dropin( $wpdb );
+		self::complete_legacy_bootstrap( $wpdb );
+	}
+
+	/** Claims the installer bootstrap and makes the unconditional helpers available. */
+	public static function begin_legacy_bootstrap(): bool {
+		static $started = false;
+
+		if ( $started ) {
+			return false;
+		}
+		$started = true;
+		self::register_legacy_helpers();
+
+		return true;
+	}
+
+	/** Initializes the schema and default installers after any drop-in has run. */
+	public static function complete_legacy_bootstrap( &$wpdb ): void {
+		_wp_load_admin_api();
+		WP_Admin_Schema_Functions::load_legacy_schema(
+			$wpdb,
+			_wp_instance_global_reference( 'wp_queries' ),
+			_wp_instance_global_reference( 'charset_collate' )
+		);
+		self::register_legacy_pluggable_functions();
+	}
+
 	/** Registers the installer helpers before a custom installer is loaded. */
 	public static function register_legacy_helpers(): void {
 		static $registered = false;

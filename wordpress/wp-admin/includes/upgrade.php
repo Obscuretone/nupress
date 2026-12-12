@@ -8,18 +8,12 @@
  * @subpackage Administration
  */
 
-WP_Admin_Upgrade_Functions::register_legacy_helpers();
+if ( WP_Admin_Upgrade_Functions::begin_legacy_bootstrap() ) {
+	/** Include user installation customization script in the original file scope. */
+	if ( file_exists( WP_CONTENT_DIR . '/install.php' ) ) {
+		require WP_CONTENT_DIR . '/install.php';
+	}
 
-/** Include user installation customization script. */
-if ( file_exists( WP_CONTENT_DIR . '/install.php' ) ) {
-	require WP_CONTENT_DIR . '/install.php';
+	global $wpdb, $wp_queries, $charset_collate;
+	WP_Admin_Upgrade_Functions::complete_legacy_bootstrap( $wpdb );
 }
-
-/** WordPress Administration API */
-require_once ABSPATH . 'wp-admin/includes/admin.php';
-
-/** WordPress Schema API */
-global $wpdb, $wp_queries, $charset_collate;
-WP_Admin_Schema_Functions::load_legacy_schema( $wpdb, $wp_queries, $charset_collate );
-
-WP_Admin_Upgrade_Functions::register_legacy_pluggable_functions();

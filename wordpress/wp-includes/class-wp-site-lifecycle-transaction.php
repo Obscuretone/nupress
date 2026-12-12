@@ -296,7 +296,7 @@ class WP_Site_Lifecycle_Transaction {
 			\switch_to_blog( $site->id );
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		WP_Admin_Upgrade_Functions::load_legacy_api( $wpdb );
 
 		// Set up the database tables.
 		WP_Admin_Upgrade_Functions::make_db_current_silent( 'blog' );

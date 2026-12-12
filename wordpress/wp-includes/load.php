@@ -7,6 +7,21 @@
 
 require_once __DIR__ . '/autoload.php';
 
+/** @internal Loads the administration API for entry points outside wp-admin. */
+function _wp_load_admin_api(): void {
+	global $wp_file_descriptions;
+
+	require_once ABSPATH . 'wp-admin/includes/admin.php';
+}
+
+/** @internal Runs the site's installation drop-in, if present. */
+function _wp_load_installation_dropin( &$wpdb ): void {
+	$file = WP_CONTENT_DIR . '/install.php';
+	if ( file_exists( $file ) ) {
+		require $file;
+	}
+}
+
 /** @internal Supplies the active database connection to core composition code. */
 function &_wp_current_database() {
 	global $wpdb;

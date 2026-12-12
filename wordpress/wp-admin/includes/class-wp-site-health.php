@@ -3371,7 +3371,7 @@ class WP_Site_Health {
 	 */
 	public function wp_cron_scheduled_check() {
 		// Bootstrap wp-admin, as WP_Cron doesn't do this for us.
-		require_once WP_Formatting_Functions::trailingslashit( ABSPATH ) . 'wp-admin/includes/admin.php';
+		_wp_load_admin_api();
 
 		$tests = WP_Site_Health::get_tests();
 

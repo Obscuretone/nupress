@@ -381,7 +381,7 @@ class WP_MS_Deprecated_Functions {
 		// Cast for security.
 		$blog_id = (int) $blog_id;
 
-		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		WP_Admin_Upgrade_Functions::load_legacy_api( $wpdb );
 
 		$suppress = $wpdb->suppress_errors();
 		if ( WP_Site_Gateway::has_posts_table( $wpdb ) ) {
@@ -433,7 +433,7 @@ class WP_MS_Deprecated_Functions {
 	public static function install_blog_defaults( &$wpdb, $blog_id, $user_id ) {
 		WP_Functions_Functions::_deprecated_function( 'install_blog_defaults', 'MU' );
 
-		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		WP_Admin_Upgrade_Functions::load_legacy_api( $wpdb );
 
 		$suppress = $wpdb->suppress_errors();
 
