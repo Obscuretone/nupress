@@ -117,7 +117,9 @@ if ( ! in_array( $action, $default_actions, true ) && false === \has_filter( 'lo
 
 WP_Functions_Functions::nocache_headers();
 
-header( 'Content-Type: ' . \get_bloginfo( 'html_type' ) . '; charset=' . \get_bloginfo( 'charset' ) );
+WP_Page_Response::for_headers(
+	array( 'Content-Type: ' . \get_bloginfo( 'html_type' ) . '; charset=' . \get_bloginfo( 'charset' ) )
+)->send();
 
 if ( defined( 'RELOCATE' ) && RELOCATE ) { // Move flag is set.
 	if ( isset( $_SERVER['PATH_INFO'] ) && ( $_SERVER['PATH_INFO'] !== $_SERVER['PHP_SELF'] ) ) {
@@ -133,14 +135,19 @@ if ( defined( 'RELOCATE' ) && RELOCATE ) { // Move flag is set.
 
 // Set a cookie now to see if they are supported by the browser.
 $secure = ( 'https' === parse_url( WP_General_Template_Functions::wp_login_url(), PHP_URL_SCHEME ) );
-setcookie( TEST_COOKIE, 'WP Cookie check', 0, COOKIEPATH, COOKIE_DOMAIN, $secure, true );
+$login_test_cookies = array( array( TEST_COOKIE, 'WP Cookie check', 0, COOKIEPATH, COOKIE_DOMAIN, $secure, true ) );
 
 if ( SITECOOKIEPATH !== COOKIEPATH ) {
-	setcookie( TEST_COOKIE, 'WP Cookie check', 0, SITECOOKIEPATH, COOKIE_DOMAIN, $secure, true );
+	$login_test_cookies[] = array( TEST_COOKIE, 'WP Cookie check', 0, SITECOOKIEPATH, COOKIE_DOMAIN, $secure, true );
 }
 
+WP_Page_Response::for_headers( array(), $login_test_cookies )->send();
+
 if ( isset( $_GET['wp_lang'] ) ) {
-	setcookie( 'wp_lang', WP_Formatting_Functions::sanitize_text_field( $_GET['wp_lang'] ), 0, COOKIEPATH, COOKIE_DOMAIN, $secure, true );
+	WP_Page_Response::for_headers(
+		array(),
+		array( array( 'wp_lang', WP_Formatting_Functions::sanitize_text_field( $_GET['wp_lang'] ), 0, COOKIEPATH, COOKIE_DOMAIN, $secure, true ) )
+	)->send();
 }
 
 /**
