@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/autoload.php';
+require_once __DIR__ . '/render-page-view.php';
 
 /** @internal Loads the administration API for entry points outside wp-admin. */
 function _wp_load_admin_api(): void {
