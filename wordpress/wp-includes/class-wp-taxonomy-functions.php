@@ -475,18 +475,13 @@ class WP_Taxonomy_Functions {
 
 		$order = ( 'desc' === strtolower( $args['order'] ) ) ? 'DESC' : 'ASC';
 
-		$term_ids = array_map( 'intval', $term_ids );
-
-		$taxonomies = "'" . implode( "', '", array_map( 'esc_sql', $taxonomies ) ) . "'";
-		$term_ids   = "'" . implode( "', '", $term_ids ) . "'";
-
-		$sql = "SELECT tr.object_id FROM $wpdb->term_relationships AS tr INNER JOIN $wpdb->term_taxonomy AS tt ON tr.term_taxonomy_id = tt.term_taxonomy_id WHERE tt.taxonomy IN ($taxonomies) AND tt.term_id IN ($term_ids) ORDER BY tr.object_id $order";
+		$sql = WP_Taxonomy_Gateway::build_objects_in_term_request( $wpdb, $term_ids, $taxonomies, $order );
 
 		$last_changed = WP_Functions_Functions::wp_cache_get_last_changed( 'terms' );
 		$cache_key    = 'get_objects_in_term:' . md5( $sql );
 		$cache        = wp_cache_get_salted( $cache_key, 'term-queries', $last_changed );
 		if ( false === $cache ) {
-			$object_ids = $wpdb->get_col( $sql );
+			$object_ids = WP_Taxonomy_Gateway::fetch_object_ids( $wpdb, $sql );
 			wp_cache_set_salted( $cache_key, $object_ids, 'term-queries', $last_changed );
 		} else {
 			$object_ids = (array) $cache;
@@ -1297,7 +1292,7 @@ class WP_Taxonomy_Functions {
 		// Get the term before deleting it or its term relationships so we can pass to actions below.
 		$deleted_term = WP_Taxonomy_Functions::get_term( $term, $taxonomy );
 
-		$object_ids = (array) $wpdb->get_col( $wpdb->prepare( "SELECT object_id FROM $wpdb->term_relationships WHERE term_taxonomy_id = %d", $tt_id ) );
+		$object_ids = (array) WP_Taxonomy_Gateway::find_relationship_object_ids( $wpdb, $tt_id );
 
 		foreach ( $object_ids as $object_id ) {
 			if ( ! isset( $default ) ) {
@@ -1975,7 +1970,7 @@ class WP_Taxonomy_Functions {
 			$tt_id    = $term_info['term_taxonomy_id'];
 			$tt_ids[] = $tt_id;
 
-			if ( $wpdb->get_var( $wpdb->prepare( "SELECT term_taxonomy_id FROM $wpdb->term_relationships WHERE object_id = %d AND term_taxonomy_id = %d", $object_id, $tt_id ) ) ) {
+			if ( WP_Taxonomy_Gateway::find_relationship( $wpdb, $object_id, $tt_id ) ) {
 				continue;
 			}
 
@@ -1991,13 +1986,7 @@ class WP_Taxonomy_Functions {
 			 */
 			do_action( 'add_term_relationship', $object_id, $tt_id, $taxonomy );
 
-			$wpdb->insert(
-				$wpdb->term_relationships,
-				array(
-					'object_id'        => $object_id,
-					'term_taxonomy_id' => $tt_id,
-				)
-			);
+			WP_Taxonomy_Gateway::insert_relationship( $wpdb, $object_id, $tt_id );
 
 			/**
 			 * Fires immediately after an object-term relationship is added.
@@ -2022,9 +2011,8 @@ class WP_Taxonomy_Functions {
 			$delete_tt_ids = array_diff( $old_tt_ids, $tt_ids );
 
 			if ( $delete_tt_ids ) {
-				$in_delete_tt_ids = "'" . implode( "', '", $delete_tt_ids ) . "'";
-				$delete_term_ids  = $wpdb->get_col( $wpdb->prepare( "SELECT tt.term_id FROM $wpdb->term_taxonomy AS tt WHERE tt.taxonomy = %s AND tt.term_taxonomy_id IN ($in_delete_tt_ids)", $taxonomy ) );
-				$delete_term_ids  = array_map( 'intval', $delete_term_ids );
+				$delete_term_ids = WP_Taxonomy_Gateway::find_term_ids_by_relationship_taxonomy( $wpdb, $taxonomy, $delete_tt_ids );
+				$delete_term_ids = array_map( 'intval', $delete_term_ids );
 
 				$remove = WP_Taxonomy_Functions::wp_remove_object_terms( $wpdb, $wp_taxonomies, $_wp_suspend_cache_invalidation, $object_id, $delete_term_ids, $taxonomy, create_error: $create_error );
 				if ( WP_Load_Functions::is_wp_error( $remove ) ) {
@@ -2036,8 +2024,7 @@ class WP_Taxonomy_Functions {
 		$t = WP_Taxonomy_Functions::get_taxonomy( $wp_taxonomies, $taxonomy );
 
 		if ( ! $append && isset( $t->sort ) && $t->sort ) {
-			$values     = array();
-			$term_order = 0;
+			$ordered_tt_ids = array();
 
 			$final_tt_ids = WP_Taxonomy_Functions::wp_get_object_terms(
 				$object_id,
@@ -2050,12 +2037,12 @@ class WP_Taxonomy_Functions {
 
 			foreach ( $tt_ids as $tt_id ) {
 				if ( in_array( (int) $tt_id, $final_tt_ids, true ) ) {
-					$values[] = $wpdb->prepare( '(%d, %d, %d)', $object_id, $tt_id, ++$term_order );
+					$ordered_tt_ids[] = $tt_id;
 				}
 			}
 
-			if ( $values ) {
-				if ( false === $wpdb->query( "INSERT INTO $wpdb->term_relationships (object_id, term_taxonomy_id, term_order) VALUES " . implode( ',', $values ) . ' ON DUPLICATE KEY UPDATE term_order = VALUES(term_order)' ) ) {
+			if ( $ordered_tt_ids ) {
+				if ( false === WP_Taxonomy_Gateway::write_relationship_order( $wpdb, $object_id, $ordered_tt_ids ) ) {
 					return $create_error( 'db_insert_error', __( 'Could not insert term relationship into the database.' ), $wpdb->last_error );
 				}
 			}
@@ -2123,8 +2110,6 @@ class WP_Taxonomy_Functions {
 		}
 
 		if ( $tt_ids ) {
-			$in_tt_ids = "'" . implode( "', '", $tt_ids ) . "'";
-
 			/**
 			 * Fires immediately before an object-term relationship is deleted.
 			 *
@@ -2137,7 +2122,7 @@ class WP_Taxonomy_Functions {
 			 */
 			do_action( 'delete_term_relationships', $object_id, $tt_ids, $taxonomy );
 
-			$deleted = $wpdb->query( $wpdb->prepare( "DELETE FROM $wpdb->term_relationships WHERE object_id = %d AND term_taxonomy_id IN ($in_tt_ids)", $object_id ) );
+			$deleted = WP_Taxonomy_Gateway::delete_relationships( $wpdb, $object_id, $tt_ids );
 
 			wp_cache_delete( $object_id, $taxonomy . '_relationships' );
 			WP_Taxonomy_Functions::wp_cache_set_terms_last_changed();
@@ -2900,13 +2885,11 @@ class WP_Taxonomy_Functions {
 
 			// Attachments can be 'inherit' status, we need to base count off the parent's status if so.
 			if ( $check_attachments ) {
-				// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.QuotedDynamicPlaceholderGeneration
-				$count += (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->term_relationships, $wpdb->posts p1 WHERE p1.ID = $wpdb->term_relationships.object_id AND ( post_status IN ('" . implode( "', '", $post_statuses ) . "') OR ( post_status = 'inherit' AND post_parent > 0 AND ( SELECT post_status FROM $wpdb->posts WHERE ID = p1.post_parent ) IN ('" . implode( "', '", $post_statuses ) . "') ) ) AND post_type = 'attachment' AND term_taxonomy_id = %d", $tt_id ) );
+				$count += WP_Taxonomy_Gateway::count_attachment_relationships( $wpdb, $tt_id, $post_statuses );
 			}
 
 			if ( $object_types ) {
-				// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.QuotedDynamicPlaceholderGeneration
-				$count += (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->term_relationships, $wpdb->posts WHERE $wpdb->posts.ID = $wpdb->term_relationships.object_id AND post_status IN ('" . implode( "', '", $post_statuses ) . "') AND post_type IN ('" . implode( "', '", $object_types ) . "') AND term_taxonomy_id = %d", $tt_id ) );
+				$count += WP_Taxonomy_Gateway::count_post_relationships( $wpdb, $tt_id, $post_statuses, $object_types );
 			}
 
 			/**
@@ -2922,7 +2905,7 @@ class WP_Taxonomy_Functions {
 
 			/** This action is documented in wp-includes/taxonomy.php */
 			do_action( 'edit_term_taxonomy', $tt_id, $taxonomy->name, array() );
-			$wpdb->update( $wpdb->term_taxonomy, compact( 'count' ), array( 'term_taxonomy_id' => $tt_id ) );
+			WP_Taxonomy_Gateway::update_term_count( $wpdb, $tt_id, $count );
 
 			/** This action is documented in wp-includes/taxonomy.php */
 			do_action( 'edited_term_taxonomy', $tt_id, $taxonomy->name, array() );
@@ -2932,14 +2915,14 @@ class WP_Taxonomy_Functions {
 	/** @see _update_generic_term_count() */
 	public static function _update_generic_term_count( &$wpdb, $terms, $taxonomy ) {
 		foreach ( (array) $terms as $term ) {
-			$count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->term_relationships WHERE term_taxonomy_id = %d", $term ) );
+			$count = WP_Taxonomy_Gateway::count_relationships( $wpdb, $term );
 
 			/** This action is documented in wp-includes/taxonomy.php */
 			do_action( 'update_term_count', $term, $taxonomy->name, $count );
 
 			/** This action is documented in wp-includes/taxonomy.php */
 			do_action( 'edit_term_taxonomy', $term, $taxonomy->name, array() );
-			$wpdb->update( $wpdb->term_taxonomy, compact( 'count' ), array( 'term_taxonomy_id' => $term ) );
+			WP_Taxonomy_Gateway::update_term_count( $wpdb, $term, $count );
 
 			/** This action is documented in wp-includes/taxonomy.php */
 			do_action( 'edited_term_taxonomy', $term, $taxonomy->name, array() );

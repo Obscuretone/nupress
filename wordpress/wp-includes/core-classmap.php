@@ -614,6 +614,7 @@ return array(
 	'wp_tax_query' => 'wp-includes/class-wp-tax-query.php',
 	'wp_taxonomy' => 'wp-includes/class-wp-taxonomy.php',
 	'wp_taxonomy_functions' => 'wp-includes/class-wp-taxonomy-functions.php',
+	'wp_taxonomy_gateway' => 'wp-includes/class-wp-taxonomy-gateway.php',
 	'wp_template_functions' => 'wp-includes/class-wp-template-functions.php',
 	'wp_term' => 'wp-includes/class-wp-term.php',
 	'wp_term_factory' => 'wp-includes/class-wp-term-factory.php',
