@@ -130,4 +130,151 @@ class WP_Post_Gateway {
 
 		return $wpdb->get_results( $sql, OBJECT_K ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The escaping has been applied above via esc_sql().
 	}
+
+	public static function count_by_status( $wpdb, $type, $private_author ) {
+		if ( null !== $private_author ) {
+			// Optimized query uses subqueries which can leverage DB indexes for better performance. See #61097.
+			$query = "
+			SELECT post_status, COUNT(*) AS num_posts
+			FROM (
+				SELECT post_status
+				FROM {$wpdb->posts}
+				WHERE post_type = %s AND post_status != 'private'
+				UNION ALL
+				SELECT post_status
+				FROM {$wpdb->posts}
+				WHERE post_type = %s AND post_status = 'private' AND post_author = %d
+			) AS filtered_posts
+		";
+			$args  = array( $type, $type, $private_author );
+		} else {
+			$query = "
+			SELECT post_status, COUNT(*) AS num_posts
+			FROM {$wpdb->posts}
+			WHERE post_type = %s
+		";
+			$args  = array( $type );
+		}
+
+		$query .= ' GROUP BY post_status';
+
+		return (array) $wpdb->get_results(
+			$wpdb->prepare( $query, ...$args ), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Placeholders are used in the string contained in the variable.
+			ARRAY_A
+		);
+	}
+
+	public static function count_attachments_by_mime( $wpdb, $mime_type ) {
+		$mime_where = self::build_mime_type_where( $mime_type, '' );
+		$rows       = $wpdb->get_results( "SELECT post_mime_type, COUNT( * ) AS num_posts FROM $wpdb->posts WHERE post_type = 'attachment' AND post_status != 'trash' $mime_where GROUP BY post_mime_type", ARRAY_A );
+
+		$counts = array();
+		foreach ( (array) $rows as $row ) {
+			$counts[ $row['post_mime_type'] ] = $row['num_posts'];
+		}
+		$counts['trash'] = $wpdb->get_var( "SELECT COUNT( * ) FROM $wpdb->posts WHERE post_type = 'attachment' AND post_status = 'trash' $mime_where" );
+
+		return $counts;
+	}
+
+	public static function build_mime_type_where( $post_mime_types, $table_alias ) {
+		$where     = '';
+		$wildcards = array( '', '%', '%/%' );
+		if ( is_string( $post_mime_types ) ) {
+			$post_mime_types = array_map( 'trim', explode( ',', $post_mime_types ) );
+			// Skip empty items left by extra commas, so they do not match the '' wildcard.
+			$post_mime_types = array_diff( $post_mime_types, array( '' ) );
+		}
+
+		$where_clauses = array();
+
+		foreach ( (array) $post_mime_types as $mime_type ) {
+			$mime_type = preg_replace( '/\s/', '', $mime_type );
+			$slashpos  = strpos( $mime_type, '/' );
+			if ( false !== $slashpos ) {
+				$mime_group    = preg_replace( '/[^-*.a-zA-Z0-9]/', '', substr( $mime_type, 0, $slashpos ) );
+				$mime_subgroup = preg_replace( '/[^-*.+a-zA-Z0-9]/', '', substr( $mime_type, $slashpos + 1 ) );
+				if ( empty( $mime_subgroup ) ) {
+					$mime_subgroup = '*';
+				} else {
+					$mime_subgroup = str_replace( '/', '', $mime_subgroup );
+				}
+				$mime_pattern = "$mime_group/$mime_subgroup";
+			} else {
+				$mime_pattern = preg_replace( '/[^-*.a-zA-Z0-9]/', '', $mime_type );
+				if ( ! str_contains( $mime_pattern, '*' ) ) {
+					$mime_pattern .= '/*';
+				}
+			}
+
+			$mime_pattern = preg_replace( '/\*+/', '%', $mime_pattern );
+
+			if ( in_array( $mime_type, $wildcards, true ) ) {
+				return '';
+			}
+
+			if ( str_contains( $mime_pattern, '%' ) ) {
+				$where_clauses[] = empty( $table_alias ) ? "post_mime_type LIKE '$mime_pattern'" : "$table_alias.post_mime_type LIKE '$mime_pattern'";
+			} else {
+				$where_clauses[] = empty( $table_alias ) ? "post_mime_type = '$mime_pattern'" : "$table_alias.post_mime_type = '$mime_pattern'";
+			}
+		}
+
+		if ( ! empty( $where_clauses ) ) {
+			$where = ' AND (' . implode( ' OR ', $where_clauses ) . ') ';
+		}
+
+		return $where;
+	}
+
+	public static function find_last_post_time( $wpdb, $timezone, $field, $post_types, $offset ) {
+		if ( ! in_array( $field, array( 'date', 'modified' ), true ) ) {
+			return false;
+		}
+
+		array_walk( $post_types, array( $wpdb, 'escape_by_ref' ) );
+		$post_types = "'" . implode( "', '", $post_types ) . "'";
+
+		switch ( $timezone ) {
+			case 'gmt':
+				return $wpdb->get_var( "SELECT post_{$field}_gmt FROM $wpdb->posts WHERE post_status = 'publish' AND post_type IN ({$post_types}) ORDER BY post_{$field}_gmt DESC LIMIT 1" );
+			case 'blog':
+				return $wpdb->get_var( "SELECT post_{$field} FROM $wpdb->posts WHERE post_status = 'publish' AND post_type IN ({$post_types}) ORDER BY post_{$field}_gmt DESC LIMIT 1" );
+			case 'server':
+				$offset = (int) $offset;
+				return $wpdb->get_var( "SELECT DATE_ADD(post_{$field}_gmt, INTERVAL '$offset' SECOND) FROM $wpdb->posts WHERE post_status = 'publish' AND post_type IN ({$post_types}) ORDER BY post_{$field}_gmt DESC LIMIT 1" );
+		}
+
+		return false;
+	}
+
+	public static function build_author_where( $wpdb, $post_type_scopes, $post_author, $full ) {
+		$post_type_clauses = array();
+		foreach ( $post_type_scopes as list( $post_type, $private_scope ) ) {
+			$post_status_sql = "post_status = 'publish'";
+			if ( true === $private_scope ) {
+				$post_status_sql .= " OR post_status = 'private'";
+			} elseif ( false !== $private_scope ) {
+				$post_status_sql .= " OR post_status = 'private' AND post_author = " . (int) $private_scope;
+			}
+
+			$post_type_clauses[] = $wpdb->prepare( "( post_type = %s AND ( $post_status_sql ) )", $post_type );
+		}
+
+		if ( empty( $post_type_clauses ) ) {
+			return $full ? 'WHERE 1 = 0' : '1 = 0';
+		}
+
+		$sql = '( ' . implode( ' OR ', $post_type_clauses ) . ' )';
+
+		if ( null !== $post_author ) {
+			$sql .= $wpdb->prepare( ' AND post_author = %d', $post_author );
+		}
+
+		if ( $full ) {
+			$sql = 'WHERE ' . $sql;
+		}
+
+		return $sql;
+	}
 }

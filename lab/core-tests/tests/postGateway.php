@@ -34,4 +34,21 @@ class Tests_Nupress_PostGateway extends WP_UnitTestCase {
 		$this->assertSame( 'shared', wp_unique_post_slug( 'shared', 0, 'publish', 'page', $second ) );
 		$this->assertSame( $id, get_page_by_path( 'nupress-first/shared' )->ID );
 	}
+
+	public function test_readable_counts_exclude_other_authors_private_posts() {
+		$previous = get_current_user_id();
+		$author   = self::factory()->user->create( array( 'role' => 'author' ) );
+		$other    = self::factory()->user->create( array( 'role' => 'author' ) );
+
+		self::factory()->post->create( array( 'post_status' => 'private', 'post_author' => $author ) );
+		self::factory()->post->create( array( 'post_status' => 'private', 'post_author' => $other ) );
+
+		wp_set_current_user( $author );
+		try {
+			$this->assertSame( 1, (int) wp_count_posts( 'post', 'readable' )->private );
+			$this->assertSame( 2, (int) wp_count_posts( 'post' )->private );
+		} finally {
+			wp_set_current_user( $previous );
+		}
+	}
 }

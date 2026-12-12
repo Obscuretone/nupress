@@ -2283,35 +2283,12 @@ class WP_Post_Functions {
 			is_user_logged_in() &&
 			! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( $wp_post_types, $type )->cap->read_private_posts )
 		) {
-			// Optimized query uses subqueries which can leverage DB indexes for better performance. See #61097.
-			$query = "
-			SELECT post_status, COUNT(*) AS num_posts
-			FROM (
-				SELECT post_status
-				FROM {$wpdb->posts}
-				WHERE post_type = %s AND post_status != 'private'
-				UNION ALL
-				SELECT post_status
-				FROM {$wpdb->posts}
-				WHERE post_type = %s AND post_status = 'private' AND post_author = %d
-			) AS filtered_posts
-		";
-			$args  = array( $type, $type, WP_User_Functions::get_current_user_id() );
+			$author = WP_User_Functions::get_current_user_id();
 		} else {
-			$query = "
-			SELECT post_status, COUNT(*) AS num_posts
-			FROM {$wpdb->posts}
-			WHERE post_type = %s
-		";
-			$args  = array( $type );
+			$author = null;
 		}
 
-		$query .= ' GROUP BY post_status';
-
-		$results = (array) $wpdb->get_results(
-			$wpdb->prepare( $query, ...$args ), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Placeholders are used in the string contained in the variable.
-			ARRAY_A
-		);
+		$results = WP_Post_Gateway::count_by_status( $wpdb, $type, $author );
 		$counts  = array_fill_keys( WP_Post_Functions::get_post_stati( $wp_post_statuses ), 0 );
 
 		foreach ( $results as $row ) {
@@ -2386,15 +2363,7 @@ class WP_Post_Functions {
 		$counts = wp_cache_get( $cache_key, 'counts' );
 
 		if ( false === $counts ) {
-			$and   = WP_Post_Functions::wp_post_mime_type_where( $mime_type );
-			$count = $wpdb->get_results( "SELECT post_mime_type, COUNT( * ) AS num_posts FROM $wpdb->posts WHERE post_type = 'attachment' AND post_status != 'trash' $and GROUP BY post_mime_type", ARRAY_A );
-
-			$counts = array();
-			foreach ( (array) $count as $row ) {
-				$counts[ $row['post_mime_type'] ] = $row['num_posts'];
-			}
-			$counts['trash'] = $wpdb->get_var( "SELECT COUNT( * ) FROM $wpdb->posts WHERE post_type = 'attachment' AND post_status = 'trash' $and" );
-
+			$counts = WP_Post_Gateway::count_attachments_by_mime( $wpdb, $mime_type );
 			wp_cache_set( $cache_key, (object) $counts, 'counts' );
 		}
 
@@ -2565,53 +2534,7 @@ class WP_Post_Functions {
 
 	/** @see wp_post_mime_type_where() */
 	public static function wp_post_mime_type_where( $post_mime_types, $table_alias = '' ) {
-		$where     = '';
-		$wildcards = array( '', '%', '%/%' );
-		if ( is_string( $post_mime_types ) ) {
-			$post_mime_types = array_map( 'trim', explode( ',', $post_mime_types ) );
-			// Skip empty items left by extra commas, so they do not match the '' wildcard.
-			$post_mime_types = array_diff( $post_mime_types, array( '' ) );
-		}
-
-		$where_clauses = array();
-
-		foreach ( (array) $post_mime_types as $mime_type ) {
-			$mime_type = preg_replace( '/\s/', '', $mime_type );
-			$slashpos  = strpos( $mime_type, '/' );
-			if ( false !== $slashpos ) {
-				$mime_group    = preg_replace( '/[^-*.a-zA-Z0-9]/', '', substr( $mime_type, 0, $slashpos ) );
-				$mime_subgroup = preg_replace( '/[^-*.+a-zA-Z0-9]/', '', substr( $mime_type, $slashpos + 1 ) );
-				if ( empty( $mime_subgroup ) ) {
-					$mime_subgroup = '*';
-				} else {
-					$mime_subgroup = str_replace( '/', '', $mime_subgroup );
-				}
-				$mime_pattern = "$mime_group/$mime_subgroup";
-			} else {
-				$mime_pattern = preg_replace( '/[^-*.a-zA-Z0-9]/', '', $mime_type );
-				if ( ! str_contains( $mime_pattern, '*' ) ) {
-					$mime_pattern .= '/*';
-				}
-			}
-
-			$mime_pattern = preg_replace( '/\*+/', '%', $mime_pattern );
-
-			if ( in_array( $mime_type, $wildcards, true ) ) {
-				return '';
-			}
-
-			if ( str_contains( $mime_pattern, '%' ) ) {
-				$where_clauses[] = empty( $table_alias ) ? "post_mime_type LIKE '$mime_pattern'" : "$table_alias.post_mime_type LIKE '$mime_pattern'";
-			} else {
-				$where_clauses[] = empty( $table_alias ) ? "post_mime_type = '$mime_pattern'" : "$table_alias.post_mime_type = '$mime_pattern'";
-			}
-		}
-
-		if ( ! empty( $where_clauses ) ) {
-			$where = ' AND (' . implode( ' OR ', $where_clauses ) . ') ';
-		}
-
-		return $where;
+		return WP_Post_Gateway::build_mime_type_where( $post_mime_types, $table_alias );
 	}
 
 	/** @see _reset_front_page_settings_for_post() */
@@ -4473,7 +4396,7 @@ class WP_Post_Functions {
 			$post_types = array( $post_type );
 		}
 
-		$post_type_clauses = array();
+		$post_type_scopes = array();
 		foreach ( $post_types as $post_type ) {
 			$post_type_obj = WP_Post_Functions::get_post_type_object( $wp_post_types, $post_type );
 
@@ -4496,42 +4419,24 @@ class WP_Post_Functions {
 				$cap = WP_Capabilities_Functions::current_user_can( $post_type_obj->cap->read_private_posts );
 			}
 
-			// Only need to check the cap if $public_only is false.
-			$post_status_sql = "post_status = 'publish'";
-
+			$private_scope = false;
 			if ( false === $public_only ) {
 				if ( $cap ) {
-					// Does the user have the capability to view private posts? Guess so.
-					$post_status_sql .= " OR post_status = 'private'";
+					$private_scope = true;
 				} elseif ( is_user_logged_in() ) {
-					// Users can view their own private posts.
 					$id = WP_User_Functions::get_current_user_id();
 					if ( null === $post_author || ! $full ) {
-						$post_status_sql .= " OR post_status = 'private' AND post_author = $id";
+						$private_scope = $id;
 					} elseif ( $id === (int) $post_author ) {
-						$post_status_sql .= " OR post_status = 'private'";
-					} // Else none.
-				} // Else none.
+						$private_scope = true;
+					}
+				}
 			}
 
-			$post_type_clauses[] = "( post_type = '" . $post_type . "' AND ( $post_status_sql ) )";
+			$post_type_scopes[] = array( $post_type, $private_scope );
 		}
 
-		if ( empty( $post_type_clauses ) ) {
-			return $full ? 'WHERE 1 = 0' : '1 = 0';
-		}
-
-		$sql = '( ' . implode( ' OR ', $post_type_clauses ) . ' )';
-
-		if ( null !== $post_author ) {
-			$sql .= $wpdb->prepare( ' AND post_author = %d', $post_author );
-		}
-
-		if ( $full ) {
-			$sql = 'WHERE ' . $sql;
-		}
-
-		return $sql;
+		return WP_Post_Gateway::build_author_where( $wpdb, $post_type_scopes, $post_author, $full );
 	}
 
 	/** @see get_lastpostdate() */
@@ -4613,26 +4518,11 @@ class WP_Post_Functions {
 			return $date;
 		}
 
-		if ( 'any' === $post_type ) {
-			$post_types = WP_Post_Functions::get_post_types( $wp_post_types, array( 'public' => true ) );
-			array_walk( $post_types, array( $wpdb, 'escape_by_ref' ) );
-			$post_types = "'" . implode( "', '", $post_types ) . "'";
-		} else {
-			$post_types = "'" . WP_Formatting_Functions::sanitize_key( $post_type ) . "'";
-		}
-
-		switch ( $timezone ) {
-			case 'gmt':
-				$date = $wpdb->get_var( "SELECT post_{$field}_gmt FROM $wpdb->posts WHERE post_status = 'publish' AND post_type IN ({$post_types}) ORDER BY post_{$field}_gmt DESC LIMIT 1" );
-				break;
-			case 'blog':
-				$date = $wpdb->get_var( "SELECT post_{$field} FROM $wpdb->posts WHERE post_status = 'publish' AND post_type IN ({$post_types}) ORDER BY post_{$field}_gmt DESC LIMIT 1" );
-				break;
-			case 'server':
-				$add_seconds_server = gmdate( 'Z' );
-				$date               = $wpdb->get_var( "SELECT DATE_ADD(post_{$field}_gmt, INTERVAL '$add_seconds_server' SECOND) FROM $wpdb->posts WHERE post_status = 'publish' AND post_type IN ({$post_types}) ORDER BY post_{$field}_gmt DESC LIMIT 1" );
-				break;
-		}
+		$post_types = 'any' === $post_type
+			? WP_Post_Functions::get_post_types( $wp_post_types, array( 'public' => true ) )
+			: array( WP_Formatting_Functions::sanitize_key( $post_type ) );
+		$offset     = 'server' === $timezone ? gmdate( 'Z' ) : 0;
+		$date       = WP_Post_Gateway::find_last_post_time( $wpdb, $timezone, $field, $post_types, $offset );
 
 		if ( $date ) {
 			wp_cache_set( $key, $date, 'timeinfo' );
