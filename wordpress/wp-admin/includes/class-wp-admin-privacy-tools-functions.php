@@ -7,12 +7,14 @@
 
 class WP_Admin_Privacy_Tools_Functions {
 	/** @see _wp_privacy_resend_request() */
-	public static function _wp_privacy_resend_request( $request_id ) {
+	public static function _wp_privacy_resend_request( $request_id, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$request_id = WP_Load_Functions::absint( $request_id );
 		$request    = \get_post( $request_id );
 
 		if ( ! $request || 'user_request' !== $request->post_type ) {
-			return new WP_Error( 'privacy_request_error', __( 'Invalid personal data request.' ) );
+			return $create_error( 'privacy_request_error', __( 'Invalid personal data request.' ) );
 		}
 
 		$result = WP_User_Functions::wp_send_user_request( $request_id );
@@ -20,20 +22,22 @@ class WP_Admin_Privacy_Tools_Functions {
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			return $result;
 		} elseif ( ! $result ) {
-			return new WP_Error( 'privacy_request_error', __( 'Unable to initiate confirmation for personal data request.' ) );
+			return $create_error( 'privacy_request_error', __( 'Unable to initiate confirmation for personal data request.' ) );
 		}
 
 		return true;
 	}
 
 	/** @see _wp_privacy_completed_request() */
-	public static function _wp_privacy_completed_request( $request_id ) {
+	public static function _wp_privacy_completed_request( $request_id, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		// Get the request.
 		$request_id = WP_Load_Functions::absint( $request_id );
 		$request    = WP_User_Functions::wp_get_user_request( $request_id );
 
 		if ( ! $request ) {
-			return new WP_Error( 'privacy_request_error', __( 'Invalid personal data request.' ) );
+			return $create_error( 'privacy_request_error', __( 'Invalid personal data request.' ) );
 		}
 
 		WP_Post_Functions::update_post_meta( $request_id, '_wp_user_request_completed_timestamp', time() );
@@ -259,16 +263,18 @@ class WP_Admin_Privacy_Tools_Functions {
 	}
 
 	/** @see wp_privacy_send_personal_data_export_email() */
-	public static function wp_privacy_send_personal_data_export_email( $request_id ) {
+	public static function wp_privacy_send_personal_data_export_email( $request_id, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		// Get the request.
 		$request = WP_User_Functions::wp_get_user_request( $request_id );
 
 		if ( ! $request || 'export_personal_data' !== $request->action_name ) {
-			return new WP_Error( 'invalid_request', __( 'Invalid request ID when sending personal data export email.' ) );
+			return $create_error( 'invalid_request', __( 'Invalid request ID when sending personal data export email.' ) );
 		}
 
 		if ( ! in_array( $request->status, array( 'request-confirmed', 'request-completed' ), true ) ) {
-			return new WP_Error( 'invalid_request', __( 'Invalid request status when sending personal data export email.' ) );
+			return $create_error( 'invalid_request', __( 'Invalid request status when sending personal data export email.' ) );
 		}
 
 		// Localize message content for user; fallback to site default for visitors.
@@ -422,7 +428,7 @@ All at ###SITENAME###
 		}
 
 		if ( ! $mail_success ) {
-			return new WP_Error( 'privacy_email_error', __( 'Unable to send personal data export email.' ) );
+			return $create_error( 'privacy_email_error', __( 'Unable to send personal data export email.' ) );
 		}
 
 		return true;

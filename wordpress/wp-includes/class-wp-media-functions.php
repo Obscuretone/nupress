@@ -3058,7 +3058,9 @@ class WP_Media_Functions {
 	}
 
 	/** @see wp_get_image_editor() */
-	public static function wp_get_image_editor( $path, $args = array() ) {
+	public static function wp_get_image_editor( $path, $args = array(), ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$args['path'] = $path;
 
 		// If the mime type is not set in args, try to extract and set it from the file.
@@ -3095,7 +3097,7 @@ class WP_Media_Functions {
 			return $editor;
 		}
 
-		return new WP_Error( 'image_no_editor', __( 'No editor could be selected.' ) );
+		return $create_error( 'image_no_editor', __( 'No editor could be selected.' ) );
 	}
 
 	/** @see wp_image_editor_supports() */

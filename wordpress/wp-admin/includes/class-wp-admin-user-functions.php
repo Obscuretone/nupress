@@ -12,7 +12,9 @@ class WP_Admin_User_Functions {
 	}
 
 	/** @see edit_user() */
-	public static function edit_user( &$request_post, $user_id = 0 ) {
+	public static function edit_user( &$request_post, $user_id = 0, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$wp_roles = \wp_roles();
 		$user     = new stdClass();
 		$user_id  = (int) $user_id;
@@ -29,7 +31,7 @@ class WP_Admin_User_Functions {
 			$user->user_login = WP_Formatting_Functions::sanitize_user( WP_Formatting_Functions::wp_unslash( $request_post['user_login'] ), true );
 		}
 
-		$errors = new WP_Error();
+		$errors = $create_error();
 
 		$pass1 = '';
 		$pass2 = '';
@@ -510,11 +512,13 @@ Please click the following link to activate your user account:
 	}
 
 	/** @see wp_is_authorize_application_password_request_valid() */
-	public static function wp_is_authorize_application_password_request_valid( $request, $user ) {
-		$error = new WP_Error();
+	public static function wp_is_authorize_application_password_request_valid( $request, $user, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
+		$error = $create_error();
 
 		if ( isset( $request['success_url'] ) ) {
-			$validated_success_url = WP_Admin_User_Functions::wp_is_authorize_application_redirect_url_valid( $request['success_url'] );
+			$validated_success_url = WP_Admin_User_Functions::wp_is_authorize_application_redirect_url_valid( $request['success_url'], create_error: $create_error );
 			if ( WP_Load_Functions::is_wp_error( $validated_success_url ) ) {
 				$error->add(
 					$validated_success_url->get_error_code(),
@@ -524,7 +528,7 @@ Please click the following link to activate your user account:
 		}
 
 		if ( isset( $request['reject_url'] ) ) {
-			$validated_reject_url = WP_Admin_User_Functions::wp_is_authorize_application_redirect_url_valid( $request['reject_url'] );
+			$validated_reject_url = WP_Admin_User_Functions::wp_is_authorize_application_redirect_url_valid( $request['reject_url'], create_error: $create_error );
 			if ( WP_Load_Functions::is_wp_error( $validated_reject_url ) ) {
 				$error->add(
 					$validated_reject_url->get_error_code(),
@@ -559,7 +563,9 @@ Please click the following link to activate your user account:
 	}
 
 	/** @see wp_is_authorize_application_redirect_url_valid() */
-	public static function wp_is_authorize_application_redirect_url_valid( $url ) {
+	public static function wp_is_authorize_application_redirect_url_valid( $url, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$bad_protocols = array( 'javascript', 'data' );
 		if ( empty( $url ) ) {
 			return true;
@@ -568,7 +574,7 @@ Please click the following link to activate your user account:
 		// Based on https://www.rfc-editor.org/rfc/rfc2396#section-3.1
 		$valid_scheme_regex = '/^[a-zA-Z][a-zA-Z0-9+.-]*:/';
 		if ( ! preg_match( $valid_scheme_regex, $url ) ) {
-			return new WP_Error(
+			return $create_error(
 				'invalid_redirect_url_format',
 				__( 'Invalid URL format.' )
 			);
@@ -591,7 +597,7 @@ Please click the following link to activate your user account:
 
 		// Validates if the proper URI format is applied to the URL.
 		if ( empty( $host ) || empty( $scheme ) || in_array( strtolower( $scheme ), $invalid_protocols, true ) ) {
-			return new WP_Error(
+			return $create_error(
 				'invalid_redirect_url_format',
 				__( 'Invalid URL format.' )
 			);
@@ -605,7 +611,7 @@ Please click the following link to activate your user account:
 		);
 
 		if ( 'http' === $scheme && ! $is_local && ! $is_loopback ) {
-			return new WP_Error(
+			return $create_error(
 				'invalid_redirect_scheme',
 				__( 'The URL must be served over a secure connection.' )
 			);

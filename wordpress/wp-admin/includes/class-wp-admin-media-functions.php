@@ -214,7 +214,9 @@ class WP_Admin_Media_Functions {
 	}
 
 	/** @see media_handle_upload() */
-	public static function media_handle_upload( &$request_files, $file_id, $post_id, $post_data = array(), $overrides = array( 'test_form' => false ) ) {
+	public static function media_handle_upload( &$request_files, $file_id, $post_id, $post_data = array(), $overrides = array( 'test_form' => false ), ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$time = WP_Functions_Functions::current_time( 'mysql' );
 		$post = \get_post( $post_id );
 
@@ -228,7 +230,7 @@ class WP_Admin_Media_Functions {
 		$file = WP_Admin_File_Functions::wp_handle_upload( $request_files[ $file_id ], $overrides, $time );
 
 		if ( isset( $file['error'] ) ) {
-			return new WP_Error( 'upload_error', $file['error'] );
+			return $create_error( 'upload_error', $file['error'] );
 		}
 
 		$name = $request_files[ $file_id ]['name'];
@@ -372,7 +374,9 @@ class WP_Admin_Media_Functions {
 	}
 
 	/** @see media_handle_sideload() */
-	public static function media_handle_sideload( $file_array, $post_id = 0, $desc = null, $post_data = array() ) {
+	public static function media_handle_sideload( $file_array, $post_id = 0, $desc = null, $post_data = array(), ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$overrides = array( 'test_form' => false );
 
 		if ( isset( $post_data['post_date'] ) && substr( $post_data['post_date'], 0, 4 ) > 0 ) {
@@ -389,7 +393,7 @@ class WP_Admin_Media_Functions {
 		$file = WP_Admin_File_Functions::wp_handle_sideload( $file_array, $overrides, $time );
 
 		if ( isset( $file['error'] ) ) {
-			return new WP_Error( 'upload_error', $file['error'] );
+			return $create_error( 'upload_error', $file['error'] );
 		}
 
 		$url     = $file['url'];
@@ -778,7 +782,9 @@ class WP_Admin_Media_Functions {
 	}
 
 	/** @see media_sideload_image() */
-	public static function media_sideload_image( $file, $post_id = 0, $desc = null, $return_type = 'html' ) {
+	public static function media_sideload_image( $file, $post_id = 0, $desc = null, $return_type = 'html', ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! empty( $file ) ) {
 
 			$allowed_extensions = array( 'jpg', 'jpeg', 'jpe', 'png', 'gif', 'webp' );
@@ -808,7 +814,7 @@ class WP_Admin_Media_Functions {
 			preg_match( '/[^\?]+\.(' . implode( '|', $allowed_extensions ) . ')\b/i', $file, $matches );
 
 			if ( ! $matches ) {
-				return new WP_Error( 'image_sideload_failed', __( 'Invalid image URL.' ) );
+				return $create_error( 'image_sideload_failed', __( 'Invalid image URL.' ) );
 			}
 
 			$file_array         = array();
@@ -823,7 +829,7 @@ class WP_Admin_Media_Functions {
 			}
 
 			// Do the validation and storage stuff.
-			$id = WP_Admin_Media_Functions::media_handle_sideload( $file_array, $post_id, $desc );
+			$id = WP_Admin_Media_Functions::media_handle_sideload( $file_array, $post_id, $desc, create_error: $create_error );
 
 			// If error storing permanently, unlink.
 			if ( WP_Load_Functions::is_wp_error( $id ) ) {
@@ -853,7 +859,7 @@ class WP_Admin_Media_Functions {
 
 			return $html;
 		} else {
-			return new WP_Error( 'image_sideload_failed' );
+			return $create_error( 'image_sideload_failed' );
 		}
 	}
 
