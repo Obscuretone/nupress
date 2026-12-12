@@ -24,7 +24,7 @@ class WP_Bookmark_Functions {
 			} else {
 				$_bookmark = wp_cache_get( $bookmark, 'bookmark' );
 				if ( ! $_bookmark ) {
-					$_bookmark = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->links WHERE link_id = %d LIMIT 1", $bookmark ) );
+					$_bookmark = WP_Bookmark_Gateway::find_by_id( $wpdb, $bookmark );
 					if ( $_bookmark ) {
 						$_bookmark->link_category = array_unique( WP_Taxonomy_Functions::wp_get_object_terms( $_bookmark->link_id, 'link_category', array( 'fields' => 'ids' ) ) );
 						wp_cache_add( $_bookmark->link_id, $_bookmark, 'bookmark' );
@@ -166,88 +166,7 @@ class WP_Bookmark_Functions {
 			}
 		}
 
-		$search = '';
-		if ( ! empty( $parsed_args['search'] ) ) {
-			$like   = '%' . $wpdb->esc_like( $parsed_args['search'] ) . '%';
-			$search = $wpdb->prepare( ' AND ( (link_url LIKE %s) OR (link_name LIKE %s) OR (link_description LIKE %s) ) ', $like, $like, $like );
-		}
-
-		$category_query = '';
-		$join           = '';
-		if ( ! empty( $parsed_args['category'] ) ) {
-			$incategories = WP_Functions_Functions::wp_parse_id_list( $parsed_args['category'] );
-			if ( count( $incategories ) ) {
-				foreach ( $incategories as $incat ) {
-					if ( empty( $category_query ) ) {
-						$category_query = ' AND ( tt.term_id = ' . $incat . ' ';
-					} else {
-						$category_query .= ' OR tt.term_id = ' . $incat . ' ';
-					}
-				}
-			}
-		}
-		if ( ! empty( $category_query ) ) {
-			$category_query .= ") AND taxonomy = 'link_category'";
-			$join            = " INNER JOIN $wpdb->term_relationships AS tr ON ($wpdb->links.link_id = tr.object_id) INNER JOIN $wpdb->term_taxonomy as tt ON tt.term_taxonomy_id = tr.term_taxonomy_id";
-		}
-
-		if ( $parsed_args['show_updated'] ) {
-			$recently_updated_test = ', IF (DATE_ADD(link_updated, INTERVAL 120 MINUTE) >= NOW(), 1,0) as recently_updated ';
-		} else {
-			$recently_updated_test = '';
-		}
-
-		$get_updated = ( $parsed_args['show_updated'] ) ? ', UNIX_TIMESTAMP(link_updated) AS link_updated_f ' : '';
-
-		$orderby = strtolower( $parsed_args['orderby'] );
-		$length  = '';
-		switch ( $orderby ) {
-			case 'length':
-				$length = ', CHAR_LENGTH(link_name) AS length';
-				break;
-			case 'rand':
-				$orderby = 'rand()';
-				break;
-			case 'link_id':
-				$orderby = "$wpdb->links.link_id";
-				break;
-			default:
-				$orderparams = array();
-				$keys        = array( 'link_id', 'link_name', 'link_url', 'link_visible', 'link_rating', 'link_owner', 'link_updated', 'link_notes', 'link_description' );
-				foreach ( explode( ',', $orderby ) as $ordparam ) {
-					$ordparam = trim( $ordparam );
-
-					if ( in_array( 'link_' . $ordparam, $keys, true ) ) {
-						$orderparams[] = 'link_' . $ordparam;
-					} elseif ( in_array( $ordparam, $keys, true ) ) {
-						$orderparams[] = $ordparam;
-					}
-				}
-				$orderby = implode( ',', $orderparams );
-		}
-
-		if ( empty( $orderby ) ) {
-			$orderby = 'link_name';
-		}
-
-		$order = strtoupper( $parsed_args['order'] );
-		if ( '' !== $order && ! in_array( $order, array( 'ASC', 'DESC' ), true ) ) {
-			$order = 'ASC';
-		}
-
-		$visible = '';
-		if ( $parsed_args['hide_invisible'] ) {
-			$visible = "AND link_visible = 'Y'";
-		}
-
-		$query  = "SELECT * $length $recently_updated_test $get_updated FROM $wpdb->links $join WHERE 1=1 $visible $category_query";
-		$query .= " $exclusions $inclusions $search";
-		$query .= " ORDER BY $orderby $order";
-		if ( -1 !== $parsed_args['limit'] ) {
-			$query .= ' LIMIT ' . WP_Load_Functions::absint( $parsed_args['limit'] );
-		}
-
-		$results = $wpdb->get_results( $query );
+		list( $results, $orderby ) = WP_Bookmark_Gateway::find_bookmarks( $wpdb, $parsed_args, $inclusions, $exclusions );
 
 		if ( 'rand()' !== $orderby ) {
 			$cache[ $key ] = $results;

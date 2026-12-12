@@ -3789,12 +3789,7 @@ class WP_Media_Functions {
 			$path = substr( $path, strlen( $dir['baseurl'] . '/' ) );
 		}
 
-		$sql = $wpdb->prepare(
-			"SELECT post_id, meta_value FROM $wpdb->postmeta WHERE meta_key = '_wp_attached_file' AND meta_value = %s",
-			$path
-		);
-
-		$results = $wpdb->get_results( $sql );
+		$results = WP_Metadata_Gateway::find_attachments_by_file( $wpdb, $path );
 		$post_id = null;
 
 		if ( $results ) {
@@ -5031,13 +5026,7 @@ class WP_Media_Functions {
 		 */
 		$show_audio_playlist = apply_filters( 'media_library_show_audio_playlist', true );
 		if ( null === $show_audio_playlist ) {
-			$show_audio_playlist = $wpdb->get_var(
-				"SELECT ID
-			FROM $wpdb->posts
-			WHERE post_type = 'attachment'
-			AND post_mime_type LIKE 'audio%'
-			LIMIT 1"
-			);
+			$show_audio_playlist = WP_Post_Gateway::find_attachment_id_by_mime_prefix( $wpdb, 'audio' );
 		}
 
 		/**
@@ -5059,13 +5048,7 @@ class WP_Media_Functions {
 		 */
 		$show_video_playlist = apply_filters( 'media_library_show_video_playlist', true );
 		if ( null === $show_video_playlist ) {
-			$show_video_playlist = $wpdb->get_var(
-				"SELECT ID
-			FROM $wpdb->posts
-			WHERE post_type = 'attachment'
-			AND post_mime_type LIKE 'video%'
-			LIMIT 1"
-			);
+			$show_video_playlist = WP_Post_Gateway::find_attachment_id_by_mime_prefix( $wpdb, 'video' );
 		}
 
 		/**
@@ -5085,15 +5068,7 @@ class WP_Media_Functions {
 		 */
 		$months = apply_filters( 'media_library_months_with_files', null );
 		if ( ! is_array( $months ) ) {
-			$months = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT DISTINCT YEAR( post_date ) AS year, MONTH( post_date ) AS month
-				FROM $wpdb->posts
-				WHERE post_type = %s
-				ORDER BY post_date DESC",
-					'attachment'
-				)
-			);
+			$months = WP_Post_Gateway::find_attachment_months( $wpdb );
 		}
 		foreach ( $months as $month_year ) {
 			$month_year->text = sprintf(

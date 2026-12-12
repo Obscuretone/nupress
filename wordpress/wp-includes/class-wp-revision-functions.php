@@ -735,7 +735,7 @@ class WP_Revision_Functions {
 		// Add post option exclusively.
 		$lock   = "revision-upgrade-{$post->ID}";
 		$now    = time();
-		$result = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO `$wpdb->options` (`option_name`, `option_value`, `autoload`) VALUES (%s, %s, 'off') /* LOCK */", $lock, $now ) );
+		$result = WP_Option_Gateway::insert_lock( $wpdb, $lock, $now, 'off' );
 
 		if ( ! $result ) {
 			// If we couldn't get a lock, see how old the previous lock is.
@@ -803,7 +803,7 @@ class WP_Revision_Functions {
 			}
 
 			// Upgrade this revision.
-			$result = $wpdb->update( $wpdb->posts, $update, array( 'ID' => $this_revision->ID ) );
+			$result = WP_Post_Gateway::update( $wpdb, $this_revision->ID, $update );
 
 			if ( $result ) {
 				wp_cache_delete( $this_revision->ID, 'posts' );

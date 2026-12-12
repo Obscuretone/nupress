@@ -713,4 +713,17 @@ class WP_Post_Gateway {
 	public static function find_pingback_title_id( $wpdb, $title ) {
 		return $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_title RLIKE %s", $title ) );
 	}
+
+	public static function find_attachment_id_by_mime_prefix( $wpdb, $prefix ) {
+		return $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT ID
+				FROM $wpdb->posts
+				WHERE post_type = 'attachment'
+				AND post_mime_type LIKE %s
+				LIMIT 1",
+				$wpdb->esc_like( $prefix ) . '%'
+			)
+		);
+	}
 }

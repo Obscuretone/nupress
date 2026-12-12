@@ -169,4 +169,13 @@ class WP_Metadata_Gateway {
 	public static function has_enclosure( $wpdb, $post_id, $url ) {
 		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM $wpdb->postmeta WHERE post_id = %d AND meta_key = 'enclosure' AND meta_value LIKE %s", $post_id, $wpdb->esc_like( $url ) . '%' ) );
 	}
+
+	public static function find_attachments_by_file( $wpdb, $path ) {
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT post_id, meta_value FROM $wpdb->postmeta WHERE meta_key = '_wp_attached_file' AND meta_value = %s",
+				$path
+			)
+		);
+	}
 }
