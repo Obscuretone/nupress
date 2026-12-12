@@ -503,4 +503,106 @@ class WP_Post_Gateway {
 
 		return $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_title, post_author FROM $wpdb->posts WHERE post_type = 'post' AND $type_sql AND post_author IN ($ids) AND post_author != %d ORDER BY post_modified $direction", $user_id ) );
 	}
+
+	public static function build_archive_where( $wpdb, $post_type ) {
+		return $wpdb->prepare( "WHERE post_type = %s AND post_status = 'publish'", $post_type );
+	}
+
+	public static function build_monthly_archive_request( $wpdb, $join, $where, $limit, $order ) {
+		return "SELECT YEAR(post_date) AS `year`, MONTH(post_date) AS `month`, count(ID) as posts FROM $wpdb->posts $join $where GROUP BY YEAR(post_date), MONTH(post_date) ORDER BY post_date $order $limit";
+	}
+
+	public static function build_yearly_archive_request( $wpdb, $join, $where, $limit, $order ) {
+		return "SELECT YEAR(post_date) AS `year`, count(ID) as posts FROM $wpdb->posts $join $where GROUP BY YEAR(post_date) ORDER BY post_date $order $limit";
+	}
+
+	public static function build_daily_archive_request( $wpdb, $join, $where, $limit, $order ) {
+		return "SELECT YEAR(post_date) AS `year`, MONTH(post_date) AS `month`, DAYOFMONTH(post_date) AS `dayofmonth`, count(ID) as posts FROM $wpdb->posts $join $where GROUP BY YEAR(post_date), MONTH(post_date), DAYOFMONTH(post_date) ORDER BY post_date $order $limit";
+	}
+
+	public static function build_weekly_archive_request( $wpdb, $join, $where, $limit, $order, $week ) {
+		return "SELECT DISTINCT $week AS `week`, YEAR( `post_date` ) AS `yr`, DATE_FORMAT( `post_date`, '%Y-%m-%d' ) AS `yyyymmdd`, count( `ID` ) AS `posts` FROM `$wpdb->posts` $join $where GROUP BY $week, YEAR( `post_date` ) ORDER BY `post_date` $order $limit";
+	}
+
+	public static function build_post_archive_request( $wpdb, $join, $where, $limit, $orderby ) {
+		return "SELECT * FROM $wpdb->posts $join $where ORDER BY $orderby $limit";
+	}
+
+	public static function fetch_archive_rows( $wpdb, $request ) {
+		return $wpdb->get_results( $request );
+	}
+
+	public static function find_published_post_marker( $wpdb, $post_type ) {
+		return $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT 1 as test
+			FROM $wpdb->posts
+			WHERE post_type = %s
+			AND post_status = 'publish'
+			LIMIT 1",
+				$post_type
+			)
+		);
+	}
+
+	public static function find_calendar_week_month( $wpdb, $year, $day_offset ) {
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT DATE_FORMAT((DATE_ADD('%d0101', INTERVAL %d DAY) ), '%%m')",
+				$year,
+				$day_offset
+			)
+		);
+	}
+
+	public static function find_previous_calendar_month( $wpdb, $year, $month, $post_type ) {
+		return $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT MONTH(post_date) AS month, YEAR(post_date) AS year
+			FROM $wpdb->posts
+			WHERE post_date < '%d-%d-01'
+			AND post_type = %s AND post_status = 'publish'
+			ORDER BY post_date DESC
+			LIMIT 1",
+				$year,
+				$month,
+				$post_type
+			)
+		);
+	}
+
+	public static function find_next_calendar_month( $wpdb, $year, $month, $last_day, $post_type ) {
+		return $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT MONTH(post_date) AS month, YEAR(post_date) AS year
+			FROM $wpdb->posts
+			WHERE post_date > '%d-%d-%d 23:59:59'
+			AND post_type = %s AND post_status = 'publish'
+			ORDER BY post_date ASC
+			LIMIT 1",
+				$year,
+				$month,
+				$last_day,
+				$post_type
+			)
+		);
+	}
+
+	public static function find_calendar_post_days( $wpdb, $year, $month, $last_day, $post_type ) {
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT DISTINCT DAYOFMONTH(post_date)
+			FROM $wpdb->posts WHERE post_date >= '%d-%d-01 00:00:00'
+			AND post_type = %s AND post_status = 'publish'
+			AND post_date <= '%d-%d-%d 23:59:59'",
+				$year,
+				$month,
+				$post_type,
+				$year,
+				$month,
+				$last_day
+			),
+			ARRAY_N
+		);
+	}
 }

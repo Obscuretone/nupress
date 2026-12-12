@@ -1409,7 +1409,7 @@ class WP_General_Template_Functions {
 		// This is what will separate dates on weekly archive links.
 		$archive_week_separator = '&#8211;';
 
-		$sql_where = $wpdb->prepare( "WHERE post_type = %s AND post_status = 'publish'", $parsed_args['post_type'] );
+		$sql_where = WP_Post_Gateway::build_archive_where( $wpdb, $parsed_args['post_type'] );
 
 		/**
 		 * Filters the SQL WHERE clause for retrieving archives.
@@ -1438,12 +1438,12 @@ class WP_General_Template_Functions {
 		$limit = $parsed_args['limit'];
 
 		if ( 'monthly' === $parsed_args['type'] ) {
-			$query   = "SELECT YEAR(post_date) AS `year`, MONTH(post_date) AS `month`, count(ID) as posts FROM $wpdb->posts $join $where GROUP BY YEAR(post_date), MONTH(post_date) ORDER BY post_date $order $limit";
+			$query   = WP_Post_Gateway::build_monthly_archive_request( $wpdb, $join, $where, $limit, $order );
 			$key     = md5( $query );
 			$key     = "wp_get_archives:$key";
 			$results = wp_cache_get_salted( $key, 'post-queries', $last_changed );
 			if ( ! $results ) {
-				$results = $wpdb->get_results( $query );
+				$results = WP_Post_Gateway::fetch_archive_rows( $wpdb, $query );
 				wp_cache_set_salted( $key, $results, 'post-queries', $last_changed );
 			}
 			if ( $results ) {
@@ -1463,12 +1463,12 @@ class WP_General_Template_Functions {
 				}
 			}
 		} elseif ( 'yearly' === $parsed_args['type'] ) {
-			$query   = "SELECT YEAR(post_date) AS `year`, count(ID) as posts FROM $wpdb->posts $join $where GROUP BY YEAR(post_date) ORDER BY post_date $order $limit";
+			$query   = WP_Post_Gateway::build_yearly_archive_request( $wpdb, $join, $where, $limit, $order );
 			$key     = md5( $query );
 			$key     = "wp_get_archives:$key";
 			$results = wp_cache_get_salted( $key, 'post-queries', $last_changed );
 			if ( ! $results ) {
-				$results = $wpdb->get_results( $query );
+				$results = WP_Post_Gateway::fetch_archive_rows( $wpdb, $query );
 				wp_cache_set_salted( $key, $results, 'post-queries', $last_changed );
 			}
 			if ( $results ) {
@@ -1487,12 +1487,12 @@ class WP_General_Template_Functions {
 				}
 			}
 		} elseif ( 'daily' === $parsed_args['type'] ) {
-			$query   = "SELECT YEAR(post_date) AS `year`, MONTH(post_date) AS `month`, DAYOFMONTH(post_date) AS `dayofmonth`, count(ID) as posts FROM $wpdb->posts $join $where GROUP BY YEAR(post_date), MONTH(post_date), DAYOFMONTH(post_date) ORDER BY post_date $order $limit";
+			$query   = WP_Post_Gateway::build_daily_archive_request( $wpdb, $join, $where, $limit, $order );
 			$key     = md5( $query );
 			$key     = "wp_get_archives:$key";
 			$results = wp_cache_get_salted( $key, 'post-queries', $last_changed );
 			if ( ! $results ) {
-				$results = $wpdb->get_results( $query );
+				$results = WP_Post_Gateway::fetch_archive_rows( $wpdb, $query );
 				wp_cache_set_salted( $key, $results, 'post-queries', $last_changed );
 			}
 			if ( $results ) {
@@ -1514,12 +1514,12 @@ class WP_General_Template_Functions {
 			}
 		} elseif ( 'weekly' === $parsed_args['type'] ) {
 			$week    = WP_Functions_Functions::_wp_mysql_week( '`post_date`' );
-			$query   = "SELECT DISTINCT $week AS `week`, YEAR( `post_date` ) AS `yr`, DATE_FORMAT( `post_date`, '%Y-%m-%d' ) AS `yyyymmdd`, count( `ID` ) AS `posts` FROM `$wpdb->posts` $join $where GROUP BY $week, YEAR( `post_date` ) ORDER BY `post_date` $order $limit";
+			$query   = WP_Post_Gateway::build_weekly_archive_request( $wpdb, $join, $where, $limit, $order, $week );
 			$key     = md5( $query );
 			$key     = "wp_get_archives:$key";
 			$results = wp_cache_get_salted( $key, 'post-queries', $last_changed );
 			if ( ! $results ) {
-				$results = $wpdb->get_results( $query );
+				$results = WP_Post_Gateway::fetch_archive_rows( $wpdb, $query );
 				wp_cache_set_salted( $key, $results, 'post-queries', $last_changed );
 			}
 			$arc_w_last = '';
@@ -1555,12 +1555,12 @@ class WP_General_Template_Functions {
 			}
 		} elseif ( ( 'postbypost' === $parsed_args['type'] ) || ( 'alpha' === $parsed_args['type'] ) ) {
 			$orderby = ( 'alpha' === $parsed_args['type'] ) ? 'post_title ASC ' : 'post_date DESC, ID DESC ';
-			$query   = "SELECT * FROM $wpdb->posts $join $where ORDER BY $orderby $limit";
+			$query   = WP_Post_Gateway::build_post_archive_request( $wpdb, $join, $where, $limit, $orderby );
 			$key     = md5( $query );
 			$key     = "wp_get_archives:$key";
 			$results = wp_cache_get_salted( $key, 'post-queries', $last_changed );
 			if ( ! $results ) {
-				$results = $wpdb->get_results( $query );
+				$results = WP_Post_Gateway::fetch_archive_rows( $wpdb, $query );
 				wp_cache_set_salted( $key, $results, 'post-queries', $last_changed );
 			}
 			if ( $results ) {
@@ -3964,16 +3964,7 @@ class WP_General_Template_Functions {
 
 		// Quick check. If we have no posts at all, abort!
 		if ( ! $posts ) {
-			$gotsome = $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT 1 as test
-				FROM $wpdb->posts
-				WHERE post_type = %s
-				AND post_status = 'publish'
-				LIMIT 1",
-					$post_type
-				)
-			);
+			$gotsome = WP_Post_Gateway::find_published_post_marker( $wpdb, $post_type );
 
 			if ( ! $gotsome ) {
 				$cache[ $key ] = '';
@@ -3997,13 +3988,7 @@ class WP_General_Template_Functions {
 			$thisyear = (int) substr( $m, 0, 4 );
 			// It seems MySQL's weeks disagree with PHP's.
 			$d         = ( ( $w - 1 ) * 7 ) + 6;
-			$thismonth = (int) $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT DATE_FORMAT((DATE_ADD('%d0101', INTERVAL %d DAY) ), '%%m')",
-					$thisyear,
-					$d
-				)
-			);
+			$thismonth = WP_Post_Gateway::find_calendar_week_month( $wpdb, $thisyear, $d );
 		} elseif ( ! empty( $m ) ) {
 			$thisyear = (int) substr( $m, 0, 4 );
 			if ( strlen( $m ) < 6 ) {
@@ -4020,34 +4005,9 @@ class WP_General_Template_Functions {
 		$last_day  = gmdate( 't', $unixmonth );
 
 		// Get the next and previous month and year with at least one post.
-		$previous = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT MONTH(post_date) AS month, YEAR(post_date) AS year
-			FROM $wpdb->posts
-			WHERE post_date < '%d-%d-01'
-			AND post_type = %s AND post_status = 'publish'
-			ORDER BY post_date DESC
-			LIMIT 1",
-				$thisyear,
-				WP_Formatting_Functions::zeroise( $thismonth, 2 ),
-				$post_type
-			)
-		);
+		$previous = WP_Post_Gateway::find_previous_calendar_month( $wpdb, $thisyear, WP_Formatting_Functions::zeroise( $thismonth, 2 ), $post_type );
 
-		$next = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT MONTH(post_date) AS month, YEAR(post_date) AS year
-			FROM $wpdb->posts
-			WHERE post_date > '%d-%d-%d 23:59:59'
-			AND post_type = %s AND post_status = 'publish'
-			ORDER BY post_date ASC
-			LIMIT 1",
-				$thisyear,
-				WP_Formatting_Functions::zeroise( $thismonth, 2 ),
-				$last_day,
-				$post_type
-			)
-		);
+		$next = WP_Post_Gateway::find_next_calendar_month( $wpdb, $thisyear, WP_Formatting_Functions::zeroise( $thismonth, 2 ), $last_day, $post_type );
 
 		/* translators: Calendar caption: 1: Month name, 2: 4-digit year. */
 		$calendar_caption = _x( '%1$s %2$s', 'calendar caption' );
@@ -4081,21 +4041,7 @@ class WP_General_Template_Functions {
 		$daywithpost = array();
 
 		// Get days with posts.
-		$dayswithposts = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT DISTINCT DAYOFMONTH(post_date)
-			FROM $wpdb->posts WHERE post_date >= '%d-%d-01 00:00:00'
-			AND post_type = %s AND post_status = 'publish'
-			AND post_date <= '%d-%d-%d 23:59:59'",
-				$thisyear,
-				WP_Formatting_Functions::zeroise( $thismonth, 2 ),
-				$post_type,
-				$thisyear,
-				WP_Formatting_Functions::zeroise( $thismonth, 2 ),
-				$last_day
-			),
-			ARRAY_N
-		);
+		$dayswithposts = WP_Post_Gateway::find_calendar_post_days( $wpdb, $thisyear, WP_Formatting_Functions::zeroise( $thismonth, 2 ), $last_day, $post_type );
 
 		if ( $dayswithposts ) {
 			foreach ( (array) $dayswithposts as $daywith ) {
