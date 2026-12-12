@@ -7,11 +7,13 @@
 
 class WP_Cron_Functions {
 	/** @see wp_schedule_single_event() */
-	public static function wp_schedule_single_event( $timestamp, $hook, $args = array(), $wp_error = false ) {
+	public static function wp_schedule_single_event( $timestamp, $hook, $args = array(), $wp_error = false, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		// Make sure timestamp is a positive integer.
 		if ( ! is_numeric( $timestamp ) || $timestamp <= 0 ) {
 			if ( $wp_error ) {
-				return new WP_Error(
+				return $create_error(
 					'invalid_timestamp',
 					__( 'Event timestamp must be a valid Unix timestamp.' )
 				);
@@ -63,7 +65,7 @@ class WP_Cron_Functions {
 
 		if ( null !== $pre ) {
 			if ( $wp_error && false === $pre ) {
-				return new WP_Error(
+				return $create_error(
 					'pre_schedule_event_false',
 					__( 'A plugin prevented the event from being scheduled.' )
 				);
@@ -123,7 +125,7 @@ class WP_Cron_Functions {
 
 		if ( $duplicate ) {
 			if ( $wp_error ) {
-				return new WP_Error(
+				return $create_error(
 					'duplicate_event',
 					__( 'A duplicate event already exists.' )
 				);
@@ -152,7 +154,7 @@ class WP_Cron_Functions {
 		// A plugin disallowed this event.
 		if ( ! $event ) {
 			if ( $wp_error ) {
-				return new WP_Error(
+				return $create_error(
 					'schedule_event_false',
 					__( 'A plugin disallowed this event.' )
 				);
@@ -168,15 +170,17 @@ class WP_Cron_Functions {
 
 		ksort( $crons );
 
-		return WP_Cron_Functions::_set_cron_array( $crons, $wp_error );
+		return WP_Cron_Functions::_set_cron_array( $crons, $wp_error, create_error: $create_error );
 	}
 
 	/** @see wp_schedule_event() */
-	public static function wp_schedule_event( $timestamp, $recurrence, $hook, $args = array(), $wp_error = false ) {
+	public static function wp_schedule_event( $timestamp, $recurrence, $hook, $args = array(), $wp_error = false, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		// Make sure timestamp is a positive integer.
 		if ( ! is_numeric( $timestamp ) || $timestamp <= 0 ) {
 			if ( $wp_error ) {
-				return new WP_Error(
+				return $create_error(
 					'invalid_timestamp',
 					__( 'Event timestamp must be a valid Unix timestamp.' )
 				);
@@ -189,7 +193,7 @@ class WP_Cron_Functions {
 
 		if ( ! isset( $schedules[ $recurrence ] ) ) {
 			if ( $wp_error ) {
-				return new WP_Error(
+				return $create_error(
 					'invalid_schedule',
 					__( 'Event schedule does not exist.' )
 				);
@@ -211,7 +215,7 @@ class WP_Cron_Functions {
 
 		if ( null !== $pre ) {
 			if ( $wp_error && false === $pre ) {
-				return new WP_Error(
+				return $create_error(
 					'pre_schedule_event_false',
 					__( 'A plugin prevented the event from being scheduled.' )
 				);
@@ -230,7 +234,7 @@ class WP_Cron_Functions {
 		// A plugin disallowed this event.
 		if ( ! $event ) {
 			if ( $wp_error ) {
-				return new WP_Error(
+				return $create_error(
 					'schedule_event_false',
 					__( 'A plugin disallowed this event.' )
 				);
@@ -251,15 +255,17 @@ class WP_Cron_Functions {
 
 		ksort( $crons );
 
-		return WP_Cron_Functions::_set_cron_array( $crons, $wp_error );
+		return WP_Cron_Functions::_set_cron_array( $crons, $wp_error, create_error: $create_error );
 	}
 
 	/** @see wp_reschedule_event() */
-	public static function wp_reschedule_event( $timestamp, $recurrence, $hook, $args = array(), $wp_error = false ) {
+	public static function wp_reschedule_event( $timestamp, $recurrence, $hook, $args = array(), $wp_error = false, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		// Make sure timestamp is a positive integer.
 		if ( ! is_numeric( $timestamp ) || $timestamp <= 0 ) {
 			if ( $wp_error ) {
-				return new WP_Error(
+				return $create_error(
 					'invalid_timestamp',
 					__( 'Event timestamp must be a valid Unix timestamp.' )
 				);
@@ -321,7 +327,7 @@ class WP_Cron_Functions {
 
 		if ( null !== $pre ) {
 			if ( $wp_error && false === $pre ) {
-				return new WP_Error(
+				return $create_error(
 					'pre_reschedule_event_false',
 					__( 'A plugin prevented the event from being rescheduled.' )
 				);
@@ -337,7 +343,7 @@ class WP_Cron_Functions {
 		// Now we assume something is wrong and fail to schedule.
 		if ( 0 === $interval ) {
 			if ( $wp_error ) {
-				return new WP_Error(
+				return $create_error(
 					'invalid_schedule',
 					__( 'Event schedule does not exist.' )
 				);
@@ -354,15 +360,17 @@ class WP_Cron_Functions {
 			$timestamp = $now + ( $interval - ( ( $now - $timestamp ) % $interval ) );
 		}
 
-		return WP_Cron_Functions::wp_schedule_event( $timestamp, $recurrence, $hook, $args, $wp_error );
+		return WP_Cron_Functions::wp_schedule_event( $timestamp, $recurrence, $hook, $args, $wp_error, create_error: $create_error );
 	}
 
 	/** @see wp_unschedule_event() */
-	public static function wp_unschedule_event( $timestamp, $hook, $args = array(), $wp_error = false ) {
+	public static function wp_unschedule_event( $timestamp, $hook, $args = array(), $wp_error = false, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		// Make sure timestamp is a positive integer.
 		if ( ! is_numeric( $timestamp ) || $timestamp <= 0 ) {
 			if ( $wp_error ) {
-				return new WP_Error(
+				return $create_error(
 					'invalid_timestamp',
 					__( 'Event timestamp must be a valid Unix timestamp.' )
 				);
@@ -393,7 +401,7 @@ class WP_Cron_Functions {
 
 		if ( null !== $pre ) {
 			if ( $wp_error && false === $pre ) {
-				return new WP_Error(
+				return $create_error(
 					'pre_unschedule_event_false',
 					__( 'A plugin prevented the event from being unscheduled.' )
 				);
@@ -419,11 +427,13 @@ class WP_Cron_Functions {
 			unset( $crons[ $timestamp ] );
 		}
 
-		return WP_Cron_Functions::_set_cron_array( $crons, $wp_error );
+		return WP_Cron_Functions::_set_cron_array( $crons, $wp_error, create_error: $create_error );
 	}
 
 	/** @see wp_unschedule_hook() */
-	public static function wp_unschedule_hook( $hook, $wp_error = false ) {
+	public static function wp_unschedule_hook( $hook, $wp_error = false, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		/**
 		 * Filter to override clearing all events attached to the hook.
 		 *
@@ -446,7 +456,7 @@ class WP_Cron_Functions {
 
 		if ( null !== $pre ) {
 			if ( $wp_error && false === $pre ) {
-				return new WP_Error(
+				return $create_error(
 					'pre_unschedule_hook_false',
 					__( 'A plugin prevented the hook from being cleared.' )
 				);
@@ -486,7 +496,7 @@ class WP_Cron_Functions {
 			return 0;
 		}
 
-		$set = WP_Cron_Functions::_set_cron_array( $crons, $wp_error );
+		$set = WP_Cron_Functions::_set_cron_array( $crons, $wp_error, create_error: $create_error );
 
 		if ( true === $set ) {
 			return array_sum( $results );
@@ -760,7 +770,9 @@ class WP_Cron_Functions {
 	}
 
 	/** @see _set_cron_array() */
-	public static function _set_cron_array( $cron, $wp_error = false ) {
+	public static function _set_cron_array( $cron, $wp_error = false, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! is_array( $cron ) ) {
 			$cron = array();
 		}
@@ -770,7 +782,7 @@ class WP_Cron_Functions {
 		$result = \update_option( 'cron', $cron, true );
 
 		if ( $wp_error && ! $result ) {
-			return new WP_Error(
+			return $create_error(
 				'could_not_set',
 				__( 'The cron event list could not be saved.' )
 			);
@@ -841,7 +853,7 @@ class WP_Cron_Functions {
 
 		if ( null !== $pre ) {
 			if ( $wp_error && false === $pre ) {
-				return new WP_Error(
+				return WP_Error_Factory::create(
 					'pre_clear_scheduled_hook_false',
 					__( 'A plugin prevented the hook from being cleared.' )
 				);
@@ -874,7 +886,7 @@ class WP_Cron_Functions {
 		}
 
 		$errors = array_filter( $results, 'is_wp_error' );
-		$error  = new WP_Error();
+		$error  = WP_Error_Factory::create();
 
 		if ( $errors ) {
 			if ( $wp_error ) {

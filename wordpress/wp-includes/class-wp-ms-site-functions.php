@@ -7,7 +7,9 @@
 
 class WP_MS_Site_Functions {
 	/** @see wp_insert_site() */
-	public static function wp_insert_site( &$wpdb, &$_wp_suspend_cache_invalidation, array $data ) {
+	public static function wp_insert_site( &$wpdb, &$_wp_suspend_cache_invalidation, array $data, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$now = WP_Functions_Functions::current_time( 'mysql', true );
 
 		$defaults = array(
@@ -24,13 +26,13 @@ class WP_MS_Site_Functions {
 			'lang_id'      => 0,
 		);
 
-		$prepared_data = WP_MS_Site_Functions::wp_prepare_site_data( $data, $defaults );
+		$prepared_data = WP_MS_Site_Functions::wp_prepare_site_data( $data, $defaults, create_error: $create_error );
 		if ( WP_Load_Functions::is_wp_error( $prepared_data ) ) {
 			return $prepared_data;
 		}
 
 		if ( false === $wpdb->insert( $wpdb->blogs, $prepared_data ) ) {
-			return new WP_Error( 'db_insert_error', __( 'Could not insert site into the database.' ), $wpdb->last_error );
+			return $create_error( 'db_insert_error', __( 'Could not insert site into the database.' ), $wpdb->last_error );
 		}
 
 		$site_id = (int) $wpdb->insert_id;
@@ -40,7 +42,7 @@ class WP_MS_Site_Functions {
 		$new_site = WP_MS_Site_Functions::get_site( $site_id );
 
 		if ( ! $new_site ) {
-			return new WP_Error( 'get_site_error', __( 'Could not retrieve site data.' ) );
+			return $create_error( 'get_site_error', __( 'Could not retrieve site data.' ) );
 		}
 
 		/**
@@ -110,14 +112,16 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see wp_update_site() */
-	public static function wp_update_site( &$wpdb, &$_wp_suspend_cache_invalidation, $site_id, array $data ) {
+	public static function wp_update_site( &$wpdb, &$_wp_suspend_cache_invalidation, $site_id, array $data, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( empty( $site_id ) ) {
-			return new WP_Error( 'site_empty_id', __( 'Site ID must not be empty.' ) );
+			return $create_error( 'site_empty_id', __( 'Site ID must not be empty.' ) );
 		}
 
 		$old_site = WP_MS_Site_Functions::get_site( $site_id );
 		if ( ! $old_site ) {
-			return new WP_Error( 'site_not_exist', __( 'Site does not exist.' ) );
+			return $create_error( 'site_not_exist', __( 'Site does not exist.' ) );
 		}
 
 		$defaults                 = $old_site->to_array();
@@ -125,13 +129,13 @@ class WP_MS_Site_Functions {
 		$defaults['last_updated'] = WP_Functions_Functions::current_time( 'mysql', true );
 		unset( $defaults['blog_id'], $defaults['site_id'] );
 
-		$data = WP_MS_Site_Functions::wp_prepare_site_data( $data, $defaults, $old_site );
+		$data = WP_MS_Site_Functions::wp_prepare_site_data( $data, $defaults, $old_site, create_error: $create_error );
 		if ( WP_Load_Functions::is_wp_error( $data ) ) {
 			return $data;
 		}
 
 		if ( false === $wpdb->update( $wpdb->blogs, $data, array( 'blog_id' => $old_site->id ) ) ) {
-			return new WP_Error( 'db_update_error', __( 'Could not update site in the database.' ), $wpdb->last_error );
+			return $create_error( 'db_update_error', __( 'Could not update site in the database.' ), $wpdb->last_error );
 		}
 
 		WP_MS_Site_Functions::clean_blog_cache( $_wp_suspend_cache_invalidation, $old_site );
@@ -152,17 +156,19 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see wp_delete_site() */
-	public static function wp_delete_site( &$wpdb, &$_wp_suspend_cache_invalidation, $site_id ) {
+	public static function wp_delete_site( &$wpdb, &$_wp_suspend_cache_invalidation, $site_id, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( empty( $site_id ) ) {
-			return new WP_Error( 'site_empty_id', __( 'Site ID must not be empty.' ) );
+			return $create_error( 'site_empty_id', __( 'Site ID must not be empty.' ) );
 		}
 
 		$old_site = WP_MS_Site_Functions::get_site( $site_id );
 		if ( ! $old_site ) {
-			return new WP_Error( 'site_not_exist', __( 'Site does not exist.' ) );
+			return $create_error( 'site_not_exist', __( 'Site does not exist.' ) );
 		}
 
-		$errors = new WP_Error();
+		$errors = $create_error();
 
 		/**
 		 * Fires before a site should be deleted from the database.
@@ -209,7 +215,7 @@ class WP_MS_Site_Functions {
 		}
 
 		if ( false === $wpdb->delete( $wpdb->blogs, array( 'blog_id' => $old_site->id ) ) ) {
-			return new WP_Error( 'db_delete_error', __( 'Could not delete site from the database.' ), $wpdb->last_error );
+			return $create_error( 'db_delete_error', __( 'Could not delete site from the database.' ), $wpdb->last_error );
 		}
 
 		WP_MS_Site_Functions::clean_blog_cache( $_wp_suspend_cache_invalidation, $old_site );
@@ -333,7 +339,9 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see wp_prepare_site_data() */
-	public static function wp_prepare_site_data( $data, $defaults, $old_site = null ) {
+	public static function wp_prepare_site_data( $data, $defaults, $old_site = null, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 
 		// Maintain backward-compatibility with `$site_id` as network ID.
 		if ( isset( $data['site_id'] ) ) {
@@ -356,7 +364,7 @@ class WP_MS_Site_Functions {
 		$allowed_data_fields = array( 'domain', 'path', 'network_id', 'registered', 'last_updated', 'public', 'archived', 'mature', 'spam', 'deleted', 'lang_id' );
 		$data                = array_intersect_key( WP_Functions_Functions::wp_parse_args( $data, $defaults ), array_flip( $allowed_data_fields ) );
 
-		$errors = new WP_Error();
+		$errors = $create_error();
 
 		/**
 		 * Fires when data should be validated for a site prior to inserting or updating in the database.
@@ -479,18 +487,20 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see wp_uninitialize_site() */
-	public static function wp_uninitialize_site( &$wpdb, $site_id ) {
+	public static function wp_uninitialize_site( &$wpdb, $site_id, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( empty( $site_id ) ) {
-			return new WP_Error( 'site_empty_id', __( 'Site ID must not be empty.' ) );
+			return $create_error( 'site_empty_id', __( 'Site ID must not be empty.' ) );
 		}
 
 		$site = WP_MS_Site_Functions::get_site( $site_id );
 		if ( ! $site ) {
-			return new WP_Error( 'site_invalid_id', __( 'Site with the ID does not exist.' ) );
+			return $create_error( 'site_invalid_id', __( 'Site with the ID does not exist.' ) );
 		}
 
 		if ( ! WP_MS_Site_Functions::wp_is_site_initialized( $wpdb, $site ) ) {
-			return new WP_Error( 'site_already_uninitialized', __( 'The site appears to be already uninitialized.' ) );
+			return $create_error( 'site_already_uninitialized', __( 'The site appears to be already uninitialized.' ) );
 		}
 
 		$users = WP_User_Functions::get_users(
@@ -899,20 +909,22 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see wp_initialize_site() */
-	public static function wp_initialize_site( &$wpdb, &$wp_roles, &$_wp_suspend_cache_invalidation, $site_id, array $args = array(), ?callable $create_roles = null ) {
+	public static function wp_initialize_site( &$wpdb, &$wp_roles, &$_wp_suspend_cache_invalidation, $site_id, array $args = array(), ?callable $create_roles = null, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$create_roles ??= array( WP_Role_Factory::class, 'create_roles' );
 
 		if ( empty( $site_id ) ) {
-			return new WP_Error( 'site_empty_id', __( 'Site ID must not be empty.' ) );
+			return $create_error( 'site_empty_id', __( 'Site ID must not be empty.' ) );
 		}
 
 		$site = WP_MS_Site_Functions::get_site( $site_id );
 		if ( ! $site ) {
-			return new WP_Error( 'site_invalid_id', __( 'Site with the ID does not exist.' ) );
+			return $create_error( 'site_invalid_id', __( 'Site with the ID does not exist.' ) );
 		}
 
 		if ( WP_MS_Site_Functions::wp_is_site_initialized( $wpdb, $site ) ) {
-			return new WP_Error( 'site_already_initialized', __( 'The site appears to be already initialized.' ) );
+			return $create_error( 'site_already_initialized', __( 'The site appears to be already initialized.' ) );
 		}
 
 		$network = \get_network( $site->network_id );
