@@ -143,66 +143,25 @@ if ( isset( $_GET['action'] ) ) {
 			break;
 
 		case 'allblogs':
-			if ( isset( $_POST['action'] ) && isset( $_POST['allblogs'] ) ) {
-				$doaction = $_POST['action'];
-
-				foreach ( (array) $_POST['allblogs'] as $site_id ) {
-					$site_id = (int) $site_id;
-
-					if ( 0 !== $site_id && ! WP_Functions_Functions::is_main_site( $site_id ) ) {
-						switch ( $doaction ) {
-							case 'delete':
-								require_once ABSPATH . 'wp-admin/admin-header.php';
-								$sites_to_confirm = array();
-								foreach ( $_POST['allblogs'] as $selected_site_id ) {
-									$selected_site_id   = (int) $selected_site_id;
-									$site               = WP_MS_Site_Functions::get_site( $selected_site_id );
-									$sites_to_confirm[] = array(
-										'id'      => $selected_site_id,
-										'address' => WP_Formatting_Functions::untrailingslashit( $site->domain . $site->path ),
-									);
-								}
-
-								WP_Page_Response::for_view(
-									ABSPATH . 'views/wp-admin/network/sites-confirm-delete.php',
-									array( 'sites_to_confirm' => $sites_to_confirm )
-								)->send();
-								require_once ABSPATH . 'wp-admin/admin-footer.php';
-								exit;
-							// By exiting, there's no longer a switch to break out of.
-
-							case 'spam':
-							case 'notspam':
-								$updated_action = ( 'spam' === $doaction ) ? 'all_spam' : 'all_notspam';
-								\update_blog_status( $site_id, 'spam', ( 'spam' === $doaction ) ? '1' : '0' );
-								break;
-						}
-					} else {
-						\wp_die( __( 'Sorry, you are not allowed to change the current site.' ) );
-					}
-				}
-
-				if ( ! in_array( $doaction, array( 'delete', 'spam', 'notspam' ), true ) ) {
-					$redirect_to = \wp_get_referer();
-					$blogs       = (array) $_POST['allblogs'];
-
-					/** This action is documented in wp-admin/network/site-themes.php */
-					$redirect_to = apply_filters( 'handle_network_bulk_actions-' . \get_current_screen()->id, $redirect_to, $doaction, $blogs, $id ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
-
-					wp_safe_redirect( $redirect_to );
-					exit;
-				}
-			} else {
-				// Process query defined by WP_MS_Site_List_Table::extra_table_nav().
-				$location = WP_Functions_Functions::remove_query_arg(
-					array( '_wp_http_referer', '_wpnonce' ),
-					\add_query_arg( $_POST, WP_Link_Template_Functions::network_admin_url( 'sites.php' ) )
-				);
-
-				wp_redirect( $location );
+			$result = $controller->bulk_action( $id, $_POST );
+			if ( isset( $result['confirm'] ) ) {
+				require_once ABSPATH . 'wp-admin/admin-header.php';
+				$response = $controller->bulk_delete_form( $_POST );
+				$response->send();
+				require_once ABSPATH . 'wp-admin/admin-footer.php';
 				exit;
 			}
 
+			if ( array_key_exists( 'location', $result ) ) {
+				if ( $result['safe_redirect'] ) {
+					wp_safe_redirect( $result['location'] );
+				} else {
+					wp_redirect( $result['location'] );
+				}
+				exit;
+			}
+
+			$updated_action = $result['updated_action'];
 			break;
 
 		default:

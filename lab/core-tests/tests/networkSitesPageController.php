@@ -34,4 +34,25 @@ class Tests_Nupress_Network_Sites_Page_Controller extends WP_UnitTestCase {
 		$this->assertSame( '', $controller->delete_sites( $post ) );
 		$this->assertSame( array( 'ms-delete-sites' ), $calls );
 	}
+
+	/** @group ms-required */
+	public function test_bulk_spam_updates_each_site_and_deletion_only_requests_confirmation() {
+		$calls      = array();
+		$controller = new WP_Admin_Network_Sites_Page_Controller(
+			static function ( $id, $field, $value ) use ( &$calls ) {
+				$calls[] = array( $id, $field, $value );
+			},
+			static fn () => null,
+			static function () {
+				throw new LogicException( 'Selecting sites must not delete them.' );
+			}
+		);
+		$post = array( 'action' => 'spam', 'allblogs' => array( '42', '43' ) );
+
+		$this->assertSame( array( 'updated_action' => 'all_spam' ), $controller->bulk_action( 0, $post ) );
+		$this->assertSame( array( array( 42, 'spam', '1' ), array( 43, 'spam', '1' ) ), $calls );
+
+		$post['action'] = 'delete';
+		$this->assertSame( array( 'confirm' => true ), $controller->bulk_action( 0, $post ) );
+	}
 }

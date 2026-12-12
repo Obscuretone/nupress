@@ -102,4 +102,64 @@ class WP_Admin_Network_Sites_Page_Controller {
 
 		return $updated_action;
 	}
+
+	public function bulk_action( int $id, array &$post ): array {
+		if ( ! isset( $post['action'], $post['allblogs'] ) ) {
+			return array(
+				'location'      => WP_Functions_Functions::remove_query_arg(
+					array( '_wp_http_referer', '_wpnonce' ),
+					\add_query_arg( $post, WP_Link_Template_Functions::network_admin_url( 'sites.php' ) )
+				),
+				'safe_redirect' => false,
+			);
+		}
+
+		$action         = $post['action'];
+		$updated_action = '';
+		foreach ( (array) $post['allblogs'] as $site_id ) {
+			$site_id = (int) $site_id;
+			if ( 0 === $site_id || WP_Functions_Functions::is_main_site( $site_id ) ) {
+				\wp_die( __( 'Sorry, you are not allowed to change the current site.' ) );
+				continue;
+			}
+
+			if ( 'delete' === $action ) {
+				return array( 'confirm' => true );
+			}
+
+			if ( 'spam' === $action || 'notspam' === $action ) {
+				$updated_action = 'spam' === $action ? 'all_spam' : 'all_notspam';
+				($this->update_status)( $site_id, 'spam', 'spam' === $action ? '1' : '0' );
+			}
+		}
+
+		if ( ! in_array( $action, array( 'delete', 'spam', 'notspam' ), true ) ) {
+			$redirect_to = \wp_get_referer();
+			$blogs       = (array) $post['allblogs'];
+
+			/** This action is documented in wp-admin/network/site-themes.php */
+			$redirect_to = apply_filters( 'handle_network_bulk_actions-' . \get_current_screen()->id, $redirect_to, $action, $blogs, $id ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+
+			return array( 'location' => $redirect_to, 'safe_redirect' => true );
+		}
+
+		return array( 'updated_action' => $updated_action );
+	}
+
+	public function bulk_delete_form( array &$post ): WP_Page_Response {
+		$sites_to_confirm = array();
+		foreach ( $post['allblogs'] as $selected_site_id ) {
+			$selected_site_id   = (int) $selected_site_id;
+			$site               = WP_MS_Site_Functions::get_site( $selected_site_id );
+			$sites_to_confirm[] = array(
+				'id'      => $selected_site_id,
+				'address' => WP_Formatting_Functions::untrailingslashit( $site->domain . $site->path ),
+			);
+		}
+
+		return WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/network/sites-confirm-delete.php',
+			array( 'sites_to_confirm' => $sites_to_confirm )
+		);
+	}
 }
