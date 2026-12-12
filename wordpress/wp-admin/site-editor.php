@@ -72,7 +72,7 @@ if ( ! empty( $_GET['postId'] ) && is_numeric( $_GET['postId'] ) ) {
 	$context_settings['post'] = \get_post( (int) $matches[1] );
 }
 
-$block_editor_context = new WP_Block_Editor_Context( $context_settings );
+$block_editor_context = WP_Block_Factory::create_editor_context( $context_settings );
 $custom_settings      = array(
 	'siteUrl'                   => WP_Link_Template_Functions::site_url(),
 	'postsPerPage'              => \get_option( 'posts_per_page' ),

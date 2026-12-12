@@ -47,4 +47,8 @@ final class WP_Block_Factory {
 	public static function create_parser_frame( $block, $offset, $length, $previous_offset, $leading_html_start ): WP_Block_Parser_Frame {
 		return new WP_Block_Parser_Frame( $block, $offset, $length, $previous_offset, $leading_html_start );
 	}
+
+	public static function create_editor_context( array $settings = array() ): WP_Block_Editor_Context {
+		return new WP_Block_Editor_Context( $settings );
+	}
 }

@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 global $post_type, $post_type_object, $post, $title, $wp_meta_boxes;
 
-$block_editor_context = new WP_Block_Editor_Context( array( 'post' => $post ) );
+$block_editor_context = WP_Block_Factory::create_editor_context( array( 'post' => $post ) );
 
 // Flag that we're loading the block editor.
 $current_screen = \get_current_screen();

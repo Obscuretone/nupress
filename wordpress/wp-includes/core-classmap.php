@@ -254,6 +254,7 @@ return array(
 	'wp_blocks_widget_group_functions' => 'wp-includes/blocks/class-wp-blocks-widget-group-functions.php',
 	'wp_bookmark_functions' => 'wp-includes/class-wp-bookmark-functions.php',
 	'wp_bookmark_template_functions' => 'wp-includes/class-wp-bookmark-template-functions.php',
+	'wp_bootstrap_factory' => 'wp-includes/class-wp-bootstrap-factory.php',
 	'wp_build_pages_font_library_page_functions' => 'wp-includes/build/pages/font-library/class-wp-build-pages-font-library-page-functions.php',
 	'wp_build_pages_font_library_page_wp_admin_functions' => 'wp-includes/build/pages/font-library/class-wp-build-pages-font-library-page-wp-admin-functions.php',
 	'wp_build_pages_options_connectors_page_functions' => 'wp-includes/build/pages/options-connectors/class-wp-build-pages-options-connectors-page-functions.php',

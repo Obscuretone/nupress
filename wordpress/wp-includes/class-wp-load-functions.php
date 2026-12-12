@@ -1411,7 +1411,7 @@ class WP_Load_Functions {
 		$locations = array();
 
 		if ( ! $wp_textdomain_registry instanceof WP_Textdomain_Registry ) {
-			$wp_textdomain_registry = new WP_Textdomain_Registry();
+			$wp_textdomain_registry = WP_Bootstrap_Factory::create_textdomain_registry();
 		}
 
 		while ( true ) {
@@ -1469,7 +1469,7 @@ class WP_Load_Functions {
 			break;
 		}
 
-		$wp_locale = new WP_Locale( _wp_compose_instance_dependencies( array( '@has', '@read', '@set' ) ) );
+		$wp_locale = WP_Bootstrap_Factory::create_locale();
 	}
 
 	/** @see wp_is_jsonp_request() */

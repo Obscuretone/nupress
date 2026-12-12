@@ -107,7 +107,7 @@ header( 'Content-Type: ' . \get_option( 'html_type' ) . '; charset=' . \get_opti
 \_wp_admin_html_begin();
 
 $registered             = $wp_scripts->registered;
-$wp_scripts             = new WP_Scripts();
+$wp_scripts             = WP_Bootstrap_Factory::create_scripts();
 $wp_scripts->registered = $registered;
 
 WP_Plugin_Functions::add_action( 'customize_controls_print_scripts', 'print_head_scripts', 20 );

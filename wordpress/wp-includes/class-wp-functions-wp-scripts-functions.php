@@ -9,7 +9,7 @@ class WP_Functions_Wp_Scripts_Functions {
 	/** @see wp_scripts() */
 	public static function wp_scripts( &$wp_scripts ) {
 		if ( ! ( $wp_scripts instanceof WP_Scripts ) ) {
-			$wp_scripts = new WP_Scripts();
+			$wp_scripts = WP_Bootstrap_Factory::create_scripts();
 		}
 
 		return $wp_scripts;

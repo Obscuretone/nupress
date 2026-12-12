@@ -91,7 +91,7 @@ function _wp_editor_current_screen() {
 function _wp_list_table_state(): WP_List_Table_State {
 	static $state;
 
-	return $state ??= new WP_List_Table_State(
+	return $state ??= WP_Bootstrap_Factory::create_list_table_state(
 		_wp_request_environment(),
 		static function & ( string $name ) {
 			return $GLOBALS[ $name ];
@@ -110,7 +110,7 @@ function _wp_request_environment(): WP_Request_Environment {
 	static $environment;
 
 	if ( null === $environment ) {
-		$environment = new WP_Request_Environment(
+		$environment = WP_Bootstrap_Factory::create_request_environment(
 			array(
 				'cookies' => static function & () {
 					return $_COOKIE;

@@ -109,11 +109,11 @@ $switched           = false;
 \wp_start_object_cache();
 
 if ( ! $current_site instanceof WP_Network ) {
-	$current_site = new WP_Network( $current_site );
+	$current_site = WP_Multisite_Factory::create_network( $current_site );
 }
 
 if ( ! $current_blog instanceof WP_Site ) {
-	$current_blog = new WP_Site( $current_blog );
+	$current_blog = WP_Multisite_Factory::create_site( $current_blog );
 }
 
 // Define upload directory constants.

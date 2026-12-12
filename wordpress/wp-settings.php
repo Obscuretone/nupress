@@ -486,7 +486,7 @@ WP_Plugin_Functions::add_action( 'after_setup_theme', array( \wp_interactivity()
  *
  * @global WP_Embed $wp_embed WordPress Embed object.
  */
-$GLOBALS['wp_embed'] = new WP_Embed( _wp_compose_instance_dependencies( array( '@request', 'shortcode_tags' ) ) );
+$GLOBALS['wp_embed'] = WP_Bootstrap_Factory::create_embed();
 
 /**
  * WordPress Textdomain Registry object.
@@ -497,7 +497,7 @@ $GLOBALS['wp_embed'] = new WP_Embed( _wp_compose_instance_dependencies( array( '
  *
  * @global WP_Textdomain_Registry $wp_textdomain_registry WordPress Textdomain Registry.
  */
-$GLOBALS['wp_textdomain_registry'] = new WP_Textdomain_Registry();
+$GLOBALS['wp_textdomain_registry'] = WP_Bootstrap_Factory::create_textdomain_registry();
 $GLOBALS['wp_textdomain_registry']->init();
 
 // WordPress AI Client initialization.
@@ -681,7 +681,7 @@ do_action( 'sanitize_comment_cookies' );
  *
  * @global WP_Query $wp_the_query WordPress Query object.
  */
-$GLOBALS['wp_the_query'] = new WP_Query( '', _wp_query_dependencies() );
+$GLOBALS['wp_the_query'] = WP_Query_Factory::create_post_query( '' );
 
 /**
  * Holds the reference to {@see $wp_the_query}.
@@ -700,7 +700,7 @@ $GLOBALS['wp_query'] = $GLOBALS['wp_the_query'];
  *
  * @global WP_Rewrite $wp_rewrite WordPress rewrite component.
  */
-$GLOBALS['wp_rewrite'] = new WP_Rewrite( _wp_compose_instance_dependencies( array( 'wp', 'wpdb' ) ) );
+$GLOBALS['wp_rewrite'] = WP_Bootstrap_Factory::create_rewrite();
 
 /**
  * WordPress Object
@@ -709,7 +709,7 @@ $GLOBALS['wp_rewrite'] = new WP_Rewrite( _wp_compose_instance_dependencies( arra
  *
  * @global WP $wp Current WordPress environment instance.
  */
-$GLOBALS['wp'] = new WP( _wp_compose_instance_dependencies( array( '@bind', '@request', '@set', 'wp_query', 'wp_rewrite', 'wp_the_query' ) ) );
+$GLOBALS['wp'] = WP_Bootstrap_Factory::create_application();
 
 /**
  * WordPress Widget Factory Object
@@ -718,7 +718,7 @@ $GLOBALS['wp'] = new WP( _wp_compose_instance_dependencies( array( '@bind', '@re
  *
  * @global WP_Widget_Factory $wp_widget_factory
  */
-$GLOBALS['wp_widget_factory'] = new WP_Widget_Factory( _wp_compose_instance_dependencies( array( 'wp_registered_widgets' ) ) );
+$GLOBALS['wp_widget_factory'] = WP_Bootstrap_Factory::create_widget_factory();
 
 /**
  * WordPress User Roles
@@ -727,7 +727,7 @@ $GLOBALS['wp_widget_factory'] = new WP_Widget_Factory( _wp_compose_instance_depe
  *
  * @global WP_Roles $wp_roles WordPress role management object.
  */
-$GLOBALS['wp_roles'] = new WP_Roles( null, _wp_compose_instance_dependencies( array( 'wp_user_roles', 'wpdb' ) ) );
+$GLOBALS['wp_roles'] = WP_Role_Factory::create_roles();
 
 /**
  * Fires before the theme is loaded.
@@ -757,7 +757,7 @@ unset( $locale_file );
  *
  * @global WP_Locale $wp_locale WordPress date and time locale object.
  */
-$GLOBALS['wp_locale'] = new WP_Locale( _wp_compose_instance_dependencies( array( '@has', '@read', '@set' ) ) );
+$GLOBALS['wp_locale'] = WP_Bootstrap_Factory::create_locale();
 
 /**
  * WordPress Locale Switcher object for switching locales.
@@ -766,7 +766,7 @@ $GLOBALS['wp_locale'] = new WP_Locale( _wp_compose_instance_dependencies( array(
  *
  * @global WP_Locale_Switcher $wp_locale_switcher WordPress locale switcher object.
  */
-$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher( _wp_compose_instance_dependencies( array( 'l10n', 'phpmailer', 'wp_locale' ) ) );
+$GLOBALS['wp_locale_switcher'] = WP_Bootstrap_Factory::create_locale_switcher();
 $GLOBALS['wp_locale_switcher']->init();
 
 // Load the functions for the active theme, for both parent and child theme if applicable.

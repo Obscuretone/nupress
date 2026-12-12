@@ -782,7 +782,7 @@ class WP_Block_Editor_Functions {
 		 */
 		function get_block_categories( $post_or_block_editor_context ) {
 			$block_editor_context = $post_or_block_editor_context instanceof WP_Post
-				? new WP_Block_Editor_Context( array( 'post' => $post_or_block_editor_context ) )
+				? WP_Block_Factory::create_editor_context( array( 'post' => $post_or_block_editor_context ) )
 				: $post_or_block_editor_context;
 
 			return WP_Block_Editor_Functions::get_block_categories( $block_editor_context );
@@ -846,7 +846,7 @@ class WP_Block_Editor_Functions {
 				$wp_styles,
 				$wp_scripts,
 				static fn() => new WP_Styles(),
-				static fn() => new WP_Scripts()
+				static fn() => WP_Bootstrap_Factory::create_scripts()
 			);
 		}
 
