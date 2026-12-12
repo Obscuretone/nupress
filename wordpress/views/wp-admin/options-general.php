@@ -1,0 +1,571 @@
+<?php
+/**
+ * General settings administration view.
+ *
+ * @package WordPress
+ * @subpackage Administration
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+?>
+
+<div class="wrap">
+<h1><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
+
+<?php
+if ( $admin_email_updated ) {
+	$message = '<strong>' . __( 'Administration email updated.' ) . '</strong>';
+	WP_Functions_Functions::wp_admin_notice(
+		$message,
+		array(
+			'id'          => 'message',
+			'dismissible' => true,
+			'type'        => 'success',
+		)
+	);
+}
+
+$pending_admin_email_cancel_request_link = sprintf(
+	' <a href="%1$s">%2$s</a>',
+	WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::admin_url( 'options.php?dismiss=new_admin_email' ), 'dismiss-' . \get_current_blog_id() . '-new_admin_email' ) ),
+	_x( 'Cancel request', 'admin email change' )
+);
+
+if ( $pending_new_admin_email ) {
+	$message = sprintf(
+		/* translators: %s: New administration email address. */
+		__( 'The administration email address has not been updated yet. Please check the inbox at %s for a confirmation email.' ),
+		'<code>' . WP_Formatting_Functions::esc_html( $new_admin_email ) . '</code>'
+	);
+	$message .= $pending_admin_email_cancel_request_link;
+	WP_Functions_Functions::wp_admin_notice( $message, array( 'type' => 'info' ) );
+}
+?>
+
+<form method="post" action="options.php" novalidate="novalidate">
+<?php WP_Admin_Plugin_Functions::settings_fields( 'general' ); ?>
+
+<table class="form-table" role="presentation">
+
+<tr>
+<th scope="row"><label for="blogname"><?php _e( 'Site Title' ); ?></label></th>
+<td><input name="blogname" type="text" id="blogname" value="<?php WP_Option_Functions::form_option( 'blogname' ); ?>" class="regular-text" /></td>
+</tr>
+
+<?php
+if ( ! WP_Load_Functions::is_multisite() ) {
+	/* translators: Site tagline. */
+	$sample_tagline = __( 'Just another WordPress site' );
+} else {
+	/* translators: %s: Network title. */
+	$sample_tagline = sprintf( __( 'Just another %s site' ), \get_network()->site_name );
+}
+$tagline_description = sprintf(
+	/* translators: %s: Site tagline example. */
+	__( 'In a few words, explain what this site is about. Example: &#8220;%s.&#8221;' ),
+	$sample_tagline
+);
+?>
+<tr>
+<th scope="row"><label for="blogdescription"><?php _e( 'Tagline' ); ?></label></th>
+<td><input name="blogdescription" type="text" id="blogdescription" aria-describedby="tagline-description" value="<?php WP_Option_Functions::form_option( 'blogdescription' ); ?>" class="regular-text" />
+<p class="description" id="tagline-description"><?php echo $tagline_description; ?></p></td>
+</tr>
+
+<?php if ( WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) : ?>
+<tr class="hide-if-no-js site-icon-section">
+<th scope="row"><?php _e( 'Site Icon' ); ?></th>
+<td>
+	<?php
+	\wp_enqueue_media();
+	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'site-icon' );
+
+	$classes_for_upload_button = 'upload-button button-hero button';
+	$classes_for_update_button = 'button';
+	$classes_for_wrapper       = '';
+
+	if ( WP_General_Template_Functions::has_site_icon() ) {
+		$classes_for_wrapper         .= ' has-site-icon';
+		$classes_for_button           = $classes_for_update_button;
+		$classes_for_button_on_change = $classes_for_upload_button;
+	} else {
+		$classes_for_wrapper         .= ' hidden';
+		$classes_for_button           = $classes_for_upload_button;
+		$classes_for_button_on_change = $classes_for_update_button;
+	}
+
+	// Handle alt text for site icon on page load.
+	$site_icon_id           = (int) \get_option( 'site_icon' );
+	$app_icon_alt_value     = '';
+	$browser_icon_alt_value = '';
+
+	$site_icon_url = WP_General_Template_Functions::get_site_icon_url();
+
+	if ( $site_icon_id ) {
+		$img_alt            = WP_Post_Functions::get_post_meta( $site_icon_id, '_wp_attachment_image_alt', true );
+		$filename           = WP_Formatting_Functions::wp_basename( $site_icon_url );
+		$app_icon_alt_value = sprintf(
+			/* translators: %s: The selected image filename. */
+			__( 'App icon preview: The current image has no alternative text. The file name is: %s' ),
+			$filename
+		);
+
+		$browser_icon_alt_value = sprintf(
+			/* translators: %s: The selected image filename. */
+			__( 'Browser icon preview: The current image has no alternative text. The file name is: %s' ),
+			$filename
+		);
+
+		if ( $img_alt ) {
+			$app_icon_alt_value = sprintf(
+				/* translators: %s: The selected image alt text. */
+				__( 'App icon preview: Current image: %s' ),
+				$img_alt
+			);
+
+			$browser_icon_alt_value = sprintf(
+				/* translators: %s: The selected image alt text. */
+				__( 'Browser icon preview: Current image: %s' ),
+				$img_alt
+			);
+		}
+	}
+	?>
+
+	<style>
+	:root {
+		--site-icon-url: url( '<?php echo WP_Formatting_Functions::esc_url( $site_icon_url ); ?>' );
+	}
+	</style>
+
+	<div id="site-icon-preview" class="site-icon-preview settings <?php echo WP_Formatting_Functions::esc_attr( $classes_for_wrapper ); ?>">
+		<div class="direction-wrap">
+			<img id="app-icon-preview" src="<?php echo WP_Formatting_Functions::esc_url( $site_icon_url ); ?>" class="app-icon-preview" alt="<?php echo WP_Formatting_Functions::esc_attr( $app_icon_alt_value ); ?>" />
+			<div class="site-icon-preview-browser">
+				<svg role="img" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg" class="browser-buttons"><path fill-rule="evenodd" clip-rule="evenodd" d="M0 20a6 6 0 1 1 12 0 6 6 0 0 1-12 0Zm18 0a6 6 0 1 1 12 0 6 6 0 0 1-12 0Zm24-6a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z" /></svg>
+				<div class="site-icon-preview-tab">
+					<img id="browser-icon-preview" src="<?php echo WP_Formatting_Functions::esc_url( $site_icon_url ); ?>" class="browser-icon-preview" alt="<?php echo WP_Formatting_Functions::esc_attr( $browser_icon_alt_value ); ?>" />
+					<div class="site-icon-preview-site-title" id="site-icon-preview-site-title" aria-hidden="true"><?php WP_General_Template_Functions::bloginfo( 'name' ); ?></div>
+						<svg role="img" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg" class="close-button">
+							<path d="M12 13.0607L15.7123 16.773L16.773 15.7123L13.0607 12L16.773 8.28772L15.7123 7.22706L12 10.9394L8.28771 7.22705L7.22705 8.28771L10.9394 12L7.22706 15.7123L8.28772 16.773L12 13.0607Z" />
+						</svg>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<input type="hidden" name="site_icon" id="site_icon_hidden_field" value="<?php WP_Option_Functions::form_option( 'site_icon' ); ?>" />
+	<div class="site-icon-action-buttons">
+		<button type="button"
+			id="choose-from-library-button"
+			class="<?php echo WP_Formatting_Functions::esc_attr( $classes_for_button ); ?>"
+			data-alt-classes="<?php echo WP_Formatting_Functions::esc_attr( $classes_for_button_on_change ); ?>"
+			data-size="512"
+			data-choose-text="<?php esc_attr_e( 'Choose a Site Icon' ); ?>"
+			data-update-text="<?php esc_attr_e( 'Change Site Icon' ); ?>"
+			data-update="<?php esc_attr_e( 'Set as Site Icon' ); ?>"
+			data-state="<?php echo WP_General_Template_Functions::has_site_icon() ? '1' : ''; ?>"
+
+		>
+			<?php if ( WP_General_Template_Functions::has_site_icon() ) : ?>
+				<?php _e( 'Change Site Icon' ); ?>
+			<?php else : ?>
+				<?php _e( 'Choose a Site Icon' ); ?>
+			<?php endif; ?>
+		</button>
+		<button
+			id="js-remove-site-icon"
+			type="button"
+			<?php echo WP_General_Template_Functions::has_site_icon() ? 'class="button button-secondary reset remove-site-icon"' : 'class="button button-secondary reset remove-site-icon hidden"'; ?>
+		>
+			<?php _e( 'Remove Site Icon' ); ?>
+		</button>
+	</div>
+
+	<p class="description">
+		<?php
+			printf(
+				/* translators: 1: pixel value for icon size. 2: pixel value for icon size. */
+				__( 'The Site Icon is what you see in browser tabs, bookmark bars, and within the WordPress mobile apps. It should be square and at least <strong>%1$s by %2$s</strong> pixels.' ),
+				512,
+				512
+			);
+		?>
+	</p>
+
+</td>
+</tr>
+
+	<?php
+endif;
+	/* End Site Icon */
+
+if ( ! WP_Load_Functions::is_multisite() ) {
+	$wp_site_url_class = '';
+	$wp_home_class     = '';
+	if ( defined( 'WP_SITEURL' ) ) {
+		$wp_site_url_class = ' disabled';
+	}
+	if ( defined( 'WP_HOME' ) ) {
+		$wp_home_class = ' disabled';
+	}
+	?>
+
+<tr>
+<th scope="row"><label for="siteurl"><?php _e( 'WordPress Address (URL)' ); ?></label></th>
+<td><input name="siteurl" type="url" id="siteurl" value="<?php WP_Option_Functions::form_option( 'siteurl' ); ?>"<?php WP_General_Template_Functions::disabled( defined( 'WP_SITEURL' ) ); ?> class="regular-text code<?php echo $wp_site_url_class; ?>" /></td>
+</tr>
+
+<tr>
+<th scope="row"><label for="home"><?php _e( 'Site Address (URL)' ); ?></label></th>
+<td><input name="home" type="url" id="home" aria-describedby="home-description" value="<?php WP_Option_Functions::form_option( 'home' ); ?>"<?php WP_General_Template_Functions::disabled( defined( 'WP_HOME' ) ); ?> class="regular-text code<?php echo $wp_home_class; ?>" />
+	<?php if ( ! defined( 'WP_HOME' ) ) : ?>
+<p class="description" id="home-description">
+		<?php
+		printf(
+			/* translators: %s: Documentation URL. */
+			__( 'Enter the same address here unless you <a href="%s">want your site home page to be different from your WordPress installation directory</a>.' ),
+			__( 'https://developer.wordpress.org/advanced-administration/server/wordpress-in-directory/' )
+		);
+		?>
+</p>
+<?php endif; ?>
+</td>
+</tr>
+
+<?php } ?>
+
+<tr>
+<th scope="row"><label for="new_admin_email"><?php _e( 'Administration Email Address' ); ?></label></th>
+<td><input name="new_admin_email" type="email" id="new_admin_email" aria-describedby="new-admin-email-description" value="<?php WP_Option_Functions::form_option( 'admin_email' ); ?>" class="regular-text ltr" />
+<p class="description" id="new-admin-email-description"><?php _e( 'This address is used for admin purposes. If you change this, an email will be sent to your new address to confirm it. <strong>The new address will not become active until confirmed.</strong>' ); ?></p>
+<?php
+if ( $pending_new_admin_email ) {
+	$pending_admin_email_message = sprintf(
+		/* translators: %s: New administration email address. */
+		__( 'There is a pending change of the administration email to %s.' ),
+		'<code>' . WP_Formatting_Functions::esc_html( $new_admin_email ) . '</code>'
+	);
+	$pending_admin_email_message .= $pending_admin_email_cancel_request_link;
+	WP_Functions_Functions::wp_admin_notice(
+		$pending_admin_email_message,
+		array(
+			'type'               => 'info',
+			'additional_classes' => array( 'inline' ),
+		)
+	);
+}
+?>
+</td>
+</tr>
+
+<?php
+if ( ! WP_Load_Functions::is_multisite() ) {
+	$membership_title = __( 'Membership' );
+	?>
+<tr>
+<th scope="row"><?php echo WP_Formatting_Functions::esc_html( $membership_title ); ?></th>
+<td><fieldset><legend class="screen-reader-text"><span><?php echo WP_Formatting_Functions::esc_html( $membership_title ); ?></span></legend><label for="users_can_register">
+<input name="users_can_register" type="checkbox" id="users_can_register" value="1" <?php WP_General_Template_Functions::checked( '1', \get_option( 'users_can_register' ) ); ?> />
+	<?php _e( 'Anyone can register' ); ?></label>
+</fieldset></td>
+</tr>
+
+<tr>
+<th scope="row"><label for="default_role"><?php _e( 'New User Default Role' ); ?></label></th>
+<td>
+	<?php
+	/**
+	 * Filters the roles to be excluded from the default_role option.
+	 *
+	 * @since 7.0.0
+	 *
+	 * @param string[] $roles_to_exclude Array of roles to exclude from the dropdown.
+	 *                                   Defaults to administrator and editor.
+	 */
+	$excluded_roles = (array) apply_filters( 'default_role_dropdown_excluded_roles', array( 'administrator', 'editor' ) );
+
+	$editable_roles = array_reverse( WP_Admin_User_Functions::get_editable_roles() );
+
+	$selected = \get_option( 'default_role' );
+
+	foreach ( $editable_roles as $role => $details ) {
+		if ( in_array( $role, $excluded_roles, true ) && $role !== $selected ) {
+			unset( $editable_roles[ $role ] );
+		}
+	}
+	?>
+	<select name="default_role" id="default_role"><?php WP_Admin_Template_Functions::wp_dropdown_roles( $selected, $editable_roles ); ?></select>
+</td>
+</tr>
+
+	<?php
+}
+
+$languages    = \get_available_languages();
+$translations = WP_Admin_Translation_Install_Functions::wp_get_available_translations();
+if ( ! WP_Load_Functions::is_multisite() && defined( 'WPLANG' ) && '' !== WPLANG && 'en_US' !== WPLANG && ! in_array( WPLANG, $languages, true ) ) {
+	$languages[] = WPLANG;
+}
+if ( ! empty( $languages ) || ! empty( $translations ) ) {
+	?>
+	<tr>
+		<th scope="row"><label for="WPLANG"><?php _e( 'Site Language' ); ?><span class="dashicons dashicons-translation" aria-hidden="true"></span></label></th>
+		<td>
+			<?php
+			$locale = \get_locale();
+			if ( ! in_array( $locale, $languages, true ) ) {
+				$locale = '';
+			}
+
+			WP_L10n_Functions::wp_dropdown_languages(
+				array(
+					'name'                        => 'WPLANG',
+					'id'                          => 'WPLANG',
+					'selected'                    => $locale,
+					'languages'                   => $languages,
+					'translations'                => $translations,
+					'show_available_translations' => WP_Capabilities_Functions::current_user_can( 'install_languages' ) && WP_Admin_Translation_Install_Functions::wp_can_install_language_pack(),
+				)
+			);
+
+			// Add note about deprecated WPLANG constant.
+			if ( defined( 'WPLANG' ) && ( '' !== WPLANG ) && WPLANG !== $locale ) {
+				WP_Functions_Functions::_deprecated_argument(
+					'define()',
+					'4.0.0',
+					/* translators: 1: WPLANG, 2: wp-config.php */
+					sprintf( __( 'The %1$s constant in your %2$s file is no longer needed.' ), 'WPLANG', 'wp-config.php' )
+				);
+			}
+			?>
+		</td>
+	</tr>
+	<?php
+}
+?>
+<tr>
+<?php
+$current_offset = \get_option( 'gmt_offset' );
+$tzstring       = \get_option( 'timezone_string' );
+
+$check_zone_info = true;
+
+// Remove old Etc mappings. Fallback to gmt_offset.
+if ( str_contains( $tzstring, 'Etc/GMT' ) ) {
+	$tzstring = '';
+}
+
+if ( empty( $tzstring ) ) { // Create a UTC+- zone if no timezone string exists.
+	$check_zone_info = false;
+	if ( 0 === (int) $current_offset ) {
+		$tzstring = 'UTC+0';
+	} elseif ( $current_offset < 0 ) {
+		$tzstring = 'UTC' . $current_offset;
+	} else {
+		$tzstring = 'UTC+' . $current_offset;
+	}
+}
+
+?>
+<th scope="row"><label for="timezone_string"><?php _e( 'Timezone' ); ?></label></th>
+<td>
+
+<select id="timezone_string" name="timezone_string" aria-describedby="timezone-description">
+	<?php echo WP_Functions_Functions::wp_timezone_choice( $tzstring, WP_L10n_Functions::get_user_locale() ); ?>
+</select>
+
+<p class="description" id="timezone-description">
+<?php
+	printf(
+		/* translators: %s: UTC abbreviation */
+		__( 'Choose either a city in the same timezone as you or a %s (Coordinated Universal Time) time offset.' ),
+		'<abbr>UTC</abbr>'
+	);
+	?>
+</p>
+
+<p class="timezone-info">
+	<span id="utc-time">
+	<?php
+		printf(
+			/* translators: %s: UTC time. */
+			__( 'Universal time is %s.' ),
+			'<code>' . WP_Functions_Functions::date_i18n( $timezone_format, false, true ) . '</code>'
+		);
+		?>
+	</span>
+<?php if ( \get_option( 'timezone_string' ) || ! empty( $current_offset ) ) : ?>
+	<span id="local-time">
+	<?php
+		printf(
+			/* translators: %s: Local time. */
+			__( 'Local time is %s.' ),
+			'<code>' . WP_Functions_Functions::date_i18n( $timezone_format ) . '</code>'
+		);
+	?>
+	</span>
+<?php endif; ?>
+</p>
+
+<?php if ( $check_zone_info && $tzstring ) : ?>
+<p class="timezone-info">
+<span>
+	<?php
+	$now = WP_Date_Factory::create_datetime( 'now', WP_Date_Factory::create_timezone( $tzstring ) );
+	$dst = (bool) $now->format( 'I' );
+
+	if ( $dst ) {
+		_e( 'This timezone is currently in daylight saving time.' );
+	} else {
+		_e( 'This timezone is currently in standard time.' );
+	}
+	?>
+	<br />
+	<?php
+	if ( in_array( $tzstring, timezone_identifiers_list( DateTimeZone::ALL_WITH_BC ), true ) ) {
+		$transitions = timezone_transitions_get( timezone_open( $tzstring ), time() );
+
+		// 0 index is the state at current time, 1 index is the next transition, if any.
+		if ( ! empty( $transitions[1] ) ) {
+			echo ' ';
+			$message = $transitions[1]['isdst'] ?
+				/* translators: %s: Date and time. */
+				__( 'Daylight saving time begins on: %s.' ) :
+				/* translators: %s: Date and time. */
+				__( 'Standard time begins on: %s.' );
+			printf(
+				$message,
+				/* translators: Localized date and time format, see https://www.php.net/manual/datetime.format.php */
+				'<code>' . \wp_date( __( 'F j, Y g:i a' ), $transitions[1]['ts'] ) . '</code>'
+			);
+		} else {
+			_e( 'This timezone does not observe daylight saving time.' );
+		}
+	}
+	?>
+	</span>
+</p>
+<?php endif; ?>
+</td>
+</tr>
+
+<?php $date_format_title = __( 'Date Format' ); ?>
+<tr>
+<th scope="row"><?php echo WP_Formatting_Functions::esc_html( $date_format_title ); ?></th>
+<td>
+	<fieldset><legend class="screen-reader-text"><span><?php echo WP_Formatting_Functions::esc_html( $date_format_title ); ?></span></legend>
+<?php
+	/**
+	 * Filters the default date formats.
+	 *
+	 * @since 2.7.0
+	 * @since 4.0.0 Replaced the `Y/m/d` format with `Y-m-d` (ISO date standard YYYY-MM-DD).
+	 * @since 6.8.0 Added the `d.m.Y` format.
+	 *
+	 * @param string[] $default_date_formats Array of default date formats.
+	 */
+	$date_formats = array_unique( apply_filters( 'date_formats', array( __( 'F j, Y' ), 'Y-m-d', 'm/d/Y', 'd/m/Y', 'd.m.Y' ) ) );
+
+	$custom = true;
+
+foreach ( $date_formats as $format ) {
+	echo "\t<label><input type='radio' name='date_format' value='" . WP_Formatting_Functions::esc_attr( $format ) . "'";
+	if ( \get_option( 'date_format' ) === $format ) { // checked() uses "==" rather than "===".
+		echo " checked='checked'";
+		$custom = false;
+	}
+	echo ' /> <span class="date-time-text format-i18n">' . WP_Functions_Functions::date_i18n( $format ) . '</span><code>' . WP_Formatting_Functions::esc_html( $format ) . "</code></label><br />\n";
+}
+
+	echo '<label><input type="radio" name="date_format" id="date_format_custom_radio" value="\c\u\s\t\o\m"';
+	WP_General_Template_Functions::checked( $custom );
+	echo '/> <span class="date-time-text date-time-custom-text">' . __( 'Custom:' ) . '<span class="screen-reader-text"> ' .
+			/* translators: Hidden accessibility text. */
+			__( 'enter a custom date format in the following field' ) .
+		'</span></span></label>' .
+		'<label for="date_format_custom" class="screen-reader-text">' .
+			/* translators: Hidden accessibility text. */
+			__( 'Custom date format:' ) .
+		'</label>' .
+		'<input type="text" name="date_format_custom" id="date_format_custom" value="' . WP_Formatting_Functions::esc_attr( \get_option( 'date_format' ) ) . '" class="small-text" />' .
+		'<br />' .
+		'<p><strong>' . __( 'Preview:' ) . '</strong> <span class="example">' . WP_Functions_Functions::date_i18n( \get_option( 'date_format' ) ) . '</span>' .
+		"<span class='spinner'></span>\n" . '</p>';
+?>
+	</fieldset>
+</td>
+</tr>
+
+<?php $time_format_title = __( 'Time Format' ); ?>
+<tr>
+<th scope="row"><?php echo WP_Formatting_Functions::esc_html( $time_format_title ); ?></th>
+<td>
+	<fieldset><legend class="screen-reader-text"><span><?php echo WP_Formatting_Functions::esc_html( $time_format_title ); ?></span></legend>
+<?php
+	/**
+	 * Filters the default time formats.
+	 *
+	 * @since 2.7.0
+	 *
+	 * @param string[] $default_time_formats Array of default time formats.
+	 */
+	$time_formats = array_unique( apply_filters( 'time_formats', array( __( 'g:i a' ), 'g:i A', 'H:i' ) ) );
+
+	$custom = true;
+
+foreach ( $time_formats as $format ) {
+	echo "\t<label><input type='radio' name='time_format' value='" . WP_Formatting_Functions::esc_attr( $format ) . "'";
+	if ( \get_option( 'time_format' ) === $format ) { // checked() uses "==" rather than "===".
+		echo " checked='checked'";
+		$custom = false;
+	}
+	echo ' /> <span class="date-time-text format-i18n">' . WP_Functions_Functions::date_i18n( $format ) . '</span><code>' . WP_Formatting_Functions::esc_html( $format ) . "</code></label><br />\n";
+}
+
+	echo '<label><input type="radio" name="time_format" id="time_format_custom_radio" value="\c\u\s\t\o\m"';
+	WP_General_Template_Functions::checked( $custom );
+	echo '/> <span class="date-time-text date-time-custom-text">' . __( 'Custom:' ) . '<span class="screen-reader-text"> ' .
+			/* translators: Hidden accessibility text. */
+			__( 'enter a custom time format in the following field' ) .
+		'</span></span></label>' .
+		'<label for="time_format_custom" class="screen-reader-text">' .
+			/* translators: Hidden accessibility text. */
+			__( 'Custom time format:' ) .
+		'</label>' .
+		'<input type="text" name="time_format_custom" id="time_format_custom" value="' . WP_Formatting_Functions::esc_attr( \get_option( 'time_format' ) ) . '" class="small-text" />' .
+		'<br />' .
+		'<p><strong>' . __( 'Preview:' ) . '</strong> <span class="example">' . WP_Functions_Functions::date_i18n( \get_option( 'time_format' ) ) . '</span>' .
+		"<span class='spinner'></span>\n" . '</p>';
+
+	echo "\t<p class='date-time-doc'>" . __( '<a href="https://wordpress.org/documentation/article/customize-date-and-time-format/">Documentation on date and time formatting</a>.' ) . "</p>\n";
+?>
+	</fieldset>
+</td>
+</tr>
+<tr>
+<th scope="row"><label for="start_of_week"><?php _e( 'Week Starts On' ); ?></label></th>
+<td><select name="start_of_week" id="start_of_week">
+<?php
+for ( $day_index = 0; $day_index <= 6; $day_index++ ) :
+	$selected = ( (int) \get_option( 'start_of_week' ) === $day_index ) ? 'selected="selected"' : '';
+	echo "\n\t<option value='" . WP_Formatting_Functions::esc_attr( $day_index ) . "' $selected>" . $wp_locale->get_weekday( $day_index ) . '</option>';
+endfor;
+?>
+</select></td>
+</tr>
+<?php \do_settings_fields( 'general', 'default' ); ?>
+</table>
+
+<?php \do_settings_sections( 'general' ); ?>
+
+<?php WP_Admin_Template_Functions::submit_button(); ?>
+</form>
+
+</div>
+
+<?php require_once ABSPATH . 'wp-admin/admin-footer.php'; ?>
