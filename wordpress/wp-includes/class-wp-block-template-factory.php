@@ -10,8 +10,4 @@ final class WP_Block_Template_Factory {
 	public static function create_template(): WP_Block_Template {
 		return new WP_Block_Template();
 	}
-
-	public static function create_post( object $data ): WP_Post {
-		return new WP_Post( $data );
-	}
 }

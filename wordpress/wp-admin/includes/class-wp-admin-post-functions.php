@@ -690,7 +690,9 @@ class WP_Admin_Post_Functions {
 	}
 
 	/** @see get_default_post_to_edit() */
-	public static function get_default_post_to_edit( &$request_parameters, $post_type = 'post', $create_in_db = false ) {
+	public static function get_default_post_to_edit( &$request_parameters, $post_type = 'post', $create_in_db = false, ?callable $create_post = null ) {
+		$create_post ??= array( WP_Post_Factory::class, 'create' );
+
 		$post_title = '';
 		if ( ! empty( $request_parameters['post_title'] ) ) {
 			$post_title = WP_Formatting_Functions::esc_html( WP_Formatting_Functions::wp_unslash( $request_parameters['post_title'] ) );
@@ -752,7 +754,7 @@ class WP_Admin_Post_Functions {
 			$post->page_template  = 'default';
 			$post->post_parent    = 0;
 			$post->menu_order     = 0;
-			$post                 = new WP_Post( $post );
+			$post                 = $create_post( $post );
 		}
 
 		/**

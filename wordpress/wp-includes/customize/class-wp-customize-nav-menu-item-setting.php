@@ -19,6 +19,9 @@
  */
 class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 
+	/** @var callable Factory for menu item posts. */
+	private $create_post = array( WP_Post_Factory::class, 'create' );
+
 	const ID_PATTERN = '/^nav_menu_item\[(?P<id>-?\d+)\]$/';
 
 	const POST_TYPE = 'nav_menu_item';
@@ -161,7 +164,8 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 	 *                                      Can be a theme mod or option name.
 	 * @param array                $args    Optional. Setting arguments.
 	 */
-	public function __construct( WP_Customize_Manager $manager, $id, array $args = array() ) {
+	public function __construct( WP_Customize_Manager $manager, $id, array $args = array(), ?callable $create_post = null ) {
+		$this->create_post = $create_post ?? $this->create_post;
 		if ( empty( $manager->nav_menus ) ) {
 			throw new Exception( 'Expected WP_Customize_Manager::$nav_menus to be set.' );
 		}
@@ -622,7 +626,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 
 		$item->ID    = $this->post_id;
 		$item->db_id = $this->post_id;
-		$post        = new WP_Post( (object) $item );
+		$post        = ( $this->create_post )( (object) $item );
 
 		if ( empty( $post->post_author ) ) {
 			$post->post_author = (string) WP_User_Functions::get_current_user_id();

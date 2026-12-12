@@ -1064,13 +1064,15 @@ class WP_Admin_Media_Functions {
 	}
 
 	/** @see get_attachment_fields_to_edit() */
-	public static function get_attachment_fields_to_edit( $post, $errors = null ) {
+	public static function get_attachment_fields_to_edit( $post, $errors = null, ?callable $create_post = null ) {
+		$create_post ??= array( WP_Post_Factory::class, 'create' );
+
 		if ( is_int( $post ) ) {
 			$post = \get_post( $post );
 		}
 
 		if ( is_array( $post ) ) {
-			$post = new WP_Post( (object) $post );
+			$post = $create_post( (object) $post );
 		}
 
 		$image_url = \wp_get_attachment_url( $post->ID );

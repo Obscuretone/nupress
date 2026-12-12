@@ -448,6 +448,7 @@ return array(
 	'wp_plugins_list_table' => 'wp-admin/includes/class-wp-plugins-list-table.php',
 	'wp_post' => 'wp-includes/class-wp-post.php',
 	'wp_post_comments_list_table' => 'wp-admin/includes/class-wp-post-comments-list-table.php',
+	'wp_post_factory' => 'wp-includes/class-wp-post-factory.php',
 	'wp_post_formats_functions' => 'wp-includes/class-wp-post-formats-functions.php',
 	'wp_post_functions' => 'wp-includes/class-wp-post-functions.php',
 	'wp_post_template_functions' => 'wp-includes/class-wp-post-template-functions.php',

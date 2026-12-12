@@ -1383,7 +1383,7 @@ class WP_Block_Template_Utils_Functions {
 
 	/** @see inject_ignored_hooked_blocks_metadata_attributes() */
 	public static function inject_ignored_hooked_blocks_metadata_attributes( $changes, $deprecated = null, ?callable $create_post = null ) {
-		$create_post ??= array( WP_Block_Template_Factory::class, 'create_post' );
+		$create_post ??= array( WP_Post_Factory::class, 'create' );
 
 		if ( null !== $deprecated ) {
 			WP_Functions_Functions::_deprecated_argument( 'inject_ignored_hooked_blocks_metadata_attributes', '6.5.3' );

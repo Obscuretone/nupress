@@ -324,7 +324,9 @@ class WP_Blocks_Functions {
 	}
 
 	/** @see update_ignored_hooked_blocks_postmeta() */
-	public static function update_ignored_hooked_blocks_postmeta( $post ) {
+	public static function update_ignored_hooked_blocks_postmeta( $post, ?callable $create_post = null ) {
+		$create_post ??= array( WP_Post_Factory::class, 'create' );
+
 		/*
 		 * In this scenario the user has likely tried to create a new post object via the REST API.
 		 * In which case we won't have a post ID to work with and store meta against.
@@ -375,7 +377,7 @@ class WP_Blocks_Functions {
 		$existing_post = \get_post( $post->ID );
 		// Merge the existing post object with the updated post object to pass to the block hooks algorithm for context.
 		$context          = (object) array_merge( (array) $existing_post, (array) $post );
-		$context          = new WP_Post( $context ); // Convert to WP_Post object.
+		$context          = $create_post( $context ); // Convert to WP_Post object.
 		$serialized_block = WP_Blocks_Functions::apply_block_hooks_to_content( $markup, $context, 'set_ignored_hooked_blocks_metadata' );
 		$root_block       = WP_Blocks_Functions::parse_blocks( $serialized_block )[0];
 

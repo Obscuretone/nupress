@@ -304,7 +304,7 @@ final class WP_Post {
 			$_post = WP_Post_Functions::sanitize_post( $_post, 'raw' );
 		}
 
-		return new WP_Post( $_post );
+		return WP_Post_Factory::create( $_post );
 	}
 
 	/**

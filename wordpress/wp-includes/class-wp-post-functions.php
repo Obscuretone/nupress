@@ -983,7 +983,9 @@ class WP_Post_Functions {
 	}
 
 	/** @see get_post() */
-	public static function get_post( $wp_dependency_post, $post = null, $output = OBJECT, $filter = 'raw' ) {
+	public static function get_post( $wp_dependency_post, $post = null, $output = OBJECT, $filter = 'raw', ?callable $create_post = null ) {
+		$create_post ??= array( WP_Post_Factory::class, 'create' );
+
 		if ( empty( $post ) && isset( $wp_dependency_post ) ) {
 			$post = $wp_dependency_post;
 		}
@@ -994,9 +996,9 @@ class WP_Post_Functions {
 			/** @var stdClass $post */
 			if ( empty( $post->filter ) ) {
 				$_post = WP_Post_Functions::sanitize_post( $post, 'raw' );
-				$_post = new WP_Post( $_post );
+				$_post = $create_post( $_post );
 			} elseif ( 'raw' === $post->filter ) {
-				$_post = new WP_Post( $post );
+				$_post = $create_post( $post );
 			} elseif ( isset( $post->ID ) ) {
 				$_post = WP_Post::get_instance( (int) $post->ID );
 			} else {
