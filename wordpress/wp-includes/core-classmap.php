@@ -277,6 +277,7 @@ return array(
 	'wp_comment_factory' => 'wp-includes/class-wp-comment-factory.php',
 	'wp_comment_functions' => 'wp-includes/class-wp-comment-functions.php',
 	'wp_comment_gateway' => 'wp-includes/class-wp-comment-gateway.php',
+	'wp_comment_lifecycle_transaction' => 'wp-includes/class-wp-comment-lifecycle-transaction.php',
 	'wp_comment_moderation_transaction' => 'wp-admin/includes/class-wp-comment-moderation-transaction.php',
 	'wp_comment_query' => 'wp-includes/class-wp-comment-query.php',
 	'wp_comment_query_gateway' => 'wp-includes/class-wp-comment-query-gateway.php',
