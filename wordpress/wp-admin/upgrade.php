@@ -51,6 +51,12 @@ if ( file_exists( WP_CONTENT_DIR . '/db.php' ) && empty( $wpdb->is_mysql ) ) {
 	$mysql_compat = version_compare( $mysql_version, $required_mysql_version, '>=' );
 }
 
+$version_url = sprintf(
+/* translators: %s: WordPress version. */
+WP_Formatting_Functions::esc_url( __( 'https://wordpress.org/documentation/wordpress-version/version-%s/' ) ),
+WP_Formatting_Functions::sanitize_title( $wp_version )
+);
+
 $missing_extensions = array();
 
 if ( isset( $required_php_extensions ) && is_array( $required_php_extensions ) ) {
@@ -70,33 +76,15 @@ if ( isset( $required_php_extensions ) && is_array( $required_php_extensions ) )
 }
 
 header( 'Content-Type: ' . \get_option( 'html_type' ) . '; charset=' . \get_option( 'blog_charset' ) );
-?>
-<!DOCTYPE html>
-<html <?php WP_General_Template_Functions::language_attributes(); ?>>
-<head>
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<meta http-equiv="Content-Type" content="<?php WP_General_Template_Functions::bloginfo( 'html_type' ); ?>; charset=<?php echo \get_option( 'blog_charset' ); ?>" />
-	<meta name="robots" content="noindex,nofollow" />
-	<title><?php _e( 'WordPress &rsaquo; Update' ); ?></title>
-	<?php WP_General_Template_Functions::wp_admin_css( 'install', true ); ?>
-</head>
-<body class="wp-core-ui admin-color-modern">
-<p id="logo"><?php _e( 'WordPress' ); ?></p>
 
-<?php if ( (int) \get_option( 'db_version' ) === $wp_db_version || ! \is_blog_installed() ) : ?>
+$up_to_date            = (int) \get_option( 'db_version' ) === $wp_db_version || ! \is_blog_installed();
+$compatibility_message = null;
+$home                  = '';
+$goback                = '';
+$backto                = '';
+$upgrade_output        = '';
 
-<h1><?php _e( 'No Update Required' ); ?></h1>
-<p><?php _e( 'Your WordPress database is already up to date!' ); ?></p>
-<p class="step"><a class="button button-large" href="<?php echo WP_Formatting_Functions::esc_url( \get_option( 'home' ) ); ?>/"><?php _e( 'Continue' ); ?></a></p>
-
-	<?php
-elseif ( ! $php_compat || ! $mysql_compat ) :
-	$version_url = sprintf(
-		/* translators: %s: WordPress version. */
-		WP_Formatting_Functions::esc_url( __( 'https://wordpress.org/documentation/wordpress-version/version-%s/' ) ),
-		WP_Formatting_Functions::sanitize_title( $wp_version )
-	);
-
+if ( ! $up_to_date && ( ! $php_compat || ! $mysql_compat ) ) {
 	$php_update_message = '</p><p>' . sprintf(
 		/* translators: %s: URL to Update PHP page. */
 		__( '<a href="%s">Learn more about updating PHP</a>.' ),
@@ -110,7 +98,7 @@ elseif ( ! $php_compat || ! $mysql_compat ) :
 	}
 
 	if ( ! $mysql_compat && ! $php_compat ) {
-		$message = sprintf(
+		$compatibility_message = sprintf(
 			/* translators: 1: URL to WordPress release notes, 2: WordPress version number, 3: Minimum required PHP version number, 4: Minimum required MySQL version number, 5: Current PHP version number, 6: Current MySQL version number. */
 			__( 'You cannot update because <a href="%1$s">WordPress %2$s</a> requires PHP version %3$s or higher and MySQL version %4$s or higher. You are running PHP version %5$s and MySQL version %6$s.' ),
 			$version_url,
@@ -121,7 +109,7 @@ elseif ( ! $php_compat || ! $mysql_compat ) :
 			$mysql_version
 		) . $php_update_message;
 	} elseif ( ! $php_compat ) {
-		$message = sprintf(
+		$compatibility_message = sprintf(
 			/* translators: 1: URL to WordPress release notes, 2: WordPress version number, 3: Minimum required PHP version number, 4: Current PHP version number. */
 			__( 'You cannot update because <a href="%1$s">WordPress %2$s</a> requires PHP version %3$s or higher. You are running version %4$s.' ),
 			$version_url,
@@ -130,7 +118,7 @@ elseif ( ! $php_compat || ! $mysql_compat ) :
 			$php_version
 		) . $php_update_message;
 	} elseif ( ! $mysql_compat ) {
-		$message = sprintf(
+		$compatibility_message = sprintf(
 			/* translators: 1: URL to WordPress release notes, 2: WordPress version number, 3: Minimum required MySQL version number, 4: Current MySQL version number. */
 			__( 'You cannot update because <a href="%1$s">WordPress %2$s</a> requires MySQL version %3$s or higher. You are running version %4$s.' ),
 			$version_url,
@@ -140,38 +128,40 @@ elseif ( ! $php_compat || ! $mysql_compat ) :
 		);
 	}
 
-	echo '<p>' . $message . '</p>';
-elseif ( count( $missing_extensions ) > 0 ) :
-	echo '<p>' . implode( '</p><p>', $missing_extensions ) . '</p>';
-else :
-	switch ( $step ) :
+} elseif ( $up_to_date ) {
+	$home = \get_option( 'home' );
+} elseif ( ! $missing_extensions ) {
+	switch ( $step ) {
 		case 0:
 			$goback = \wp_get_referer();
 			if ( $goback ) {
 				$goback = WP_Formatting_Functions::sanitize_url( $goback );
 				$goback = urlencode( $goback );
 			}
-			?>
-	<h1><?php _e( 'Database Update Required' ); ?></h1>
-<p><?php _e( 'WordPress has been updated! Next and final step is to update your database to the newest version.' ); ?></p>
-<p><?php _e( 'The database update process may take a little while, so please be patient.' ); ?></p>
-<p class="step"><a class="button button-large button-primary" href="upgrade.php?step=1&amp;backto=<?php echo $goback; ?>"><?php _e( 'Update WordPress Database' ); ?></a></p>
-			<?php
 			break;
 		case 1:
+			ob_start();
 			wp_upgrade();
+			$upgrade_output = ob_get_clean();
 
 			$backto = ! empty( $_GET['backto'] ) ? WP_Formatting_Functions::wp_unslash( urldecode( $_GET['backto'] ) ) : \__get_option( 'home' ) . '/';
 			$backto = WP_Formatting_Functions::esc_url( $backto );
 			$backto = wp_validate_redirect( $backto, \__get_option( 'home' ) . '/' );
-			?>
-	<h1><?php _e( 'Update Complete' ); ?></h1>
-	<p><?php _e( 'Your WordPress database has been successfully updated!' ); ?></p>
-	<p class="step"><a class="button button-large" href="<?php echo $backto; ?>"><?php _e( 'Continue' ); ?></a></p>
-			<?php
 			break;
-endswitch;
-endif;
-?>
-</body>
-</html>
+	}
+}
+
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/upgrade.php',
+	array(
+		'up_to_date'            => $up_to_date,
+		'compatibility_message' => $compatibility_message,
+		'missing_extensions'    => $missing_extensions,
+		'home'                  => $home,
+		'step'                  => $step,
+		'goback'                => $goback,
+		'backto'                => $backto,
+		'upgrade_output'        => $upgrade_output,
+	)
+);
+$response->send();
