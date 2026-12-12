@@ -2202,44 +2202,7 @@ class WP_Comment_Functions {
 
 	/** @see do_trackbacks() */
 	public static function do_trackbacks( &$wpdb, $post ) {
-		$post = \get_post( $post );
-
-		if ( ! $post ) {
-			return false;
-		}
-
-		$to_ping = WP_Post_Functions::get_to_ping( $post );
-		$pinged  = WP_Post_Functions::get_pung( $post );
-
-		if ( empty( $to_ping ) ) {
-			WP_Post_Gateway::clear_pending_pings( $wpdb, $post->ID );
-			return;
-		}
-
-		if ( empty( $post->post_excerpt ) ) {
-			/** This filter is documented in wp-includes/post-template.php */
-			$excerpt = apply_filters( 'the_content', $post->post_content );
-		} else {
-			/** This filter is documented in wp-includes/post-template.php */
-			$excerpt = apply_filters( 'the_excerpt', $post->post_excerpt );
-		}
-
-		$excerpt = str_replace( ']]>', ']]&gt;', $excerpt );
-		$excerpt = WP_Formatting_Functions::wp_html_excerpt( $excerpt, 252, '&#8230;' );
-
-		/** This filter is documented in wp-includes/post-template.php */
-		$post_title = apply_filters( 'the_title', $post->post_title, $post->ID );
-		$post_title = strip_tags( $post_title );
-
-		foreach ( (array) $to_ping as $tb_ping ) {
-			$tb_ping = trim( $tb_ping );
-			if ( ! in_array( $tb_ping, $pinged, true ) ) {
-				WP_Comment_Functions::trackback( $wpdb, $tb_ping, $post_title, $excerpt, $post->ID );
-				$pinged[] = $tb_ping;
-			} else {
-				WP_Post_Gateway::remove_pending_ping( $wpdb, $post->ID, $tb_ping );
-			}
-		}
+		return WP_Post_Link_Transaction::process_trackbacks( $wpdb, $post );
 	}
 
 	/** @see generic_ping() */
@@ -2314,27 +2277,7 @@ class WP_Comment_Functions {
 
 	/** @see trackback() */
 	public static function trackback( &$wpdb, $trackback_url, $title, $excerpt, $post_id ) {
-		if ( empty( $trackback_url ) ) {
-			return null;
-		}
-
-		$options            = array();
-		$options['timeout'] = 10;
-		$options['body']    = array(
-			'title'     => $title,
-			'url'       => WP_Link_Template_Functions::get_permalink( $post_id ),
-			'blog_name' => \get_option( 'blogname' ),
-			'excerpt'   => $excerpt,
-		);
-
-		$response = WP_HTTP_Functions::wp_safe_remote_post( $trackback_url, $options );
-
-		if ( WP_Load_Functions::is_wp_error( $response ) ) {
-			return null;
-		}
-
-		WP_Post_Gateway::append_sent_ping( $wpdb, $post_id, $trackback_url );
-		return WP_Post_Gateway::remove_pending_ping( $wpdb, $post_id, $trackback_url );
+		return WP_Post_Link_Transaction::send_trackback( $wpdb, $trackback_url, $title, $excerpt, $post_id );
 	}
 
 	/** @see pingback_ping_source_uri() */

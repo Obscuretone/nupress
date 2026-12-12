@@ -3400,34 +3400,7 @@ class WP_Post_Functions {
 
 	/** @see add_ping() */
 	public static function add_ping( &$wpdb, &$wp_dependency_post, &$_wp_suspend_cache_invalidation, $post, $uri ) {
-		$post = WP_Post_Functions::get_post( $wp_dependency_post, $post );
-
-		if ( ! $post ) {
-			return false;
-		}
-
-		$pung = trim( $post->pinged );
-		$pung = preg_split( '/\s/', $pung );
-
-		if ( is_array( $uri ) ) {
-			$pung = array_merge( $pung, $uri );
-		} else {
-			$pung[] = $uri;
-		}
-		$new = implode( "\n", $pung );
-
-		/**
-		 * Filters the new ping URL to add for the given post.
-		 *
-		 * @since 2.0.0
-		 *
-		 * @param string $new New ping URL to add.
-		 */
-		$new = apply_filters( 'add_ping', $new );
-
-		$return = WP_Post_Gateway::update( $wpdb, $post->ID, array( 'pinged' => $new ) );
-		WP_Post_Functions::clean_post_cache( $_wp_suspend_cache_invalidation, $wp_dependency_post, $post->ID );
-		return $return;
+		return WP_Post_Link_Transaction::add_ping( $wpdb, $wp_dependency_post, $_wp_suspend_cache_invalidation, $post, $uri );
 	}
 
 	/** @see get_enclosed() */
