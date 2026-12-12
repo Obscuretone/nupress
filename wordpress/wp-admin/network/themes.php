@@ -35,16 +35,17 @@ $_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( $temp_args, 
 $referer                = WP_Functions_Functions::remove_query_arg( $temp_args, \wp_get_referer() );
 
 if ( $action ) {
+	$controller = new WP_Admin_Network_Themes_Page_Controller(
+		check_admin_referer( ... ),
+		WP_Theme::network_enable_theme( ... ),
+		WP_Theme::network_disable_theme( ... )
+	);
+
 	switch ( $action ) {
 		case 'enable':
 		case 'disable':
 		case 'enable-selected':
 		case 'disable-selected':
-			$controller = new WP_Admin_Network_Themes_Page_Controller(
-				check_admin_referer( ... ),
-				WP_Theme::network_enable_theme( ... ),
-				WP_Theme::network_disable_theme( ... )
-			);
 			$result = $controller->availability( $action, $referer, $_GET, $_POST );
 			if ( $result['safe'] ) {
 				wp_safe_redirect( $result['location'] );
@@ -53,15 +54,7 @@ if ( $action ) {
 			}
 			exit;
 		case 'update-selected':
-			check_admin_referer( 'bulk-themes' );
-
-			if ( isset( $_GET['themes'] ) ) {
-				$themes = explode( ',', $_GET['themes'] );
-			} elseif ( isset( $_POST['checked'] ) ) {
-				$themes = (array) $_POST['checked'];
-			} else {
-				$themes = array();
-			}
+			$themes = $controller->update_selection( $_GET, $_POST );
 
 			// Used in the HTML title tag.
 			$title       = __( 'Update Themes' );
@@ -69,13 +62,7 @@ if ( $action ) {
 
 			require_once ABSPATH . 'wp-admin/admin-header.php';
 
-			$url = WP_Link_Template_Functions::self_admin_url( 'update.php?action=update-selected-themes&amp;themes=' . urlencode( implode( ',', $themes ) ) );
-			$url = WP_Functions_Functions::wp_nonce_url( $url, 'bulk-update-themes' );
-
-			WP_Page_Response::for_view(
-				ABSPATH . 'views/wp-admin/network/themes-update-progress.php',
-				array( 'title' => $title, 'url' => $url )
-			)->send();
+			$controller->update_response( $title, $themes )->send();
 			require_once ABSPATH . 'wp-admin/admin-footer.php';
 			exit;
 		case 'delete-selected':

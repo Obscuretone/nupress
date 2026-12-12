@@ -47,4 +47,24 @@ class WP_Admin_Network_Themes_Page_Controller {
 			'safe'     => true,
 		);
 	}
+
+	public function update_selection( array &$query, array &$post ): array {
+		($this->check_referer)( 'bulk-themes' );
+
+		if ( isset( $query['themes'] ) ) {
+			return explode( ',', $query['themes'] );
+		}
+
+		return (array) ( $post['checked'] ?? array() );
+	}
+
+	public function update_response( string $title, array $themes ): WP_Page_Response {
+		$url = WP_Link_Template_Functions::self_admin_url( 'update.php?action=update-selected-themes&amp;themes=' . urlencode( implode( ',', $themes ) ) );
+		$url = WP_Functions_Functions::wp_nonce_url( $url, 'bulk-update-themes' );
+
+		return WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/network/themes-update-progress.php',
+			array( 'title' => $title, 'url' => $url )
+		);
+	}
 }

@@ -23,4 +23,18 @@ class Tests_Nupress_Network_Themes_Page_Controller extends WP_UnitTestCase {
 		);
 		$this->assertSame( array( 'bulk-themes', $post['checked'] ), $calls );
 	}
+
+	public function test_update_selection_checks_nonce_and_prefers_query_themes() {
+		$controller = new WP_Admin_Network_Themes_Page_Controller(
+			function ( $action ) {
+				$this->assertSame( 'bulk-themes', $action );
+			},
+			static fn () => null,
+			static fn () => null
+		);
+		$query = array( 'themes' => 'one,two' );
+		$post  = array( 'checked' => array( 'three' ) );
+
+		$this->assertSame( array( 'one', 'two' ), $controller->update_selection( $query, $post ) );
+	}
 }
