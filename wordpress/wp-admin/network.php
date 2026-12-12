@@ -84,11 +84,9 @@ $network_help = '<p>' . __( 'This screen allows you to configure a network as ha
 );
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
-?>
-<div class="wrap">
-<h1><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
+$show_configuration = true;
+$errors             = false;
 
-<?php
 if ( $_POST ) {
 
 	check_admin_referer( 'install-network-1' );
@@ -101,23 +99,20 @@ if ( $_POST ) {
 	if ( ! \network_domain_check() ) {
 		$result = \populate_network( 1, WP_Admin_Network_Functions::get_clean_basedomain(), WP_Formatting_Functions::sanitize_email( $_POST['email'] ), WP_Formatting_Functions::wp_unslash( $_POST['sitename'] ), $base, $subdomain_install );
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
-			if ( 1 === count( $result->get_error_codes() ) && 'no_wildcard_dns' === $result->get_error_code() ) {
-				\network_step2( $result );
-			} else {
-				\network_step1( $result );
-			}
-		} else {
-			\network_step2();
+			$errors             = $result;
+			$show_configuration = 1 === count( $errors->get_error_codes() ) && 'no_wildcard_dns' === $errors->get_error_code();
 		}
-	} else {
-		\network_step2();
 	}
-} elseif ( WP_Load_Functions::is_multisite() || \network_domain_check() ) {
-	\network_step2();
 } else {
-	\network_step1();
+	$show_configuration = WP_Load_Functions::is_multisite() || \network_domain_check();
 }
-?>
-</div>
 
-<?php require_once ABSPATH . 'wp-admin/admin-footer.php'; ?>
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/network-setup.php',
+	array(
+		'title'              => &$title,
+		'show_configuration' => $show_configuration,
+		'errors'             => $errors,
+	)
+);
+$response->send();
