@@ -331,6 +331,7 @@ return array(
 	'wp_entity_fields_registry' => 'wp-includes/class-wp-entity-fields-registry.php',
 	'wp_entity_utils_functions' => 'wp-includes/class-wp-entity-utils-functions.php',
 	'wp_error' => 'wp-includes/class-wp-error.php',
+	'wp_error_factory' => 'wp-includes/class-wp-error-factory.php',
 	'wp_error_protection_functions' => 'wp-includes/class-wp-error-protection-functions.php',
 	'wp_exception' => 'wp-includes/class-wp-exception.php',
 	'wp_fatal_error_handler' => 'wp-includes/class-wp-fatal-error-handler.php',

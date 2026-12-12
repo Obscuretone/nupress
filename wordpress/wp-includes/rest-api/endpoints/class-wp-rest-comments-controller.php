@@ -16,6 +16,9 @@
  */
 class WP_REST_Comments_Controller extends WP_REST_Controller {
 
+	/** @var callable Factory for WordPress error objects. */
+	private $create_error = array( WP_Error_Factory::class, 'create' );
+
 	/** @var callable Factory for user objects. */
 	private $create_user = array( WP_User_Factory::class, 'create' );
 
@@ -70,7 +73,8 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 *
 	 * @since 4.7.0
 	 */
-	public function __construct( ?array $instance_dependencies = null, ?callable $create_query = null, ?callable $create_response = null, ?callable $create_user = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_query = null, ?callable $create_response = null, ?callable $create_user = null, ?callable $create_error = null ) {
+		$this->create_error = $create_error ?? $this->create_error;
 		$this->create_user = $create_user ?? $this->create_user;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_query_factory = $create_query ?? $this->wp_query_factory;
@@ -179,13 +183,13 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				$post = \get_post( $post_id );
 
 				if ( ! empty( $post_id ) && $post && ! $this->check_read_post_permission( $post, $request ) ) {
-					return new WP_Error(
+					return ( $this->create_error )(
 						'rest_cannot_read_post',
 						__( 'Sorry, you are not allowed to read the post for this comment.' ),
 						array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 					);
 				} elseif ( 0 === $post_id && ! WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) ) {
-					return new WP_Error(
+					return ( $this->create_error )(
 						'rest_cannot_read',
 						__( 'Sorry, you are not allowed to read comments without a post.' ),
 						array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -194,7 +198,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 				if ( $post && $is_note && ! $this->check_post_type_supports_notes( $post->post_type ) ) {
 					if ( WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID ) ) {
-						return new WP_Error(
+						return ( $this->create_error )(
 							'rest_comment_not_supported_post_type',
 							__( 'Sorry, this post type does not support notes.' ),
 							array( 'status' => 403 )
@@ -214,7 +218,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 							$forbidden_params[] = $param;
 						}
 					}
-					return new WP_Error(
+					return ( $this->create_error )(
 						'rest_forbidden_param',
 						/* translators: %s: List of forbidden parameters. */
 						sprintf( __( 'Query parameter not permitted: %s' ), implode( ', ', $forbidden_params ) ),
@@ -228,7 +232,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		if ( $is_edit_context && $is_note && ! empty( $request['post'] ) ) {
 			foreach ( (array) $request['post'] as $post_id ) {
 				if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
-					return new WP_Error(
+					return ( $this->create_error )(
 						'rest_forbidden_context',
 						__( 'Sorry, you are not allowed to edit comments.' ),
 						array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -236,7 +240,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				}
 			}
 		} elseif ( $is_edit_context && ! WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit comments.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -259,7 +263,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			}
 
 			if ( ! empty( $forbidden_params ) ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_forbidden_param',
 					/* translators: %s: List of forbidden parameters. */
 					sprintf( __( 'Query parameter not permitted: %s' ), implode( ', ', $forbidden_params ) ),
@@ -456,7 +460,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 * @return WP_Comment|WP_Error Comment object if ID is valid, WP_Error otherwise.
 	 */
 	protected function get_comment( $id ) {
-		$error = new WP_Error(
+		$error = ( $this->create_error )(
 			'rest_comment_invalid_id',
 			__( 'Invalid comment ID.' ),
 			array( 'status' => 404 )
@@ -476,7 +480,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			$post = \get_post( (int) $comment->comment_post_ID );
 
 			if ( empty( $post ) ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_post_invalid_id',
 					__( 'Invalid post ID.' ),
 					array( 'status' => 404 )
@@ -504,7 +508,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		// Re-map edit context capabilities when requesting `note` or `reaction` type.
 		$edit_cap = in_array( $comment->comment_type, array( 'note', 'reaction' ), true ) ? array( 'edit_comment', $comment->comment_ID ) : array( 'moderate_comments' );
 		if ( ! empty( $request['context'] ) && 'edit' === $request['context'] && ! WP_Capabilities_Functions::current_user_can( ...$edit_cap ) ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit comments.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -514,7 +518,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		$post = \get_post( $comment->comment_post_ID );
 
 		if ( ! $this->check_read_permission( $comment, $request ) ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_cannot_read',
 				__( 'Sorry, you are not allowed to read this comment.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -522,7 +526,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( $post && ! $this->check_read_post_permission( $post, $request ) ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_cannot_read_post',
 				__( 'Sorry, you are not allowed to read the post for this comment.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -564,7 +568,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		$is_note = ! empty( $request['type'] ) && in_array( $request['type'], array( 'note', 'reaction' ), true );
 
 		if ( ! is_user_logged_in() && $is_note ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_login_required',
 				__( 'Sorry, you must be logged in to comment.' ),
 				array( 'status' => 401 )
@@ -573,7 +577,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		if ( ! is_user_logged_in() ) {
 			if ( \get_option( 'comment_registration' ) ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_comment_login_required',
 					__( 'Sorry, you must be logged in to comment.' ),
 					array( 'status' => 401 )
@@ -595,7 +599,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			$allow_anonymous = apply_filters( 'rest_allow_anonymous_comments', false, $request );
 
 			if ( ! $allow_anonymous ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_comment_login_required',
 					__( 'Sorry, you must be logged in to comment.' ),
 					array( 'status' => 401 )
@@ -605,7 +609,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		// Limit who can set comment `author`, `author_ip` or `status` to anything other than the default.
 		if ( isset( $request['author'] ) && WP_User_Functions::get_current_user_id() !== $request['author'] && ! $this->check_assign_author_permission( $request['author'] ) ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_invalid_author',
 				/* translators: %s: Request parameter. */
 				sprintf( __( "Sorry, you are not allowed to edit '%s' for comments." ), 'author' ),
@@ -623,7 +627,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			! empty( $request['type'] ) && 'reaction' === $request['type'] &&
 			isset( $request['author'] ) && WP_User_Functions::get_current_user_id() !== (int) $request['author']
 		) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_invalid_author',
 				__( 'Sorry, you are not allowed to add a reaction on behalf of another user.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -632,7 +636,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		if ( isset( $request['author_ip'] ) && ! WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) ) {
 			if ( empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REMOTE_ADDR'] ) || $request['author_ip'] !== ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REMOTE_ADDR'] ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_comment_invalid_author_ip',
 					/* translators: %s: Request parameter. */
 					sprintf( __( "Sorry, you are not allowed to edit '%s' for comments." ), 'author_ip' ),
@@ -650,7 +654,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( empty( $request['post'] ) ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_invalid_post_id',
 				__( 'Sorry, you are not allowed to create this comment without a post.' ),
 				array( 'status' => 403 )
@@ -659,7 +663,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		$edit_cap = $is_note ? array( 'edit_post', (int) $request['post'] ) : array( 'moderate_comments' );
 		if ( isset( $request['status'] ) && ! WP_Capabilities_Functions::current_user_can( ...$edit_cap ) ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_invalid_status',
 				/* translators: %s: Request parameter. */
 				sprintf( __( "Sorry, you are not allowed to edit '%s' for comments." ), 'status' ),
@@ -680,7 +684,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		$post = \get_post( (int) $request['post'] );
 
 		if ( ! $post ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_invalid_post_id',
 				__( 'Sorry, you are not allowed to create this comment without a post.' ),
 				array( 'status' => 403 )
@@ -688,7 +692,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( 'draft' === $post->post_status ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_draft_post',
 				__( 'Sorry, you are not allowed to create a comment on this post.' ),
 				array( 'status' => 403 )
@@ -696,7 +700,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( 'trash' === $post->post_status ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_trash_post',
 				__( 'Sorry, you are not allowed to create a comment on this post.' ),
 				array( 'status' => 403 )
@@ -704,7 +708,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! $this->check_read_post_permission( $post, $request ) ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_cannot_read_post',
 				__( 'Sorry, you are not allowed to read the post for this comment.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -712,7 +716,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Comment_Template_Functions::comments_open( $post->ID ) ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_closed',
 				__( 'Sorry, comments are closed for this item.' ),
 				array( 'status' => 403 )
@@ -733,7 +737,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 */
 	public function create_item( $request ) {
 		if ( ! empty( $request['id'] ) ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_exists',
 				__( 'Cannot create existing comment.' ),
 				array( 'status' => 400 )
@@ -742,7 +746,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		// Do not allow comments to be created with a non-core type.
 		if ( ! empty( $request['type'] ) && ! in_array( $request['type'], array( 'comment', 'note', 'reaction' ), true ) ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_invalid_comment_type',
 				__( 'Cannot create a comment with that type.' ),
 				array( 'status' => 400 )
@@ -767,7 +771,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		if ( ! empty( $request['type'] ) && 'reaction' === $request['type'] ) {
 			// Reaction parent must be specified.
 			if ( empty( $request['parent'] ) ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_comment_invalid_parent',
 					__( 'A reaction must have a parent note.' ),
 					array( 'status' => 400 )
@@ -777,7 +781,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			// Reaction parent must exist and be a note.
 			$parent_comment = \get_comment( $request['parent'] );
 			if ( ! $parent_comment || 'note' !== $parent_comment->comment_type ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_comment_invalid_parent',
 					__( 'A reaction must be attached to a note.' ),
 					array( 'status' => 400 )
@@ -792,7 +796,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			 * rather than revealing whether it is trashed, spammed or resolved.
 			 */
 			if ( ! empty( $request['post'] ) && (int) $parent_comment->comment_post_ID !== (int) $request['post'] ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_comment_invalid_parent',
 					__( 'A reaction must be attached to a note on the same post.' ),
 					array( 'status' => 400 )
@@ -801,7 +805,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 			// A reaction under a trashed or spammed note would escape the trash cascade.
 			if ( in_array( $parent_comment->comment_approved, array( 'trash', 'spam' ), true ) ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_comment_invalid_parent',
 					__( 'A reaction cannot be added to a trashed or spam note.' ),
 					array( 'status' => 400 )
@@ -814,7 +818,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			 * to that too, for the root note and for every reply in its thread.
 			 */
 			if ( $this->is_thread_resolved( $parent_comment ) ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_comment_invalid_parent',
 					__( 'A reaction cannot be added to a resolved note.' ),
 					array( 'status' => 400 )
@@ -841,7 +845,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			$emoji_key = trim( WP_Formatting_Functions::wp_strip_all_tags( $raw_content ) );
 
 			if ( ! in_array( $emoji_key, self::get_note_reaction_keys(), true ) ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_comment_invalid_reaction',
 					__( 'Invalid reaction emoji.' ),
 					array( 'status' => 400 )
@@ -855,7 +859,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			 * deduplicated or, since reactions cannot be updated, fixed.
 			 */
 			if ( isset( $request['status'] ) && ! in_array( $request['status'], array( 'approve', 'approved', '1' ), true ) ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_comment_invalid_status',
 					__( 'A reaction cannot be created with that status.' ),
 					array( 'status' => 400 )
@@ -882,7 +886,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 			foreach ( $existing as $existing_reaction ) {
 				if ( WP_Formatting_Functions::wp_strip_all_tags( $existing_reaction->comment_content ) === $emoji_key ) {
-					return new WP_Error(
+					return ( $this->create_error )(
 						'rest_comment_duplicate_reaction',
 						__( 'You have already reacted with this emoji.' ),
 						array( 'status' => 409 )
@@ -919,7 +923,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! $this->check_is_comment_content_allowed( $prepared_comment ) ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_content_invalid',
 				__( 'Invalid comment content.' ),
 				array( 'status' => 400 )
@@ -963,7 +967,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		// Honor the discussion setting that requires a name and email address of the comment author.
 		if ( \get_option( 'require_name_email' ) ) {
 			if ( empty( $prepared_comment['comment_author'] ) || empty( $prepared_comment['comment_author_email'] ) ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_comment_author_data_required',
 					__( 'Creating a comment requires valid author name and email values.' ),
 					array( 'status' => 400 )
@@ -987,7 +991,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		if ( WP_Load_Functions::is_wp_error( $check_comment_lengths ) ) {
 			$error_code = $check_comment_lengths->get_error_code();
-			return new WP_Error(
+			return ( $this->create_error )(
 				$error_code,
 				__( 'Comment field exceeds maximum length allowed.' ),
 				array( 'status' => 400 )
@@ -1005,7 +1009,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			$error_message = $prepared_comment['comment_approved']->get_error_message();
 
 			if ( 'comment_duplicate' === $error_code ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					$error_code,
 					$error_message,
 					array( 'status' => 409 )
@@ -1013,7 +1017,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			}
 
 			if ( 'comment_flood' === $error_code ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					$error_code,
 					$error_message,
 					array( 'status' => 400 )
@@ -1044,7 +1048,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		$comment_id = \wp_insert_comment( WP_Comment_Functions::wp_filter_comment( WP_Formatting_Functions::wp_slash( (array) $prepared_comment ) ) );
 
 		if ( ! $comment_id ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_failed_create',
 				__( 'Creating comment failed.' ),
 				array( 'status' => 500 )
@@ -1182,7 +1186,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		 * key. Removing a reaction is a delete.
 		 */
 		if ( 'reaction' === $comment->comment_type ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_update_not_allowed',
 				__( 'Reactions cannot be edited. Remove the reaction and add a new one instead.' ),
 				array( 'status' => 403 )
@@ -1190,7 +1194,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! $this->check_edit_permission( $comment ) ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_cannot_edit',
 				__( 'Sorry, you are not allowed to edit this comment.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -1207,7 +1211,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			WP_User_Functions::get_current_user_id() !== (int) $request['author'] &&
 			! $this->check_assign_author_permission( $request['author'] )
 		) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_invalid_author',
 				/* translators: %s: Request parameter. */
 				sprintf( __( "Sorry, you are not allowed to edit '%s' for comments." ), 'author' ),
@@ -1255,7 +1259,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		$id = $comment->comment_ID;
 
 		if ( isset( $request['type'] ) && WP_Comment_Template_Functions::get_comment_type( $id ) !== $request['type'] ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_invalid_type',
 				__( 'Sorry, you are not allowed to change the comment type.' ),
 				array( 'status' => 404 )
@@ -1287,7 +1291,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				);
 
 				if ( $children ) {
-					return new WP_Error(
+					return ( $this->create_error )(
 						'rest_comment_has_children',
 						__( 'A note with replies or reactions cannot be moved to another post.' ),
 						array( 'status' => 400 )
@@ -1315,7 +1319,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			$post = \get_post( $prepared_args['comment_post_ID'] );
 
 			if ( empty( $post ) ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_comment_invalid_post_id',
 					__( 'Invalid post ID.' ),
 					array( 'status' => 403 )
@@ -1328,7 +1332,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			$change = $this->handle_status_param( $request['status'], $id );
 
 			if ( ! $change ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_comment_failed_edit',
 					__( 'Updating comment status failed.' ),
 					array( 'status' => 500 )
@@ -1339,7 +1343,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				return $prepared_args;
 			}
 			if ( ! $this->check_is_comment_content_allowed( $prepared_args ) ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_comment_content_invalid',
 					__( 'Invalid comment content.' ),
 					array( 'status' => 400 )
@@ -1352,7 +1356,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 			if ( WP_Load_Functions::is_wp_error( $check_comment_lengths ) ) {
 				$error_code = $check_comment_lengths->get_error_code();
-				return new WP_Error(
+				return ( $this->create_error )(
 					$error_code,
 					__( 'Comment field exceeds maximum length allowed.' ),
 					array( 'status' => 400 )
@@ -1362,7 +1366,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			$updated = \wp_update_comment( WP_Formatting_Functions::wp_slash( (array) $prepared_args ), true );
 
 			if ( WP_Load_Functions::is_wp_error( $updated ) ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_comment_failed_edit',
 					__( 'Updating comment failed.' ),
 					array( 'status' => 500 )
@@ -1420,7 +1424,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! $this->check_edit_permission( $comment ) ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_cannot_delete',
 				__( 'Sorry, you are not allowed to delete this comment.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -1430,7 +1434,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		if ( 'reaction' === strtolower( $comment->comment_type ) ) {
 			// A reaction speaks for its author, so only they can remove it.
 			if ( WP_User_Functions::get_current_user_id() !== (int) $comment->user_id ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_cannot_delete',
 					__( 'Sorry, you can only remove your own reactions.' ),
 					array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -1440,7 +1444,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			// Reactions on a resolved thread are frozen, like adding new ones.
 			$note = \get_comment( $comment->comment_parent );
 			if ( $note instanceof WP_Comment && $this->is_thread_resolved( $note ) ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_cannot_delete',
 					__( 'A reaction cannot be removed from a resolved note.' ),
 					array( 'status' => 403 )
@@ -1494,7 +1498,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		} else {
 			// If this type doesn't support trashing, error out.
 			if ( ! $supports_trash ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_trash_not_supported',
 					/* translators: %s: force=true */
 					sprintf( __( "The comment does not support trashing. Set '%s' to delete." ), 'force=true' ),
@@ -1503,7 +1507,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			}
 
 			if ( 'trash' === $comment->comment_approved ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_already_trashed',
 					__( 'The comment has already been trashed.' ),
 					array( 'status' => 410 )
@@ -1516,7 +1520,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! $result ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_cannot_delete',
 				__( 'The comment cannot be deleted.' ),
 				array( 'status' => 500 )
@@ -1902,7 +1906,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				$prepared_comment['comment_author_email'] = $user->user_email;
 				$prepared_comment['comment_author_url']   = $user->user_url;
 			} else {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_comment_author_invalid',
 					__( 'Invalid comment author ID.' ),
 					array( 'status' => 400 )
@@ -2694,7 +2698,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 */
 	protected function check_target_post_permission( int $post_id, WP_REST_Request $request, bool $is_note = false ) {
 		if ( ! $post_id ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_invalid_post_id',
 				__( 'Sorry, you are not allowed to create this comment without a post.' ),
 				array( 'status' => 403 )
@@ -2716,14 +2720,14 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		if ( ! $can_target_post ) {
 			if ( $is_note ) {
-				return new WP_Error(
+				return ( $this->create_error )(
 					'rest_cannot_create_note',
 					__( 'Sorry, you are not allowed to create notes for this post.' ),
 					array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 				);
 			}
 
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_cannot_edit',
 				__( 'Sorry, you are not allowed to edit this comment.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -2733,7 +2737,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		$post = \get_post( $post_id );
 
 		if ( ! $post ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_invalid_post_id',
 				__( 'Sorry, you are not allowed to create this comment without a post.' ),
 				array( 'status' => 403 )
@@ -2752,7 +2756,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! $this->check_post_type_supports_notes( $post->post_type ) ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_not_supported_post_type',
 				__( 'Sorry, this post type does not support notes.' ),
 				array( 'status' => 403 )
@@ -2760,7 +2764,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( 'trash' === $post->post_status ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_trash_post',
 				__( 'Sorry, you are not allowed to create a comment on this post.' ),
 				array( 'status' => 403 )
@@ -2768,7 +2772,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! $this->check_read_post_permission( $post, $request ) ) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_cannot_read_post',
 				__( 'Sorry, you are not allowed to read the post for this comment.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -2795,7 +2799,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			'note' !== $parent->comment_type ||
 			( $post_id && $post_id !== (int) $parent->comment_post_ID )
 		) {
-			return new WP_Error(
+			return ( $this->create_error )(
 				'rest_comment_invalid_parent',
 				__( 'A note reply must be attached to a note on the same post.' ),
 				array( 'status' => 400 )
