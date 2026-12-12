@@ -2565,8 +2565,8 @@ class WP_Admin_Upgrade_Functions {
 
 		$cat_id = 1;
 
-		$wpdb->insert(
-			$wpdb->terms,
+		WP_Taxonomy_Gateway::insert_term(
+			$wpdb,
 			array(
 				'term_id'    => $cat_id,
 				'name'       => $cat_name,
@@ -2574,8 +2574,8 @@ class WP_Admin_Upgrade_Functions {
 				'term_group' => 0,
 			)
 		);
-		$wpdb->insert(
-			$wpdb->term_taxonomy,
+		WP_Taxonomy_Gateway::insert_term_taxonomy(
+			$wpdb,
 			array(
 				'term_id'     => $cat_id,
 				'taxonomy'    => 'category',
@@ -2616,8 +2616,8 @@ class WP_Admin_Upgrade_Functions {
 			"</p>\n<!-- /wp:paragraph -->";
 		}
 
-		$wpdb->insert(
-			$wpdb->posts,
+		WP_Post_Gateway::insert(
+			$wpdb,
 			array(
 				'post_author'           => $user_id,
 				'post_date'             => $now,
@@ -2641,13 +2641,7 @@ class WP_Admin_Upgrade_Functions {
 			\update_posts_count();
 		}
 
-		$wpdb->insert(
-			$wpdb->term_relationships,
-			array(
-				'term_taxonomy_id' => $cat_tt_id,
-				'object_id'        => 1,
-			)
-		);
+		WP_Taxonomy_Gateway::insert_relationship( $wpdb, 1, $cat_tt_id );
 
 		// Default comment.
 		if ( WP_Load_Functions::is_multisite() ) {
@@ -2670,8 +2664,8 @@ Commenter avatars come from <a href="%s">Gravatar</a>.'
 			/* translators: The localized Gravatar URL. */
 			WP_Formatting_Functions::esc_url( __( 'https://gravatar.com/' ) )
 		);
-		$wpdb->insert(
-			$wpdb->comments,
+		WP_Comment_Gateway::insert(
+			$wpdb,
 			array(
 				'comment_post_ID'      => 1,
 				'comment_author'       => $first_comment_author,
@@ -2720,8 +2714,8 @@ Commenter avatars come from <a href="%s">Gravatar</a>.'
 		}
 
 		$first_post_guid = \get_option( 'home' ) . '/?page_id=2';
-		$wpdb->insert(
-			$wpdb->posts,
+		WP_Post_Gateway::insert(
+			$wpdb,
 			array(
 				'post_author'           => $user_id,
 				'post_date'             => $now,
@@ -2741,14 +2735,7 @@ Commenter avatars come from <a href="%s">Gravatar</a>.'
 				'post_content_filtered' => '',
 			)
 		);
-		$wpdb->insert(
-			$wpdb->postmeta,
-			array(
-				'post_id'    => 2,
-				'meta_key'   => '_wp_page_template',
-				'meta_value' => 'default',
-			)
-		);
+		WP_Metadata_Gateway::insert( $wpdb, $wpdb->postmeta, 'post_id', 2, '_wp_page_template', 'default' );
 
 		// Privacy Policy page.
 		if ( WP_Load_Functions::is_multisite() ) {
@@ -2765,8 +2752,8 @@ Commenter avatars come from <a href="%s">Gravatar</a>.'
 		if ( ! empty( $privacy_policy_content ) ) {
 			$privacy_policy_guid = \get_option( 'home' ) . '/?page_id=3';
 
-			$wpdb->insert(
-				$wpdb->posts,
+			WP_Post_Gateway::insert(
+				$wpdb,
 				array(
 					'post_author'           => $user_id,
 					'post_date'             => $now,
@@ -2787,14 +2774,7 @@ Commenter avatars come from <a href="%s">Gravatar</a>.'
 					'post_content_filtered' => '',
 				)
 			);
-			$wpdb->insert(
-				$wpdb->postmeta,
-				array(
-					'post_id'    => 3,
-					'meta_key'   => '_wp_page_template',
-					'meta_value' => 'default',
-				)
-			);
+			WP_Metadata_Gateway::insert( $wpdb, $wpdb->postmeta, 'post_id', 3, '_wp_page_template', 'default' );
 			\update_option( 'wp_page_for_privacy_policy', 3 );
 		}
 
