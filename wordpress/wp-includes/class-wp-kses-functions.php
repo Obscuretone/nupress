@@ -2391,6 +2391,12 @@ REGEX;
 		) {
 			unset( $decoded_data['isGlobalStylesUserThemeJSON'] );
 
+			// Make theme-defined variations available to the sanitizer before saving revisions.
+			if ( ! empty( $decoded_data['styles']['blocks'] ) ) {
+				$variations = WP_Theme_JSON_Resolver::get_style_variations( 'block' );
+				WP_Block_Supports_Block_Style_Variations_Functions::wp_register_block_style_variations_from_theme_json_partials( $variations );
+			}
+
 			$data_to_encode = WP_Theme_JSON::remove_insecure_properties( $decoded_data, 'custom' );
 
 			$data_to_encode['isGlobalStylesUserThemeJSON'] = true;
