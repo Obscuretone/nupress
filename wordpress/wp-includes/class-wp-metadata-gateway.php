@@ -178,4 +178,24 @@ class WP_Metadata_Gateway {
 			)
 		);
 	}
+
+	public static function find_imported_post_rows( $wpdb, $meta_key, $offset, $limit ) {
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT post_id, meta_value FROM $wpdb->postmeta WHERE meta_key = %s LIMIT %d,%d",
+				$meta_key,
+				$offset,
+				$limit
+			)
+		);
+	}
+
+	public static function count_imported_post_rows( $wpdb, $meta_key ) {
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT COUNT( post_id ) AS cnt FROM $wpdb->postmeta WHERE meta_key = %s",
+				$meta_key
+			)
+		);
+	}
 }

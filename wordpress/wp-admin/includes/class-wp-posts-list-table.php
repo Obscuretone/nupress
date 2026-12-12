@@ -854,7 +854,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 				// Catch and repair bad pages.
 				if ( $page->post_parent === $page->ID ) {
 					$page->post_parent = 0;
-					$wpdb->update( $wpdb->posts, array( 'post_parent' => 0 ), array( 'ID' => $page->ID ) );
+					WP_Post_Gateway::update( $wpdb, $page->ID, array( 'post_parent' => 0 ) );
 					\clean_post_cache( $page );
 				}
 

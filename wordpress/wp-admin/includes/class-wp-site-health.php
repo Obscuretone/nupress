@@ -226,7 +226,7 @@ class WP_Site_Health {
 
 		$mysql_server_type = $wpdb->db_server_info();
 
-		$this->mysql_server_version = $wpdb->get_var( 'SELECT VERSION()' );
+		$this->mysql_server_version = WP_Schema_Gateway::read_server_version( $wpdb );
 
 		if ( stristr( $mysql_server_type, 'mariadb' ) ) {
 			$this->is_mariadb                = true;
@@ -3812,16 +3812,10 @@ class WP_Site_Health {
 			return true;
 		}
 
-		$table_names = implode( "','", array( $wpdb->comments, $wpdb->options, $wpdb->posts, $wpdb->terms, $wpdb->users ) );
-
-		// With InnoDB the `TABLE_ROWS` are estimates, which are accurate enough and faster to retrieve than individual `COUNT()` queries.
-		$results = $wpdb->get_results(
-			$wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- This query cannot use interpolation.
-				"SELECT TABLE_NAME AS 'table', TABLE_ROWS AS 'rows', SUM(data_length + index_length) as 'bytes' FROM information_schema.TABLES WHERE TABLE_SCHEMA = %s AND TABLE_NAME IN ('$table_names') GROUP BY TABLE_NAME;",
-				DB_NAME
-			),
-			OBJECT_K
+		$results = WP_Schema_Gateway::find_table_statistics(
+			$wpdb,
+			DB_NAME,
+			array( $wpdb->comments, $wpdb->options, $wpdb->posts, $wpdb->terms, $wpdb->users )
 		);
 
 		$threshold_map = array(

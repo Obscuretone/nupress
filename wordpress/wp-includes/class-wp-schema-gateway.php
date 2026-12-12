@@ -257,4 +257,30 @@ class WP_Schema_Gateway {
 	public static function drop_table_if_exists( $wpdb, $table ) {
 		return $wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) );
 	}
+
+	public static function read_server_version( $wpdb ) {
+		return $wpdb->get_var( 'SELECT VERSION()' );
+	}
+
+	public static function list_table_status( $wpdb ) {
+		return $wpdb->get_results( 'SHOW TABLE STATUS', ARRAY_A );
+	}
+
+	public static function find_server_variable( $wpdb, $variable ) {
+		return $wpdb->get_row( $wpdb->prepare( 'SHOW VARIABLES LIKE %s', $variable ), ARRAY_A );
+	}
+
+	public static function find_table_statistics( $wpdb, $database, $tables ) {
+		$placeholders = implode( ',', array_fill( 0, count( $tables ), '%s' ) );
+		$args         = array_merge( array( $database ), $tables );
+
+		// InnoDB estimates TABLE_ROWS, which is faster than counting rows in each table.
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT TABLE_NAME AS 'table', TABLE_ROWS AS 'rows', SUM(data_length + index_length) as 'bytes' FROM information_schema.TABLES WHERE TABLE_SCHEMA = %s AND TABLE_NAME IN ($placeholders) GROUP BY TABLE_NAME;",
+				$args
+			),
+			OBJECT_K
+		);
+	}
 }

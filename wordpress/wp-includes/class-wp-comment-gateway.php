@@ -221,4 +221,14 @@ class WP_Comment_Gateway {
 	public static function find_pingback_comment_fields( $wpdb, $post_id ) {
 		return $wpdb->get_results( $wpdb->prepare( "SELECT comment_author_url, comment_content, comment_author_IP, comment_type FROM $wpdb->comments WHERE comment_post_ID = %d", $post_id ) );
 	}
+
+	public static function find_imported_comment_rows( $wpdb, $offset, $limit ) {
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT comment_ID, comment_agent FROM $wpdb->comments LIMIT %d,%d",
+				$offset,
+				$limit
+			)
+		);
+	}
 }

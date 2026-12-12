@@ -1643,7 +1643,7 @@ class WP_Debug_Data {
 			$extension = null;
 		}
 
-		$server = $wpdb->get_var( 'SELECT VERSION()' );
+		$server = WP_Schema_Gateway::read_server_version( $wpdb );
 
 		$client_version = $wpdb->dbh->client_info;
 
@@ -1794,10 +1794,7 @@ class WP_Debug_Data {
 
 	/** @internal Implements get_mysql_var with the supplied database. */
 	private static function get_mysql_var_with_database( &$wpdb, $mysql_var ) {
-		$result = $wpdb->get_row(
-			$wpdb->prepare( 'SHOW VARIABLES LIKE %s', $mysql_var ),
-			ARRAY_A
-		);
+		$result = WP_Schema_Gateway::find_server_variable( $wpdb, $mysql_var );
 
 		if ( ! empty( $result ) && array_key_exists( 'Value', $result ) ) {
 			return $result['Value'];
@@ -1891,7 +1888,7 @@ class WP_Debug_Data {
 	/** @internal Implements get_database_size with the supplied database. */
 	private static function get_database_size_with_database( &$wpdb ) {
 		$size = 0;
-		$rows = $wpdb->get_results( 'SHOW TABLE STATUS', ARRAY_A );
+		$rows = WP_Schema_Gateway::list_table_status( $wpdb );
 
 		if ( $wpdb->num_rows > 0 ) {
 			foreach ( $rows as $row ) {
