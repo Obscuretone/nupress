@@ -13,6 +13,9 @@
  * @since 5.9.0
  */
 class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
+
+	/** @var callable Factory for theme JSON objects. */
+	private $create_theme_json = array( WP_Theme_JSON_Factory::class, 'create' );
 	/**
 	 * Whether the controller supports batching.
 	 *
@@ -28,7 +31,8 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 	 *
 	 * @param string $post_type Post type.
 	 */
-	public function __construct( $post_type = 'wp_global_styles' ) {
+	public function __construct( $post_type = 'wp_global_styles', ?callable $create_theme_json = null ) {
+		$this->create_theme_json = $create_theme_json ?? $this->create_theme_json;
 		parent::__construct( $post_type );
 	}
 
@@ -315,7 +319,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 		$config                           = array();
 		$theme_json                       = null;
 		if ( $is_global_styles_user_theme_json ) {
-			$theme_json = new WP_Theme_JSON( $raw_config, 'custom' );
+			$theme_json = ( $this->create_theme_json )( $raw_config, 'custom' );
 			$config     = $theme_json->get_raw_data();
 		}
 
@@ -657,7 +661,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 
 		$variations = WP_Theme_JSON_Resolver::get_style_variations();
 		foreach ( $variations as $variation ) {
-			$variation_theme_json = new WP_Theme_JSON( $variation );
+			$variation_theme_json = ( $this->create_theme_json )( $variation );
 			$resolved_theme_uris  = WP_Theme_JSON_Resolver::get_resolved_theme_uris( $variation_theme_json );
 			$data                 = WP_REST_Api_Functions::rest_ensure_response( $variation );
 			if ( ! empty( $resolved_theme_uris ) ) {

@@ -15,6 +15,9 @@
  * @see WP_REST_Controller
  */
 class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Controller {
+
+	/** @var callable Factory for theme JSON objects. */
+	private $create_theme_json = array( WP_Theme_JSON_Factory::class, 'create' );
 	/**
 	 * Parent controller.
 	 *
@@ -47,7 +50,8 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 	 *
 	 * @param string $parent_post_type Post type of the parent.
 	 */
-	public function __construct( $parent_post_type = 'wp_global_styles', ?callable $create_post_query = null, ?callable $create_response = null ) {
+	public function __construct( $parent_post_type = 'wp_global_styles', ?callable $create_post_query = null, ?callable $create_response = null, ?callable $create_theme_json = null ) {
+		$this->create_theme_json = $create_theme_json ?? $this->create_theme_json;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		parent::__construct( $parent_post_type, null, $create_post_query );
 		$post_type_object  = \get_post_type_object( $parent_post_type );
@@ -322,7 +326,7 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 				WP_Block_Supports_Block_Style_Variations_Functions::wp_register_block_style_variations_from_theme_json_partials( $variations );
 			}
 
-			$theme_json           = new WP_Theme_JSON( $global_styles_config, 'custom' );
+			$theme_json           = ( $this->create_theme_json )( $global_styles_config, 'custom' );
 			$global_styles_config = $theme_json->get_raw_data();
 			if ( WP_REST_Api_Functions::rest_is_field_included( 'settings', $fields ) ) {
 				$data['settings'] = ! empty( $global_styles_config['settings'] ) ? $global_styles_config['settings'] : new stdClass();

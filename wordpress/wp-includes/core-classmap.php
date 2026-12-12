@@ -583,6 +583,7 @@ return array(
 	'wp_theme_install_list_table' => 'wp-admin/includes/class-wp-theme-install-list-table.php',
 	'wp_theme_json' => 'wp-includes/class-wp-theme-json.php',
 	'wp_theme_json_data' => 'wp-includes/class-wp-theme-json-data.php',
+	'wp_theme_json_factory' => 'wp-includes/class-wp-theme-json-factory.php',
 	'wp_theme_json_resolver' => 'wp-includes/class-wp-theme-json-resolver.php',
 	'wp_theme_json_schema' => 'wp-includes/class-wp-theme-json-schema.php',
 	'wp_theme_previews_functions' => 'wp-includes/class-wp-theme-previews-functions.php',

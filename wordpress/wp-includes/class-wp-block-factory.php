@@ -49,10 +49,6 @@ final class WP_Block_Factory {
 	}
 
 
-	public static function create_theme_json( $data, $origin = 'theme' ): WP_Theme_JSON {
-		return new WP_Theme_JSON( $data, $origin );
-	}
-
 	public static function create_style_declarations(): WP_Style_Engine_CSS_Declarations {
 		return new WP_Style_Engine_CSS_Declarations();
 	}

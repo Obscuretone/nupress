@@ -136,7 +136,7 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 		$styles_registry = WP_Block_Styles_Registry::get_instance();
 		$styles_registry->register( $parsed_block['blockName'], array( 'name' => $variation_instance ) );
 
-		$create_theme_json ??= array( WP_Block_Factory::class, 'create_theme_json' );
+		$create_theme_json ??= array( WP_Theme_JSON_Factory::class, 'create' );
 		$variation_theme_json = $create_theme_json( $config, 'blocks' );
 		$variation_styles     = $variation_theme_json->get_stylesheet(
 			array( 'styles' ),

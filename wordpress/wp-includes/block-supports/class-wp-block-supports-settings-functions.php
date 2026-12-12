@@ -85,7 +85,7 @@ class WP_Block_Supports_Settings_Functions {
 				'settings' => $block_settings,
 			)
 		);
-		$create_theme_json ??= array( WP_Block_Factory::class, 'create_theme_json' );
+		$create_theme_json ??= array( WP_Theme_JSON_Factory::class, 'create' );
 		$theme_json_object = $create_theme_json( $theme_json_shape );
 
 		$styles = '';

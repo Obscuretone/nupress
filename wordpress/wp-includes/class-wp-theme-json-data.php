@@ -13,6 +13,9 @@
 #[AllowDynamicProperties]
 class WP_Theme_JSON_Data {
 
+	/** @var callable Factory for underlying theme JSON objects. */
+	private $create_theme_json = array( WP_Theme_JSON_Factory::class, 'create' );
+
 	/**
 	 * Container of the data to update.
 	 *
@@ -39,9 +42,10 @@ class WP_Theme_JSON_Data {
 	 * @param array  $data   Array following the theme.json specification.
 	 * @param string $origin The origin of the data: default, theme, user.
 	 */
-	public function __construct( $data = array( 'version' => WP_Theme_JSON::LATEST_SCHEMA ), $origin = 'theme' ) {
+	public function __construct( $data = array( 'version' => WP_Theme_JSON::LATEST_SCHEMA ), $origin = 'theme', ?callable $create_theme_json = null ) {
+		$this->create_theme_json = $create_theme_json ?? $this->create_theme_json;
 		$this->origin     = $origin;
-		$this->theme_json = new WP_Theme_JSON( $data, $this->origin );
+		$this->theme_json = ( $this->create_theme_json )( $data, $this->origin );
 	}
 
 	/**
@@ -53,7 +57,7 @@ class WP_Theme_JSON_Data {
 	 * @return WP_Theme_JSON_Data The own instance with access to the modified data.
 	 */
 	public function update_with( $new_data ) {
-		$this->theme_json->merge( new WP_Theme_JSON( $new_data, $this->origin ) );
+		$this->theme_json->merge( ( $this->create_theme_json )( $new_data, $this->origin ) );
 		return $this;
 	}
 
