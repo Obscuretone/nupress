@@ -71,6 +71,11 @@ $loadable_components = array(
 	'wp-includes/class-avif-info.php',
 	'wp-includes/class-phpass.php',
 	'wp-admin/includes/class-pclzip.php',
+	// These files also support standalone callers before the full WordPress bootstrap.
+	'wp-includes/class-wp-hook.php',
+	'wp-includes/class-wp-matchesmapregex.php',
+	'wp-includes/class-wp-page-response.php',
+	'wp-includes/html-api/class-wp-html-doctype-info.php',
 );
 
 // The runtime class loader starts SimplePie's native autoloader for these adapters.
