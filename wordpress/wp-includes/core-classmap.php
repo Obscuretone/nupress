@@ -100,6 +100,7 @@ return array(
 	'wp_ai_client_functions' => 'wp-includes/class-wp-ai-client-functions.php',
 	'wp_ai_client_prompt_builder' => 'wp-includes/ai-client/class-wp-ai-client-prompt-builder.php',
 	'wp_ajax_response' => 'wp-includes/class-wp-ajax-response.php',
+	'wp_ajax_response_factory' => 'wp-includes/class-wp-ajax-response-factory.php',
 	'wp_ajax_upgrader_skin' => 'wp-admin/includes/class-wp-ajax-upgrader-skin.php',
 	'wp_application_passwords' => 'wp-includes/class-wp-application-passwords.php',
 	'wp_application_passwords_list_table' => 'wp-admin/includes/class-wp-application-passwords-list-table.php',
