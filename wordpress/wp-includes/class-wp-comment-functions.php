@@ -479,7 +479,9 @@ class WP_Comment_Functions {
 	}
 
 	/** @see wp_allow_comment() */
-	public static function wp_allow_comment( &$wpdb, $commentdata, $wp_error = false ) {
+	public static function wp_allow_comment( &$wpdb, $commentdata, $wp_error = false, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		/*
 		 * Simple duplicate check.
 		 * expected_slashed ($comment_post_ID, $comment_author, $comment_author_email, $comment_content)
@@ -535,7 +537,7 @@ class WP_Comment_Functions {
 			$comment_duplicate_message = apply_filters( 'comment_duplicate_message', __( 'Duplicate comment detected; it looks as though you&#8217;ve already said that!' ) );
 
 			if ( $wp_error ) {
-				return new WP_Error( 'comment_duplicate', $comment_duplicate_message, 409 );
+				return $create_error( 'comment_duplicate', $comment_duplicate_message, 409 );
 			} else {
 				if ( WP_Load_Functions::wp_doing_ajax() ) {
 					die( $comment_duplicate_message );
@@ -596,7 +598,7 @@ class WP_Comment_Functions {
 			/** This filter is documented in wp-includes/comment.php */
 			$comment_flood_message = apply_filters( 'comment_flood_message', __( 'You are posting comments too quickly. Slow down.' ) );
 
-			return new WP_Error( 'comment_flood', $comment_flood_message, 429 );
+			return $create_error( 'comment_flood', $comment_flood_message, 429 );
 		}
 
 		return WP_Comment_Functions::wp_check_comment_data( $wpdb, $commentdata );
@@ -923,23 +925,25 @@ class WP_Comment_Functions {
 	}
 
 	/** @see wp_check_comment_data_max_lengths() */
-	public static function wp_check_comment_data_max_lengths( $comment_data ) {
+	public static function wp_check_comment_data_max_lengths( $comment_data, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$max_lengths = \wp_get_comment_fields_max_lengths();
 
 		if ( isset( $comment_data['comment_author'] ) && mb_strlen( $comment_data['comment_author'], '8bit' ) > $max_lengths['comment_author'] ) {
-			return new WP_Error( 'comment_author_column_length', __( '<strong>Error:</strong> Your name is too long.' ), 200 );
+			return $create_error( 'comment_author_column_length', __( '<strong>Error:</strong> Your name is too long.' ), 200 );
 		}
 
 		if ( isset( $comment_data['comment_author_email'] ) && strlen( $comment_data['comment_author_email'] ) > $max_lengths['comment_author_email'] ) {
-			return new WP_Error( 'comment_author_email_column_length', __( '<strong>Error:</strong> Your email address is too long.' ), 200 );
+			return $create_error( 'comment_author_email_column_length', __( '<strong>Error:</strong> Your email address is too long.' ), 200 );
 		}
 
 		if ( isset( $comment_data['comment_author_url'] ) && strlen( $comment_data['comment_author_url'] ) > $max_lengths['comment_author_url'] ) {
-			return new WP_Error( 'comment_author_url_column_length', __( '<strong>Error:</strong> Your URL is too long.' ), 200 );
+			return $create_error( 'comment_author_url_column_length', __( '<strong>Error:</strong> Your URL is too long.' ), 200 );
 		}
 
 		if ( isset( $comment_data['comment_content'] ) && mb_strlen( $comment_data['comment_content'], '8bit' ) > $max_lengths['comment_content'] ) {
-			return new WP_Error( 'comment_content_column_length', __( '<strong>Error:</strong> Your comment is too long.' ), 200 );
+			return $create_error( 'comment_content_column_length', __( '<strong>Error:</strong> Your comment is too long.' ), 200 );
 		}
 
 		return true;
@@ -1868,7 +1872,9 @@ class WP_Comment_Functions {
 	}
 
 	/** @see wp_set_comment_status() */
-	public static function wp_set_comment_status( &$wpdb, &$wp_dependency_comment, $comment_id, $comment_status, $wp_error = false ) {
+	public static function wp_set_comment_status( &$wpdb, &$wp_dependency_comment, $comment_id, $comment_status, $wp_error = false, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		switch ( $comment_status ) {
 			case 'hold':
 			case '0':
@@ -1893,7 +1899,7 @@ class WP_Comment_Functions {
 
 		if ( ! $wpdb->update( $wpdb->comments, array( 'comment_approved' => $status ), array( 'comment_ID' => $comment_old->comment_ID ) ) ) {
 			if ( $wp_error ) {
-				return new WP_Error( 'db_update_error', __( 'Could not update comment status.' ), $wpdb->last_error );
+				return $create_error( 'db_update_error', __( 'Could not update comment status.' ), $wpdb->last_error );
 			} else {
 				return false;
 			}
@@ -1923,13 +1929,15 @@ class WP_Comment_Functions {
 	}
 
 	/** @see wp_update_comment() */
-	public static function wp_update_comment( &$wpdb, &$wp_dependency_comment, $commentarr, $wp_error = false ) {
+	public static function wp_update_comment( &$wpdb, &$wp_dependency_comment, $commentarr, $wp_error = false, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		// First, get all of the original fields.
 		$comment = WP_Comment_Functions::get_comment( $wp_dependency_comment, $commentarr['comment_ID'], ARRAY_A );
 
 		if ( empty( $comment ) ) {
 			if ( $wp_error ) {
-				return new WP_Error( 'invalid_comment_id', __( 'Invalid comment ID.' ) );
+				return $create_error( 'invalid_comment_id', __( 'Invalid comment ID.' ) );
 			} else {
 				return false;
 			}
@@ -1938,7 +1946,7 @@ class WP_Comment_Functions {
 		// Make sure that the comment post ID is valid (if specified).
 		if ( ! empty( $commentarr['comment_post_ID'] ) && ! \get_post( $commentarr['comment_post_ID'] ) ) {
 			if ( $wp_error ) {
-				return new WP_Error( 'invalid_post_id', __( 'Invalid post ID.' ) );
+				return $create_error( 'invalid_post_id', __( 'Invalid post ID.' ) );
 			} else {
 				return false;
 			}
@@ -2039,7 +2047,7 @@ class WP_Comment_Functions {
 
 		if ( false === $result ) {
 			if ( $wp_error ) {
-				return new WP_Error( 'db_update_error', __( 'Could not update comment in the database.' ), $wpdb->last_error );
+				return $create_error( 'db_update_error', __( 'Could not update comment in the database.' ), $wpdb->last_error );
 			} else {
 				return false;
 			}
@@ -2513,7 +2521,9 @@ class WP_Comment_Functions {
 	}
 
 	/** @see wp_handle_comment_submission() */
-	public static function wp_handle_comment_submission( $comment_data ) {
+	public static function wp_handle_comment_submission( $comment_data, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$comment_post_id      = 0;
 		$comment_author       = '';
 		$comment_author_email = '';
@@ -2558,7 +2568,7 @@ class WP_Comment_Functions {
 				 */
 				do_action( 'comment_reply_to_unapproved_comment', $comment_post_id, $comment_parent );
 
-				return new WP_Error( 'comment_reply_to_unapproved_comment', __( 'Sorry, replies to unapproved comments are not allowed.' ), 403 );
+				return $create_error( 'comment_reply_to_unapproved_comment', __( 'Sorry, replies to unapproved comments are not allowed.' ), 403 );
 			}
 		}
 
@@ -2575,7 +2585,7 @@ class WP_Comment_Functions {
 			 */
 			do_action( 'comment_id_not_found', $comment_post_id );
 
-			return new WP_Error( 'comment_id_not_found' );
+			return $create_error( 'comment_id_not_found' );
 
 		}
 
@@ -2583,7 +2593,7 @@ class WP_Comment_Functions {
 		$status = WP_Post_Functions::get_post_status( $post );
 
 		if ( ( 'private' === $status ) && ! WP_Capabilities_Functions::current_user_can( 'read_post', $comment_post_id ) ) {
-			return new WP_Error( 'comment_id_not_found' );
+			return $create_error( 'comment_id_not_found' );
 		}
 
 		$status_obj = \get_post_status_object( $status );
@@ -2599,7 +2609,7 @@ class WP_Comment_Functions {
 			 */
 			do_action( 'comment_closed', $comment_post_id );
 
-			return new WP_Error( 'comment_closed', __( 'Sorry, comments are closed for this item.' ), 403 );
+			return $create_error( 'comment_closed', __( 'Sorry, comments are closed for this item.' ), 403 );
 
 		} elseif ( 'trash' === $status ) {
 
@@ -2612,7 +2622,7 @@ class WP_Comment_Functions {
 			 */
 			do_action( 'comment_on_trash', $comment_post_id );
 
-			return new WP_Error( 'comment_on_trash' );
+			return $create_error( 'comment_on_trash' );
 
 		} elseif ( ! $status_obj->public && ! $status_obj->private ) {
 
@@ -2626,9 +2636,9 @@ class WP_Comment_Functions {
 			do_action( 'comment_on_draft', $comment_post_id );
 
 			if ( WP_Capabilities_Functions::current_user_can( 'read_post', $comment_post_id ) ) {
-				return new WP_Error( 'comment_on_draft', __( 'Sorry, comments are not allowed for this item.' ), 403 );
+				return $create_error( 'comment_on_draft', __( 'Sorry, comments are not allowed for this item.' ), 403 );
 			} else {
-				return new WP_Error( 'comment_on_draft' );
+				return $create_error( 'comment_on_draft' );
 			}
 		} elseif ( \post_password_required( $comment_post_id ) ) {
 
@@ -2641,7 +2651,7 @@ class WP_Comment_Functions {
 			 */
 			do_action( 'comment_on_password_protected', $comment_post_id );
 
-			return new WP_Error( 'comment_on_password_protected' );
+			return $create_error( 'comment_on_password_protected' );
 
 		} else {
 			/**
@@ -2678,7 +2688,7 @@ class WP_Comment_Functions {
 			}
 		} else {
 			if ( \get_option( 'comment_registration' ) ) {
-				return new WP_Error( 'not_logged_in', __( 'Sorry, you must be logged in to comment.' ), 403 );
+				return $create_error( 'not_logged_in', __( 'Sorry, you must be logged in to comment.' ), 403 );
 			}
 		}
 
@@ -2686,9 +2696,9 @@ class WP_Comment_Functions {
 
 		if ( \get_option( 'require_name_email' ) && ! $user->exists() ) {
 			if ( '' === $comment_author_email || '' === $comment_author ) {
-				return new WP_Error( 'require_name_email', __( '<strong>Error:</strong> Please fill the required fields.' ), 200 );
+				return $create_error( 'require_name_email', __( '<strong>Error:</strong> Please fill the required fields.' ), 200 );
 			} elseif ( ! WP_Formatting_Functions::is_email( $comment_author_email ) ) {
-				return new WP_Error( 'require_valid_email', __( '<strong>Error:</strong> Please enter a valid email address.' ), 200 );
+				return $create_error( 'require_valid_email', __( '<strong>Error:</strong> Please enter a valid email address.' ), 200 );
 			}
 		}
 
@@ -2716,10 +2726,10 @@ class WP_Comment_Functions {
 		 */
 		$allow_empty_comment = apply_filters( 'allow_empty_comment', false, $commentdata );
 		if ( '' === $comment_content && ! $allow_empty_comment ) {
-			return new WP_Error( 'require_valid_comment', __( '<strong>Error:</strong> Please type your comment text.' ), 200 );
+			return $create_error( 'require_valid_comment', __( '<strong>Error:</strong> Please type your comment text.' ), 200 );
 		}
 
-		$check_max_lengths = WP_Comment_Functions::wp_check_comment_data_max_lengths( $commentdata );
+		$check_max_lengths = WP_Comment_Functions::wp_check_comment_data_max_lengths( $commentdata, create_error: $create_error );
 		if ( WP_Load_Functions::is_wp_error( $check_max_lengths ) ) {
 			return $check_max_lengths;
 		}
@@ -2730,7 +2740,7 @@ class WP_Comment_Functions {
 		}
 
 		if ( ! $comment_id ) {
-			return new WP_Error( 'comment_save_error', __( '<strong>Error:</strong> The comment could not be saved. Please try again later.' ), 500 );
+			return $create_error( 'comment_save_error', __( '<strong>Error:</strong> The comment could not be saved. Please try again later.' ), 500 );
 		}
 
 		return \get_comment( $comment_id );
