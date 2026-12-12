@@ -3131,7 +3131,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		switch ( $context ) {
 			case 'site-icon':
 				class_exists( 'WP_Site_Icon' );
-				$wp_site_icon = new WP_Site_Icon();
+				$wp_site_icon = WP_Admin_Factory::create( WP_Site_Icon::class );
 
 				// Skip creating a new attachment if the attachment is a Site Icon.
 				if ( WP_Post_Functions::get_post_meta( $attachment_id, '_wp_attachment_context', true ) === $context ) {

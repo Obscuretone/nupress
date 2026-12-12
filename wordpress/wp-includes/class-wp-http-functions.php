@@ -11,7 +11,7 @@ class WP_HTTP_Functions {
 		static $http = null;
 
 		if ( is_null( $http ) ) {
-			$http = new WP_Http();
+			$http = WP_Http_Factory::create_http();
 		}
 		return $http;
 	}

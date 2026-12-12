@@ -50,4 +50,8 @@ final class WP_Http_Factory {
 	public static function create_transport( $class ): object {
 		return new $class();
 	}
+
+	public static function create_http(): WP_Http {
+		return new WP_Http();
+	}
 }

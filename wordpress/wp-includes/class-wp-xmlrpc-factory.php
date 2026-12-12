@@ -26,4 +26,8 @@ final class WP_XMLRPC_Factory {
 	public static function create_server( $class ): object {
 		return new $class();
 	}
+
+	public static function create_http_client( $server, $path = false ): WP_HTTP_IXR_Client {
+		return new WP_HTTP_IXR_Client( $server, $path );
+	}
 }

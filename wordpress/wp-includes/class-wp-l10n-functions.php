@@ -531,7 +531,7 @@ class WP_L10n_Functions {
 				// Unset NOOP_Translations reference in get_translations_for_domain().
 				unset( $l10n[ $domain ] );
 
-				$l10n[ $domain ] = new WP_Translations( $i18n_controller, $domain );
+				$l10n[ $domain ] = WP_Translation_Factory::create_translations( $i18n_controller, $domain );
 
 				$wp_textdomain_registry->set( $domain, $locale, dirname( $file ) );
 
@@ -971,7 +971,7 @@ class WP_L10n_Functions {
 
 		static $noop_translations = null;
 		if ( null === $noop_translations ) {
-			$noop_translations = new NOOP_Translations();
+			$noop_translations = WP_Translation_Factory::create_noop_translations();
 		}
 
 		$l10n[ $domain ] = &$noop_translations;

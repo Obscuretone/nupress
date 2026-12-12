@@ -293,7 +293,7 @@ class WP_Dependencies {
 		if ( isset( $this->registered[ $handle ] ) ) {
 			return false;
 		}
-		$this->registered[ $handle ] = new _WP_Dependency( $handle, $src, $deps, $ver, $args );
+		$this->registered[ $handle ] = WP_Bootstrap_Factory::create_dependency( $handle, $src, $deps, $ver, $args );
 
 		// If the item was enqueued before the details were registered, enqueue it now.
 		if ( array_key_exists( $handle, $this->queued_before_register ) ) {

@@ -36,4 +36,12 @@ final class WP_Translation_Factory {
 
 		return $create( $class, $file );
 	}
+
+	public static function create_translations( WP_Translation_Controller $controller, string $domain ): WP_Translations {
+		return new WP_Translations( $controller, $domain );
+	}
+
+	public static function create_noop_translations(): NOOP_Translations {
+		return new NOOP_Translations();
+	}
 }

@@ -70,7 +70,7 @@ class WP_Filesystem_ftpsockets extends WP_Filesystem_Base {
 			return;
 		}
 
-		$this->ftp = new ftp();
+		$this->ftp = WP_Admin_Factory::create( ftp::class );
 
 		if ( ! is_array( $opt ) ) {
 			$opt = array();

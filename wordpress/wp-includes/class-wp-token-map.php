@@ -283,7 +283,7 @@ class WP_Token_Map {
 	 * @return WP_Token_Map|null Token map, unless unable to create it.
 	 */
 	public static function from_array( array $mappings, int $key_length = 2 ): ?WP_Token_Map {
-		$map             = new WP_Token_Map();
+		$map             = WP_HTML_Factory::create_token_map();
 		$map->key_length = $key_length;
 
 		// Start by grouping words.
@@ -414,7 +414,7 @@ class WP_Token_Map {
 			return null;
 		}
 
-		$map = new WP_Token_Map();
+		$map = WP_HTML_Factory::create_token_map();
 
 		$map->key_length     = $state['key_length'];
 		$map->groups         = $state['groups'];

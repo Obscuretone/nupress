@@ -1030,7 +1030,7 @@ class WP_Meta_Functions {
 		static $wp_metadata_lazyloader;
 
 		if ( null === $wp_metadata_lazyloader ) {
-			$wp_metadata_lazyloader = new WP_Metadata_Lazyloader();
+			$wp_metadata_lazyloader = WP_Bootstrap_Factory::create_metadata_lazyloader();
 		}
 
 		return $wp_metadata_lazyloader;

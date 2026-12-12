@@ -15,4 +15,8 @@ final class WP_Font_Library_Factory {
 	public static function create_collection( string $slug, array $args ): WP_Font_Collection {
 		return new WP_Font_Collection( $slug, $args );
 	}
+
+	public static function create_font_face(): WP_Font_Face {
+		return new WP_Font_Face();
+	}
 }

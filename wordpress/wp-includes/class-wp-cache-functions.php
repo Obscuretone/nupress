@@ -8,7 +8,7 @@
 class WP_Cache_Functions {
 	/** @see wp_cache_init() */
 	public static function wp_cache_init( &$wp_dependency_wp_object_cache ) {
-		$wp_dependency_wp_object_cache = new WP_Object_Cache();
+		$wp_dependency_wp_object_cache = WP_Bootstrap_Factory::create_object_cache();
 	}
 
 	/** @see wp_cache_add() */

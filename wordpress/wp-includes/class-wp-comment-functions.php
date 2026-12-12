@@ -3549,7 +3549,7 @@ class WP_Comment_Functions {
 				$pagelinkedfrom = WP_Link_Template_Functions::get_permalink( $post );
 
 				// Using a timeout of 3 seconds should be enough to cover slow servers.
-				$client          = new WP_HTTP_IXR_Client( $pingback_server_url );
+				$client          = WP_XMLRPC_Factory::create_http_client( $pingback_server_url );
 				$client->timeout = 3;
 				/**
 				 * Filters the user agent sent when pinging-back a URL.
@@ -3587,7 +3587,7 @@ class WP_Comment_Functions {
 		require_once ABSPATH . WPINC . '/class-wp-http-ixr-client.php';
 
 		// Using a timeout of 3 seconds should be enough to cover slow servers.
-		$client             = new WP_HTTP_IXR_Client( $server, ( ( ! strlen( trim( $path ) ) || ( '/' === $path ) ) ? false : $path ) );
+		$client             = WP_XMLRPC_Factory::create_http_client( $server, ( ( ! strlen( trim( $path ) ) || ( '/' === $path ) ) ? false : $path ) );
 		$client->timeout    = 3;
 		$client->useragent .= ' -- WordPress/' . \get_bloginfo( 'version' );
 

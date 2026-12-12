@@ -17,7 +17,7 @@ class WP_Fonts_Functions {
 			return;
 		}
 
-		$wp_font_face = new WP_Font_Face();
+		$wp_font_face = WP_Font_Library_Factory::create_font_face();
 		$wp_font_face->generate_and_print( $fonts );
 	}
 

@@ -63,7 +63,8 @@ class WP_MatchesMapRegex {
 	 * @return string
 	 */
 	public static function apply( $subject, $matches ) {
-		$result = new WP_MatchesMapRegex( $subject, $matches );
+		require_once __DIR__ . '/class-wp-object-factory.php';
+		$result = WP_Object_Factory::create_matches_map_regex( $subject, $matches );
 		return $result->output;
 	}
 

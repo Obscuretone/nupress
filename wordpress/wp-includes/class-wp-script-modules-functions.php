@@ -38,7 +38,7 @@ class WP_Script_Modules_Functions {
 	/** @see wp_script_modules() */
 	public static function wp_script_modules( &$wp_script_modules ): WP_Script_Modules {
 		if ( ! ( $wp_script_modules instanceof WP_Script_Modules ) ) {
-			$wp_script_modules = new WP_Script_Modules( _wp_compose_instance_dependencies( array( 'wp_scripts' ) ) );
+			$wp_script_modules = WP_Bootstrap_Factory::create_script_modules();
 		}
 
 		return $wp_script_modules;

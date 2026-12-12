@@ -138,7 +138,7 @@ class WP_View_Config_Functions {
 			'form'            => 'postType' === $kind ? WP_View_Config_Functions::_wp_get_default_posttype_form() : array(),
 		);
 
-		$data = new WP_View_Config_Data( $config );
+		$data = WP_Object_Factory::create_view_config( $config );
 
 		return $data->apply_filters( $kind, $name );
 	}

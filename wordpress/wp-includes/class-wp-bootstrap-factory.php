@@ -54,4 +54,20 @@ final class WP_Bootstrap_Factory {
 	public static function create_hook(): WP_Hook {
 		return new WP_Hook();
 	}
+
+	public static function create_object_cache(): WP_Object_Cache {
+		return new WP_Object_Cache();
+	}
+
+	public static function create_metadata_lazyloader(): WP_Metadata_Lazyloader {
+		return new WP_Metadata_Lazyloader();
+	}
+
+	public static function create_script_modules(): WP_Script_Modules {
+		return new WP_Script_Modules( _wp_compose_instance_dependencies( array( 'wp_scripts' ) ) );
+	}
+
+	public static function create_dependency( $handle, $src, $deps, $version, $args ): _WP_Dependency {
+		return new _WP_Dependency( $handle, $src, $deps, $version, $args );
+	}
 }

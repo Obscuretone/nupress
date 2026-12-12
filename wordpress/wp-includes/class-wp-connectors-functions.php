@@ -74,7 +74,7 @@ class WP_Connectors_Functions {
 
 	/** @see _wp_connectors_init() */
 	public static function _wp_connectors_init(): void {
-		$registry = new WP_Connector_Registry();
+		$registry = WP_Registry_Factory::create( WP_Connector_Registry::class );
 		WP_Connector_Registry::set_instance( $registry );
 
 		// Only register default AI providers if AI support is enabled.
@@ -400,7 +400,7 @@ class WP_Connectors_Functions {
 
 			$registry->setProviderRequestAuthentication(
 				$provider_id,
-				new ApiKeyRequestAuthentication( $key )
+				WP_AI_Client_Factory::create( ApiKeyRequestAuthentication::class,  $key )
 			);
 
 			return $registry->isProviderConfigured( $provider_id );
@@ -630,7 +630,7 @@ class WP_Connectors_Functions {
 
 				$ai_registry->setProviderRequestAuthentication(
 					$connector_id,
-					new ApiKeyRequestAuthentication( $api_key )
+					WP_AI_Client_Factory::create( ApiKeyRequestAuthentication::class,  $api_key )
 				);
 			}
 		} catch ( Exception $e ) {

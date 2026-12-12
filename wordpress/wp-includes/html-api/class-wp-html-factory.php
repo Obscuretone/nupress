@@ -92,4 +92,8 @@ final class WP_HTML_Factory {
 	): WP_HTML_Unsupported_Exception {
 		return new WP_HTML_Unsupported_Exception( $message, $token_name, $token_at, $token, $stack_of_open_elements, $active_formatting_elements );
 	}
+
+	public static function create_token_map(): WP_Token_Map {
+		return new WP_Token_Map();
+	}
 }

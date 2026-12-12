@@ -24,4 +24,8 @@ final class WP_User_Factory {
 
 		return $create( $class, $user_id );
 	}
+
+	public static function create_user_request( $post ): WP_User_Request {
+		return new WP_User_Request( $post );
+	}
 }

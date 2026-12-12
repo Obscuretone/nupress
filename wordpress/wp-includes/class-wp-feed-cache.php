@@ -34,6 +34,6 @@ class WP_Feed_Cache extends SimplePie\Cache {
 	 * @return WP_Feed_Cache_Transient Feed cache handler object that uses transients.
 	 */
 	public function create( $location, $filename, $extension ) {
-		return new WP_Feed_Cache_Transient( $location, $filename, $extension );
+		return WP_Feed_Factory::create_transient_cache( $location, $filename, $extension );
 	}
 }

@@ -86,7 +86,7 @@ class WP_Site_Health {
 	 * @return WP_Site_Health|null
 	 */
 	public static function get_instance() {
-		self::$instance ??= new WP_Site_Health( _wp_compose_instance_dependencies( array( '@request', 'wp_filesystem', 'wpdb' ) ) );
+		self::$instance ??= WP_Admin_Factory::create_site_health();
 
 		return self::$instance;
 	}
@@ -1767,7 +1767,7 @@ class WP_Site_Health {
 		 * Run the auto-update tests in a separate class,
 		 * as there are many considerations to be made.
 		 */
-		$automatic_updates = new WP_Site_Health_Auto_Updates( _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$automatic_updates = WP_Admin_Factory::create_site_health_auto_updates();
 		$tests             = $automatic_updates->run_tests();
 
 		$output = '<ul>';

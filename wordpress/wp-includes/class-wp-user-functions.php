@@ -2891,7 +2891,7 @@ All at ###SITENAME###
 			return false;
 		}
 
-		return new WP_User_Request( $post );
+		return WP_User_Factory::create_user_request( $post );
 	}
 
 	/** @see wp_is_application_passwords_supported() */

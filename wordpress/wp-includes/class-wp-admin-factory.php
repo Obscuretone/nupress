@@ -25,4 +25,12 @@ final class WP_Admin_Factory {
 
 		return $create();
 	}
+
+	public static function create_site_health(): WP_Site_Health {
+		return new WP_Site_Health( _wp_compose_instance_dependencies( array( '@request', 'wp_filesystem', 'wpdb' ) ) );
+	}
+
+	public static function create_site_health_auto_updates(): WP_Site_Health_Auto_Updates {
+		return new WP_Site_Health_Auto_Updates( _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+	}
 }
