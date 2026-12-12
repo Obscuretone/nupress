@@ -245,7 +245,9 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_api_loaded() */
-	public static function rest_api_loaded( &$wp_dependency_wp, &$wp_dependency_wp_rest_server, &$wp_rest_server ) {
+	public static function rest_api_loaded( &$wp_dependency_wp, &$wp_dependency_wp_rest_server, &$wp_rest_server, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		/*
 		 * Admin screens call wp() for list queries; they are never REST entry points.
 		 * Check WP_ADMIN rather than is_admin(), which follows the current screen.
@@ -265,7 +267,7 @@ class WP_REST_Api_Functions {
 
 		// Return an error message if query_var is not a string.
 		if ( ! is_string( $wp_dependency_wp->query_vars['rest_route'] ) ) {
-			$rest_type_error = new WP_Error(
+			$rest_type_error = $create_error(
 				'rest_path_invalid_type',
 				__( 'The REST route parameter must be a string.' ),
 				array( 'status' => 400 )
@@ -731,7 +733,9 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_cookie_check_errors() */
-	public static function rest_cookie_check_errors( &$wp_rest_auth_cookie, &$request_parameters, &$request_server, &$wp_rest_server, $result ) {
+	public static function rest_cookie_check_errors( &$wp_rest_auth_cookie, &$request_parameters, &$request_server, &$wp_rest_server, $result, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! empty( $result ) ) {
 			return $result;
 		}
@@ -765,7 +769,7 @@ class WP_REST_Api_Functions {
 
 		if ( ! $result ) {
 			\add_filter( 'rest_send_nocache_headers', '__return_true', 20 );
-			return new WP_Error( 'rest_cookie_invalid_nonce', __( 'Cookie check failed' ), array( 'status' => 403 ) );
+			return $create_error( 'rest_cookie_invalid_nonce', __( 'Cookie check failed' ), array( 'status' => 403 ) );
 		}
 
 		// Send a refreshed nonce in header.
@@ -1148,14 +1152,16 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_format_combining_operation_error() */
-	public static function rest_format_combining_operation_error( $param, $error ) {
+	public static function rest_format_combining_operation_error( $param, $error, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$position = $error['index'];
 		$reason   = $error['error_object']->get_error_message();
 
 		if ( isset( $error['schema']['title'] ) ) {
 			$title = $error['schema']['title'];
 
-			return new WP_Error(
+			return $create_error(
 				'rest_no_matching_schema',
 				/* translators: 1: Parameter, 2: Schema title, 3: Reason. */
 				sprintf( __( '%1$s is not a valid %2$s. Reason: %3$s' ), $param, $title, $reason ),
@@ -1163,7 +1169,7 @@ class WP_REST_Api_Functions {
 			);
 		}
 
-		return new WP_Error(
+		return $create_error(
 			'rest_no_matching_schema',
 			/* translators: 1: Parameter, 2: Reason. */
 			sprintf( __( '%1$s does not match the expected format. Reason: %2$s' ), $param, $reason ),
@@ -1172,10 +1178,12 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_get_combining_operation_error() */
-	public static function rest_get_combining_operation_error( $value, $param, $errors ) {
+	public static function rest_get_combining_operation_error( $value, $param, $errors, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		// If there is only one error, simply return it.
 		if ( 1 === count( $errors ) ) {
-			return WP_REST_Api_Functions::rest_format_combining_operation_error( $param, $errors[0] );
+			return WP_REST_Api_Functions::rest_format_combining_operation_error( $param, $errors[0], create_error: $create_error );
 		}
 
 		// Filter out all errors related to type validation.
@@ -1191,7 +1199,7 @@ class WP_REST_Api_Functions {
 
 		// If there is only one error left, simply return it.
 		if ( 1 === count( $filtered_errors ) ) {
-			return WP_REST_Api_Functions::rest_format_combining_operation_error( $param, $filtered_errors[0] );
+			return WP_REST_Api_Functions::rest_format_combining_operation_error( $param, $filtered_errors[0], create_error: $create_error );
 		}
 
 		// If there are only errors related to object validation, try choosing the most appropriate one.
@@ -1210,7 +1218,7 @@ class WP_REST_Api_Functions {
 			}
 
 			if ( null !== $result ) {
-				return WP_REST_Api_Functions::rest_format_combining_operation_error( $param, $result );
+				return WP_REST_Api_Functions::rest_format_combining_operation_error( $param, $result, create_error: $create_error );
 			}
 		}
 
@@ -1224,15 +1232,17 @@ class WP_REST_Api_Functions {
 
 		if ( count( $schema_titles ) === count( $errors ) ) {
 			/* translators: 1: Parameter, 2: Schema titles. */
-			return new WP_Error( 'rest_no_matching_schema', WP_Formatting_Functions::wp_sprintf( __( '%1$s is not a valid %2$l.' ), $param, $schema_titles ) );
+			return $create_error( 'rest_no_matching_schema', WP_Formatting_Functions::wp_sprintf( __( '%1$s is not a valid %2$l.' ), $param, $schema_titles ) );
 		}
 
 		/* translators: %s: Parameter. */
-		return new WP_Error( 'rest_no_matching_schema', sprintf( __( '%s does not match any of the expected formats.' ), $param ) );
+		return $create_error( 'rest_no_matching_schema', sprintf( __( '%s does not match any of the expected formats.' ), $param ) );
 	}
 
 	/** @see rest_find_any_matching_schema() */
-	public static function rest_find_any_matching_schema( $value, $args, $param ) {
+	public static function rest_find_any_matching_schema( $value, $args, $param, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$errors = array();
 
 		foreach ( $args['anyOf'] as $index => $schema ) {
@@ -1240,7 +1250,7 @@ class WP_REST_Api_Functions {
 				$schema['type'] = $args['type'];
 			}
 
-			$is_valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $value, $schema, $param );
+			$is_valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $value, $schema, $param, create_error: $create_error );
 			if ( ! WP_Load_Functions::is_wp_error( $is_valid ) ) {
 				return $schema;
 			}
@@ -1252,11 +1262,13 @@ class WP_REST_Api_Functions {
 			);
 		}
 
-		return WP_REST_Api_Functions::rest_get_combining_operation_error( $value, $param, $errors );
+		return WP_REST_Api_Functions::rest_get_combining_operation_error( $value, $param, $errors, create_error: $create_error );
 	}
 
 	/** @see rest_find_one_matching_schema() */
-	public static function rest_find_one_matching_schema( $value, $args, $param, $stop_after_first_match = false ) {
+	public static function rest_find_one_matching_schema( $value, $args, $param, $stop_after_first_match = false, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$matching_schemas = array();
 		$errors           = array();
 
@@ -1265,7 +1277,7 @@ class WP_REST_Api_Functions {
 				$schema['type'] = $args['type'];
 			}
 
-			$is_valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $value, $schema, $param );
+			$is_valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $value, $schema, $param, create_error: $create_error );
 			if ( ! WP_Load_Functions::is_wp_error( $is_valid ) ) {
 				if ( $stop_after_first_match ) {
 					return $schema;
@@ -1285,7 +1297,7 @@ class WP_REST_Api_Functions {
 		}
 
 		if ( ! $matching_schemas ) {
-			return WP_REST_Api_Functions::rest_get_combining_operation_error( $value, $param, $errors );
+			return WP_REST_Api_Functions::rest_get_combining_operation_error( $value, $param, $errors, create_error: $create_error );
 		}
 
 		if ( count( $matching_schemas ) > 1 ) {
@@ -1302,7 +1314,7 @@ class WP_REST_Api_Functions {
 
 			// If each schema has a title, include those titles in the error message.
 			if ( count( $schema_titles ) === count( $matching_schemas ) ) {
-				return new WP_Error(
+				return $create_error(
 					'rest_one_of_multiple_matches',
 					/* translators: 1: Parameter, 2: Schema titles. */
 					WP_Formatting_Functions::wp_sprintf( __( '%1$s matches %2$l, but should match only one.' ), $param, $schema_titles ),
@@ -1310,7 +1322,7 @@ class WP_REST_Api_Functions {
 				);
 			}
 
-			return new WP_Error(
+			return $create_error(
 				'rest_one_of_multiple_matches',
 				/* translators: %s: Parameter. */
 				sprintf( __( '%s matches more than one of the expected formats.' ), $param ),
@@ -1322,8 +1334,10 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_validate_enum() */
-	public static function rest_validate_enum( $value, $args, $param ) {
-		$sanitized_value = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $value, $args, $param );
+	public static function rest_validate_enum( $value, $args, $param, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
+		$sanitized_value = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $value, $args, $param, create_error: $create_error );
 		if ( WP_Load_Functions::is_wp_error( $sanitized_value ) ) {
 			return $sanitized_value;
 		}
@@ -1341,11 +1355,11 @@ class WP_REST_Api_Functions {
 
 		if ( count( $encoded_enum_values ) === 1 ) {
 			/* translators: 1: Parameter, 2: Valid values. */
-			return new WP_Error( 'rest_not_in_enum', WP_Formatting_Functions::wp_sprintf( __( '%1$s is not %2$s.' ), $param, $encoded_enum_values[0] ) );
+			return $create_error( 'rest_not_in_enum', WP_Formatting_Functions::wp_sprintf( __( '%1$s is not %2$s.' ), $param, $encoded_enum_values[0] ) );
 		}
 
 		/* translators: 1: Parameter, 2: List of valid values. */
-		return new WP_Error( 'rest_not_in_enum', WP_Formatting_Functions::wp_sprintf( __( '%1$s is not one of %2$l.' ), $param, $encoded_enum_values ) );
+		return $create_error( 'rest_not_in_enum', WP_Formatting_Functions::wp_sprintf( __( '%1$s is not one of %2$l.' ), $param, $encoded_enum_values ) );
 	}
 
 	/** @see rest_get_allowed_schema_keywords() */
@@ -1380,9 +1394,11 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_validate_null_value_from_schema() */
-	public static function rest_validate_null_value_from_schema( $value, $param ) {
+	public static function rest_validate_null_value_from_schema( $value, $param, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( null !== $value ) {
-			return new WP_Error(
+			return $create_error(
 				'rest_invalid_type',
 				/* translators: 1: Parameter, 2: Type name. */
 				sprintf( __( '%1$s is not of type %2$s.' ), $param, 'null' ),
@@ -1394,9 +1410,11 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_validate_boolean_value_from_schema() */
-	public static function rest_validate_boolean_value_from_schema( $value, $param ) {
+	public static function rest_validate_boolean_value_from_schema( $value, $param, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! WP_REST_Api_Functions::rest_is_boolean( $value ) ) {
-			return new WP_Error(
+			return $create_error(
 				'rest_invalid_type',
 				/* translators: 1: Parameter, 2: Type name. */
 				sprintf( __( '%1$s is not of type %2$s.' ), $param, 'boolean' ),
@@ -1408,9 +1426,11 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_validate_object_value_from_schema() */
-	public static function rest_validate_object_value_from_schema( $value, $args, $param ) {
+	public static function rest_validate_object_value_from_schema( $value, $args, $param, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! WP_REST_Api_Functions::rest_is_object( $value ) ) {
-			return new WP_Error(
+			return $create_error(
 				'rest_invalid_type',
 				/* translators: 1: Parameter, 2: Type name. */
 				sprintf( __( '%1$s is not of type %2$s.' ), $param, 'object' ),
@@ -1423,7 +1443,7 @@ class WP_REST_Api_Functions {
 		if ( isset( $args['required'] ) && is_array( $args['required'] ) ) { // schema version 4
 			foreach ( $args['required'] as $name ) {
 				if ( ! array_key_exists( $name, $value ) ) {
-					return new WP_Error(
+					return $create_error(
 						'rest_property_required',
 						/* translators: 1: Property of an object, 2: Parameter. */
 						sprintf( __( '%1$s is a required property of %2$s.' ), $name, $param )
@@ -1433,7 +1453,7 @@ class WP_REST_Api_Functions {
 		} elseif ( isset( $args['properties'] ) ) { // schema version 3
 			foreach ( $args['properties'] as $name => $property ) {
 				if ( isset( $property['required'] ) && true === $property['required'] && ! array_key_exists( $name, $value ) ) {
-					return new WP_Error(
+					return $create_error(
 						'rest_property_required',
 						/* translators: 1: Property of an object, 2: Parameter. */
 						sprintf( __( '%1$s is a required property of %2$s.' ), $name, $param )
@@ -1444,7 +1464,7 @@ class WP_REST_Api_Functions {
 
 		foreach ( $value as $property => $v ) {
 			if ( isset( $args['properties'][ $property ] ) ) {
-				$is_valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $v, $args['properties'][ $property ], $param . '[' . $property . ']' );
+				$is_valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $v, $args['properties'][ $property ], $param . '[' . $property . ']', create_error: $create_error );
 				if ( WP_Load_Functions::is_wp_error( $is_valid ) ) {
 					return $is_valid;
 				}
@@ -1453,7 +1473,7 @@ class WP_REST_Api_Functions {
 
 			$pattern_property_schema = WP_REST_Api_Functions::rest_find_matching_pattern_property_schema( $property, $args );
 			if ( null !== $pattern_property_schema ) {
-				$is_valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $v, $pattern_property_schema, $param . '[' . $property . ']' );
+				$is_valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $v, $pattern_property_schema, $param . '[' . $property . ']', create_error: $create_error );
 				if ( WP_Load_Functions::is_wp_error( $is_valid ) ) {
 					return $is_valid;
 				}
@@ -1462,7 +1482,7 @@ class WP_REST_Api_Functions {
 
 			if ( isset( $args['additionalProperties'] ) ) {
 				if ( false === $args['additionalProperties'] ) {
-					return new WP_Error(
+					return $create_error(
 						'rest_additional_properties_forbidden',
 						/* translators: %s: Property of an object. */
 						sprintf( __( '%1$s is not a valid property of Object.' ), $property )
@@ -1470,7 +1490,7 @@ class WP_REST_Api_Functions {
 				}
 
 				if ( is_array( $args['additionalProperties'] ) ) {
-					$is_valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $v, $args['additionalProperties'], $param . '[' . $property . ']' );
+					$is_valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $v, $args['additionalProperties'], $param . '[' . $property . ']', create_error: $create_error );
 					if ( WP_Load_Functions::is_wp_error( $is_valid ) ) {
 						return $is_valid;
 					}
@@ -1479,7 +1499,7 @@ class WP_REST_Api_Functions {
 		}
 
 		if ( isset( $args['minProperties'] ) && count( $value ) < $args['minProperties'] ) {
-			return new WP_Error(
+			return $create_error(
 				'rest_too_few_properties',
 				sprintf(
 					/* translators: 1: Parameter, 2: Number. */
@@ -1495,7 +1515,7 @@ class WP_REST_Api_Functions {
 		}
 
 		if ( isset( $args['maxProperties'] ) && count( $value ) > $args['maxProperties'] ) {
-			return new WP_Error(
+			return $create_error(
 				'rest_too_many_properties',
 				sprintf(
 					/* translators: 1: Parameter, 2: Number. */
@@ -1514,9 +1534,11 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_validate_array_value_from_schema() */
-	public static function rest_validate_array_value_from_schema( $value, $args, $param ) {
+	public static function rest_validate_array_value_from_schema( $value, $args, $param, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! WP_REST_Api_Functions::rest_is_array( $value ) ) {
-			return new WP_Error(
+			return $create_error(
 				'rest_invalid_type',
 				/* translators: 1: Parameter, 2: Type name. */
 				sprintf( __( '%1$s is not of type %2$s.' ), $param, 'array' ),
@@ -1528,7 +1550,7 @@ class WP_REST_Api_Functions {
 
 		if ( isset( $args['items'] ) ) {
 			foreach ( $value as $index => $v ) {
-				$is_valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $v, $args['items'], $param . '[' . $index . ']' );
+				$is_valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $v, $args['items'], $param . '[' . $index . ']', create_error: $create_error );
 				if ( WP_Load_Functions::is_wp_error( $is_valid ) ) {
 					return $is_valid;
 				}
@@ -1536,7 +1558,7 @@ class WP_REST_Api_Functions {
 		}
 
 		if ( isset( $args['minItems'] ) && count( $value ) < $args['minItems'] ) {
-			return new WP_Error(
+			return $create_error(
 				'rest_too_few_items',
 				sprintf(
 					/* translators: 1: Parameter, 2: Number. */
@@ -1552,7 +1574,7 @@ class WP_REST_Api_Functions {
 		}
 
 		if ( isset( $args['maxItems'] ) && count( $value ) > $args['maxItems'] ) {
-			return new WP_Error(
+			return $create_error(
 				'rest_too_many_items',
 				sprintf(
 					/* translators: 1: Parameter, 2: Number. */
@@ -1569,16 +1591,18 @@ class WP_REST_Api_Functions {
 
 		if ( ! empty( $args['uniqueItems'] ) && ! WP_REST_Api_Functions::rest_validate_array_contains_unique_items( $value ) ) {
 			/* translators: %s: Parameter. */
-			return new WP_Error( 'rest_duplicate_items', sprintf( __( '%s has duplicate items.' ), $param ) );
+			return $create_error( 'rest_duplicate_items', sprintf( __( '%s has duplicate items.' ), $param ) );
 		}
 
 		return true;
 	}
 
 	/** @see rest_validate_number_value_from_schema() */
-	public static function rest_validate_number_value_from_schema( $value, $args, $param ) {
+	public static function rest_validate_number_value_from_schema( $value, $args, $param, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! is_numeric( $value ) ) {
-			return new WP_Error(
+			return $create_error(
 				'rest_invalid_type',
 				/* translators: 1: Parameter, 2: Type name. */
 				sprintf( __( '%1$s is not of type %2$s.' ), $param, $args['type'] ),
@@ -1587,7 +1611,7 @@ class WP_REST_Api_Functions {
 		}
 
 		if ( isset( $args['multipleOf'] ) && fmod( $value, $args['multipleOf'] ) !== 0.0 ) {
-			return new WP_Error(
+			return $create_error(
 				'rest_invalid_multiple',
 				/* translators: 1: Parameter, 2: Multiplier. */
 				sprintf( __( '%1$s must be a multiple of %2$s.' ), $param, $args['multipleOf'] )
@@ -1596,7 +1620,7 @@ class WP_REST_Api_Functions {
 
 		if ( isset( $args['minimum'] ) && ! isset( $args['maximum'] ) ) {
 			if ( ! empty( $args['exclusiveMinimum'] ) && $value <= $args['minimum'] ) {
-				return new WP_Error(
+				return $create_error(
 					'rest_out_of_bounds',
 					/* translators: 1: Parameter, 2: Minimum number. */
 					sprintf( __( '%1$s must be greater than %2$d' ), $param, $args['minimum'] )
@@ -1604,7 +1628,7 @@ class WP_REST_Api_Functions {
 			}
 
 			if ( empty( $args['exclusiveMinimum'] ) && $value < $args['minimum'] ) {
-				return new WP_Error(
+				return $create_error(
 					'rest_out_of_bounds',
 					/* translators: 1: Parameter, 2: Minimum number. */
 					sprintf( __( '%1$s must be greater than or equal to %2$d' ), $param, $args['minimum'] )
@@ -1614,7 +1638,7 @@ class WP_REST_Api_Functions {
 
 		if ( isset( $args['maximum'] ) && ! isset( $args['minimum'] ) ) {
 			if ( ! empty( $args['exclusiveMaximum'] ) && $value >= $args['maximum'] ) {
-				return new WP_Error(
+				return $create_error(
 					'rest_out_of_bounds',
 					/* translators: 1: Parameter, 2: Maximum number. */
 					sprintf( __( '%1$s must be less than %2$d' ), $param, $args['maximum'] )
@@ -1622,7 +1646,7 @@ class WP_REST_Api_Functions {
 			}
 
 			if ( empty( $args['exclusiveMaximum'] ) && $value > $args['maximum'] ) {
-				return new WP_Error(
+				return $create_error(
 					'rest_out_of_bounds',
 					/* translators: 1: Parameter, 2: Maximum number. */
 					sprintf( __( '%1$s must be less than or equal to %2$d' ), $param, $args['maximum'] )
@@ -1633,7 +1657,7 @@ class WP_REST_Api_Functions {
 		if ( isset( $args['minimum'], $args['maximum'] ) ) {
 			if ( ! empty( $args['exclusiveMinimum'] ) && ! empty( $args['exclusiveMaximum'] ) ) {
 				if ( $value >= $args['maximum'] || $value <= $args['minimum'] ) {
-					return new WP_Error(
+					return $create_error(
 						'rest_out_of_bounds',
 						sprintf(
 							/* translators: 1: Parameter, 2: Minimum number, 3: Maximum number. */
@@ -1648,7 +1672,7 @@ class WP_REST_Api_Functions {
 
 			if ( ! empty( $args['exclusiveMinimum'] ) && empty( $args['exclusiveMaximum'] ) ) {
 				if ( $value > $args['maximum'] || $value <= $args['minimum'] ) {
-					return new WP_Error(
+					return $create_error(
 						'rest_out_of_bounds',
 						sprintf(
 							/* translators: 1: Parameter, 2: Minimum number, 3: Maximum number. */
@@ -1663,7 +1687,7 @@ class WP_REST_Api_Functions {
 
 			if ( ! empty( $args['exclusiveMaximum'] ) && empty( $args['exclusiveMinimum'] ) ) {
 				if ( $value >= $args['maximum'] || $value < $args['minimum'] ) {
-					return new WP_Error(
+					return $create_error(
 						'rest_out_of_bounds',
 						sprintf(
 							/* translators: 1: Parameter, 2: Minimum number, 3: Maximum number. */
@@ -1678,7 +1702,7 @@ class WP_REST_Api_Functions {
 
 			if ( empty( $args['exclusiveMinimum'] ) && empty( $args['exclusiveMaximum'] ) ) {
 				if ( $value > $args['maximum'] || $value < $args['minimum'] ) {
-					return new WP_Error(
+					return $create_error(
 						'rest_out_of_bounds',
 						sprintf(
 							/* translators: 1: Parameter, 2: Minimum number, 3: Maximum number. */
@@ -1696,9 +1720,11 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_validate_string_value_from_schema() */
-	public static function rest_validate_string_value_from_schema( $value, $args, $param ) {
+	public static function rest_validate_string_value_from_schema( $value, $args, $param, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! is_string( $value ) ) {
-			return new WP_Error(
+			return $create_error(
 				'rest_invalid_type',
 				/* translators: 1: Parameter, 2: Type name. */
 				sprintf( __( '%1$s is not of type %2$s.' ), $param, 'string' ),
@@ -1707,7 +1733,7 @@ class WP_REST_Api_Functions {
 		}
 
 		if ( isset( $args['minLength'] ) && mb_strlen( $value ) < $args['minLength'] ) {
-			return new WP_Error(
+			return $create_error(
 				'rest_too_short',
 				sprintf(
 					/* translators: 1: Parameter, 2: Number of characters. */
@@ -1723,7 +1749,7 @@ class WP_REST_Api_Functions {
 		}
 
 		if ( isset( $args['maxLength'] ) && mb_strlen( $value ) > $args['maxLength'] ) {
-			return new WP_Error(
+			return $create_error(
 				'rest_too_long',
 				sprintf(
 					/* translators: 1: Parameter, 2: Number of characters. */
@@ -1739,7 +1765,7 @@ class WP_REST_Api_Functions {
 		}
 
 		if ( isset( $args['pattern'] ) && ! WP_REST_Api_Functions::rest_validate_json_schema_pattern( $args['pattern'], $value ) ) {
-			return new WP_Error(
+			return $create_error(
 				'rest_invalid_pattern',
 				/* translators: 1: Parameter, 2: Pattern. */
 				sprintf( __( '%1$s does not match pattern %2$s.' ), $param, $args['pattern'] )
@@ -1750,14 +1776,16 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_validate_integer_value_from_schema() */
-	public static function rest_validate_integer_value_from_schema( $value, $args, $param ) {
-		$is_valid_number = WP_REST_Api_Functions::rest_validate_number_value_from_schema( $value, $args, $param );
+	public static function rest_validate_integer_value_from_schema( $value, $args, $param, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
+		$is_valid_number = WP_REST_Api_Functions::rest_validate_number_value_from_schema( $value, $args, $param, create_error: $create_error );
 		if ( WP_Load_Functions::is_wp_error( $is_valid_number ) ) {
 			return $is_valid_number;
 		}
 
 		if ( ! WP_REST_Api_Functions::rest_is_integer( $value ) ) {
-			return new WP_Error(
+			return $create_error(
 				'rest_invalid_type',
 				/* translators: 1: Parameter, 2: Type name. */
 				sprintf( __( '%1$s is not of type %2$s.' ), $param, 'integer' ),
@@ -2524,9 +2552,11 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_validate_value_from_schema() */
-	public static function rest_validate_value_from_schema( $value, $args, $param = '' ) {
+	public static function rest_validate_value_from_schema( $value, $args, $param = '', ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( isset( $args['anyOf'] ) ) {
-			$matching_schema = WP_REST_Api_Functions::rest_find_any_matching_schema( $value, $args, $param );
+			$matching_schema = WP_REST_Api_Functions::rest_find_any_matching_schema( $value, $args, $param, create_error: $create_error );
 			if ( WP_Load_Functions::is_wp_error( $matching_schema ) ) {
 				return $matching_schema;
 			}
@@ -2537,7 +2567,7 @@ class WP_REST_Api_Functions {
 		}
 
 		if ( isset( $args['oneOf'] ) ) {
-			$matching_schema = WP_REST_Api_Functions::rest_find_one_matching_schema( $value, $args, $param );
+			$matching_schema = WP_REST_Api_Functions::rest_find_one_matching_schema( $value, $args, $param, create_error: $create_error );
 			if ( WP_Load_Functions::is_wp_error( $matching_schema ) ) {
 				return $matching_schema;
 			}
@@ -2558,7 +2588,7 @@ class WP_REST_Api_Functions {
 			$best_type = WP_REST_Api_Functions::rest_handle_multi_type_schema( $value, $args, $param );
 
 			if ( ! $best_type ) {
-				return new WP_Error(
+				return $create_error(
 					'rest_invalid_type',
 					/* translators: 1: Parameter, 2: List of types. */
 					sprintf( __( '%1$s is not of type %2$s.' ), $param, implode( ',', $args['type'] ) ),
@@ -2580,25 +2610,25 @@ class WP_REST_Api_Functions {
 
 		switch ( $args['type'] ) {
 			case 'null':
-				$is_valid = WP_REST_Api_Functions::rest_validate_null_value_from_schema( $value, $param );
+				$is_valid = WP_REST_Api_Functions::rest_validate_null_value_from_schema( $value, $param, create_error: $create_error );
 				break;
 			case 'boolean':
-				$is_valid = WP_REST_Api_Functions::rest_validate_boolean_value_from_schema( $value, $param );
+				$is_valid = WP_REST_Api_Functions::rest_validate_boolean_value_from_schema( $value, $param, create_error: $create_error );
 				break;
 			case 'object':
-				$is_valid = WP_REST_Api_Functions::rest_validate_object_value_from_schema( $value, $args, $param );
+				$is_valid = WP_REST_Api_Functions::rest_validate_object_value_from_schema( $value, $args, $param, create_error: $create_error );
 				break;
 			case 'array':
-				$is_valid = WP_REST_Api_Functions::rest_validate_array_value_from_schema( $value, $args, $param );
+				$is_valid = WP_REST_Api_Functions::rest_validate_array_value_from_schema( $value, $args, $param, create_error: $create_error );
 				break;
 			case 'number':
-				$is_valid = WP_REST_Api_Functions::rest_validate_number_value_from_schema( $value, $args, $param );
+				$is_valid = WP_REST_Api_Functions::rest_validate_number_value_from_schema( $value, $args, $param, create_error: $create_error );
 				break;
 			case 'string':
-				$is_valid = WP_REST_Api_Functions::rest_validate_string_value_from_schema( $value, $args, $param );
+				$is_valid = WP_REST_Api_Functions::rest_validate_string_value_from_schema( $value, $args, $param, create_error: $create_error );
 				break;
 			case 'integer':
-				$is_valid = WP_REST_Api_Functions::rest_validate_integer_value_from_schema( $value, $args, $param );
+				$is_valid = WP_REST_Api_Functions::rest_validate_integer_value_from_schema( $value, $args, $param, create_error: $create_error );
 				break;
 			default:
 				$is_valid = true;
@@ -2610,7 +2640,7 @@ class WP_REST_Api_Functions {
 		}
 
 		if ( ! empty( $args['enum'] ) ) {
-			$enum_contains_value = WP_REST_Api_Functions::rest_validate_enum( $value, $args, $param );
+			$enum_contains_value = WP_REST_Api_Functions::rest_validate_enum( $value, $args, $param, create_error: $create_error );
 			if ( WP_Load_Functions::is_wp_error( $enum_contains_value ) ) {
 				return $enum_contains_value;
 			}
@@ -2626,31 +2656,31 @@ class WP_REST_Api_Functions {
 			switch ( $args['format'] ) {
 				case 'hex-color':
 					if ( ! WP_REST_Api_Functions::rest_parse_hex_color( $value ) ) {
-						return new WP_Error( 'rest_invalid_hex_color', __( 'Invalid hex color.' ) );
+						return $create_error( 'rest_invalid_hex_color', __( 'Invalid hex color.' ) );
 					}
 					break;
 
 				case 'date-time':
 					if ( false === WP_REST_Api_Functions::rest_parse_date( $value ) ) {
-						return new WP_Error( 'rest_invalid_date', __( 'Invalid date.' ) );
+						return $create_error( 'rest_invalid_date', __( 'Invalid date.' ) );
 					}
 					break;
 
 				case 'email':
 					if ( ! WP_Formatting_Functions::is_email( $value ) ) {
-						return new WP_Error( 'rest_invalid_email', __( 'Invalid email address.' ) );
+						return $create_error( 'rest_invalid_email', __( 'Invalid email address.' ) );
 					}
 					break;
 				case 'ip':
 					if ( ! WP_REST_Api_Functions::rest_is_ip_address( $value ) ) {
 						/* translators: %s: IP address. */
-						return new WP_Error( 'rest_invalid_ip', sprintf( __( '%s is not a valid IP address.' ), $param ) );
+						return $create_error( 'rest_invalid_ip', sprintf( __( '%s is not a valid IP address.' ), $param ) );
 					}
 					break;
 				case 'uuid':
 					if ( ! WP_Functions_Functions::wp_is_uuid( $value ) ) {
 						/* translators: %s: The name of a JSON field expecting a valid UUID. */
-						return new WP_Error( 'rest_invalid_uuid', sprintf( __( '%s is not a valid UUID.' ), $param ) );
+						return $create_error( 'rest_invalid_uuid', sprintf( __( '%s is not a valid UUID.' ), $param ) );
 					}
 					break;
 			}
@@ -2660,9 +2690,11 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_sanitize_value_from_schema() */
-	public static function rest_sanitize_value_from_schema( $value, $args, $param = '' ) {
+	public static function rest_sanitize_value_from_schema( $value, $args, $param = '', ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( isset( $args['anyOf'] ) ) {
-			$matching_schema = WP_REST_Api_Functions::rest_find_any_matching_schema( $value, $args, $param );
+			$matching_schema = WP_REST_Api_Functions::rest_find_any_matching_schema( $value, $args, $param, create_error: $create_error );
 			if ( WP_Load_Functions::is_wp_error( $matching_schema ) ) {
 				return $matching_schema;
 			}
@@ -2671,11 +2703,11 @@ class WP_REST_Api_Functions {
 				$args['type'] = $matching_schema['type'];
 			}
 
-			$value = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $value, $matching_schema, $param );
+			$value = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $value, $matching_schema, $param, create_error: $create_error );
 		}
 
 		if ( isset( $args['oneOf'] ) ) {
-			$matching_schema = WP_REST_Api_Functions::rest_find_one_matching_schema( $value, $args, $param );
+			$matching_schema = WP_REST_Api_Functions::rest_find_one_matching_schema( $value, $args, $param, create_error: $create_error );
 			if ( WP_Load_Functions::is_wp_error( $matching_schema ) ) {
 				return $matching_schema;
 			}
@@ -2684,7 +2716,7 @@ class WP_REST_Api_Functions {
 				$args['type'] = $matching_schema['type'];
 			}
 
-			$value = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $value, $matching_schema, $param );
+			$value = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $value, $matching_schema, $param, create_error: $create_error );
 		}
 
 		$allowed_types = array( 'array', 'object', 'string', 'number', 'integer', 'boolean', 'null' );
@@ -2718,13 +2750,13 @@ class WP_REST_Api_Functions {
 
 			if ( ! empty( $args['items'] ) ) {
 				foreach ( $value as $index => $v ) {
-					$value[ $index ] = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $v, $args['items'], $param . '[' . $index . ']' );
+					$value[ $index ] = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $v, $args['items'], $param . '[' . $index . ']', create_error: $create_error );
 				}
 			}
 
 			if ( ! empty( $args['uniqueItems'] ) && ! WP_REST_Api_Functions::rest_validate_array_contains_unique_items( $value ) ) {
 				/* translators: %s: Parameter. */
-				return new WP_Error( 'rest_duplicate_items', sprintf( __( '%s has duplicate items.' ), $param ) );
+				return $create_error( 'rest_duplicate_items', sprintf( __( '%s has duplicate items.' ), $param ) );
 			}
 
 			return $value;
@@ -2735,13 +2767,13 @@ class WP_REST_Api_Functions {
 
 			foreach ( $value as $property => $v ) {
 				if ( isset( $args['properties'][ $property ] ) ) {
-					$value[ $property ] = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $v, $args['properties'][ $property ], $param . '[' . $property . ']' );
+					$value[ $property ] = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $v, $args['properties'][ $property ], $param . '[' . $property . ']', create_error: $create_error );
 					continue;
 				}
 
 				$pattern_property_schema = WP_REST_Api_Functions::rest_find_matching_pattern_property_schema( $property, $args );
 				if ( null !== $pattern_property_schema ) {
-					$value[ $property ] = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $v, $pattern_property_schema, $param . '[' . $property . ']' );
+					$value[ $property ] = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $v, $pattern_property_schema, $param . '[' . $property . ']', create_error: $create_error );
 					continue;
 				}
 
@@ -2749,7 +2781,7 @@ class WP_REST_Api_Functions {
 					if ( false === $args['additionalProperties'] ) {
 						unset( $value[ $property ] );
 					} elseif ( is_array( $args['additionalProperties'] ) ) {
-						$value[ $property ] = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $v, $args['additionalProperties'], $param . '[' . $property . ']' );
+						$value[ $property ] = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $v, $args['additionalProperties'], $param . '[' . $property . ']', create_error: $create_error );
 					}
 				}
 			}
