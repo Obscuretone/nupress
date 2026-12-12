@@ -73,9 +73,20 @@ class WP_Site_Health {
 	 * @param string $tab Slug of the current tab being displayed.
 	 */
 	public function show_site_health_tab( $tab ) {
-		if ( 'debug' === $tab ) {
-			require_once ABSPATH . 'wp-admin/site-health-info.php';
+		static $rendered_info = false;
+
+		if ( 'debug' !== $tab || $rendered_info ) {
+			return;
 		}
+		$rendered_info = true;
+
+		WP_Debug_Data::check_for_updates();
+
+		$response = WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/site-health-info.php',
+			array( 'info' => WP_Debug_Data::debug_data() )
+		);
+		$response->send();
 	}
 
 	/**
