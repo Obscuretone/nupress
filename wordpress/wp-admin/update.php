@@ -38,11 +38,7 @@ if ( isset( $_GET['action'] ) ) {
 		\iframe_footer();
 
 	} elseif ( 'upgrade-plugin' === $action ) {
-		if ( ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
-			\wp_die( __( 'Sorry, you are not allowed to update plugins for this site.' ) );
-		}
-
-		check_admin_referer( 'upgrade-plugin_' . $plugin );
+		$controller->authorize_plugin_upgrade( $plugin );
 
 		// Used in the HTML title tag.
 		$title        = __( 'Update Plugin' );
@@ -52,13 +48,7 @@ if ( isset( $_GET['action'] ) ) {
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 		require_once ABSPATH . 'wp-admin/admin-header.php';
 
-		$nonce = 'upgrade-plugin_' . $plugin;
-		$url   = 'update.php?action=upgrade-plugin&plugin=' . urlencode( $plugin );
-
-		$upgrader = WP_Upgrader_Factory::create_plugin_upgrader(
-			WP_Upgrader_Factory::create_skin( Plugin_Upgrader_Skin::class, compact( 'title', 'nonce', 'url', 'plugin' ) )
-		);
-		$upgrader->upgrade( $plugin );
+		$controller->upgrade_plugin( $plugin, $title );
 
 		require_once ABSPATH . 'wp-admin/admin-footer.php';
 
@@ -194,11 +184,7 @@ if ( isset( $_GET['action'] ) ) {
 		exit;
 	} elseif ( 'upgrade-theme' === $action ) {
 
-		if ( ! WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
-			\wp_die( __( 'Sorry, you are not allowed to update themes for this site.' ) );
-		}
-
-		check_admin_referer( 'upgrade-theme_' . $theme );
+		$controller->authorize_theme_upgrade( $theme );
 
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 
@@ -209,13 +195,7 @@ if ( isset( $_GET['action'] ) ) {
 
 		require_once ABSPATH . 'wp-admin/admin-header.php';
 
-		$nonce = 'upgrade-theme_' . $theme;
-		$url   = 'update.php?action=upgrade-theme&theme=' . urlencode( $theme );
-
-		$upgrader = WP_Upgrader_Factory::create_theme_upgrader(
-			WP_Upgrader_Factory::create_skin( Theme_Upgrader_Skin::class, compact( 'title', 'nonce', 'url', 'theme' ) )
-		);
-		$upgrader->upgrade( $theme );
+		$controller->upgrade_theme( $theme, $title );
 
 		require_once ABSPATH . 'wp-admin/admin-footer.php';
 	} elseif ( 'update-selected-themes' === $action ) {

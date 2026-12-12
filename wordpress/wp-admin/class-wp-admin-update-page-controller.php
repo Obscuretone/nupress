@@ -45,18 +45,54 @@ class WP_Admin_Update_Page_Controller {
 	}
 
 	public function reactivate_plugin( &$plugin, array &$query ): bool {
-	if ( ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
-		\wp_die( __( 'Sorry, you are not allowed to update plugins for this site.' ) );
-	}
+		if ( ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
+			\wp_die( __( 'Sorry, you are not allowed to update plugins for this site.' ) );
+		}
 
-	($this->check_referer)( 'activate-plugin_' . $plugin );
-	if ( ! isset( $query['failure'] ) && ! isset( $query['success'] ) ) {
-		wp_redirect( WP_Link_Template_Functions::admin_url( 'update.php?action=activate-plugin&failure=true&plugin=' . urlencode( $plugin ) . '&_wpnonce=' . $query['_wpnonce'] ) );
-		\activate_plugin( $plugin, '', ! empty( $query['networkwide'] ), true );
-		wp_redirect( WP_Link_Template_Functions::admin_url( 'update.php?action=activate-plugin&success=true&plugin=' . urlencode( $plugin ) . '&_wpnonce=' . $query['_wpnonce'] ) );
-		return true;
-	}
+		($this->check_referer)( 'activate-plugin_' . $plugin );
+		if ( ! isset( $query['failure'] ) && ! isset( $query['success'] ) ) {
+			wp_redirect( WP_Link_Template_Functions::admin_url( 'update.php?action=activate-plugin&failure=true&plugin=' . urlencode( $plugin ) . '&_wpnonce=' . $query['_wpnonce'] ) );
+			\activate_plugin( $plugin, '', ! empty( $query['networkwide'] ), true );
+			wp_redirect( WP_Link_Template_Functions::admin_url( 'update.php?action=activate-plugin&success=true&plugin=' . urlencode( $plugin ) . '&_wpnonce=' . $query['_wpnonce'] ) );
+			return true;
+		}
 
 		return false;
+	}
+
+	public function authorize_plugin_upgrade( &$plugin ): void {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
+			\wp_die( __( 'Sorry, you are not allowed to update plugins for this site.' ) );
+		}
+
+		($this->check_referer)( 'upgrade-plugin_' . $plugin );
+	}
+
+	public function upgrade_plugin( &$plugin, &$title ): void {
+		$nonce = 'upgrade-plugin_' . $plugin;
+		$url   = 'update.php?action=upgrade-plugin&plugin=' . urlencode( $plugin );
+
+		$upgrader = WP_Upgrader_Factory::create_plugin_upgrader(
+			WP_Upgrader_Factory::create_skin( Plugin_Upgrader_Skin::class, compact( 'title', 'nonce', 'url', 'plugin' ) )
+		);
+		$upgrader->upgrade( $plugin );
+	}
+
+	public function authorize_theme_upgrade( &$theme ): void {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
+			\wp_die( __( 'Sorry, you are not allowed to update themes for this site.' ) );
+		}
+
+		($this->check_referer)( 'upgrade-theme_' . $theme );
+	}
+
+	public function upgrade_theme( &$theme, &$title ): void {
+		$nonce = 'upgrade-theme_' . $theme;
+		$url   = 'update.php?action=upgrade-theme&theme=' . urlencode( $theme );
+
+		$upgrader = WP_Upgrader_Factory::create_theme_upgrader(
+			WP_Upgrader_Factory::create_skin( Theme_Upgrader_Skin::class, compact( 'title', 'nonce', 'url', 'theme' ) )
+		);
+		$upgrader->upgrade( $theme );
 	}
 }
