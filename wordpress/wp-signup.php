@@ -74,10 +74,6 @@ WP_General_Template_Functions::get_header( 'wp-signup' );
  * @since 3.0.0
  */
 do_action( 'before_signup_form' );
-?>
-<div id="signup-content" class="widecolumn">
-<div class="mu_register wp-signup-container" role="main">
-<?php
 /**
  * Generates and displays the Sign-up and Create Site forms.
  *
@@ -293,44 +289,13 @@ $active_signup = WP_Option_Functions::get_site_option( 'registration', 'none' );
  */
 $active_signup = apply_filters( 'wpmu_active_signup', $active_signup );
 
-if ( WP_Capabilities_Functions::current_user_can( 'manage_network' ) ) {
-	echo '<div class="mu_alert">';
-	_e( 'Greetings Network Administrator!' );
-	echo ' ';
-
-	switch ( $active_signup ) {
-		case 'none':
-			_e( 'The network currently disallows registrations.' );
-			break;
-		case 'blog':
-			_e( 'The network currently allows site registrations.' );
-			break;
-		case 'user':
-			_e( 'The network currently allows user registrations.' );
-			break;
-		default:
-			_e( 'The network currently allows both site and user registrations.' );
-			break;
-	}
-
-	echo ' ';
-
-	/* translators: %s: URL to Network Settings screen. */
-	printf( __( 'To change or disable registration go to your <a href="%s">Options page</a>.' ), WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'settings.php' ) ) );
-	echo '</div>';
-}
-
+$show_network_notice = WP_Capabilities_Functions::current_user_can( 'manage_network' );
 $newblogname = isset( $_GET['new'] ) ? strtolower( preg_replace( '/^-|-$|[^-a-zA-Z0-9]/', '', $_GET['new'] ) ) : null;
-
 $current_user = wp_get_current_user();
-if ( 'none' === $active_signup ) {
-	_e( 'Registration has been disabled.' );
-} elseif ( 'blog' === $active_signup && ! is_user_logged_in() ) {
-	$login_url = WP_General_Template_Functions::wp_login_url( WP_Link_Template_Functions::network_site_url( 'wp-signup.php' ) );
-	/* translators: %s: Login URL. */
-	printf( __( 'You must first <a href="%s">log in</a>, and then you can create a new site.' ), $login_url );
-} else {
-	$stage = $_POST['stage'] ?? 'default';
+$signup_needs_login = 'blog' === $active_signup && ! is_user_logged_in();
+$stage = $_POST['stage'] ?? 'default';
+
+$render_signup = static function () use ( &$active_signup, $newblogname, $stage ) {
 	switch ( $stage ) {
 		case 'validate-user-signup':
 			if ( 'all' === $active_signup
@@ -339,24 +304,26 @@ if ( 'none' === $active_signup ) {
 			) {
 				\validate_user_signup();
 			} else {
-				_e( 'User registration has been disabled.' );
+				return __( 'User registration has been disabled.' );
 			}
 			break;
+
 		case 'validate-blog-signup':
 			if ( 'all' === $active_signup || 'blog' === $active_signup ) {
 				\validate_blog_signup();
 			} else {
-				_e( 'Site registration has been disabled.' );
+				return __( 'Site registration has been disabled.' );
 			}
 			break;
+
 		case 'gimmeanotherblog':
 			if ( 'all' === $active_signup || 'blog' === $active_signup ) {
 				\validate_another_blog_signup();
 			} else {
-				_e( 'Site registration has been disabled.' );
+				return __( 'Site registration has been disabled.' );
 			}
 			break;
-		case 'default':
+
 		default:
 			$user_email = $_POST['user_email'] ?? '';
 			/**
@@ -365,47 +332,31 @@ if ( 'none' === $active_signup ) {
 			 * @since 3.0.0
 			 */
 			do_action( 'preprocess_signup_form' );
+
 			if ( is_user_logged_in() && ( 'all' === $active_signup || 'blog' === $active_signup ) ) {
 				WP_Page_Wp_Signup_Functions::signup_another_blog( $newblogname );
 			} elseif ( ! is_user_logged_in() && ( 'all' === $active_signup || 'user' === $active_signup ) ) {
 				\signup_user( $newblogname, $user_email );
 			} elseif ( ! is_user_logged_in() && ( 'blog' === $active_signup ) ) {
-				_e( 'Sorry, new registrations are not allowed at this time.' );
+				return __( 'Sorry, new registrations are not allowed at this time.' );
 			} else {
-				_e( 'You are logged in already. No need to register again!' );
-			}
-
-			if ( $newblogname ) {
-				$newblog = WP_MS_Blogs_Functions::get_blogaddress_by_name( $newblogname );
-
-				if ( 'blog' === $active_signup || 'all' === $active_signup ) {
-					printf(
-						/* translators: %s: Site address. */
-						'<p>' . __( 'The site you were looking for, %s, does not exist, but you can create it now!' ) . '</p>',
-						'<strong>' . $newblog . '</strong>'
-					);
-				} else {
-					printf(
-						/* translators: %s: Site address. */
-						'<p>' . __( 'The site you were looking for, %s, does not exist.' ) . '</p>',
-						'<strong>' . $newblog . '</strong>'
-					);
-				}
+				return __( 'You are logged in already. No need to register again!' );
 			}
 			break;
 	}
-}
-?>
-</div>
-</div>
-<?php
-/**
- * Fires after the sign-up forms, before wp_footer.
- *
- * @since 3.0.0
- */
-do_action( 'after_signup_form' );
-?>
 
-<?php
-WP_General_Template_Functions::get_footer( 'wp-signup' );
+	return null;
+};
+
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-signup.php',
+	array(
+		'active_signup'            => &$active_signup,
+		'show_network_notice'      => $show_network_notice,
+		'signup_needs_login'       => $signup_needs_login,
+		'render_signup'            => $render_signup,
+		'newblogname'              => $newblogname,
+		'show_missing_site_notice' => ! in_array( $stage, array( 'validate-user-signup', 'validate-blog-signup', 'gimmeanotherblog' ), true ),
+	)
+);
+$response->send();
