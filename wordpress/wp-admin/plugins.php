@@ -645,187 +645,29 @@ $parent_file = 'plugins.php';
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
 $invalid = WP_Admin_Plugin_Functions::validate_active_plugins();
-if ( ! empty( $invalid ) ) {
-	foreach ( $invalid as $plugin_file => $error ) {
-		$deactivated_message = sprintf(
-			/* translators: 1: Plugin file, 2: Error message. */
-			__( 'The plugin %1$s has been deactivated due to an error: %2$s' ),
-			'<code>' . WP_Formatting_Functions::esc_html( $plugin_file ) . '</code>',
-			WP_Formatting_Functions::esc_html( $error->get_error_message() )
-		);
-		WP_Functions_Functions::wp_admin_notice(
-			$deactivated_message,
-			array(
-				'id'                 => 'message',
-				'additional_classes' => array( 'error' ),
-			)
-		);
-	}
-}
+$list_query = array_intersect_key( $_GET, array_flip( array( '_error_nonce', 'activate', 'activate-multi', 'charsout', 'deactivate', 'deactivate-multi', 'deleted', 'disabled-auto-update', 'disabled-auto-update-multi', 'enabled-auto-update', 'enabled-auto-update-multi', 'error', 'main', 'resume' ) ) );
 
-// Used by wp_admin_notice() updated notices.
-$updated_notice_args = array(
-	'id'                 => 'message',
-	'additional_classes' => array( 'updated' ),
-	'dismissible'        => true,
+$consume_delete_result = static function () use ( $user_ID ) {
+	$option = 'plugins_delete_result_' . $user_ID;
+	$result = \get_option( $option );
+	\delete_option( $option );
+
+	return $result;
+};
+
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/plugins.php',
+	array(
+		'title'                 => &$title,
+		'invalid'               => $invalid,
+		'list_query'            => $list_query,
+		'consume_delete_result' => $consume_delete_result,
+		'plugin'                => $plugin,
+		'plugins'               => $plugins,
+		's'                     => $s,
+		'status'                => $status,
+		'page'                  => $page,
+		'wp_list_table'         => $wp_list_table,
+	)
 );
-if ( isset( $_GET['error'] ) ) {
-
-	if ( isset( $_GET['main'] ) ) {
-		$errmsg = __( 'You cannot delete a plugin while it is active on the main site.' );
-	} elseif ( isset( $_GET['charsout'] ) ) {
-		$errmsg = sprintf(
-			/* translators: %d: Number of characters. */
-			_n(
-				'The plugin generated %d character of <strong>unexpected output</strong> during activation.',
-				'The plugin generated %d characters of <strong>unexpected output</strong> during activation.',
-				$_GET['charsout']
-			),
-			$_GET['charsout']
-		);
-		$errmsg .= ' ' . __( 'If you notice &#8220;headers already sent&#8221; messages, problems with syndication feeds or other issues, try deactivating or removing this plugin.' );
-	} elseif ( 'resuming' === $_GET['error'] ) {
-		$errmsg = __( 'Plugin could not be resumed because it triggered a <strong>fatal error</strong>.' );
-	} else {
-		$errmsg = __( 'Plugin could not be activated because it triggered a <strong>fatal error</strong>.' );
-	}
-
-	if ( ! isset( $_GET['main'] ) && ! isset( $_GET['charsout'] )
-		&& isset( $_GET['_error_nonce'] ) && wp_verify_nonce( $_GET['_error_nonce'], 'plugin-activation-error_' . $plugin )
-	) {
-		$iframe_url = \add_query_arg(
-			array(
-				'action'   => 'error_scrape',
-				'plugin'   => urlencode( $plugin ),
-				'_wpnonce' => urlencode( $_GET['_error_nonce'] ),
-			),
-			WP_Link_Template_Functions::admin_url( 'plugins.php' )
-		);
-
-		$errmsg .= '<iframe style="border:0" width="100%" height="70px" src="' . WP_Formatting_Functions::esc_url( $iframe_url ) . '"></iframe>';
-	}
-
-	WP_Functions_Functions::wp_admin_notice(
-		$errmsg,
-		array(
-			'id'                 => 'message',
-			'additional_classes' => array( 'error' ),
-		)
-	);
-
-} elseif ( isset( $_GET['deleted'] ) ) {
-	$delete_result = \get_option( 'plugins_delete_result_' . $user_ID );
-	// Delete it once we're done.
-	\delete_option( 'plugins_delete_result_' . $user_ID );
-
-	if ( WP_Load_Functions::is_wp_error( $delete_result ) ) {
-		$plugin_not_deleted_message = sprintf(
-			/* translators: %s: Error message. */
-			__( 'Plugin could not be deleted due to an error: %s' ),
-			WP_Formatting_Functions::esc_html( $delete_result->get_error_message() )
-		);
-		WP_Functions_Functions::wp_admin_notice(
-			$plugin_not_deleted_message,
-			array(
-				'id'                 => 'message',
-				'additional_classes' => array( 'error' ),
-				'dismissible'        => true,
-			)
-		);
-	} else {
-		if ( 1 === (int) $_GET['deleted'] ) {
-			$plugins_deleted_message = __( 'The selected plugin has been deleted.' );
-		} else {
-			$plugins_deleted_message = __( 'The selected plugins have been deleted.' );
-		}
-		WP_Functions_Functions::wp_admin_notice( $plugins_deleted_message, $updated_notice_args );
-	}
-} elseif ( isset( $_GET['activate'] ) ) {
-	WP_Functions_Functions::wp_admin_notice( __( 'Plugin activated.' ), $updated_notice_args );
-} elseif ( isset( $_GET['activate-multi'] ) ) {
-	WP_Functions_Functions::wp_admin_notice( __( 'Selected plugins activated.' ), $updated_notice_args );
-} elseif ( isset( $_GET['deactivate'] ) ) {
-	WP_Functions_Functions::wp_admin_notice( __( 'Plugin deactivated.' ), $updated_notice_args );
-} elseif ( isset( $_GET['deactivate-multi'] ) ) {
-	WP_Functions_Functions::wp_admin_notice( __( 'Selected plugins deactivated.' ), $updated_notice_args );
-} elseif ( isset( $_GET['resume'] ) ) {
-	WP_Functions_Functions::wp_admin_notice( __( 'Plugin resumed.' ), $updated_notice_args );
-} elseif ( isset( $_GET['enabled-auto-update'] ) ) {
-	WP_Functions_Functions::wp_admin_notice( __( 'Plugin will be auto-updated.' ), $updated_notice_args );
-} elseif ( isset( $_GET['disabled-auto-update'] ) ) {
-	WP_Functions_Functions::wp_admin_notice( __( 'Plugin will no longer be auto-updated.' ), $updated_notice_args );
-} elseif ( isset( $_GET['enabled-auto-update-multi'] ) ) {
-	WP_Functions_Functions::wp_admin_notice( __( 'Selected plugins will be auto-updated.' ), $updated_notice_args );
-} elseif ( isset( $_GET['disabled-auto-update-multi'] ) ) {
-	WP_Functions_Functions::wp_admin_notice( __( 'Selected plugins will no longer be auto-updated.' ), $updated_notice_args );
-}
-?>
-
-<?php WP_Plugin_Dependencies::display_admin_notice_for_unmet_dependencies(); ?>
-<?php WP_Plugin_Dependencies::display_admin_notice_for_circular_dependencies(); ?>
-<div class="wrap">
-<h1 class="wp-heading-inline">
-<?php
-echo WP_Formatting_Functions::esc_html( $title );
-?>
-</h1>
-
-<?php
-if ( ( ! WP_Load_Functions::is_multisite() || \is_network_admin() ) && WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
-	?>
-	<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::self_admin_url( 'plugin-install.php' ) ); ?>" class="page-title-action"><?php echo esc_html__( 'Add Plugin' ); ?></a>
-	<?php
-}
-
-if ( strlen( $s ) ) {
-	echo '<span class="subtitle">';
-	printf(
-		/* translators: %s: Search query. */
-		__( 'Search results for: %s' ),
-		'<strong>' . WP_Formatting_Functions::esc_html( urldecode( $s ) ) . '</strong>'
-	);
-	echo '</span>';
-}
-?>
-
-<hr class="wp-header-end">
-
-<?php
-/**
- * Fires before the plugins list table is rendered.
- *
- * This hook also fires before the plugins list table is rendered in the Network Admin.
- *
- * Please note: The 'active' portion of the hook name does not refer to whether the current
- * view is for active plugins, but rather all plugins actively-installed.
- *
- * @since 3.0.0
- *
- * @param array[] $plugins_all An array of arrays containing information on all installed plugins.
- */
-do_action( 'pre_current_active_plugins', $plugins['all'] );
-?>
-
-<?php $wp_list_table->views(); ?>
-
-<form class="search-form search-plugins" method="get">
-<?php $wp_list_table->search_box( __( 'Search installed plugins' ), 'plugin' ); ?>
-</form>
-
-<form method="post" id="bulk-action-form">
-
-<input type="hidden" name="plugin_status" value="<?php echo WP_Formatting_Functions::esc_attr( $status ); ?>" />
-<input type="hidden" name="paged" value="<?php echo WP_Formatting_Functions::esc_attr( $page ); ?>" />
-
-<?php $wp_list_table->display(); ?>
-</form>
-
-	<span class="spinner"></span>
-</div>
-
-<?php
-WP_Admin_File_Functions::wp_print_request_filesystem_credentials_modal();
-WP_Admin_Update_Functions::wp_print_admin_notice_templates();
-WP_Admin_Update_Functions::wp_print_update_row_templates();
-
-require_once ABSPATH . 'wp-admin/admin-footer.php';
+$response->send();
