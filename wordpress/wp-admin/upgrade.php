@@ -25,9 +25,11 @@ WP_Option_Functions::delete_site_transient( 'update_core' );
 
 $step = $_GET['step'] ?? 0;
 
+$controller = new WP_Admin_Database_Upgrade_Page_Controller( wp_upgrade( ... ) );
+
 // Do it. No output.
 if ( 'upgrade_db' === $step ) {
-	wp_upgrade();
+	$controller->run();
 	die( '0' );
 }
 
@@ -131,24 +133,7 @@ if ( ! $up_to_date && ( ! $php_compat || ! $mysql_compat ) ) {
 } elseif ( $up_to_date ) {
 	$home = \get_option( 'home' );
 } elseif ( ! $missing_extensions ) {
-	switch ( $step ) {
-		case 0:
-			$goback = \wp_get_referer();
-			if ( $goback ) {
-				$goback = WP_Formatting_Functions::sanitize_url( $goback );
-				$goback = urlencode( $goback );
-			}
-			break;
-		case 1:
-			ob_start();
-			wp_upgrade();
-			$upgrade_output = ob_get_clean();
-
-			$backto = ! empty( $_GET['backto'] ) ? WP_Formatting_Functions::wp_unslash( urldecode( $_GET['backto'] ) ) : \__get_option( 'home' ) . '/';
-			$backto = WP_Formatting_Functions::esc_url( $backto );
-			$backto = wp_validate_redirect( $backto, \__get_option( 'home' ) . '/' );
-			break;
-	}
+	$controller->prepare_step( $step, $_GET, $goback, $backto, $upgrade_output );
 }
 
 $response = WP_Page_Response::for_view(
