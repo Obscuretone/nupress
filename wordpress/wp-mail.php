@@ -239,7 +239,10 @@ for ( $i = 1; $i <= $count; $i++ ) {
 
 	$post_ID = \wp_insert_post( $post_data );
 	if ( WP_Load_Functions::is_wp_error( $post_ID ) ) {
-		echo "\n" . $post_ID->get_error_message();
+		WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-mail-error.php',
+			array( 'message' => $post_ID->get_error_message() )
+		)->send();
 	}
 
 	// The post wasn't inserted or updated, for whatever reason. Better move forward to the next email.
@@ -256,23 +259,24 @@ for ( $i = 1; $i <= $count; $i++ ) {
 	 */
 	do_action( 'publish_phone', $post_ID );
 
-	echo "\n<p><strong>" . __( 'Author:' ) . '</strong> ' . WP_Formatting_Functions::esc_html( $post_author ) . '</p>';
-	echo "\n<p><strong>" . __( 'Posted title:' ) . '</strong> ' . WP_Formatting_Functions::esc_html( $post_title ) . '</p>';
+	WP_Page_Response::for_view(
+		ABSPATH . 'views/wp-mail-post.php',
+		array( 'post_author' => $post_author, 'post_title' => $post_title )
+	)->send();
 
-	if ( ! $pop3->delete( $i ) ) {
-		echo '<p>' . sprintf(
-			/* translators: %s: POP3 error. */
-			__( 'Oops: %s' ),
-			WP_Formatting_Functions::esc_html( $pop3->ERROR )
-		) . '</p>';
+	$deleted = $pop3->delete( $i );
+	WP_Page_Response::for_view(
+		ABSPATH . 'views/wp-mail-deletion.php',
+		array(
+			'deleted'        => $deleted,
+			'message_number' => $i,
+			'error'          => $deleted ? '' : $pop3->ERROR,
+		)
+	)->send();
+
+	if ( ! $deleted ) {
 		$pop3->reset();
 		exit;
-	} else {
-		echo '<p>' . sprintf(
-			/* translators: %s: The message ID. */
-			__( 'Mission complete. Message %s deleted.' ),
-			'<strong>' . $i . '</strong>'
-		) . '</p>';
 	}
 }
 
