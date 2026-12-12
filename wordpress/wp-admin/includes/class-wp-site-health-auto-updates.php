@@ -311,7 +311,7 @@ class WP_Site_Health_Auto_Updates {
 	public function test_check_wp_filesystem_method() {
 		// Make sure the `request_filesystem_credentials()` function is available during our REST API call.
 		if ( ! function_exists( 'request_filesystem_credentials' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
+			WP_Admin_File_Functions::register_legacy_functions();
 		}
 
 		$skin    = ( $this->create_automatic_skin )();

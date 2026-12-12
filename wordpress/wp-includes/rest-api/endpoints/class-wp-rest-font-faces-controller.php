@@ -354,7 +354,7 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 
 		// Move the uploaded font asset from the temp folder to the fonts directory.
 		if ( ! function_exists( 'wp_handle_upload' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
+			WP_Admin_File_Functions::register_legacy_functions();
 		}
 
 		$srcs           = is_string( $settings['src'] ) ? array( $settings['src'] ) : $settings['src'];

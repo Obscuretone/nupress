@@ -570,7 +570,7 @@ class WP_Update_Functions {
 	/** @see _wp_delete_all_temp_backups() */
 	public static function _wp_delete_all_temp_backups( &$wp_filesystem ) {
 		if ( ! function_exists( 'WP_Filesystem' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
+			WP_Admin_File_Functions::register_legacy_functions();
 		}
 
 		ob_start();

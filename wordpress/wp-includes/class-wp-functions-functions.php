@@ -6662,7 +6662,7 @@ All at ###SITENAME###
 			return;
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/file.php';
+		WP_Admin_File_Functions::register_legacy_functions();
 		$export_files = WP_Admin_File_Functions::list_files( $exports_dir, 100, array( 'index.php' ) );
 
 		/**

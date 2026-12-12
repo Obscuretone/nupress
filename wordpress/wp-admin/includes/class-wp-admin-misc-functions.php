@@ -1312,7 +1312,7 @@ All at ###SITENAME###
 		}
 
 		// Ensure get_home_path() is declared.
-		require_once ABSPATH . 'wp-admin/includes/file.php';
+		WP_Admin_File_Functions::register_legacy_functions();
 
 		$home_path     = \get_home_path();
 		$htaccess_file = $home_path . '.htaccess';
@@ -1341,7 +1341,7 @@ All at ###SITENAME###
 		}
 
 		// Ensure get_home_path() is declared.
-		require_once ABSPATH . 'wp-admin/includes/file.php';
+		WP_Admin_File_Functions::register_legacy_functions();
 
 		$home_path       = \get_home_path();
 		$web_config_file = $home_path . 'web.config';

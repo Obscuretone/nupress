@@ -296,7 +296,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 	public function create_item( $request ) {
 		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
-		require_once ABSPATH . 'wp-admin/includes/file.php';
+		WP_Admin_File_Functions::register_legacy_functions();
 		WP_Admin_Plugin_Functions::register_legacy_functions();
 		WP_Upgrader_Factory::load_legacy_classes();
 		WP_Admin_Plugin_Install_Functions::register_legacy_functions();
@@ -550,7 +550,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function delete_item( $request ) {
-		require_once ABSPATH . 'wp-admin/includes/file.php';
+		WP_Admin_File_Functions::register_legacy_functions();
 		WP_Admin_Plugin_Functions::register_legacy_functions();
 
 		$data = $this->get_plugin_data( $request['plugin'] );

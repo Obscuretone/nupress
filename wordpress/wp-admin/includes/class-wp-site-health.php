@@ -1975,7 +1975,7 @@ class WP_Site_Health {
 		);
 
 		if ( ! function_exists( 'WP_Filesystem' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
+			WP_Admin_File_Functions::register_legacy_functions();
 		}
 
 		ob_start();

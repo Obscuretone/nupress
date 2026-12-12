@@ -1703,7 +1703,7 @@ final class WP_Customize_Manager {
 		}
 
 		// Such is The WordPress Way.
-		require_once ABSPATH . 'wp-admin/includes/file.php';
+		WP_Admin_File_Functions::register_legacy_functions();
 		WP_Admin_Media_Functions::register_legacy_functions();
 		WP_Admin_Image_Functions::register_legacy_functions();
 

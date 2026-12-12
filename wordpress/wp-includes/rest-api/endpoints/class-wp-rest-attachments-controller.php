@@ -675,7 +675,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 */
 	protected function upload_from_url( $url, $time = null ) {
 		// Include filesystem functions to get access to download_url() and wp_handle_sideload().
-		require_once ABSPATH . 'wp-admin/includes/file.php';
+		WP_Admin_File_Functions::register_legacy_functions();
 
 		// Derive the filename from the URL path before downloading anything.
 		$url_path = WP_HTTP_Functions::wp_parse_url( $url, PHP_URL_PATH );
@@ -2012,7 +2012,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$type = array_shift( $headers['content_type'] );
 
 		// Include filesystem functions to get access to wp_tempnam() and wp_handle_sideload().
-		require_once ABSPATH . 'wp-admin/includes/file.php';
+		WP_Admin_File_Functions::register_legacy_functions();
 
 		// Save the file.
 		$tmpfname = WP_Admin_File_Functions::wp_tempnam( $filename );
@@ -2219,7 +2219,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		// Include filesystem functions to get access to wp_handle_upload().
-		require_once ABSPATH . 'wp-admin/includes/file.php';
+		WP_Admin_File_Functions::register_legacy_functions();
 
 		$file = WP_Admin_File_Functions::wp_handle_upload( $files['file'], $overrides, $time );
 

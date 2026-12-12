@@ -1081,7 +1081,7 @@ class WP_Admin_Update_Functions {
 		WP_Upgrader_Factory::load_legacy_classes();
 
 		if ( ! function_exists( 'request_filesystem_credentials' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
+			WP_Admin_File_Functions::register_legacy_functions();
 		}
 
 		switch ( $type ) {
