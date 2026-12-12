@@ -58,8 +58,11 @@ WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
-// Render the Connectors page.
-WP_Build_Pages_Options_Connectors_Page_Wp_Admin_Functions::wp_options_connectors_wp_admin_render_page();
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/options-connectors.php',
+	array( 'page_title' => \get_admin_page_title() )
+);
+$response->send();
 
 WP_Admin_File_Functions::wp_print_request_filesystem_credentials_modal();
 WP_Admin_Update_Functions::wp_print_admin_notice_templates();
