@@ -504,26 +504,13 @@ class WP_Network_Query {
 			$found_rows = 'SQL_CALC_FOUND_ROWS';
 		}
 
-		$this->sql_clauses['select']  = "SELECT $found_rows $fields";
-		$this->sql_clauses['from']    = "FROM $wpdb->site $join";
-		$this->sql_clauses['groupby'] = $groupby;
-		$this->sql_clauses['orderby'] = $orderby;
-		$this->sql_clauses['limits']  = $limits;
-
-		// Beginning of the string is on a new line to prevent leading whitespace. See https://core.trac.wordpress.org/ticket/56841.
-		$this->request =
-			"{$this->sql_clauses['select']}
-			 {$this->sql_clauses['from']}
-			 {$where}
-			 {$this->sql_clauses['groupby']}
-			 {$this->sql_clauses['orderby']}
-			 {$this->sql_clauses['limits']}";
+		$this->request = WP_Multisite_Query_Gateway::build_request( $wpdb->site, $this->sql_clauses, $found_rows, $fields, $join, $where, $groupby, $orderby, $limits );
 
 		if ( $this->query_vars['count'] ) {
-			return (int) $wpdb->get_var( $this->request );
+			return WP_Multisite_Query_Gateway::fetch_count( $wpdb, $this->request );
 		}
 
-		$network_ids = $wpdb->get_col( $this->request );
+		$network_ids = WP_Multisite_Query_Gateway::fetch_ids( $wpdb, $this->request );
 
 		return array_map( 'intval', $network_ids );
 	}
@@ -550,7 +537,7 @@ class WP_Network_Query {
 			 */
 			$found_networks_query = apply_filters( 'found_networks_query', 'SELECT FOUND_ROWS()', $this );
 
-			$this->found_networks = (int) $wpdb->get_var( $found_networks_query );
+			$this->found_networks = WP_Multisite_Query_Gateway::fetch_count( $wpdb, $found_networks_query );
 		}
 	}
 
@@ -566,14 +553,7 @@ class WP_Network_Query {
 	protected function get_search_sql( $search, $columns ) {
 		$wpdb =& ( $this->database )();
 
-		$like = '%' . $wpdb->esc_like( $search ) . '%';
-
-		$searches = array();
-		foreach ( $columns as $column ) {
-			$searches[] = $wpdb->prepare( "$column LIKE %s", $like );
-		}
-
-		return '(' . implode( ' OR ', $searches ) . ')';
+		return WP_Multisite_Query_Gateway::build_network_search( $wpdb, $search, $columns );
 	}
 
 	/**

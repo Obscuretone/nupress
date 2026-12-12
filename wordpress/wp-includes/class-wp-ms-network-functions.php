@@ -83,7 +83,7 @@ class WP_MS_Network_Functions {
 	public static function _prime_network_caches( &$wpdb, $network_ids ) {
 		$non_cached_ids = WP_Functions_Functions::_get_non_cached_ids( $network_ids, 'networks' );
 		if ( ! empty( $non_cached_ids ) ) {
-			$fresh_networks = $wpdb->get_results( sprintf( "SELECT $wpdb->site.* FROM $wpdb->site WHERE id IN (%s)", implode( ',', array_map( 'intval', $non_cached_ids ) ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			$fresh_networks = WP_Network_Gateway::find_by_ids( $wpdb, $non_cached_ids ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 
 			WP_MS_Network_Functions::update_network_cache( $fresh_networks );
 		}

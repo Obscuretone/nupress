@@ -116,7 +116,7 @@ class WP_Network {
 			&&
 			! is_numeric( $_network )
 		) {
-			$_network = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->site} WHERE id = %d LIMIT 1", $network_id ) );
+			$_network = WP_Network_Gateway::find_by_id( $wpdb, $network_id );
 
 			if ( empty( $_network ) || WP_Load_Functions::is_wp_error( $_network ) ) {
 				$_network = -1;

@@ -714,26 +714,13 @@ class WP_Site_Query {
 			$found_rows = 'SQL_CALC_FOUND_ROWS';
 		}
 
-		$this->sql_clauses['select']  = "SELECT $found_rows $fields";
-		$this->sql_clauses['from']    = "FROM $wpdb->blogs $join";
-		$this->sql_clauses['groupby'] = $groupby;
-		$this->sql_clauses['orderby'] = $orderby;
-		$this->sql_clauses['limits']  = $limits;
-
-		// Beginning of the string is on a new line to prevent leading whitespace. See https://core.trac.wordpress.org/ticket/56841.
-		$this->request =
-			"{$this->sql_clauses['select']}
-			 {$this->sql_clauses['from']}
-			 {$where}
-			 {$this->sql_clauses['groupby']}
-			 {$this->sql_clauses['orderby']}
-			 {$this->sql_clauses['limits']}";
+		$this->request = WP_Multisite_Query_Gateway::build_request( $wpdb->blogs, $this->sql_clauses, $found_rows, $fields, $join, $where, $groupby, $orderby, $limits );
 
 		if ( $this->query_vars['count'] ) {
-			return (int) $wpdb->get_var( $this->request );
+			return WP_Multisite_Query_Gateway::fetch_count( $wpdb, $this->request );
 		}
 
-		$site_ids = $wpdb->get_col( $this->request );
+		$site_ids = WP_Multisite_Query_Gateway::fetch_ids( $wpdb, $this->request );
 
 		return array_map( 'intval', $site_ids );
 	}
@@ -760,7 +747,7 @@ class WP_Site_Query {
 			 */
 			$found_sites_query = apply_filters( 'found_sites_query', 'SELECT FOUND_ROWS()', $this );
 
-			$this->found_sites = (int) $wpdb->get_var( $found_sites_query );
+			$this->found_sites = WP_Multisite_Query_Gateway::fetch_count( $wpdb, $found_sites_query );
 		}
 	}
 
@@ -776,18 +763,7 @@ class WP_Site_Query {
 	protected function get_search_sql( $search, $columns ) {
 		$wpdb =& ( $this->database )();
 
-		if ( str_contains( $search, '*' ) ) {
-			$like = '%' . implode( '%', array_map( array( $wpdb, 'esc_like' ), explode( '*', $search ) ) ) . '%';
-		} else {
-			$like = '%' . $wpdb->esc_like( $search ) . '%';
-		}
-
-		$searches = array();
-		foreach ( $columns as $column ) {
-			$searches[] = $wpdb->prepare( "$column LIKE %s", $like );
-		}
-
-		return '(' . implode( ' OR ', $searches ) . ')';
+		return WP_Multisite_Query_Gateway::build_site_search( $wpdb, $search, $columns );
 	}
 
 	/**
