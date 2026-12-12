@@ -2464,14 +2464,7 @@ class WP_Admin_Upgrade_Functions {
 	public static function pre_schema_upgrade( &$wp_current_db_version, &$wpdb ) {
 		// Upgrade versions prior to 2.9.
 		if ( $wp_current_db_version < 11557 ) {
-			// Delete duplicate options. Keep the option with the highest option_id.
-			$wpdb->query( "DELETE o1 FROM $wpdb->options AS o1 JOIN $wpdb->options AS o2 USING (`option_name`) WHERE o2.option_id > o1.option_id" );
-
-			// Drop the old primary key and add the new.
-			$wpdb->query( "ALTER TABLE $wpdb->options DROP PRIMARY KEY, ADD PRIMARY KEY(option_id)" );
-
-			// Drop the old option_name index. dbDelta() doesn't do the drop.
-			$wpdb->query( "ALTER TABLE $wpdb->options DROP INDEX option_name" );
+			WP_Schema_Gateway::upgrade_legacy_options_key( $wpdb );
 		}
 
 		// Multisite schema upgrades.
@@ -2479,49 +2472,32 @@ class WP_Admin_Upgrade_Functions {
 
 			// Upgrade versions prior to 3.7.
 			if ( $wp_current_db_version < 25179 ) {
-				// New primary key for signups.
-				$wpdb->query( "ALTER TABLE $wpdb->signups ADD signup_id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY FIRST" );
-				$wpdb->query( "ALTER TABLE $wpdb->signups DROP INDEX domain" );
+				WP_Schema_Gateway::upgrade_signups_key( $wpdb );
 			}
 
 			if ( $wp_current_db_version < 25448 ) {
-				// Convert archived from enum to tinyint.
-				$wpdb->query( "ALTER TABLE $wpdb->blogs CHANGE COLUMN archived archived varchar(1) NOT NULL default '0'" );
-				$wpdb->query( "ALTER TABLE $wpdb->blogs CHANGE COLUMN archived archived tinyint(2) NOT NULL default 0" );
+				WP_Schema_Gateway::convert_archived_site_flag( $wpdb );
 			}
 
 			// Upgrade versions prior to 6.9
 			if ( $wp_current_db_version < 60497 ) {
-				// Convert ID columns from signed to unsigned
-				$wpdb->query( "ALTER TABLE $wpdb->blogs MODIFY blog_id bigint(20) unsigned NOT NULL auto_increment" );
-				$wpdb->query( "ALTER TABLE $wpdb->blogs MODIFY site_id bigint(20) unsigned NOT NULL default 0" );
-				$wpdb->query( "ALTER TABLE $wpdb->blogmeta MODIFY blog_id bigint(20) unsigned NOT NULL default 0" );
-				$wpdb->query( "ALTER TABLE $wpdb->registration_log MODIFY ID bigint(20) unsigned NOT NULL auto_increment" );
-				$wpdb->query( "ALTER TABLE $wpdb->registration_log MODIFY blog_id bigint(20) unsigned NOT NULL default 0" );
-				$wpdb->query( "ALTER TABLE $wpdb->site MODIFY id bigint(20) unsigned NOT NULL auto_increment" );
-				$wpdb->query( "ALTER TABLE $wpdb->sitemeta MODIFY meta_id bigint(20) unsigned NOT NULL auto_increment" );
-				$wpdb->query( "ALTER TABLE $wpdb->sitemeta MODIFY site_id bigint(20) unsigned NOT NULL default 0" );
-				$wpdb->query( "ALTER TABLE $wpdb->signups MODIFY signup_id bigint(20) unsigned NOT NULL auto_increment" );
+				WP_Schema_Gateway::convert_multisite_ids_to_unsigned( $wpdb );
 			}
 		}
 
 		// Upgrade versions prior to 4.2.
 		if ( $wp_current_db_version < 31351 ) {
 			if ( ! WP_Load_Functions::is_multisite() && WP_Admin_Upgrade_Functions::wp_should_upgrade_global_tables() ) {
-				$wpdb->query( "ALTER TABLE $wpdb->usermeta DROP INDEX meta_key, ADD INDEX meta_key(meta_key(191))" );
+				WP_Schema_Gateway::shorten_user_meta_key_index( $wpdb );
 			}
-			$wpdb->query( "ALTER TABLE $wpdb->terms DROP INDEX slug, ADD INDEX slug(slug(191))" );
-			$wpdb->query( "ALTER TABLE $wpdb->terms DROP INDEX name, ADD INDEX name(name(191))" );
-			$wpdb->query( "ALTER TABLE $wpdb->commentmeta DROP INDEX meta_key, ADD INDEX meta_key(meta_key(191))" );
-			$wpdb->query( "ALTER TABLE $wpdb->postmeta DROP INDEX meta_key, ADD INDEX meta_key(meta_key(191))" );
-			$wpdb->query( "ALTER TABLE $wpdb->posts DROP INDEX post_name, ADD INDEX post_name(post_name(191))" );
+			WP_Schema_Gateway::shorten_site_indexes( $wpdb );
 		}
 
 		// Upgrade versions prior to 4.4.
 		if ( $wp_current_db_version < 34978 ) {
 			// If compatible termmeta table is found, use it, but enforce a proper index and update collation.
-			if ( $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->termmeta}'" ) && $wpdb->get_results( "SHOW INDEX FROM {$wpdb->termmeta} WHERE Column_name = 'meta_key'" ) ) {
-				$wpdb->query( "ALTER TABLE $wpdb->termmeta DROP INDEX meta_key, ADD INDEX meta_key(meta_key(191))" );
+			if ( WP_Schema_Gateway::has_legacy_term_meta_index( $wpdb ) ) {
+				WP_Schema_Gateway::shorten_term_meta_key_index( $wpdb );
 				WP_Admin_Upgrade_Functions::maybe_convert_table_to_utf8mb4( $wpdb, $wpdb->termmeta );
 			}
 		}
