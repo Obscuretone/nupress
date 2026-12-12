@@ -77,26 +77,7 @@ if ( $action ) {
 			exit;
 
 		case 'error_scrape':
-			if ( ! WP_Capabilities_Functions::current_user_can( 'activate_plugin', $plugin ) ) {
-				\wp_die( __( 'Sorry, you are not allowed to activate this plugin.' ) );
-			}
-
-			check_admin_referer( 'plugin-activation-error_' . $plugin );
-
-			$valid = WP_Admin_Plugin_Functions::validate_plugin( $plugin );
-			if ( WP_Load_Functions::is_wp_error( $valid ) ) {
-				\wp_die( $valid );
-			}
-
-			if ( ! WP_DEBUG ) {
-				error_reporting( E_CORE_ERROR | E_CORE_WARNING | E_COMPILE_ERROR | E_ERROR | E_WARNING | E_PARSE | E_USER_ERROR | E_USER_WARNING | E_RECOVERABLE_ERROR );
-			}
-
-			ini_set( 'display_errors', true ); // Ensure that fatal errors are displayed.
-			// Go back to "sandbox" scope so we get the same errors as before.
-			WP_Admin_Plugin_Functions::plugin_sandbox_scrape( $plugin );
-			/** This action is documented in wp-admin/includes/plugin.php */
-			do_action( "activate_{$plugin}", \is_network_admin() );
+			$controller->error_scrape( $plugin );
 			exit;
 
 		case 'deactivate':
@@ -131,32 +112,17 @@ if ( $action ) {
 			$controller->delete_selected( $plugins, $plugins_to_delete, $user_ID, $status, $page, $s );
 			exit;
 		case 'clear-recent-list':
-			if ( ! \is_network_admin() ) {
-				\update_option( 'recently_activated', array(), false );
-			} else {
-				WP_Option_Functions::update_site_option( 'recently_activated', array() );
-			}
-
+			$controller->clear_recent_list();
 			break;
+
 		case 'resume':
 			if ( WP_Load_Functions::is_multisite() ) {
 				return;
 			}
 
-			if ( ! WP_Capabilities_Functions::current_user_can( 'resume_plugin', $plugin ) ) {
-				\wp_die( __( 'Sorry, you are not allowed to resume this plugin.' ) );
-			}
-
-			check_admin_referer( 'resume-plugin_' . $plugin );
-
-			$result = WP_Admin_Plugin_Functions::resume_plugin( $plugin, WP_Link_Template_Functions::self_admin_url( "plugins.php?error=resuming&plugin_status=$status&paged=$page&s=$s" ) );
-
-			if ( WP_Load_Functions::is_wp_error( $result ) ) {
-				\wp_die( $result );
-			}
-
-			wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?resume=true&plugin_status=$status&paged=$page&s=$s" ) );
+			$controller->resume( $plugin, $status, $page, $s );
 			exit;
+
 		case 'enable-auto-update':
 		case 'disable-auto-update':
 		case 'enable-auto-update-selected':
@@ -166,15 +132,7 @@ if ( $action ) {
 
 		default:
 			if ( isset( $_POST['checked'] ) ) {
-				check_admin_referer( 'bulk-plugins' );
-
-				$screen   = \get_current_screen()->id;
-				$sendback = \wp_get_referer();
-				$plugins  = isset( $_POST['checked'] ) ? (array) WP_Formatting_Functions::wp_unslash( $_POST['checked'] ) : array();
-
-				/** This action is documented in wp-admin/edit.php */
-				$sendback = apply_filters( "handle_bulk_actions-{$screen}", $sendback, $action, $plugins ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
-				wp_safe_redirect( $sendback );
+				$controller->custom_bulk_action( $action, $plugins, $_POST );
 				exit;
 			}
 			break;

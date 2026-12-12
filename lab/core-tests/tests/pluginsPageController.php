@@ -77,4 +77,36 @@ class Tests_Plugins_Page_Controller extends WP_UnitTestCase {
 		$query = array();
 		$this->assertSame( array( 'other.php' ), $controller->update_selection( $query, $post ) );
 	}
+
+	public function test_custom_bulk_handler_receives_selected_plugins_after_nonce_check() {
+		$old_screen = get_current_screen();
+		set_current_screen( 'plugins' );
+		$nonce_action = null;
+		$controller = new WP_Admin_Plugins_Page_Controller( static function ( $action ) use ( &$nonce_action ) {
+			$nonce_action = $action;
+		} );
+		add_filter( 'handle_bulk_actions-plugins', static function ( $url, $action, $plugins ) use ( &$nonce_action ) {
+			self::assertSame( 'bulk-plugins', $nonce_action );
+			self::assertSame( 'fixture-action', $action );
+			self::assertSame( array( 'hello.php' ), $plugins );
+
+			return admin_url( 'plugins.php?fixture-handled=1' );
+		}, 10, 3 );
+		$redirect = null;
+		add_filter( 'wp_redirect', static function ( $url ) use ( &$redirect ) {
+			$redirect = $url;
+
+			return false;
+		} );
+		$action = 'fixture-action';
+		$plugins = array();
+		$post = array( 'checked' => array( 'hello.php' ) );
+
+		try {
+			$controller->custom_bulk_action( $action, $plugins, $post );
+			$this->assertSame( admin_url( 'plugins.php?fixture-handled=1' ), $redirect );
+		} finally {
+			set_current_screen( $old_screen );
+		}
+	}
 }
