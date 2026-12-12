@@ -434,6 +434,7 @@ return array(
 	'wp_meta_query' => 'wp-includes/class-wp-meta-query.php',
 	'wp_metadata_gateway' => 'wp-includes/class-wp-metadata-gateway.php',
 	'wp_metadata_lazyloader' => 'wp-includes/class-wp-metadata-lazyloader.php',
+	'wp_metadata_query_gateway' => 'wp-includes/class-wp-metadata-query-gateway.php',
 	'wp_ms_blogs_functions' => 'wp-includes/class-wp-ms-blogs-functions.php',
 	'wp_ms_default_constants_functions' => 'wp-includes/class-wp-ms-default-constants-functions.php',
 	'wp_ms_deprecated_functions' => 'wp-includes/class-wp-ms-deprecated-functions.php',

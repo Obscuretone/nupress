@@ -20,4 +20,29 @@ class Tests_Nupress_MetadataGateway extends WP_UnitTestCase {
 		$this->assertSame( array(), get_post_meta( $first, $key ) );
 		$this->assertSame( array( 'keep' ), get_post_meta( $second, $key ) );
 	}
+
+	public function test_metadata_query_keeps_posts_without_a_matching_meta_row() {
+		$missing = self::factory()->post->create();
+		$allowed = self::factory()->post->create();
+		$blocked = self::factory()->post->create();
+		$key     = 'nupress_visibility';
+
+		add_post_meta( $allowed, $key, 'allow' );
+		add_post_meta( $blocked, $key, 'block' );
+
+		$query = new WP_Query(
+			array(
+				'fields'     => 'ids',
+				'post__in'   => array( $missing, $allowed, $blocked ),
+				'orderby'    => 'post__in',
+				'meta_query' => array(
+					'relation' => 'OR',
+					array( 'key' => $key, 'compare' => 'NOT EXISTS' ),
+					array( 'key' => $key, 'value' => 'allow' ),
+				),
+			)
+		);
+
+		$this->assertSame( array( $missing, $allowed ), $query->posts );
+	}
 }
