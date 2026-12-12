@@ -2064,7 +2064,7 @@ class WP_Admin_File_Functions {
 		 * from WP_Site_Health_Auto_Updates::test_check_wp_filesystem_method().
 		 */
 		if ( ! function_exists( 'submit_button' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/template.php';
+			WP_Admin_Template_Functions::register_legacy_functions();
 		}
 		?>
 	<p class="request-filesystem-credentials-action-buttons">

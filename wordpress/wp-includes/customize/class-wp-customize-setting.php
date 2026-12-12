@@ -744,7 +744,7 @@ class WP_Customize_Setting {
 
 		// Callbacks for the "sanitize_option_{$option}" filter may call add_settings_error() without checking whether it exists.
 		if ( ! function_exists( 'add_settings_error' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/template.php';
+			WP_Admin_Template_Functions::register_legacy_functions();
 		}
 
 		if ( $this->is_multidimensional_aggregated ) {

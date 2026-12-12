@@ -799,7 +799,7 @@ final class WP_Customize_Nav_Menus {
 
 		// Used to denote post states for special pages.
 		if ( ! function_exists( 'get_post_states' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/template.php';
+			WP_Admin_Template_Functions::register_legacy_functions();
 		}
 
 		// Register each menu as a Customizer section, and add each menu item to each menu.

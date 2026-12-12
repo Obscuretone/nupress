@@ -4462,7 +4462,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			\wp_die( -1 );
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/nav-menu.php';
+		WP_Admin_Nav_Menu_Functions::register_legacy_functions();
 
 		/*
 		 * For performance reasons, we omit some object properties from the checklist.
@@ -4546,7 +4546,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			\wp_die( -1 );
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/nav-menu.php';
+		WP_Admin_Nav_Menu_Functions::register_legacy_functions();
 
 		if ( isset( $wp_request_post['item-type'] ) && 'post_type' === $wp_request_post['item-type'] ) {
 			$type     = 'posttype';
@@ -4593,7 +4593,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			\wp_die( -1 );
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/nav-menu.php';
+		WP_Admin_Nav_Menu_Functions::register_legacy_functions();
 
 		WP_Admin_Nav_Menu_Functions::_wp_ajax_menu_quick_search( $wp_request_post );
 
