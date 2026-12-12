@@ -86,6 +86,7 @@ return array(
 	'wp_admin_post_functions' => 'wp-admin/includes/class-wp-admin-post-functions.php',
 	'wp_admin_privacy_tools_functions' => 'wp-admin/includes/class-wp-admin-privacy-tools-functions.php',
 	'wp_admin_revision_functions' => 'wp-admin/includes/class-wp-admin-revision-functions.php',
+	'wp_admin_revision_page_controller' => 'wp-admin/class-wp-admin-revision-page-controller.php',
 	'wp_admin_schema_functions' => 'wp-admin/includes/class-wp-admin-schema-functions.php',
 	'wp_admin_screen_functions' => 'wp-admin/includes/class-wp-admin-screen-functions.php',
 	'wp_admin_taxonomy_functions' => 'wp-admin/includes/class-wp-admin-taxonomy-functions.php',

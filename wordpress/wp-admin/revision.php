@@ -30,101 +30,27 @@ if ( ! $revision_id ) {
 	$revision_id = $to;
 }
 
-$redirect = 'edit.php';
-
-switch ( $action ) {
-	case 'restore':
-		$revision = WP_Revision_Functions::wp_get_post_revision( $revision_id );
-		if ( ! $revision ) {
-			break;
-		}
-
-		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $revision->post_parent ) ) {
-			break;
-		}
-
-		$post = \get_post( $revision->post_parent );
-		if ( ! $post ) {
-			break;
-		}
-
-		// Don't restore if revisions are disabled and this is not an autosave.
-		if ( ! WP_Revision_Functions::wp_revisions_enabled( $post ) && ! WP_Revision_Functions::wp_is_post_autosave( $revision ) ) {
-			$redirect = 'edit.php?post_type=' . $post->post_type;
-			break;
-		}
-
-		// Don't restore if the post is locked.
-		if ( WP_Admin_Post_Functions::wp_check_post_lock( $post->ID ) ) {
-			break;
-		}
-
-		check_admin_referer( "restore-post_{$revision->ID}" );
-
-		/*
-		 * Ensure the global $post remains the same after revision is restored.
-		 * Because wp_insert_post() and wp_transition_post_status() are called
-		 * during the process, plugins can unexpectedly modify $post.
-		 */
-		$backup_global_post = clone $post;
-
-		WP_Revision_Functions::wp_restore_post_revision( $revision->ID );
-
-		// Restore the global $post as it was before.
-		$post = $backup_global_post;
-
-		$redirect = \add_query_arg(
-			array(
-				'message'  => 5,
-				'revision' => $revision->ID,
-			),
-			WP_Link_Template_Functions::get_edit_post_link( $post->ID, 'url' )
-		);
-		break;
-	case 'view':
-	case 'edit':
-	default:
-		$revision = WP_Revision_Functions::wp_get_post_revision( $revision_id );
-		if ( ! $revision ) {
-			break;
-		}
-
-		$post = \get_post( $revision->post_parent );
-		if ( ! $post ) {
-			break;
-		}
-
-		if ( ! WP_Capabilities_Functions::current_user_can( 'read_post', $revision->ID ) || ! WP_Capabilities_Functions::current_user_can( 'edit_post', $revision->post_parent ) ) {
-			break;
-		}
-
-		// Bail if revisions are disabled and this is not an autosave.
-		if ( ! WP_Revision_Functions::wp_revisions_enabled( $post ) && ! WP_Revision_Functions::wp_is_post_autosave( $revision ) ) {
-			$redirect = 'edit.php?post_type=' . $post->post_type;
-			break;
-		}
-
-		$post_edit_link = WP_Link_Template_Functions::get_edit_post_link();
-		$post_title     = '<a href="' . WP_Formatting_Functions::esc_url( $post_edit_link ) . '">' . WP_Admin_Template_Functions::_draft_or_post_title() . '</a>';
-		/* translators: %s: Post title. */
-		$h1             = sprintf( __( 'Compare Revisions of &#8220;%s&#8221;' ), $post_title );
-		$return_to_post = '<a href="' . WP_Formatting_Functions::esc_url( $post_edit_link ) . '">' . __( '&larr; Go to editor' ) . '</a>';
-		// Used in the HTML title tag.
-		$title = __( 'Revisions' );
-
-		$redirect = false;
-		break;
-}
-
-// Empty post_type means either malformed object found, or no valid parent was found.
-if ( ! $redirect && empty( $post->post_type ) ) {
-	$redirect = 'edit.php';
-}
+$controller = new WP_Admin_Revision_Page_Controller(
+	$revision_id,
+	$action,
+	WP_Revision_Functions::wp_get_post_revision( ... ),
+	\get_post( ... ),
+	WP_Capabilities_Functions::current_user_can( ... )
+);
+$redirect = $controller( $post, $revision );
 
 if ( ! empty( $redirect ) ) {
 	wp_redirect( $redirect );
 	exit;
 }
+
+$post_edit_link = WP_Link_Template_Functions::get_edit_post_link();
+$post_title     = '<a href="' . WP_Formatting_Functions::esc_url( $post_edit_link ) . '">' . WP_Admin_Template_Functions::_draft_or_post_title() . '</a>';
+/* translators: %s: Post title. */
+$h1             = sprintf( __( 'Compare Revisions of &#8220;%s&#8221;' ), $post_title );
+$return_to_post = '<a href="' . WP_Formatting_Functions::esc_url( $post_edit_link ) . '">' . __( '&larr; Go to editor' ) . '</a>';
+// Used in the HTML title tag.
+$title = __( 'Revisions' );
 
 // This is so that the correct "Edit" menu item is selected.
 if ( ! empty( $post->post_type ) && 'post' !== $post->post_type ) {
