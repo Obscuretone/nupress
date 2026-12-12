@@ -726,4 +726,53 @@ class WP_Post_Gateway {
 			)
 		);
 	}
+
+	public static function find_canonical_post_parent( $wpdb, $post_id ) {
+		return $wpdb->get_results( $wpdb->prepare( "SELECT post_type, post_parent FROM $wpdb->posts WHERE ID = %d", $post_id ) );
+	}
+
+	public static function find_published_author_post_id( $wpdb, $author_id ) {
+		return $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE $wpdb->posts.post_author = %d AND $wpdb->posts.post_status = 'publish' LIMIT 1", $author_id ) );
+	}
+
+	public static function build_canonical_guess_request( $wpdb, $slug, $strict_guess, $post_types, $publicly_viewable_statuses, $year, $month, $day ) {
+		if ( $strict_guess ) {
+			$where = $wpdb->prepare( 'post_name = %s', $slug );
+		} else {
+			$where = $wpdb->prepare( 'post_name LIKE %s', $wpdb->esc_like( $slug ) . '%' );
+		}
+		if ( is_array( $post_types ) ) {
+			$where .= " AND post_type IN ('" . implode( "', '", \esc_sql( $post_types ) ) . "')";
+		} else {
+			$where .= $wpdb->prepare( ' AND post_type = %s', $post_types );
+		}
+
+		if ( $year ) {
+			$where .= $wpdb->prepare( ' AND YEAR(post_date) = %d', $year );
+		}
+		if ( $month ) {
+			$where .= $wpdb->prepare( ' AND MONTH(post_date) = %d', $month );
+		}
+		if ( $day ) {
+			$where .= $wpdb->prepare( ' AND DAYOFMONTH(post_date) = %d', $day );
+		}
+
+		return "SELECT ID FROM $wpdb->posts WHERE $where AND post_status IN ('" . implode( "', '", \esc_sql( $publicly_viewable_statuses ) ) . "')";
+	}
+
+	public static function build_adjacent_post_request( $wpdb, $join, $where, $sort ) {
+		return "SELECT p.ID FROM $wpdb->posts AS p $join $where $sort";
+	}
+
+	public static function fetch_adjacent_post_id( $wpdb, $request ) {
+		return $wpdb->get_var( $request );
+	}
+
+	public static function find_rewrite_pages( $wpdb ) {
+		return $wpdb->get_results( "SELECT ID, post_name, post_parent FROM $wpdb->posts WHERE post_type = 'page' AND post_status != 'auto-draft'" );
+	}
+
+	public static function find_rewrite_attachments( $wpdb, $id ) {
+		return $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_name, post_parent FROM $wpdb->posts WHERE post_type = 'attachment' AND post_parent = %d", $id ) );
+	}
 }

@@ -3479,7 +3479,7 @@ class WP_Link_Template_Functions {
 		 */
 		$sort = apply_filters( "get_{$adjacent}_post_sort", "ORDER BY p.post_date $order, p.ID $order LIMIT 1", $post, $order );
 
-		$query        = "SELECT p.ID FROM $wpdb->posts AS p $join $where $sort";
+		$query        = WP_Post_Gateway::build_adjacent_post_request( $wpdb, $join, $where, $sort );
 		$key          = md5( $query );
 		$last_changed = (array) WP_Functions_Functions::wp_cache_get_last_changed( 'posts' );
 		if ( $in_same_term || ! empty( $excluded_terms ) ) {
@@ -3495,7 +3495,7 @@ class WP_Link_Template_Functions {
 			return $result;
 		}
 
-		$result = $wpdb->get_var( $query );
+		$result = WP_Post_Gateway::fetch_adjacent_post_id( $wpdb, $query );
 		if ( null === $result ) {
 			$result = '';
 		}

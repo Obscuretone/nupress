@@ -447,7 +447,7 @@ class WP_Rewrite {
 		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		// Get pages in order of hierarchy, i.e. children after parents.
-		$pages = $wpdb->get_results( "SELECT ID, post_name, post_parent FROM $wpdb->posts WHERE post_type = 'page' AND post_status != 'auto-draft'" );
+		$pages = WP_Post_Gateway::find_rewrite_pages( $wpdb );
 		$posts = WP_Post_Functions::get_page_hierarchy( $pages );
 
 		// If we have no pages get out quick.
@@ -464,7 +464,7 @@ class WP_Rewrite {
 		foreach ( $posts as $id => $post ) {
 			// URL => page name.
 			$uri         = WP_Post_Functions::get_page_uri( $id );
-			$attachments = $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_name, post_parent FROM $wpdb->posts WHERE post_type = 'attachment' AND post_parent = %d", $id ) );
+			$attachments = WP_Post_Gateway::find_rewrite_attachments( $wpdb, $id );
 			if ( ! empty( $attachments ) ) {
 				foreach ( $attachments as $attachment ) {
 					$attach_uri                          = WP_Post_Functions::get_page_uri( $attachment->ID );

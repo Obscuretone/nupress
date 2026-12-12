@@ -98,7 +98,7 @@ class WP_Canonical_Functions {
 
 		if ( \is_singular() && $wp_query->post_count < 1 && $post_id ) {
 
-			$vars = $wpdb->get_results( $wpdb->prepare( "SELECT post_type, post_parent FROM $wpdb->posts WHERE ID = %d", $post_id ) );
+			$vars = WP_Post_Gateway::find_canonical_post_parent( $wpdb, $post_id );
 
 			if ( ! empty( $vars[0] ) ) {
 				$vars = $vars[0];
@@ -300,7 +300,7 @@ class WP_Canonical_Functions {
 				$author = get_userdata( \get_query_var( 'author' ) );
 
 				if ( false !== $author
-					&& $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE $wpdb->posts.post_author = %d AND $wpdb->posts.post_status = 'publish' LIMIT 1", $author->ID ) )
+					&& WP_Post_Gateway::find_published_author_post_id( $wpdb, $author->ID )
 				) {
 					$redirect_url = \get_author_posts_url( $author->ID, $author->user_nicename );
 					$redirect_obj = $author;
@@ -918,41 +918,28 @@ class WP_Canonical_Functions {
 			 */
 			$strict_guess = apply_filters( 'strict_redirect_guess_404_permalink', false );
 
-			if ( $strict_guess ) {
-				$where = $wpdb->prepare( 'post_name = %s', \get_query_var( 'name' ) );
-			} else {
-				$where = $wpdb->prepare( 'post_name LIKE %s', $wpdb->esc_like( \get_query_var( 'name' ) ) . '%' );
-			}
-
-			// If any of post_type, year, monthnum, or day are set, use them to refine the query.
-			if ( \get_query_var( 'post_type' ) ) {
-				if ( is_array( \get_query_var( 'post_type' ) ) ) {
-					$post_types = array_intersect( \get_query_var( 'post_type' ), $publicly_viewable_post_types );
-					if ( empty( $post_types ) ) {
-						return false;
-					}
-					$where .= " AND post_type IN ('" . implode( "', '", \esc_sql( $post_types ) ) . "')";
-				} else {
-					if ( ! in_array( \get_query_var( 'post_type' ), $publicly_viewable_post_types, true ) ) {
-						return false;
-					}
-					$where .= $wpdb->prepare( ' AND post_type = %s', \get_query_var( 'post_type' ) );
+			$post_types = \get_query_var( 'post_type' );
+			if ( ! $post_types ) {
+				$post_types = $publicly_viewable_post_types;
+			} elseif ( is_array( $post_types ) ) {
+				$post_types = array_intersect( $post_types, $publicly_viewable_post_types );
+				if ( empty( $post_types ) ) {
+					return false;
 				}
-			} else {
-				$where .= " AND post_type IN ('" . implode( "', '", \esc_sql( $publicly_viewable_post_types ) ) . "')";
+			} elseif ( ! in_array( $post_types, $publicly_viewable_post_types, true ) ) {
+				return false;
 			}
 
-			if ( \get_query_var( 'year' ) ) {
-				$where .= $wpdb->prepare( ' AND YEAR(post_date) = %d', \get_query_var( 'year' ) );
-			}
-			if ( \get_query_var( 'monthnum' ) ) {
-				$where .= $wpdb->prepare( ' AND MONTH(post_date) = %d', \get_query_var( 'monthnum' ) );
-			}
-			if ( \get_query_var( 'day' ) ) {
-				$where .= $wpdb->prepare( ' AND DAYOFMONTH(post_date) = %d', \get_query_var( 'day' ) );
-			}
-
-			$query = "SELECT ID FROM $wpdb->posts WHERE $where AND post_status IN ('" . implode( "', '", \esc_sql( $publicly_viewable_statuses ) ) . "')";
+			$query = WP_Post_Gateway::build_canonical_guess_request(
+				$wpdb,
+				\get_query_var( 'name' ),
+				$strict_guess,
+				$post_types,
+				$publicly_viewable_statuses,
+				\get_query_var( 'year' ),
+				\get_query_var( 'monthnum' ),
+				\get_query_var( 'day' )
+			);
 
 			// Remove the per-request placeholder escape so the cache key is stable across requests.
 			$key          = md5( $wpdb->remove_placeholder_escape( $query ) );
@@ -963,8 +950,7 @@ class WP_Canonical_Functions {
 			if ( false !== $cache ) {
 				$post_id = $cache;
 			} else {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-				$post_id = (int) $wpdb->get_var( $query );
+				$post_id = WP_Post_Gateway::fetch_redirect_id( $wpdb, $query );
 
 				// Cache misses as well as hits.
 				wp_cache_set_salted( $cache_key, $post_id, 'post-queries', $last_changed );
