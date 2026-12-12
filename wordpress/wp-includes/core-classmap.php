@@ -317,6 +317,7 @@ return array(
 	'wp_customize_themes_section' => 'wp-includes/customize/class-wp-customize-themes-section.php',
 	'wp_customize_upload_control' => 'wp-includes/customize/class-wp-customize-upload-control.php',
 	'wp_customize_widgets' => 'wp-includes/class-wp-customize-widgets.php',
+	'wp_database_factory' => 'wp-includes/class-wp-database-factory.php',
 	'wp_date_query' => 'wp-includes/class-wp-date-query.php',
 	'wp_debug_data' => 'wp-admin/includes/class-wp-debug-data.php',
 	'wp_default_constants_functions' => 'wp-includes/class-wp-default-constants-functions.php',

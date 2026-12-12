@@ -31,6 +31,9 @@
  */
 #[AllowDynamicProperties]
 class wpdb {
+	/** @var callable Factory for WordPress error objects. */
+	private $wpdb_error_factory = array( WP_Error_Factory::class, 'create' );
+
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -746,7 +749,8 @@ class wpdb {
 		#[\SensitiveParameter]
 		$dbpassword,
 		$dbname,
-		$dbhost, ?array $instance_dependencies = null ) {
+		$dbhost, ?array $instance_dependencies = null, ?callable $create_error = null ) {
+		$this->wpdb_error_factory = $create_error ?? $this->wpdb_error_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		if ( WP_DEBUG && WP_DEBUG_DISPLAY ) {
@@ -992,7 +996,7 @@ class wpdb {
 	public function set_prefix( $prefix, $set_table_names = true ) {
 
 		if ( preg_match( '|[^a-z0-9_]|i', $prefix ) ) {
-			return new WP_Error( 'invalid_db_prefix', 'Invalid database prefix' );
+			return ( $this->wpdb_error_factory )( 'invalid_db_prefix', 'Invalid database prefix' );
 		}
 
 		$old_prefix = WP_Load_Functions::is_multisite() ? '' : $prefix;
@@ -3313,7 +3317,7 @@ class wpdb {
 		$table       = '`' . implode( '`.`', $table_parts ) . '`';
 		$results     = $this->get_results( "SHOW FULL COLUMNS FROM $table" );
 		if ( ! $results ) {
-			return new WP_Error( 'wpdb_get_table_charset_failure', __( 'Could not retrieve table charset.' ) );
+			return ( $this->wpdb_error_factory )( 'wpdb_get_table_charset_failure', __( 'Could not retrieve table charset.' ) );
 		}
 
 		foreach ( $results as $column ) {
@@ -3761,7 +3765,7 @@ class wpdb {
 			$this->check_current_query = false;
 			$row                       = $this->get_row( 'SELECT ' . implode( ', ', $sql ), ARRAY_A );
 			if ( ! $row ) {
-				return new WP_Error( 'wpdb_strip_invalid_text_failure', __( 'Could not strip invalid text.' ) );
+				return ( $this->wpdb_error_factory )( 'wpdb_strip_invalid_text_failure', __( 'Could not strip invalid text.' ) );
 			}
 
 			foreach ( array_keys( $data ) as $column ) {
@@ -4038,7 +4042,7 @@ class wpdb {
 			\wp_die( $message );
 		} else {
 			if ( class_exists( 'WP_Error', false ) ) {
-				$this->error = new WP_Error( $error_code, $message );
+				$this->error = ( $this->wpdb_error_factory )( $error_code, $message );
 			} else {
 				$this->error = $message;
 			}
@@ -4086,7 +4090,7 @@ class wpdb {
 		// Make sure the server has the required MySQL version.
 		if ( version_compare( $this->db_version(), $required_mysql_version, '<' ) ) {
 			/* translators: 1: WordPress version number, 2: Minimum required MySQL version number. */
-			return new WP_Error( 'database_version', sprintf( __( '<strong>Error:</strong> WordPress %1$s requires MySQL %2$s or higher' ), $wp_version, $required_mysql_version ) );
+			return ( $this->wpdb_error_factory )( 'database_version', sprintf( __( '<strong>Error:</strong> WordPress %1$s requires MySQL %2$s or higher' ), $wp_version, $required_mysql_version ) );
 		}
 	}
 

@@ -1233,7 +1233,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see require_wp_db() */
-	public static function require_wp_db( &$wpdb ) {
+	public static function require_wp_db( &$wpdb, ?callable $create_database = null ) {
 		require_once ABSPATH . WPINC . '/class-wpdb.php';
 
 		if ( file_exists( WP_CONTENT_DIR . '/db.php' ) ) {
@@ -1249,7 +1249,8 @@ class WP_Load_Functions {
 		$dbname     = defined( 'DB_NAME' ) ? DB_NAME : '';
 		$dbhost     = defined( 'DB_HOST' ) ? DB_HOST : '';
 
-		$wpdb = new wpdb( $dbuser, $dbpassword, $dbname, $dbhost, _wp_compose_instance_dependencies( array( 'EZSQL_ERROR', 'required_mysql_version' ) ) );
+		$create_database ??= array( WP_Database_Factory::class, 'create' );
+		$wpdb = $create_database( $dbuser, $dbpassword, $dbname, $dbhost );
 	}
 
 	/** @see wp_start_object_cache() */
