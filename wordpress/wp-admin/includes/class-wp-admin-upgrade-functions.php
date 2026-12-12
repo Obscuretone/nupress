@@ -309,7 +309,7 @@ class WP_Admin_Upgrade_Functions {
 		foreach ( $users as $user ) {
 			if ( '' === $user->user_nicename ) {
 				$newname = WP_Formatting_Functions::sanitize_title( $user->user_nickname );
-				$wpdb->update( $wpdb->users, array( 'user_nicename' => $newname ), array( 'ID' => $user->ID ) );
+				WP_User_Gateway::update( $wpdb, $user->ID, array( 'user_nicename' => $newname ) );
 			}
 		}
 
@@ -361,7 +361,7 @@ class WP_Admin_Upgrade_Functions {
 					$guid = $post->guid;
 				}
 
-				$wpdb->update( $wpdb->posts, compact( 'post_title', 'post_content', 'post_excerpt', 'guid' ), array( 'ID' => $post->ID ) );
+				WP_Post_Gateway::update( $wpdb, $post->ID, compact( 'post_title', 'post_content', 'post_excerpt', 'guid' ) );
 
 			}
 		}
@@ -373,7 +373,7 @@ class WP_Admin_Upgrade_Functions {
 				$comment_content = WP_Admin_Upgrade_Functions::deslash( $comment->comment_content );
 				$comment_author  = WP_Admin_Upgrade_Functions::deslash( $comment->comment_author );
 
-				$wpdb->update( $wpdb->comments, compact( 'comment_content', 'comment_author' ), array( 'comment_ID' => $comment->comment_ID ) );
+				WP_Comment_Gateway::update( $wpdb, $comment->comment_ID, compact( 'comment_content', 'comment_author' ) );
 			}
 		}
 
@@ -465,7 +465,7 @@ class WP_Admin_Upgrade_Functions {
 				if ( ! $idmode ) {
 					$id = $user->user_nickname;
 				}
-				$wpdb->update( $wpdb->users, array( 'display_name' => $id ), array( 'ID' => $user->ID ) );
+				WP_User_Gateway::update( $wpdb, $user->ID, array( 'display_name' => $id ) );
 			endif;
 
 			// FIXME: RESET_CAPS is temporary code to reset roles and caps if flag is set.
@@ -480,15 +480,15 @@ class WP_Admin_Upgrade_Functions {
 		$old_user_fields = array( 'user_firstname', 'user_lastname', 'user_icq', 'user_aim', 'user_msn', 'user_yim', 'user_idmode', 'user_ip', 'user_domain', 'user_browser', 'user_description', 'user_nickname', 'user_level' );
 		$wpdb->hide_errors();
 		foreach ( $old_user_fields as $old ) {
-			$wpdb->query( "ALTER TABLE $wpdb->users DROP $old" );
+			WP_Legacy_Upgrade_Gateway::drop_legacy_user_column( $wpdb, $old );
 		}
 		$wpdb->show_errors();
 
 		// Populate comment_count field of posts table.
-		$comments = $wpdb->get_results( "SELECT comment_post_ID, COUNT(*) as c FROM $wpdb->comments WHERE comment_approved = '1' GROUP BY comment_post_ID" );
+		$comments = WP_Legacy_Upgrade_Gateway::read_approved_comment_counts( $wpdb );
 		if ( is_array( $comments ) ) {
 			foreach ( $comments as $comment ) {
-				$wpdb->update( $wpdb->posts, array( 'comment_count' => $comment->c ), array( 'ID' => $comment->comment_post_ID ) );
+				WP_Post_Gateway::update_comment_count( $wpdb, $comment->comment_post_ID, $comment->c );
 			}
 		}
 
@@ -497,7 +497,7 @@ class WP_Admin_Upgrade_Functions {
 		 * and put the mime type in post_type instead of post_mime_type.
 		 */
 		if ( $wp_current_db_version > 2541 && $wp_current_db_version <= 3091 ) {
-			$objects = $wpdb->get_results( "SELECT ID, post_type FROM $wpdb->posts WHERE post_status = 'object'" );
+			$objects = WP_Legacy_Upgrade_Gateway::read_legacy_attachments( $wpdb );
 			foreach ( $objects as $object ) {
 				$wpdb->update(
 					$wpdb->posts,
@@ -521,7 +521,7 @@ class WP_Admin_Upgrade_Functions {
 	public static function upgrade_210( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version < 3506 ) {
 			// Update status and type.
-			$posts = $wpdb->get_results( "SELECT ID, post_status FROM $wpdb->posts" );
+			$posts = WP_Legacy_Upgrade_Gateway::read_legacy_post_statuses( $wpdb );
 
 			if ( ! empty( $posts ) ) {
 				foreach ( $posts as $post ) {
@@ -536,7 +536,7 @@ class WP_Admin_Upgrade_Functions {
 						$type   = 'attachment';
 					}
 
-					$wpdb->query( $wpdb->prepare( "UPDATE $wpdb->posts SET post_status = %s, post_type = %s WHERE ID = %d", $status, $type, $post->ID ) );
+					WP_Legacy_Upgrade_Gateway::write_legacy_post_status( $wpdb, $status, $type, $post->ID );
 				}
 			}
 		}
@@ -548,9 +548,9 @@ class WP_Admin_Upgrade_Functions {
 		if ( $wp_current_db_version < 3531 ) {
 			// Give future posts a post_status of future.
 			$now = gmdate( 'Y-m-d H:i:59' );
-			$wpdb->query( "UPDATE $wpdb->posts SET post_status = 'future' WHERE post_status = 'publish' AND post_date_gmt > '$now'" );
+			WP_Legacy_Upgrade_Gateway::mark_future_posts( $wpdb, $now );
 
-			$posts = $wpdb->get_results( "SELECT ID, post_date FROM $wpdb->posts WHERE post_status ='future'" );
+			$posts = WP_Legacy_Upgrade_Gateway::read_future_posts( $wpdb );
 			if ( ! empty( $posts ) ) {
 				foreach ( $posts as $post ) {
 					WP_Cron_Functions::wp_schedule_single_event( WP_Functions_Functions::mysql2date( 'U', $post->post_date, false ), 'publish_future_post', array( $post->ID ) );
@@ -758,7 +758,7 @@ class WP_Admin_Upgrade_Functions {
 		$old_options_fields = array( 'option_can_override', 'option_type', 'option_width', 'option_height', 'option_description', 'option_admin_level' );
 		$wpdb->hide_errors();
 		foreach ( $old_options_fields as $old ) {
-			$wpdb->query( "ALTER TABLE $wpdb->options DROP $old" );
+			WP_Legacy_Upgrade_Gateway::drop_legacy_option_column( $wpdb, $old );
 		}
 		$wpdb->show_errors();
 	}

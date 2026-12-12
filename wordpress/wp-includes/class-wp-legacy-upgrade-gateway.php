@@ -240,4 +240,36 @@ class WP_Legacy_Upgrade_Gateway {
 	public static function read_legacy_user_rows( $wpdb ) {
 		return $wpdb->get_results( "SELECT * FROM $wpdb->users" );
 	}
+
+	public static function read_approved_comment_counts( $wpdb ) {
+		return $wpdb->get_results( "SELECT comment_post_ID, COUNT(*) as c FROM $wpdb->comments WHERE comment_approved = '1' GROUP BY comment_post_ID" );
+	}
+
+	public static function read_legacy_attachments( $wpdb ) {
+		return $wpdb->get_results( "SELECT ID, post_type FROM $wpdb->posts WHERE post_status = 'object'" );
+	}
+
+	public static function read_legacy_post_statuses( $wpdb ) {
+		return $wpdb->get_results( "SELECT ID, post_status FROM $wpdb->posts" );
+	}
+
+	public static function read_future_posts( $wpdb ) {
+		return $wpdb->get_results( "SELECT ID, post_date FROM $wpdb->posts WHERE post_status ='future'" );
+	}
+
+	public static function mark_future_posts( $wpdb, $now ) {
+		return $wpdb->query( "UPDATE $wpdb->posts SET post_status = 'future' WHERE post_status = 'publish' AND post_date_gmt > '$now'" );
+	}
+
+	public static function write_legacy_post_status( $wpdb, $status, $type, $post_id ) {
+		return $wpdb->query( $wpdb->prepare( "UPDATE $wpdb->posts SET post_status = %s, post_type = %s WHERE ID = %d", $status, $type, $post_id ) );
+	}
+
+	public static function drop_legacy_user_column( $wpdb, $column ) {
+		return $wpdb->query( "ALTER TABLE $wpdb->users DROP $column" );
+	}
+
+	public static function drop_legacy_option_column( $wpdb, $column ) {
+		return $wpdb->query( "ALTER TABLE $wpdb->options DROP $column" );
+	}
 }
