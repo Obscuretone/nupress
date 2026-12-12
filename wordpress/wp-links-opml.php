@@ -23,28 +23,20 @@ if ( ! empty( $_GET['link_cat'] ) ) {
 	}
 }
 
-echo '<?xml version="1.0"?' . ">\n";
-?>
-<opml version="1.0">
-	<head>
-		<title>
-		<?php
-			/* translators: %s: Site title. */
-			printf( __( 'Links for %s' ), WP_Formatting_Functions::esc_attr( \get_bloginfo( 'name', 'display' ) ) );
-		?>
-		</title>
-		<dateCreated><?php echo gmdate( 'D, d M Y H:i:s' ); ?> GMT</dateCreated>
-		<?php
-		/**
-		 * Fires in the OPML header.
-		 *
-		 * @since 3.0.0
-		 */
-		do_action( 'opml_head' );
-		?>
-	</head>
-	<body>
-<?php
+$site_name = WP_Formatting_Functions::esc_attr( \get_bloginfo( 'name', 'display' ) );
+/* translators: %s: Site title. */
+$feed_title = sprintf( __( 'Links for %s' ), $site_name );
+$created    = gmdate( 'D, d M Y H:i:s' );
+
+ob_start();
+/**
+ * Fires in the OPML header.
+ *
+ * @since 3.0.0
+ */
+do_action( 'opml_head' );
+$head = ob_get_clean();
+
 if ( empty( $link_cat ) ) {
 	$cats = WP_Category_Functions::get_categories(
 		array(
@@ -62,15 +54,14 @@ if ( empty( $link_cat ) ) {
 	);
 }
 
-foreach ( (array) $cats as $cat ) :
+$categories = array();
+foreach ( (array) $cats as $cat ) {
 	/** This filter is documented in wp-includes/bookmark-template.php */
-	$catname = apply_filters( 'link_category', $cat->name );
-
-	?>
-<outline type="category" title="<?php echo WP_Formatting_Functions::esc_attr( $catname ); ?>">
-	<?php
+	$catname   = apply_filters( 'link_category', $cat->name );
 	$bookmarks = get_bookmarks( array( 'category' => $cat->term_id ) );
-	foreach ( (array) $bookmarks as $bookmark ) :
+	$links     = array();
+
+	foreach ( (array) $bookmarks as $bookmark ) {
 		/**
 		 * Filters the OPML outline link title text.
 		 *
@@ -79,20 +70,25 @@ foreach ( (array) $cats as $cat ) :
 		 * @param string $title The OPML outline title text.
 		 */
 		$title = apply_filters( 'link_title', $bookmark->link_name );
-		?>
-<outline text="<?php echo WP_Formatting_Functions::esc_attr( $title ); ?>" type="link" xmlUrl="<?php echo WP_Formatting_Functions::esc_url( $bookmark->link_rss ); ?>" htmlUrl="<?php echo WP_Formatting_Functions::esc_url( $bookmark->link_url ); ?>" updated="
-							<?php
-							if ( '0000-00-00 00:00:00' !== $bookmark->link_updated ) {
-								echo $bookmark->link_updated;
-							}
-							?>
-" />
-		<?php
-	endforeach; // $bookmarks
-	?>
-</outline>
-	<?php
-endforeach; // $cats
-?>
-</body>
-</opml>
+		$links[] = array(
+			'title'    => $title,
+			'bookmark' => $bookmark,
+		);
+	}
+
+	$categories[] = array(
+		'name'  => $catname,
+		'links' => $links,
+	);
+}
+
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-links-opml.php',
+	array(
+		'feed_title' => $feed_title,
+		'created'    => $created,
+		'head'       => $head,
+		'categories' => $categories,
+	)
+);
+$response->send();
