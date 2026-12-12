@@ -1,6 +1,6 @@
 <?php
 /**
- * Constructs XML-RPC faults and date values.
+ * Constructs XML-RPC requests, messages, faults, and date values.
  *
  * @package WordPress
  */
@@ -13,5 +13,13 @@ final class WP_XMLRPC_Factory {
 
 	public static function create_date( $date ): IXR_Date {
 		return new IXR_Date( $date );
+	}
+
+	public static function create_request( $method, $args ): IXR_Request {
+		return new IXR_Request( $method, $args );
+	}
+
+	public static function create_message( $message ): IXR_Message {
+		return new IXR_Message( $message );
 	}
 }

@@ -2397,11 +2397,13 @@ class WP_Comment_Functions {
 	}
 
 	/** @see xmlrpc_pingback_error() */
-	public static function xmlrpc_pingback_error( $ixr_error ) {
+	public static function xmlrpc_pingback_error( $ixr_error, ?callable $create_error = null ) {
+		$create_error ??= array( WP_XMLRPC_Factory::class, 'create_error' );
+
 		if ( 48 === $ixr_error->code ) {
 			return $ixr_error;
 		}
-		return new IXR_Error( 0, '' );
+		return $create_error( 0, '' );
 	}
 
 	/** @see clean_comment_cache() */

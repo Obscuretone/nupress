@@ -2891,7 +2891,9 @@ class WP_Functions_Functions {
 	}
 
 	/** @see _xmlrpc_wp_die_handler() */
-	public static function _xmlrpc_wp_die_handler( &$wp_xmlrpc_server, $message, $title = '', $args = array() ) {
+	public static function _xmlrpc_wp_die_handler( &$wp_xmlrpc_server, $message, $title = '', $args = array(), ?callable $create_error = null ) {
+		$create_error ??= array( WP_XMLRPC_Factory::class, 'create_error' );
+
 		list( $message, $title, $parsed_args ) = WP_Functions_Functions::_wp_die_process_input( $message, $title, $args );
 
 		if ( ! headers_sent() ) {
@@ -2899,7 +2901,7 @@ class WP_Functions_Functions {
 		}
 
 		if ( $wp_xmlrpc_server ) {
-			$error = new IXR_Error( $parsed_args['response'], $message );
+			$error = $create_error( $parsed_args['response'], $message );
 			$wp_xmlrpc_server->output( $error->getXml() );
 		}
 		if ( $parsed_args['exit'] ) {

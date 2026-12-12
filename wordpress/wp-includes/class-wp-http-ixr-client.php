@@ -7,6 +7,15 @@
  */
 #[AllowDynamicProperties]
 class WP_HTTP_IXR_Client extends IXR_Client {
+	/** @var callable Factory for XML-RPC requests. */
+	private $create_request = array( WP_XMLRPC_Factory::class, 'create_request' );
+
+	/** @var callable Factory for XML-RPC messages. */
+	private $create_message = array( WP_XMLRPC_Factory::class, 'create_message' );
+
+	/** @var callable Factory for XML-RPC faults. */
+	private $create_error = array( WP_XMLRPC_Factory::class, 'create_error' );
+
 	public $scheme;
 	/**
 	 * @var IXR_Error|null
@@ -19,7 +28,11 @@ class WP_HTTP_IXR_Client extends IXR_Client {
 	 * @param int|false    $port
 	 * @param int          $timeout
 	 */
-	public function __construct( $server, $path = false, $port = false, $timeout = 15 ) {
+	public function __construct( $server, $path = false, $port = false, $timeout = 15, ?callable $create_request = null, ?callable $create_message = null, ?callable $create_error = null ) {
+		$this->create_request = $create_request ?? $this->create_request;
+		$this->create_message = $create_message ?? $this->create_message;
+		$this->create_error = $create_error ?? $this->create_error;
+
 		if ( ! $path ) {
 			// Assume we have been given a URL instead.
 			$bits         = parse_url( $server );
@@ -58,7 +71,7 @@ class WP_HTTP_IXR_Client extends IXR_Client {
 	 */
 	public function query( ...$args ) {
 		$method  = array_shift( $args );
-		$request = new IXR_Request( $method, $args );
+		$request = ( $this->create_request )( $method, $args );
 		$xml     = $request->getXml();
 
 		$port = $this->port ? ":$this->port" : '';
@@ -97,12 +110,12 @@ class WP_HTTP_IXR_Client extends IXR_Client {
 		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			$errno       = $response->get_error_code();
 			$errorstr    = $response->get_error_message();
-			$this->error = new IXR_Error( -32300, "transport error: $errno $errorstr" );
+			$this->error = ( $this->create_error )( -32300, "transport error: $errno $errorstr" );
 			return false;
 		}
 
 		if ( 200 !== WP_HTTP_Functions::wp_remote_retrieve_response_code( $response ) ) {
-			$this->error = new IXR_Error( -32301, 'transport error - HTTP status code was not 200 (' . WP_HTTP_Functions::wp_remote_retrieve_response_code( $response ) . ')' );
+			$this->error = ( $this->create_error )( -32301, 'transport error - HTTP status code was not 200 (' . WP_HTTP_Functions::wp_remote_retrieve_response_code( $response ) . ')' );
 			return false;
 		}
 
@@ -111,16 +124,16 @@ class WP_HTTP_IXR_Client extends IXR_Client {
 		}
 
 		// Now parse what we've got back.
-		$this->message = new IXR_Message( WP_HTTP_Functions::wp_remote_retrieve_body( $response ) );
+		$this->message = ( $this->create_message )( WP_HTTP_Functions::wp_remote_retrieve_body( $response ) );
 		if ( ! $this->message->parse() ) {
 			// XML error.
-			$this->error = new IXR_Error( -32700, 'parse error. not well formed' );
+			$this->error = ( $this->create_error )( -32700, 'parse error. not well formed' );
 			return false;
 		}
 
 		// Is the message a fault?
 		if ( 'fault' === $this->message->messageType ) {
-			$this->error = new IXR_Error( $this->message->faultCode, $this->message->faultString );
+			$this->error = ( $this->create_error )( $this->message->faultCode, $this->message->faultString );
 			return false;
 		}
 
