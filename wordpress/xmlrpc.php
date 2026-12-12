@@ -28,12 +28,13 @@ $HTTP_RAW_POST_DATA = trim( $HTTP_RAW_POST_DATA );
 /** Include the bootstrap for setting up WordPress environment */
 require_once __DIR__ . '/wp-load.php';
 
+$controller = new WP_Xmlrpc_Page_Controller(
+	\get_option( ... ),
+	WP_XMLRPC_Factory::create_server( ... )
+);
+
 if ( isset( $_GET['rsd'] ) ) { // https://cyber.harvard.edu/blogs/gems/tech/rsd.html
-	$charset = \get_option( 'blog_charset' );
-	$response = WP_Page_Response::for_view(
-		ABSPATH . 'views/xmlrpc-rsd.php',
-		array( 'charset' => $charset )
-	);
+	$response = $controller->discovery();
 	$response->send();
 	exit;
 }
@@ -50,15 +51,7 @@ require_once ABSPATH . WPINC . '/class-wp-xmlrpc-server.php';
  */
 $post_default_title = '';
 
-/**
- * Filters the class used for handling XML-RPC requests.
- *
- * @since 3.1.0
- *
- * @param string $class The name of the XML-RPC server class.
- */
-$wp_xmlrpc_server_class = apply_filters( 'wp_xmlrpc_server_class', 'wp_xmlrpc_server' );
-$wp_xmlrpc_server       = WP_XMLRPC_Factory::create_server( $wp_xmlrpc_server_class );
+$wp_xmlrpc_server = $controller->create_server( $wp_xmlrpc_server_class );
 
 // Fire off the request.
 $wp_xmlrpc_server->serve_request();

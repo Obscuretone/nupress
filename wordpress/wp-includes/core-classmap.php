@@ -722,6 +722,7 @@ return array(
 	'wp_widgets_functions' => 'wp-includes/class-wp-widgets-functions.php',
 	'wp_xml_factory' => 'wp-includes/class-wp-xml-factory.php',
 	'wp_xmlrpc_factory' => 'wp-includes/class-wp-xmlrpc-factory.php',
+	'wp_xmlrpc_page_controller' => 'class-wp-xmlrpc-page-controller.php',
 	'wp_zip_factory' => 'wp-includes/class-wp-zip-factory.php',
 	'wpdb' => 'wp-includes/database/class-wpdb.php',
 );
