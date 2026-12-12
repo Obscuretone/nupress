@@ -33,7 +33,7 @@ class WP_Debug_Data {
 	 *
 	 * @return array The debug data for the site.
 	 */
-	public static function debug_data( ?callable $create_query = null ) {
+	public static function debug_data( ?callable $create_query = null, ?callable $create_imagick = null ) {
 		$create_query ??= array( WP_Query_Factory::class, 'create_network_query' );
 
 		/*
@@ -55,7 +55,7 @@ class WP_Debug_Data {
 			'wp-mu-plugins'       => self::get_wp_mu_plugins(),
 			'wp-plugins-active'   => self::get_wp_plugins_active(),
 			'wp-plugins-inactive' => self::get_wp_plugins_inactive(),
-			'wp-media'            => self::get_wp_media(),
+			'wp-media'            => self::get_wp_media( $create_imagick ),
 			'wp-server'           => self::get_wp_server( _wp_request_environment()->data( 'server' ) ),
 			'wp-database'         => self::get_wp_database( _wp_current_database() ),
 			'wp-constants'        => self::get_wp_constants(),
@@ -629,7 +629,7 @@ class WP_Debug_Data {
 	 * @throws ImagickException
 	 * @return array<string, string|array> The media handling debug data.
 	 */
-	private static function get_wp_media(): array {
+	private static function get_wp_media( ?callable $create_imagick ): array {
 		// Spare few function calls.
 		$not_available = __( 'Not available' );
 
@@ -642,7 +642,8 @@ class WP_Debug_Data {
 		// Get ImageMagic information, if available.
 		if ( class_exists( 'Imagick' ) ) {
 			// Save the Imagick instance for later use.
-			$imagick             = new Imagick();
+			$create_imagick      ??= array( WP_Imagick_Factory::class, 'create_image' );
+			$imagick             = $create_imagick();
 			$imagemagick_version = $imagick->getVersion();
 		} else {
 			$imagick             = null;

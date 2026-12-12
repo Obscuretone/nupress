@@ -390,6 +390,7 @@ return array(
 	'wp_image_editor' => 'wp-includes/class-wp-image-editor.php',
 	'wp_image_editor_gd' => 'wp-includes/class-wp-image-editor-gd.php',
 	'wp_image_editor_imagick' => 'wp-includes/class-wp-image-editor-imagick.php',
+	'wp_imagick_factory' => 'wp-includes/class-wp-imagick-factory.php',
 	'wp_importer' => 'wp-admin/includes/importer/class-wp-importer.php',
 	'wp_interactivity_api' => 'wp-includes/interactivity-api/class-wp-interactivity-api.php',
 	'wp_interactivity_api_directives_processor' => 'wp-includes/interactivity-api/class-wp-interactivity-api-directives-processor.php',

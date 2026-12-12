@@ -14,6 +14,12 @@
  * @see WP_Image_Editor
  */
 class WP_Image_Editor_Imagick extends WP_Image_Editor {
+	/** @var callable Factory for Imagick instances. */
+	private $create_imagick = array( WP_Imagick_Factory::class, 'create_image' );
+
+	/** @var callable Factory for Imagick pixel instances. */
+	private $create_imagick_pixel = array( WP_Imagick_Factory::class, 'create_pixel' );
+
 	/**
 	 * Imagick object.
 	 *
@@ -42,6 +48,12 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 	 * @var string|null
 	 */
 	private $image_given_name = null;
+
+	public function __construct( $file, ?callable $create_error = null, ?callable $create_imagick = null, ?callable $create_imagick_pixel = null ) {
+		parent::__construct( $file, $create_error );
+		$this->create_imagick = $create_imagick ?? $this->create_imagick;
+		$this->create_imagick_pixel = $create_imagick_pixel ?? $this->create_imagick_pixel;
+	}
 
 	public function __destruct() {
 		if ( $this->image instanceof Imagick ) {
@@ -334,7 +346,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 		}
 
 		try {
-			$this->image = new Imagick();
+			$this->image = ( $this->create_imagick )();
 
 			if ( $has_pdf_signature ) {
 				/*
@@ -969,7 +981,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 		 * (GD rotates counter-clockwise)
 		 */
 		try {
-			$this->image->rotateImage( new ImagickPixel( 'none' ), 360 - $angle );
+			$this->image->rotateImage( ( $this->create_imagick_pixel )( 'none' ), 360 - $angle );
 
 			// Normalize EXIF orientation data so that display is consistent across devices.
 			if ( is_callable( array( $this->image, 'setImageOrientation' ) ) && defined( 'Imagick::ORIENTATION_TOPLEFT' ) ) {
