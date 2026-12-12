@@ -406,7 +406,7 @@ class WP_Http {
 		// Check for proxies.
 		$proxy = ( $this->create_proxy )();
 		if ( $proxy->is_enabled() && $proxy->send_through_proxy( $url ) ) {
-			$options['proxy'] = new WpOrg\Requests\Proxy\Http( $proxy->host() . ':' . $proxy->port() );
+			$options['proxy'] = WP_Http_Factory::create_requests_proxy( $proxy->host() . ':' . $proxy->port() );
 
 			if ( $proxy->use_authentication() ) {
 				$options['proxy']->use_authentication = true;
@@ -485,7 +485,7 @@ class WP_Http {
 	 * @return WpOrg\Requests\Cookie\Jar Cookie holder object.
 	 */
 	public static function normalize_cookies( $cookies ) {
-		$cookie_jar = new WpOrg\Requests\Cookie\Jar();
+		$cookie_jar = WP_Http_Factory::create_requests_cookie_jar();
 
 		foreach ( $cookies as $name => $value ) {
 			if ( $value instanceof WP_Http_Cookie ) {
@@ -510,7 +510,7 @@ class WP_Http {
 				continue;
 			}
 
-			$cookie_jar[ $cookie_name ] = new WpOrg\Requests\Cookie( $cookie_name, (string) $cookie_value, $attributes, $flags );
+			$cookie_jar[ $cookie_name ] = WP_Http_Factory::create_requests_cookie( $cookie_name, (string) $cookie_value, $attributes, $flags );
 		}
 
 		return $cookie_jar;
@@ -548,7 +548,7 @@ class WP_Http {
 	 */
 	public static function validate_redirects( $location ) {
 		if ( ! WP_HTTP_Functions::wp_http_validate_url( $location ) ) {
-			throw new WpOrg\Requests\Exception( __( 'A valid URL was not provided.' ), 'wp_http.redirect_failed_validation' );
+			throw WP_Http_Factory::create_requests_exception( __( 'A valid URL was not provided.' ), 'wp_http.redirect_failed_validation' );
 		}
 	}
 
@@ -625,7 +625,7 @@ class WP_Http {
 
 		// Transport claims to support request, instantiate it and give it a whirl.
 		if ( empty( $transports[ $class ] ) ) {
-			$transports[ $class ] = new $class();
+			$transports[ $class ] = WP_Http_Factory::create_transport( $class );
 		}
 
 		$response = $transports[ $class ]->request( $url, $args );

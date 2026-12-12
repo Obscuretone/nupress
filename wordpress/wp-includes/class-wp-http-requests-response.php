@@ -68,7 +68,7 @@ class WP_HTTP_Requests_Response extends WP_HTTP_Response {
 	 */
 	public function get_headers() {
 		// Ensure headers remain case-insensitive.
-		$converted = new WpOrg\Requests\Utility\CaseInsensitiveDictionary();
+		$converted = WP_Http_Factory::create_requests_header_dictionary();
 
 		foreach ( $this->response->headers->getAll() as $key => $value ) {
 			if ( count( $value ) === 1 ) {
@@ -89,7 +89,7 @@ class WP_HTTP_Requests_Response extends WP_HTTP_Response {
 	 * @param array $headers Map of header name to header value.
 	 */
 	public function set_headers( $headers ) {
-		$this->response->headers = new WpOrg\Requests\Response\Headers( $headers );
+		$this->response->headers = WP_Http_Factory::create_requests_headers( $headers );
 	}
 
 	/**
