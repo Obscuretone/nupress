@@ -122,6 +122,7 @@ return array(
 	'wp_admin_revision_page_controller' => 'wp-admin/class-wp-admin-revision-page-controller.php',
 	'wp_admin_schema_functions' => 'wp-admin/includes/class-wp-admin-schema-functions.php',
 	'wp_admin_screen_functions' => 'wp-admin/includes/class-wp-admin-screen-functions.php',
+	'wp_admin_setup_config_page_controller' => 'wp-admin/class-wp-admin-setup-config-page-controller.php',
 	'wp_admin_taxonomy_functions' => 'wp-admin/includes/class-wp-admin-taxonomy-functions.php',
 	'wp_admin_template_functions' => 'wp-admin/includes/class-wp-admin-template-functions.php',
 	'wp_admin_terms_list_page_controller' => 'wp-admin/class-wp-admin-terms-list-page-controller.php',
