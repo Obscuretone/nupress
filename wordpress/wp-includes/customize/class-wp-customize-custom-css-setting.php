@@ -62,8 +62,8 @@ final class WP_Customize_Custom_CSS_Setting extends WP_Customize_Setting {
 	 *                                      Can be a theme mod or option name.
 	 * @param array                $args    Setting arguments.
 	 */
-	public function __construct( $manager, $id, $args = array() ) {
-		parent::__construct( $manager, $id, $args );
+	public function __construct( $manager, $id, $args = array(), ?callable $create_error = null ) {
+		parent::__construct( $manager, $id, $args, create_error: $create_error );
 		if ( 'custom_css' !== $this->id_data['base'] ) {
 			throw new Exception( 'Expected custom_css id_base.' );
 		}
@@ -166,7 +166,7 @@ final class WP_Customize_Custom_CSS_Setting extends WP_Customize_Setting {
 		// Restores the more descriptive, specific name for use within this method.
 		$css = $value;
 
-		$validity = new WP_Error();
+		$validity = ( $this->wp_customize_error_factory )();
 
 		$length = strlen( $css );
 		for (

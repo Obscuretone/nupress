@@ -19,6 +19,9 @@
 #[AllowDynamicProperties]
 final class WP_Customize_Nav_Menus {
 
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_customize_error_factory = array( WP_Error_Factory::class, 'create' );
+
 	/** @var callable Factory for post queries. */
 	private $wp_post_query_factory = array( WP_Query_Factory::class, 'create_post_query' );
 	/** @var array<string, callable>|null The configured dependencies. */
@@ -52,7 +55,8 @@ final class WP_Customize_Nav_Menus {
 	 *
 	 * @param WP_Customize_Manager $manager Customizer bootstrap instance.
 	 */
-	public function __construct( $manager, ?array $instance_dependencies = null, ?callable $create_post_query = null ) {
+	public function __construct( $manager, ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_error = null ) {
+		$this->wp_customize_error_factory = $create_error ?? $this->wp_customize_error_factory;
 		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
@@ -159,7 +163,7 @@ final class WP_Customize_Nav_Menus {
 		if ( 'post_type' === $object_type ) {
 			$post_type = \get_post_type_object( $object_name );
 			if ( ! $post_type ) {
-				return new WP_Error( 'nav_menus_invalid_post_type' );
+				return ( $this->wp_customize_error_factory )( 'nav_menus_invalid_post_type' );
 			}
 
 			/*
@@ -971,13 +975,13 @@ final class WP_Customize_Nav_Menus {
 	 */
 	public function insert_auto_draft_post( $postarr ) {
 		if ( ! isset( $postarr['post_type'] ) ) {
-			return new WP_Error( 'unknown_post_type', __( 'Invalid post type.' ) );
+			return ( $this->wp_customize_error_factory )( 'unknown_post_type', __( 'Invalid post type.' ) );
 		}
 		if ( empty( $postarr['post_title'] ) ) {
-			return new WP_Error( 'empty_title', __( 'Empty title.' ) );
+			return ( $this->wp_customize_error_factory )( 'empty_title', __( 'Empty title.' ) );
 		}
 		if ( ! empty( $postarr['post_status'] ) ) {
-			return new WP_Error( 'status_forbidden', __( 'Status is forbidden.' ) );
+			return ( $this->wp_customize_error_factory )( 'status_forbidden', __( 'Status is forbidden.' ) );
 		}
 
 		/*

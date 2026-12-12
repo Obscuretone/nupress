@@ -18,6 +18,9 @@
  */
 #[AllowDynamicProperties]
 final class WP_Customize_Widgets {
+
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_customize_error_factory = array( WP_Error_Factory::class, 'create' );
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -104,7 +107,8 @@ final class WP_Customize_Widgets {
 	 *
 	 * @param WP_Customize_Manager $manager Customizer bootstrap instance.
 	 */
-	public function __construct( $manager, ?array $instance_dependencies = null ) {
+	public function __construct( $manager, ?array $instance_dependencies = null, ?callable $create_error = null ) {
+		$this->wp_customize_error_factory = $create_error ?? $this->wp_customize_error_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$this->manager = $manager;
@@ -665,7 +669,7 @@ final class WP_Customize_Widgets {
 	 */
 	public function parse_widget_setting_id( $setting_id ) {
 		if ( ! preg_match( '/^(widget_(.+?))(?:\[(\d+)\])?$/', $setting_id, $matches ) ) {
-			return new WP_Error( 'widget_setting_invalid_id' );
+			return ( $this->wp_customize_error_factory )( 'widget_setting_invalid_id' );
 		}
 
 		$id_base = $matches[2];
@@ -1619,13 +1623,13 @@ final class WP_Customize_Widgets {
 			$sanitized_widget_setting = json_decode( $this->get_post_value( 'sanitized_widget_setting' ), true );
 			if ( false === $sanitized_widget_setting ) {
 				$this->stop_capturing_option_updates();
-				return new WP_Error( 'widget_setting_malformed' );
+				return ( $this->wp_customize_error_factory )( 'widget_setting_malformed' );
 			}
 
 			$instance = $this->sanitize_widget_instance( $sanitized_widget_setting, $parsed_id['id_base'] );
 			if ( is_null( $instance ) ) {
 				$this->stop_capturing_option_updates();
-				return new WP_Error( 'widget_setting_unsanitized' );
+				return ( $this->wp_customize_error_factory )( 'widget_setting_unsanitized' );
 			}
 
 			if ( ! is_null( $parsed_id['number'] ) ) {
@@ -1664,13 +1668,13 @@ final class WP_Customize_Widgets {
 		if ( 0 !== $this->count_captured_options() ) {
 			if ( $this->count_captured_options() > 1 ) {
 				$this->stop_capturing_option_updates();
-				return new WP_Error( 'widget_setting_too_many_options' );
+				return ( $this->wp_customize_error_factory )( 'widget_setting_too_many_options' );
 			}
 
 			$updated_option_name = key( $this->get_captured_options() );
 			if ( $updated_option_name !== $option_name ) {
 				$this->stop_capturing_option_updates();
-				return new WP_Error( 'widget_setting_unexpected_option' );
+				return ( $this->wp_customize_error_factory )( 'widget_setting_unexpected_option' );
 			}
 		}
 

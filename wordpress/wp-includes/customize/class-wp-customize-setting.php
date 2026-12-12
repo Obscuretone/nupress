@@ -17,6 +17,9 @@
  */
 #[AllowDynamicProperties]
 class WP_Customize_Setting {
+
+	/** @var callable Factory for WordPress error objects. */
+	protected $wp_customize_error_factory = array( WP_Error_Factory::class, 'create' );
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -202,10 +205,11 @@ class WP_Customize_Setting {
 	 *     @type bool            $dirty                Whether or not the setting is initially dirty when created.
 	 * }
 	 */
-	public function __construct( $manager, $id, $args = array(), ?array $instance_dependencies = null ) {
+	public function __construct( $manager, $id, $args = array(), ?array $instance_dependencies = null, ?callable $create_error = null ) {
+		$this->wp_customize_error_factory = $create_error ?? $this->wp_customize_error_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
-		$keys = array_keys( get_object_vars( $this ) );
+		$keys = array_diff( array_keys( get_object_vars( $this ) ), array( 'wp_customize_error_factory' ) );
 		foreach ( $keys as $key ) {
 			if ( isset( $args[ $key ] ) ) {
 				$this->$key = $args[ $key ];
@@ -777,7 +781,7 @@ class WP_Customize_Setting {
 		$settings_errors    = is_array( $wp_settings_errors ) ? array_slice( $wp_settings_errors, $previous_settings_errors_count ) : array();
 		$wp_settings_errors = $previous_settings_errors;
 
-		$validity = new WP_Error();
+		$validity = ( $this->wp_customize_error_factory )();
 		foreach ( $settings_errors as $settings_error ) {
 			if ( 'error' === $settings_error['type'] ) {
 				$validity->add( $settings_error['code'], $settings_error['message'] );
@@ -809,10 +813,10 @@ class WP_Customize_Setting {
 			return $value;
 		}
 		if ( is_null( $value ) ) {
-			return new WP_Error( 'invalid_value', __( 'Invalid value.' ) );
+			return ( $this->wp_customize_error_factory )( 'invalid_value', __( 'Invalid value.' ) );
 		}
 
-		$validity = new WP_Error();
+		$validity = ( $this->wp_customize_error_factory )();
 
 		/**
 		 * Validates a Customize setting value.

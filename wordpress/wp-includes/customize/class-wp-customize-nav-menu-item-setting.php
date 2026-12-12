@@ -164,7 +164,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 	 *                                      Can be a theme mod or option name.
 	 * @param array                $args    Optional. Setting arguments.
 	 */
-	public function __construct( WP_Customize_Manager $manager, $id, array $args = array(), ?callable $create_post = null ) {
+	public function __construct( WP_Customize_Manager $manager, $id, array $args = array(), ?callable $create_post = null, ?callable $create_error = null ) {
 		$this->create_post = $create_post ?? $this->create_post;
 		if ( empty( $manager->nav_menus ) ) {
 			throw new Exception( 'Expected WP_Customize_Manager::$nav_menus to be set.' );
@@ -177,7 +177,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 		$this->post_id = (int) $matches['id'];
 		WP_Plugin_Functions::add_action( 'wp_update_nav_menu_item', array( $this, 'flush_cached_value' ), 10, 2 );
 
-		parent::__construct( $manager, $id, $args );
+		parent::__construct( $manager, $id, $args, create_error: $create_error );
 
 		// Ensure that an initially-supplied value is valid.
 		if ( isset( $this->value ) ) {
@@ -740,7 +740,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 		if ( '' !== $menu_item_value['url'] ) {
 			$menu_item_value['url'] = WP_Formatting_Functions::sanitize_url( $menu_item_value['url'] );
 			if ( '' === $menu_item_value['url'] ) {
-				return new WP_Error( 'invalid_url', __( 'Invalid URL.' ) ); // Fail sanitization if URL is invalid.
+				return ( $this->wp_customize_error_factory )( 'invalid_url', __( 'Invalid URL.' ) ); // Fail sanitization if URL is invalid.
 			}
 		}
 		if ( 'publish' !== $menu_item_value['status'] ) {
@@ -794,7 +794,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 				$r = \wp_delete_post( $this->post_id, true );
 
 				if ( false === $r ) {
-					$this->update_error  = new WP_Error( 'delete_failure' );
+					$this->update_error  = ( $this->wp_customize_error_factory )( 'delete_failure' );
 					$this->update_status = 'error';
 				} else {
 					$this->update_status = 'deleted';
@@ -810,19 +810,19 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 
 				if ( ! $nav_menu_setting || ! ( $nav_menu_setting instanceof WP_Customize_Nav_Menu_Setting ) ) {
 					$this->update_status = 'error';
-					$this->update_error  = new WP_Error( 'unexpected_nav_menu_setting' );
+					$this->update_error  = ( $this->wp_customize_error_factory )( 'unexpected_nav_menu_setting' );
 					return false;
 				}
 
 				if ( false === $nav_menu_setting->save() ) {
 					$this->update_status = 'error';
-					$this->update_error  = new WP_Error( 'nav_menu_setting_failure' );
+					$this->update_error  = ( $this->wp_customize_error_factory )( 'nav_menu_setting_failure' );
 					return false;
 				}
 
 				if ( (int) $value['nav_menu_term_id'] !== $nav_menu_setting->previous_term_id ) {
 					$this->update_status = 'error';
-					$this->update_error  = new WP_Error( 'unexpected_previous_term_id' );
+					$this->update_error  = ( $this->wp_customize_error_factory )( 'unexpected_previous_term_id' );
 					return false;
 				}
 
@@ -836,19 +836,19 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 
 				if ( ! $parent_nav_menu_item_setting || ! ( $parent_nav_menu_item_setting instanceof WP_Customize_Nav_Menu_Item_Setting ) ) {
 					$this->update_status = 'error';
-					$this->update_error  = new WP_Error( 'unexpected_nav_menu_item_setting' );
+					$this->update_error  = ( $this->wp_customize_error_factory )( 'unexpected_nav_menu_item_setting' );
 					return false;
 				}
 
 				if ( false === $parent_nav_menu_item_setting->save() ) {
 					$this->update_status = 'error';
-					$this->update_error  = new WP_Error( 'nav_menu_item_setting_failure' );
+					$this->update_error  = ( $this->wp_customize_error_factory )( 'nav_menu_item_setting_failure' );
 					return false;
 				}
 
 				if ( (int) $value['menu_item_parent'] !== $parent_nav_menu_item_setting->previous_post_id ) {
 					$this->update_status = 'error';
-					$this->update_error  = new WP_Error( 'unexpected_previous_post_id' );
+					$this->update_error  = ( $this->wp_customize_error_factory )( 'unexpected_previous_post_id' );
 					return false;
 				}
 

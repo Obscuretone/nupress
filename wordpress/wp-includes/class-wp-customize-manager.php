@@ -23,6 +23,9 @@
 #[AllowDynamicProperties]
 final class WP_Customize_Manager {
 
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_customize_error_factory = array( WP_Error_Factory::class, 'create' );
+
 	/** @var callable Factory for post queries. */
 	private $wp_post_query_factory = array( WP_Query_Factory::class, 'create_post_query' );
 	/** @var array<string, callable>|null The configured dependencies. */
@@ -269,7 +272,8 @@ final class WP_Customize_Manager {
 	 *     @type bool              $autosaved          If data from a changeset's autosaved revision should be loaded if it exists. Defaults to false.
 	 * }
 	 */
-	public function __construct( $args = array(), ?array $instance_dependencies = null, ?callable $create_post_query = null ) {
+	public function __construct( $args = array(), ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_error = null ) {
+		$this->wp_customize_error_factory = $create_error ?? $this->wp_customize_error_factory;
 		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
@@ -1141,26 +1145,26 @@ final class WP_Customize_Manager {
 	 */
 	protected function get_changeset_post_data( $post_id ) {
 		if ( ! $post_id ) {
-			return new WP_Error( 'empty_post_id' );
+			return ( $this->wp_customize_error_factory )( 'empty_post_id' );
 		}
 		$changeset_post = \get_post( $post_id );
 		if ( ! $changeset_post ) {
-			return new WP_Error( 'missing_post' );
+			return ( $this->wp_customize_error_factory )( 'missing_post' );
 		}
 		if ( 'revision' === $changeset_post->post_type ) {
 			if ( 'customize_changeset' !== WP_Post_Functions::get_post_type( $changeset_post->post_parent ) ) {
-				return new WP_Error( 'wrong_post_type' );
+				return ( $this->wp_customize_error_factory )( 'wrong_post_type' );
 			}
 		} elseif ( 'customize_changeset' !== $changeset_post->post_type ) {
-			return new WP_Error( 'wrong_post_type' );
+			return ( $this->wp_customize_error_factory )( 'wrong_post_type' );
 		}
 		$changeset_data = json_decode( $changeset_post->post_content, true );
 		$last_error     = json_last_error();
 		if ( $last_error ) {
-			return new WP_Error( 'json_parse_error', '', $last_error );
+			return ( $this->wp_customize_error_factory )( 'json_parse_error', '', $last_error );
 		}
 		if ( ! is_array( $changeset_data ) ) {
-			return new WP_Error( 'expected_array' );
+			return ( $this->wp_customize_error_factory )( 'expected_array' );
 		}
 		return $changeset_data;
 	}
@@ -2378,12 +2382,12 @@ final class WP_Customize_Manager {
 			$setting = $this->get_setting( $setting_id );
 			if ( ! $setting ) {
 				if ( $options['validate_existence'] ) {
-					$validities[ $setting_id ] = new WP_Error( 'unrecognized', __( 'Setting does not exist or is unrecognized.' ) );
+					$validities[ $setting_id ] = ( $this->wp_customize_error_factory )( 'unrecognized', __( 'Setting does not exist or is unrecognized.' ) );
 				}
 				continue;
 			}
 			if ( $options['validate_capability'] && ! WP_Capabilities_Functions::current_user_can( $setting->capability ) ) {
-				$validity = new WP_Error( 'unauthorized', __( 'Unauthorized to modify setting due to capability.' ) );
+				$validity = ( $this->wp_customize_error_factory )( 'unauthorized', __( 'Unauthorized to modify setting due to capability.' ) );
 			} else {
 				if ( is_null( $unsanitized_value ) ) {
 					continue;
@@ -2392,7 +2396,7 @@ final class WP_Customize_Manager {
 			}
 			if ( ! WP_Load_Functions::is_wp_error( $validity ) ) {
 				/** This filter is documented in wp-includes/class-wp-customize-setting.php */
-				$late_validity = apply_filters( "customize_validate_{$setting->id}", new WP_Error(), $unsanitized_value, $setting );
+				$late_validity = apply_filters( "customize_validate_{$setting->id}", ( $this->wp_customize_error_factory )(), $unsanitized_value, $setting );
 				if ( WP_Load_Functions::is_wp_error( $late_validity ) && $late_validity->has_errors() ) {
 					$validity = $late_validity;
 				}
@@ -2406,7 +2410,7 @@ final class WP_Customize_Manager {
 				}
 			}
 			if ( false === $validity ) {
-				$validity = new WP_Error( 'invalid_value', __( 'Invalid value.' ) );
+				$validity = ( $this->wp_customize_error_factory )( 'invalid_value', __( 'Invalid value.' ) );
 			}
 			$validities[ $setting_id ] = $validity;
 		}
@@ -2564,7 +2568,7 @@ final class WP_Customize_Manager {
 
 		// If the changeset was locked and an autosave request wasn't itself an error, then now explicitly return with a failure.
 		if ( $lock_user_id && ! WP_Load_Functions::is_wp_error( $r ) ) {
-			$r = new WP_Error(
+			$r = ( $this->wp_customize_error_factory )(
 				'changeset_locked',
 				__( 'Changeset is being edited by other user.' ),
 				array(
@@ -2678,7 +2682,7 @@ final class WP_Customize_Manager {
 		if ( $changeset_post_id ) {
 			$existing_status = WP_Post_Functions::get_post_status( $changeset_post_id );
 			if ( 'publish' === $existing_status || 'trash' === $existing_status ) {
-				return new WP_Error(
+				return ( $this->wp_customize_error_factory )(
 					'changeset_already_published',
 					__( 'The previous set of changes has already been published. Please try saving your current set of changes again.' ),
 					array(
@@ -2695,7 +2699,7 @@ final class WP_Customize_Manager {
 
 		// Fail if attempting to publish but publish hook is missing.
 		if ( 'publish' === $args['status'] && false === WP_Plugin_Functions::has_action( 'transition_post_status', '_wp_customize_publish_changeset' ) ) {
-			return new WP_Error( 'missing_publish_callback' );
+			return ( $this->wp_customize_error_factory )( 'missing_publish_callback' );
 		}
 
 		// Validate date.
@@ -2703,22 +2707,22 @@ final class WP_Customize_Manager {
 		if ( $args['date_gmt'] ) {
 			$is_future_dated = ( WP_Functions_Functions::mysql2date( 'U', $args['date_gmt'], false ) > WP_Functions_Functions::mysql2date( 'U', $now, false ) );
 			if ( ! $is_future_dated ) {
-				return new WP_Error( 'not_future_date', __( 'You must supply a future date to schedule.' ) ); // Only future dates are allowed.
+				return ( $this->wp_customize_error_factory )( 'not_future_date', __( 'You must supply a future date to schedule.' ) ); // Only future dates are allowed.
 			}
 
 			if ( ! $this->is_theme_active() ) {
-				return new WP_Error( 'cannot_schedule_theme_switches' ); // This should be allowed in the future, when theme is a regular setting.
+				return ( $this->wp_customize_error_factory )( 'cannot_schedule_theme_switches' ); // This should be allowed in the future, when theme is a regular setting.
 			}
 			$will_remain_auto_draft = ( ! $args['status'] && ( ! $changeset_post_id || 'auto-draft' === WP_Post_Functions::get_post_status( $changeset_post_id ) ) );
 			if ( $will_remain_auto_draft ) {
-				return new WP_Error( 'cannot_supply_date_for_auto_draft_changeset' );
+				return ( $this->wp_customize_error_factory )( 'cannot_supply_date_for_auto_draft_changeset' );
 			}
 		} elseif ( $changeset_post_id && 'future' === $args['status'] ) {
 
 			// Fail if the new status is future but the existing post's date is not in the future.
 			$changeset_post = \get_post( $changeset_post_id );
 			if ( WP_Functions_Functions::mysql2date( 'U', $changeset_post->post_date_gmt, false ) <= WP_Functions_Functions::mysql2date( 'U', $now, false ) ) {
-				return new WP_Error( 'not_future_date', __( 'You must supply a future date to schedule.' ) );
+				return ( $this->wp_customize_error_factory )( 'not_future_date', __( 'You must supply a future date to schedule.' ) );
 			}
 		}
 
@@ -2729,11 +2733,11 @@ final class WP_Customize_Manager {
 		// Validate autosave param. See _wp_post_revision_fields() for why these fields are disallowed.
 		if ( $args['autosave'] ) {
 			if ( $args['date_gmt'] ) {
-				return new WP_Error( 'illegal_autosave_with_date_gmt' );
+				return ( $this->wp_customize_error_factory )( 'illegal_autosave_with_date_gmt' );
 			} elseif ( $args['status'] ) {
-				return new WP_Error( 'illegal_autosave_with_status' );
+				return ( $this->wp_customize_error_factory )( 'illegal_autosave_with_status' );
 			} elseif ( $args['user_id'] && WP_User_Functions::get_current_user_id() !== $args['user_id'] ) {
-				return new WP_Error( 'illegal_autosave_with_non_current_user' );
+				return ( $this->wp_customize_error_factory )( 'illegal_autosave_with_non_current_user' );
 			}
 		}
 
@@ -2824,7 +2828,7 @@ final class WP_Customize_Manager {
 				/* translators: %s: Number of invalid settings. */
 				'message'            => sprintf( _n( 'Unable to save due to %s invalid setting.', 'Unable to save due to %s invalid settings.', $invalid_setting_count ), \number_format_i18n( $invalid_setting_count ) ),
 			);
-			return new WP_Error( 'transaction_fail', '', $response );
+			return ( $this->wp_customize_error_factory )( 'transaction_fail', '', $response );
 		}
 
 		// Obtain/merge data for changeset.
@@ -3017,7 +3021,7 @@ final class WP_Customize_Manager {
 
 		if ( WP_Load_Functions::is_wp_error( $r ) ) {
 			$response['changeset_post_save_failure'] = $r->get_error_code();
-			return new WP_Error( 'changeset_post_save_failure', '', $response );
+			return ( $this->wp_customize_error_factory )( 'changeset_post_save_failure', '', $response );
 		}
 
 		return $response;
@@ -6036,32 +6040,32 @@ final class WP_Customize_Manager {
 	public function _sanitize_background_setting( $value, $setting ) {
 		if ( 'background_repeat' === $setting->id ) {
 			if ( ! in_array( $value, array( 'repeat-x', 'repeat-y', 'repeat', 'no-repeat' ), true ) ) {
-				return new WP_Error( 'invalid_value', __( 'Invalid value for background repeat.' ) );
+				return ( $this->wp_customize_error_factory )( 'invalid_value', __( 'Invalid value for background repeat.' ) );
 			}
 		} elseif ( 'background_attachment' === $setting->id ) {
 			if ( ! in_array( $value, array( 'fixed', 'scroll' ), true ) ) {
-				return new WP_Error( 'invalid_value', __( 'Invalid value for background attachment.' ) );
+				return ( $this->wp_customize_error_factory )( 'invalid_value', __( 'Invalid value for background attachment.' ) );
 			}
 		} elseif ( 'background_position_x' === $setting->id ) {
 			if ( ! in_array( $value, array( 'left', 'center', 'right' ), true ) ) {
-				return new WP_Error( 'invalid_value', __( 'Invalid value for background position X.' ) );
+				return ( $this->wp_customize_error_factory )( 'invalid_value', __( 'Invalid value for background position X.' ) );
 			}
 		} elseif ( 'background_position_y' === $setting->id ) {
 			if ( ! in_array( $value, array( 'top', 'center', 'bottom' ), true ) ) {
-				return new WP_Error( 'invalid_value', __( 'Invalid value for background position Y.' ) );
+				return ( $this->wp_customize_error_factory )( 'invalid_value', __( 'Invalid value for background position Y.' ) );
 			}
 		} elseif ( 'background_size' === $setting->id ) {
 			if ( ! in_array( $value, array( 'auto', 'contain', 'cover' ), true ) ) {
-				return new WP_Error( 'invalid_value', __( 'Invalid value for background size.' ) );
+				return ( $this->wp_customize_error_factory )( 'invalid_value', __( 'Invalid value for background size.' ) );
 			}
 		} elseif ( 'background_preset' === $setting->id ) {
 			if ( ! in_array( $value, array( 'default', 'fill', 'fit', 'repeat', 'custom' ), true ) ) {
-				return new WP_Error( 'invalid_value', __( 'Invalid value for background size.' ) );
+				return ( $this->wp_customize_error_factory )( 'invalid_value', __( 'Invalid value for background size.' ) );
 			}
 		} elseif ( 'background_image' === $setting->id || 'background_image_thumb' === $setting->id ) {
 			$value = empty( $value ) ? '' : WP_Formatting_Functions::sanitize_url( $value );
 		} else {
-			return new WP_Error( 'unrecognized_setting', __( 'Unrecognized background setting.' ) );
+			return ( $this->wp_customize_error_factory )( 'unrecognized_setting', __( 'Unrecognized background setting.' ) );
 		}
 		return $value;
 	}

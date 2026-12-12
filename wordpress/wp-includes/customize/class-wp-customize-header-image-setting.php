@@ -35,10 +35,10 @@ final class WP_Customize_Header_Image_Setting extends WP_Customize_Setting {
 		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'custom_image_header' ) );
 	}
 
-	public function __construct( $manager, $id, $args = array(), ?array $instance_dependencies = null ) {
+	public function __construct( $manager, $id, $args = array(), ?array $instance_dependencies = null, ?callable $create_error = null ) {
 		$this->wp_instance_dependencies = $instance_dependencies;
 
-		parent::__construct( $manager, $id, $args );
+		parent::__construct( $manager, $id, $args, create_error: $create_error );
 	}
 
 
@@ -194,7 +194,7 @@ final class WP_Customize_Header_Image_Setting extends WP_Customize_Setting {
 			}
 			$sanitized['url'] = WP_Formatting_Functions::sanitize_url( $value['url'] );
 			if ( '' === $sanitized['url'] ) {
-				return new WP_Error( 'invalid_url', __( 'Invalid URL.' ) );
+				return ( $this->wp_customize_error_factory )( 'invalid_url', __( 'Invalid URL.' ) );
 			}
 		}
 
@@ -204,7 +204,7 @@ final class WP_Customize_Header_Image_Setting extends WP_Customize_Setting {
 			}
 			$sanitized['thumbnail_url'] = WP_Formatting_Functions::sanitize_url( $value['thumbnail_url'] );
 			if ( '' === $sanitized['thumbnail_url'] ) {
-				return new WP_Error( 'invalid_url', __( 'Invalid URL.' ) );
+				return ( $this->wp_customize_error_factory )( 'invalid_url', __( 'Invalid URL.' ) );
 			}
 		}
 
