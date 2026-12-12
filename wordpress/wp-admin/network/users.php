@@ -36,9 +36,10 @@ if ( isset( $_GET['action'] ) ) {
 
 				require_once ABSPATH . 'wp-admin/admin-header.php';
 
-				echo '<div class="wrap">';
-				\confirm_delete_users( $_POST['allusers'] );
-				echo '</div>';
+				WP_Page_Response::for_view(
+					ABSPATH . 'views/wp-admin/network/user-delete-confirm.php',
+					array( 'users' => $_POST['allusers'] )
+				)->send();
 
 				require_once ABSPATH . 'wp-admin/admin-footer.php';
 			} else {
@@ -72,9 +73,10 @@ if ( isset( $_GET['action'] ) ) {
 
 								require_once ABSPATH . 'wp-admin/admin-header.php';
 
-								echo '<div class="wrap">';
-								\confirm_delete_users( $allusers );
-								echo '</div>';
+								WP_Page_Response::for_view(
+									ABSPATH . 'views/wp-admin/network/user-delete-confirm.php',
+									array( 'users' => $allusers )
+								)->send();
 
 								require_once ABSPATH . 'wp-admin/admin-footer.php';
 								exit;
