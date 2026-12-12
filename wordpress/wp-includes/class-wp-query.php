@@ -1471,8 +1471,6 @@ class WP_Query {
 	protected function parse_search( &$query_vars ) {
 		$wpdb =& ( $this->get_query_dependencies()['database'] )();
 
-		$search = '';
-
 		// Added slashes screw with quote grouping when done early, so done later.
 		$query_vars['s'] = stripslashes( $query_vars['s'] );
 		$query_parameters = ( $this->get_query_dependencies()['query_parameters'] )();
@@ -1497,8 +1495,7 @@ class WP_Query {
 			}
 		}
 
-		$n                                  = ! empty( $query_vars['exact'] ) ? '' : '%';
-		$searchand                          = '';
+		$wildcard                          = ! empty( $query_vars['exact'] ) ? '' : '%';
 		$query_vars['search_orderby_title'] = array();
 
 		$default_search_columns = array( 'post_title', 'post_excerpt', 'post_content' );
@@ -1537,47 +1534,15 @@ class WP_Query {
 		 */
 		$exclusion_prefix = apply_filters( 'wp_query_search_exclusion_prefix', '-' );
 
-		foreach ( $query_vars['search_terms'] as $term ) {
-			// If there is an $exclusion_prefix, terms prefixed with it should be excluded.
-			$exclude = $exclusion_prefix && str_starts_with( $term, $exclusion_prefix );
-			if ( $exclude ) {
-				$like_op  = 'NOT LIKE';
-				$andor_op = 'AND';
-				$term     = substr( $term, 1 );
-			} else {
-				$like_op  = 'LIKE';
-				$andor_op = 'OR';
-			}
-
-			if ( $n && ! $exclude ) {
-				$like                                 = '%' . $wpdb->esc_like( $term ) . '%';
-				$query_vars['search_orderby_title'][] = $wpdb->prepare( "{$wpdb->posts}.post_title LIKE %s", $like );
-			}
-
-			$like = $n . $wpdb->esc_like( $term ) . $n;
-
-			$search_columns_parts = array();
-			foreach ( $search_columns as $search_column ) {
-				$search_columns_parts[ $search_column ] = $wpdb->prepare( "({$wpdb->posts}.$search_column $like_op %s)", $like );
-			}
-
-			if ( ! empty( $this->allow_query_attachment_by_filename ) ) {
-				$search_columns_parts['attachment'] = $wpdb->prepare( "(sq1.meta_value $like_op %s)", $like );
-			}
-
-			$search .= "$searchand(" . implode( " $andor_op ", $search_columns_parts ) . ')';
-
-			$searchand = ' AND ';
-		}
-
-		if ( ! empty( $search ) ) {
-			$search = " AND ({$search}) ";
-			if ( ! is_user_logged_in() ) {
-				$search .= " AND ({$wpdb->posts}.post_password = '') ";
-			}
-		}
-
-		return $search;
+		return WP_Post_Query_Gateway::build_search_where(
+			$wpdb,
+			$query_vars,
+			$search_columns,
+			$exclusion_prefix,
+			$wildcard,
+			$this->allow_query_attachment_by_filename,
+			'is_user_logged_in'
+		);
 	}
 
 	/**
@@ -1677,50 +1642,7 @@ class WP_Query {
 	protected function parse_search_order( &$query_vars ) {
 		$wpdb =& ( $this->get_query_dependencies()['database'] )();
 
-		if ( $query_vars['search_terms_count'] > 1 ) {
-			$num_terms = count( $query_vars['search_orderby_title'] );
-
-			// If the search terms contain negative queries, don't bother ordering by sentence matches.
-			$like = '';
-			if ( ! preg_match( '/(?:\s|^)\-/', $query_vars['s'] ) ) {
-				$like = '%' . $wpdb->esc_like( $query_vars['s'] ) . '%';
-			}
-
-			$search_orderby = '';
-
-			// Sentence match in 'post_title'.
-			if ( $like ) {
-				$search_orderby .= $wpdb->prepare( "WHEN {$wpdb->posts}.post_title LIKE %s THEN 1 ", $like );
-			}
-
-			/*
-			 * Sanity limit, sort as sentence when more than 6 terms
-			 * (few searches are longer than 6 terms and most titles are not).
-			 */
-			if ( $num_terms < 7 ) {
-				// All words in title.
-				$search_orderby .= 'WHEN ' . implode( ' AND ', $query_vars['search_orderby_title'] ) . ' THEN 2 ';
-				// Any word in title, not needed when $num_terms == 1.
-				if ( $num_terms > 1 ) {
-					$search_orderby .= 'WHEN ' . implode( ' OR ', $query_vars['search_orderby_title'] ) . ' THEN 3 ';
-				}
-			}
-
-			// Sentence match in 'post_content' and 'post_excerpt'.
-			if ( $like ) {
-				$search_orderby .= $wpdb->prepare( "WHEN {$wpdb->posts}.post_excerpt LIKE %s THEN 4 ", $like );
-				$search_orderby .= $wpdb->prepare( "WHEN {$wpdb->posts}.post_content LIKE %s THEN 5 ", $like );
-			}
-
-			if ( $search_orderby ) {
-				$search_orderby = '(CASE ' . $search_orderby . 'ELSE 6 END)';
-			}
-		} else {
-			// Single word or sentence search.
-			$search_orderby = reset( $query_vars['search_orderby_title'] ) . ' DESC';
-		}
-
-		return $search_orderby;
+		return WP_Post_Query_Gateway::build_search_order( $wpdb, $query_vars );
 	}
 
 	/**
@@ -1735,121 +1657,7 @@ class WP_Query {
 	protected function parse_orderby( $orderby ) {
 		$wpdb =& ( $this->get_query_dependencies()['database'] )();
 
-		// Used to filter values.
-		$allowed_keys = array(
-			'post_name',
-			'post_author',
-			'post_date',
-			'post_title',
-			'post_modified',
-			'post_parent',
-			'post_type',
-			'name',
-			'author',
-			'date',
-			'title',
-			'modified',
-			'parent',
-			'type',
-			'ID',
-			'menu_order',
-			'comment_count',
-			'rand',
-			'post__in',
-			'post_parent__in',
-			'post_name__in',
-		);
-
-		$primary_meta_key   = '';
-		$primary_meta_query = false;
-		$meta_clauses       = $this->meta_query->get_clauses();
-		if ( ! empty( $meta_clauses ) ) {
-			$primary_meta_query = reset( $meta_clauses );
-
-			if ( ! empty( $primary_meta_query['key'] ) ) {
-				$primary_meta_key = $primary_meta_query['key'];
-				$allowed_keys[]   = $primary_meta_key;
-			}
-
-			$allowed_keys[] = 'meta_value';
-			$allowed_keys[] = 'meta_value_num';
-			$allowed_keys   = array_merge( $allowed_keys, array_keys( $meta_clauses ) );
-		}
-
-		// If RAND() contains a seed value, sanitize and add to allowed keys.
-		$rand_with_seed = false;
-		if ( preg_match( '/RAND\(([0-9]+)\)/i', $orderby, $matches ) ) {
-			$orderby        = sprintf( 'RAND(%s)', (int) $matches[1] );
-			$allowed_keys[] = $orderby;
-			$rand_with_seed = true;
-		}
-
-		if ( ! in_array( $orderby, $allowed_keys, true ) ) {
-			return false;
-		}
-
-		$orderby_clause = '';
-
-		switch ( $orderby ) {
-			case 'post_name':
-			case 'post_author':
-			case 'post_date':
-			case 'post_title':
-			case 'post_modified':
-			case 'post_parent':
-			case 'post_type':
-			case 'ID':
-			case 'menu_order':
-			case 'comment_count':
-				$orderby_clause = "{$wpdb->posts}.{$orderby}";
-				break;
-			case 'rand':
-				$orderby_clause = 'RAND()';
-				break;
-			case $primary_meta_key:
-			case 'meta_value':
-				if ( ! empty( $primary_meta_query['type'] ) ) {
-					$orderby_clause = "CAST({$primary_meta_query['alias']}.meta_value AS {$primary_meta_query['cast']})";
-				} else {
-					$orderby_clause = "{$primary_meta_query['alias']}.meta_value";
-				}
-				break;
-			case 'meta_value_num':
-				$orderby_clause = "{$primary_meta_query['alias']}.meta_value+0";
-				break;
-			case 'post__in':
-				if ( ! empty( $this->query_vars['post__in'] ) ) {
-					$orderby_clause = "FIELD({$wpdb->posts}.ID," . implode( ',', array_map( 'absint', $this->query_vars['post__in'] ) ) . ')';
-				}
-				break;
-			case 'post_parent__in':
-				if ( ! empty( $this->query_vars['post_parent__in'] ) ) {
-					$orderby_clause = "FIELD( {$wpdb->posts}.post_parent," . implode( ', ', array_map( 'absint', $this->query_vars['post_parent__in'] ) ) . ' )';
-				}
-				break;
-			case 'post_name__in':
-				if ( ! empty( $this->query_vars['post_name__in'] ) ) {
-					$post_name__in        = array_map( 'sanitize_title_for_query', $this->query_vars['post_name__in'] );
-					$post_name__in_string = "'" . implode( "','", $post_name__in ) . "'";
-					$orderby_clause       = "FIELD( {$wpdb->posts}.post_name," . $post_name__in_string . ' )';
-				}
-				break;
-			default:
-				if ( array_key_exists( $orderby, $meta_clauses ) ) {
-					// $orderby corresponds to a meta_query clause.
-					$meta_clause    = $meta_clauses[ $orderby ];
-					$orderby_clause = "CAST({$meta_clause['alias']}.meta_value AS {$meta_clause['cast']})";
-				} elseif ( $rand_with_seed ) {
-					$orderby_clause = $orderby;
-				} else {
-					// Default: order by post field.
-					$orderby_clause = "{$wpdb->posts}.post_" . WP_Formatting_Functions::sanitize_key( $orderby );
-				}
-
-				break;
-		}
-
-		return $orderby_clause;
+		return WP_Post_Query_Gateway::build_orderby( $wpdb, $orderby, $this->query_vars, $this->meta_query );
 	}
 
 	/**
@@ -2111,26 +1919,11 @@ class WP_Query {
 
 		if ( '' !== $query_vars['menu_order'] ) {
 			// The value is wrapped in an array so that an array value is queried as 0 instead of dropping the condition.
-			$where .= $wpdb->prepare( " AND {$wpdb->posts}.menu_order = %d", array( $query_vars['menu_order'] ) );
+			$where .= WP_Post_Query_Gateway::build_menu_order_where( $wpdb, $query_vars['menu_order'] );
 		}
 		// The "m" parameter is meant for months but accepts datetimes of varying specificity.
 		if ( $query_vars['m'] ) {
-			$where .= $wpdb->prepare( " AND YEAR({$wpdb->posts}.post_date)=%d", substr( $query_vars['m'], 0, 4 ) );
-			if ( strlen( $query_vars['m'] ) > 5 ) {
-				$where .= $wpdb->prepare( " AND MONTH({$wpdb->posts}.post_date)=%02d", substr( $query_vars['m'], 4, 2 ) );
-			}
-			if ( strlen( $query_vars['m'] ) > 7 ) {
-				$where .= $wpdb->prepare( " AND DAYOFMONTH({$wpdb->posts}.post_date)=%02d", substr( $query_vars['m'], 6, 2 ) );
-			}
-			if ( strlen( $query_vars['m'] ) > 9 ) {
-				$where .= $wpdb->prepare( " AND HOUR({$wpdb->posts}.post_date)=%02d", substr( $query_vars['m'], 8, 2 ) );
-			}
-			if ( strlen( $query_vars['m'] ) > 11 ) {
-				$where .= $wpdb->prepare( " AND MINUTE({$wpdb->posts}.post_date)=%02d", substr( $query_vars['m'], 10, 2 ) );
-			}
-			if ( strlen( $query_vars['m'] ) > 13 ) {
-				$where .= $wpdb->prepare( " AND SECOND({$wpdb->posts}.post_date)=%02d", substr( $query_vars['m'], 12, 2 ) );
-			}
+			$where .= WP_Post_Query_Gateway::build_compact_date_where( $wpdb, $query_vars['m'] );
 		}
 
 		// Handle the other individual date parameters.
@@ -2200,7 +1993,7 @@ class WP_Query {
 		}
 
 		if ( '' !== $query_vars['title'] ) {
-			$where .= $wpdb->prepare( " AND {$wpdb->posts}.post_title = %s", stripslashes( $query_vars['title'] ) );
+			$where .= WP_Post_Query_Gateway::build_title_where( $wpdb, stripslashes( $query_vars['title'] ) );
 		}
 
 		// Parameters related to 'post_name'.
@@ -2239,7 +2032,7 @@ class WP_Query {
 				$query_vars['pagename'] = WP_Formatting_Functions::sanitize_title_for_query( WP_Formatting_Functions::wp_basename( $query_vars['pagename'] ) );
 				$query_vars['name']     = $query_vars['pagename'];
 				// The value is wrapped in an array so that an array value is queried as 0 instead of dropping the condition.
-				$where      .= $wpdb->prepare( " AND ({$wpdb->posts}.ID = '%d')", array( $reqpage ) ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.QuotedSimplePlaceholder -- Quoted to keep the SQL unchanged for filters.
+				$where      .= WP_Post_Query_Gateway::build_page_path_id_where( $wpdb, $reqpage );
 				$reqpage_obj = \get_post( $reqpage );
 				if ( is_object( $reqpage_obj ) && 'attachment' === $reqpage_obj->post_type ) {
 					$this->is_attachment         = true;
@@ -2267,43 +2060,13 @@ class WP_Query {
 			$query_vars['p'] = WP_Load_Functions::absint( $query_vars['attachment_id'] );
 		}
 
-		// If a post number is specified, load that post.
-		if ( $query_vars['p'] ) {
-			// The value is wrapped in an array so that an array value is queried as 0 instead of dropping the condition.
-			$where .= $wpdb->prepare( " AND {$wpdb->posts}.ID = %d", array( $query_vars['p'] ) );
-		} elseif ( $query_vars['post__in'] ) {
-			// Duplicate array before sorting to allow for the orderby clause.
-			$post__in_for_where = $query_vars['post__in'];
-			$post__in_for_where = array_unique( array_map( 'absint', $post__in_for_where ) );
-			sort( $post__in_for_where );
-			$post__in = implode( ',', array_map( 'absint', $post__in_for_where ) );
-			$where   .= " AND {$wpdb->posts}.ID IN ($post__in)";
-		} elseif ( $query_vars['post__not_in'] ) {
-			sort( $query_vars['post__not_in'] );
-			$post__not_in = implode( ',', array_map( 'absint', $query_vars['post__not_in'] ) );
-			$where       .= " AND {$wpdb->posts}.ID NOT IN ($post__not_in)";
-		}
-
-		if ( is_numeric( $query_vars['post_parent'] ) ) {
-			$where .= $wpdb->prepare( " AND {$wpdb->posts}.post_parent = %d ", $query_vars['post_parent'] );
-		} elseif ( $query_vars['post_parent__in'] ) {
-			// Duplicate array before sorting to allow for the orderby clause.
-			$post_parent__in_for_where = $query_vars['post_parent__in'];
-			$post_parent__in_for_where = array_unique( array_map( 'absint', $post_parent__in_for_where ) );
-			sort( $post_parent__in_for_where );
-			$post_parent__in = implode( ',', array_map( 'absint', $post_parent__in_for_where ) );
-			$where          .= " AND {$wpdb->posts}.post_parent IN ($post_parent__in)";
-		} elseif ( $query_vars['post_parent__not_in'] ) {
-			sort( $query_vars['post_parent__not_in'] );
-			$post_parent__not_in = implode( ',', array_map( 'absint', $query_vars['post_parent__not_in'] ) );
-			$where              .= " AND {$wpdb->posts}.post_parent NOT IN ($post_parent__not_in)";
-		}
+		$where .= WP_Post_Query_Gateway::build_post_identity_where( $wpdb, $query_vars );
 
 		if ( $query_vars['page_id'] ) {
 			if ( ( 'page' !== \get_option( 'show_on_front' ) ) || ( \get_option( 'page_for_posts' ) != $query_vars['page_id'] ) ) {
 				$query_vars['p'] = $query_vars['page_id'];
 				// The value is wrapped in an array so that an array value is queried as 0 instead of dropping the condition.
-				$where = $wpdb->prepare( " AND {$wpdb->posts}.ID = %d", array( $query_vars['page_id'] ) );
+				$where = WP_Post_Query_Gateway::build_post_id_where( $wpdb, $query_vars['page_id'] );
 			}
 		}
 

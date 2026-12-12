@@ -71,4 +71,20 @@ class Tests_Nupress_PostGateway extends WP_UnitTestCase {
 		$this->assertSame( 2, $post_query->found_posts );
 		$this->assertSame( 2, $post_query->max_num_pages );
 	}
+
+	public function test_search_treats_wildcards_literally_and_keeps_exclusions() {
+		$match = self::factory()->post->create( array( 'post_title' => 'fixture%marker included' ) );
+		self::factory()->post->create( array( 'post_title' => 'fixture%marker excluded' ) );
+		self::factory()->post->create( array( 'post_title' => 'fixtureXmarker included' ) );
+
+		$query = new WP_Query(
+			array(
+				's'              => 'fixture%marker -excluded',
+				'search_columns' => array( 'post_title' ),
+				'fields'         => 'ids',
+			)
+		);
+
+		$this->assertSame( array( $match ), $query->posts );
+	}
 }
