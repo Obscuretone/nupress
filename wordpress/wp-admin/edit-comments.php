@@ -32,7 +32,7 @@ if ( $doaction ) {
 
 		$comment_status = WP_Formatting_Functions::wp_unslash( $_REQUEST['comment_status'] );
 		$delete_time    = WP_Formatting_Functions::wp_unslash( $_REQUEST['pagegen_timestamp'] );
-		$comment_ids    = WP_Comment_Gateway::find_ids_by_status_before( $wpdb, $comment_status, $delete_time );
+		$comment_ids    = WP_Comment_Moderation_Transaction::find_bulk_delete_ids( $wpdb, $comment_status, $delete_time );
 		$doaction       = 'delete';
 	} elseif ( isset( $_REQUEST['delete_comments'] ) ) {
 		$comment_ids = $_REQUEST['delete_comments'];
@@ -43,14 +43,6 @@ if ( $doaction ) {
 		wp_safe_redirect( \wp_get_referer() );
 		exit;
 	}
-
-	$approved   = 0;
-	$unapproved = 0;
-	$spammed    = 0;
-	$unspammed  = 0;
-	$trashed    = 0;
-	$untrashed  = 0;
-	$deleted    = 0;
 
 	$redirect_to = WP_Functions_Functions::remove_query_arg(
 		array(
@@ -69,42 +61,7 @@ if ( $doaction ) {
 
 	WP_Comment_Functions::wp_defer_comment_counting( true );
 
-	foreach ( $comment_ids as $comment_id ) { // Check the permissions on each.
-		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_comment', $comment_id ) ) {
-			continue;
-		}
-
-		switch ( $doaction ) {
-			case 'approve':
-				\wp_set_comment_status( $comment_id, 'approve' );
-				++$approved;
-				break;
-			case 'unapprove':
-				\wp_set_comment_status( $comment_id, 'hold' );
-				++$unapproved;
-				break;
-			case 'spam':
-				WP_Comment_Functions::wp_spam_comment( $comment_id );
-				++$spammed;
-				break;
-			case 'unspam':
-				WP_Comment_Functions::wp_unspam_comment( $comment_id );
-				++$unspammed;
-				break;
-			case 'trash':
-				WP_Comment_Functions::wp_trash_comment( $comment_id );
-				++$trashed;
-				break;
-			case 'untrash':
-				WP_Comment_Functions::wp_untrash_comment( $comment_id );
-				++$untrashed;
-				break;
-			case 'delete':
-				\wp_delete_comment( $comment_id );
-				++$deleted;
-				break;
-		}
-	}
+	$counts = WP_Comment_Moderation_Transaction::apply( $doaction, $comment_ids );
 
 	if ( ! in_array( $doaction, array( 'approve', 'unapprove', 'spam', 'unspam', 'trash', 'delete' ), true ) ) {
 		$screen = \get_current_screen()->id;
@@ -115,28 +72,12 @@ if ( $doaction ) {
 
 	WP_Comment_Functions::wp_defer_comment_counting( false );
 
-	if ( $approved ) {
-		$redirect_to = \add_query_arg( 'approved', $approved, $redirect_to );
+	foreach ( $counts as $status => $count ) {
+		if ( $count ) {
+			$redirect_to = \add_query_arg( $status, $count, $redirect_to );
+		}
 	}
-	if ( $unapproved ) {
-		$redirect_to = \add_query_arg( 'unapproved', $unapproved, $redirect_to );
-	}
-	if ( $spammed ) {
-		$redirect_to = \add_query_arg( 'spammed', $spammed, $redirect_to );
-	}
-	if ( $unspammed ) {
-		$redirect_to = \add_query_arg( 'unspammed', $unspammed, $redirect_to );
-	}
-	if ( $trashed ) {
-		$redirect_to = \add_query_arg( 'trashed', $trashed, $redirect_to );
-	}
-	if ( $untrashed ) {
-		$redirect_to = \add_query_arg( 'untrashed', $untrashed, $redirect_to );
-	}
-	if ( $deleted ) {
-		$redirect_to = \add_query_arg( 'deleted', $deleted, $redirect_to );
-	}
-	if ( $trashed || $spammed ) {
+	if ( $counts['trashed'] || $counts['spammed'] ) {
 		$redirect_to = \add_query_arg( 'ids', implode( ',', $comment_ids ), $redirect_to );
 	}
 
