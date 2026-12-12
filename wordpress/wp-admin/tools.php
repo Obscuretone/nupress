@@ -59,41 +59,18 @@ $title = __( 'Tools' );
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
-?>
-<div class="wrap">
-<h1><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
-<?php
-
-if ( WP_Capabilities_Functions::current_user_can( 'import' ) ) :
+$show_converter = false;
+if ( WP_Capabilities_Functions::current_user_can( 'import' ) ) {
 	$cats = \get_taxonomy( 'category' );
 	$tags = \get_taxonomy( 'post_tag' );
-	if ( WP_Capabilities_Functions::current_user_can( $cats->cap->manage_terms ) || WP_Capabilities_Functions::current_user_can( $tags->cap->manage_terms ) ) :
-		?>
-		<div class="card">
-			<h2 class="title"><?php _e( 'Categories and Tags Converter' ); ?></h2>
-			<p>
-			<?php
-				printf(
-					/* translators: %s: URL to Import screen. */
-					__( 'If you want to convert your categories to tags (or vice versa), use the <a href="%s">Categories and Tags Converter</a> available from the Import screen.' ),
-					'import.php'
-				);
-			?>
-			</p>
-		</div>
-		<?php
-	endif;
-endif;
+	$show_converter = WP_Capabilities_Functions::current_user_can( $cats->cap->manage_terms ) || WP_Capabilities_Functions::current_user_can( $tags->cap->manage_terms );
+}
 
-/**
- * Fires at the end of the Tools Administration screen.
- *
- * @since 2.8.0
- */
-do_action( 'tool_box' );
-
-?>
-</div>
-<?php
-
-require_once ABSPATH . 'wp-admin/admin-footer.php';
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/tools.php',
+	array(
+		'title'          => &$title,
+		'show_converter' => $show_converter,
+	)
+);
+$response->send();
