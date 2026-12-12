@@ -132,18 +132,6 @@ if ( isset( $_GET['action'] ) ) {
 
 	switch ( $_GET['action'] ) {
 
-		case 'deleteblog':
-			if ( ! WP_Capabilities_Functions::current_user_can( 'delete_sites' ) ) {
-				\wp_die( __( 'Sorry, you are not allowed to access this page.' ), '', array( 'response' => 403 ) );
-			}
-
-			$updated_action = 'not_deleted';
-			if ( 0 !== $id && ! WP_Functions_Functions::is_main_site( $id ) && WP_Capabilities_Functions::current_user_can( 'delete_site', $id ) ) {
-				WP_Admin_MS_Functions::wpmu_delete_blog( $id, true );
-				$updated_action = 'delete';
-			}
-			break;
-
 		case 'delete_sites':
 			check_admin_referer( 'ms-delete-sites' );
 
@@ -236,45 +224,9 @@ if ( isset( $_GET['action'] ) ) {
 
 			break;
 
-		case 'archiveblog':
-		case 'unarchiveblog':
-			\update_blog_status( $id, 'archived', ( 'archiveblog' === $_GET['action'] ) ? '1' : '0' );
-			break;
-
-		case 'activateblog':
-			\update_blog_status( $id, 'deleted', '0' );
-
-			/**
-			 * Fires after a network site has its deletion flag removed.
-			 *
-			 * @since MU (3.0.0)
-			 *
-			 * @param int $id The ID of the reactivated site.
-			 */
-			do_action( 'activate_blog', $id );
-			break;
-
-		case 'deactivateblog':
-			/**
-			 * Fires before a network site is flagged for deletion.
-			 *
-			 * @since MU (3.0.0)
-			 *
-			 * @param int $id The ID of the site being flagged for deletion.
-			 */
-			do_action( 'deactivate_blog', $id );
-
-			\update_blog_status( $id, 'deleted', '1' );
-			break;
-
-		case 'unspamblog':
-		case 'spamblog':
-			\update_blog_status( $id, 'spam', ( 'spamblog' === $_GET['action'] ) ? '1' : '0' );
-			break;
-
-		case 'unmatureblog':
-		case 'matureblog':
-			\update_blog_status( $id, 'mature', ( 'matureblog' === $_GET['action'] ) ? '1' : '0' );
+		default:
+			$controller = new WP_Admin_Network_Sites_Page_Controller( \update_blog_status( ... ) );
+			$updated_action = $controller->update_site( $id, $_GET['action'] );
 			break;
 	}
 
