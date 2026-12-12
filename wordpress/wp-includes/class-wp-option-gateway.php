@@ -119,4 +119,8 @@ class WP_Option_Gateway {
 			)
 		);
 	}
+
+	public static function insert_lock( $wpdb, $option, $timestamp ) {
+		return $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO `$wpdb->options` ( `option_name`, `option_value`, `autoload` ) VALUES (%s, %s, 'no') /* LOCK */", $option, $timestamp ) );
+	}
 }

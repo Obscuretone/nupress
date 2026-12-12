@@ -55,4 +55,110 @@ class WP_Comment_Gateway {
 	public static function count_approved_for_post( $wpdb, $post_id ) {
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->comments WHERE comment_post_ID = %d AND comment_approved = '1' AND comment_type NOT IN ( 'note', 'reaction' )", $post_id ) );
 	}
+
+	public static function find_user_approval( $wpdb, $user_id ) {
+		return $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT comment_approved
+			FROM $wpdb->comments
+			WHERE user_id = %d
+			AND comment_approved = '1'
+			LIMIT 1",
+				$user_id
+			)
+		);
+	}
+
+	public static function find_author_approval( $wpdb, $author, $email ) {
+		return $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT comment_approved
+			FROM $wpdb->comments
+			WHERE comment_author = %s
+			AND comment_author_email = %s
+			AND comment_approved = '1'
+			LIMIT 1",
+				$author,
+				$email
+			)
+		);
+	}
+
+	public static function get_latest_approved_gmt_date( $wpdb ) {
+		return $wpdb->get_var( "SELECT comment_date_gmt FROM $wpdb->comments WHERE comment_approved = '1' AND comment_type NOT IN ( 'note', 'reaction' ) ORDER BY comment_date_gmt DESC LIMIT 1" );
+	}
+
+	public static function get_latest_approved_blog_date( $wpdb ) {
+		return $wpdb->get_var( "SELECT comment_date FROM $wpdb->comments WHERE comment_approved = '1' AND comment_type NOT IN ( 'note', 'reaction' ) ORDER BY comment_date_gmt DESC LIMIT 1" );
+	}
+
+	public static function get_latest_approved_server_date( $wpdb, $add_seconds_server ) {
+		return $wpdb->get_var( $wpdb->prepare( "SELECT DATE_ADD(comment_date_gmt, INTERVAL %s SECOND) FROM $wpdb->comments WHERE comment_approved = '1' AND comment_type NOT IN ( 'note', 'reaction' ) ORDER BY comment_date_gmt DESC LIMIT 1", $add_seconds_server ) );
+	}
+
+	public static function find_duplicate_id( $wpdb, $post_id, $parent_id, $author, $email, $content ) {
+		$dupe = $wpdb->prepare(
+			"SELECT comment_ID FROM $wpdb->comments WHERE comment_post_ID = %d AND comment_parent = %s AND comment_approved != 'trash' AND ( comment_author = %s ",
+			$post_id,
+			$parent_id,
+			$author
+		);
+		if ( null !== $email ) {
+			$dupe .= $wpdb->prepare(
+				'AND comment_author_email = %s ',
+				$email
+			);
+		}
+		$dupe .= $wpdb->prepare(
+			') AND comment_content = %s LIMIT 1',
+			$content
+		);
+
+		return $wpdb->get_var( $dupe );
+	}
+
+	public static function find_recent_comment_date( $wpdb, $hour_ago, $user, $email, $logged_in ) {
+		$check_column = $logged_in ? '`user_id`' : '`comment_author_IP`';
+
+		$sql = $wpdb->prepare(
+			"SELECT `comment_date_gmt` FROM `$wpdb->comments` WHERE `comment_date_gmt` >= %s AND ( $check_column = %s OR `comment_author_email` = %s ) ORDER BY `comment_date_gmt` DESC LIMIT 1",
+			$hour_ago,
+			$user,
+			$email
+		);
+
+		return $wpdb->get_var( $sql );
+	}
+
+	public static function find_untyped_id( $wpdb ) {
+		return $wpdb->get_var(
+			"SELECT comment_ID FROM $wpdb->comments
+		WHERE comment_type = ''
+		LIMIT 1"
+		);
+	}
+
+	public static function find_untyped_ids( $wpdb, $limit ) {
+		return $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT comment_ID
+			FROM {$wpdb->comments}
+			WHERE comment_type = ''
+			ORDER BY comment_ID DESC
+			LIMIT %d",
+				$limit
+			)
+		);
+	}
+
+	public static function update_untyped_comments( $wpdb, $comment_ids ) {
+		$comment_id_list = implode( ',', array_map( 'intval', $comment_ids ) );
+
+		return $wpdb->query(
+			"UPDATE {$wpdb->comments}
+		SET comment_type = 'comment'
+		WHERE comment_type = ''
+		AND comment_ID IN ({$comment_id_list})" // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		);
+	}
 }

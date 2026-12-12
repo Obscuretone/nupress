@@ -479,6 +479,7 @@ return array(
 	'wp_post_factory' => 'wp-includes/class-wp-post-factory.php',
 	'wp_post_formats_functions' => 'wp-includes/class-wp-post-formats-functions.php',
 	'wp_post_functions' => 'wp-includes/class-wp-post-functions.php',
+	'wp_post_gateway' => 'wp-includes/class-wp-post-gateway.php',
 	'wp_post_template_functions' => 'wp-includes/class-wp-post-template-functions.php',
 	'wp_post_thumbnail_template_functions' => 'wp-includes/class-wp-post-thumbnail-template-functions.php',
 	'wp_post_type' => 'wp-includes/class-wp-post-type.php',

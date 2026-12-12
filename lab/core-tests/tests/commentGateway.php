@@ -37,4 +37,23 @@ class Tests_Nupress_CommentGateway extends WP_UnitTestCase {
 		$this->assertSame( $parent_id, (int) get_comment( $child_id )->comment_parent );
 		$this->assertSame( array(), get_comment_meta( $middle_id, 'nupress_fixture' ) );
 	}
+
+	public function test_duplicate_lookup_honors_parent_and_optional_email() {
+		global $wpdb;
+
+		$post_id = self::factory()->post->create();
+		$id      = self::factory()->comment->create(
+			array(
+				'comment_post_ID'      => $post_id,
+				'comment_author'       => 'Fixture',
+				'comment_author_email' => 'author@example.test',
+				'comment_content'      => 'Duplicate fixture',
+			)
+		);
+
+		$this->assertSame( $id, (int) WP_Comment_Gateway::find_duplicate_id( $wpdb, $post_id, 0, 'Fixture', null, 'Duplicate fixture' ) );
+		$this->assertSame( $id, (int) WP_Comment_Gateway::find_duplicate_id( $wpdb, $post_id, 0, 'Fixture', 'author@example.test', 'Duplicate fixture' ) );
+		$this->assertNull( WP_Comment_Gateway::find_duplicate_id( $wpdb, $post_id, 0, 'Fixture', 'other@example.test', 'Duplicate fixture' ) );
+		$this->assertNull( WP_Comment_Gateway::find_duplicate_id( $wpdb, $post_id, $id, 'Fixture', null, 'Duplicate fixture' ) );
+	}
 }

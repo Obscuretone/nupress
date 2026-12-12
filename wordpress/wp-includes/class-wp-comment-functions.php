@@ -99,30 +99,10 @@ class WP_Comment_Functions {
 			if ( 'trackback' !== $comment_type && 'pingback' !== $comment_type && '' !== $author && '' !== $email ) {
 				$comment_user = get_user_by( 'email', WP_Formatting_Functions::wp_unslash( $email ) );
 				if ( ! empty( $comment_user->ID ) ) {
-					$ok_to_comment = $wpdb->get_var(
-						$wpdb->prepare(
-							"SELECT comment_approved
-						FROM $wpdb->comments
-						WHERE user_id = %d
-						AND comment_approved = '1'
-						LIMIT 1",
-							$comment_user->ID
-						)
-					);
+					$ok_to_comment = WP_Comment_Gateway::find_user_approval( $wpdb, $comment_user->ID );
 				} else {
 					// expected_slashed ($author, $email)
-					$ok_to_comment = $wpdb->get_var(
-						$wpdb->prepare(
-							"SELECT comment_approved
-						FROM $wpdb->comments
-						WHERE comment_author = %s
-						AND comment_author_email = %s
-						AND comment_approved = '1'
-						LIMIT 1",
-							$author,
-							$email
-						)
-					);
+					$ok_to_comment = WP_Comment_Gateway::find_author_approval( $wpdb, $author, $email );
 				}
 
 				if ( '1' === $ok_to_comment && ( empty( $mod_keys ) || ! str_contains( $email, $mod_keys ) ) ) {
@@ -298,15 +278,15 @@ class WP_Comment_Functions {
 
 		switch ( $timezone ) {
 			case 'gmt':
-				$comment_modified_date = $wpdb->get_var( "SELECT comment_date_gmt FROM $wpdb->comments WHERE comment_approved = '1' AND comment_type NOT IN ( 'note', 'reaction' ) ORDER BY comment_date_gmt DESC LIMIT 1" );
+				$comment_modified_date = WP_Comment_Gateway::get_latest_approved_gmt_date( $wpdb );
 				break;
 			case 'blog':
-				$comment_modified_date = $wpdb->get_var( "SELECT comment_date FROM $wpdb->comments WHERE comment_approved = '1' AND comment_type NOT IN ( 'note', 'reaction' ) ORDER BY comment_date_gmt DESC LIMIT 1" );
+				$comment_modified_date = WP_Comment_Gateway::get_latest_approved_blog_date( $wpdb );
 				break;
 			case 'server':
 				$add_seconds_server = gmdate( 'Z' );
 
-				$comment_modified_date = $wpdb->get_var( $wpdb->prepare( "SELECT DATE_ADD(comment_date_gmt, INTERVAL %s SECOND) FROM $wpdb->comments WHERE comment_approved = '1' AND comment_type NOT IN ( 'note', 'reaction' ) ORDER BY comment_date_gmt DESC LIMIT 1", $add_seconds_server ) );
+				$comment_modified_date = WP_Comment_Gateway::get_latest_approved_server_date( $wpdb, $add_seconds_server );
 				break;
 		}
 
@@ -486,24 +466,14 @@ class WP_Comment_Functions {
 		 * Simple duplicate check.
 		 * expected_slashed ($comment_post_ID, $comment_author, $comment_author_email, $comment_content)
 		 */
-		$dupe = $wpdb->prepare(
-			"SELECT comment_ID FROM $wpdb->comments WHERE comment_post_ID = %d AND comment_parent = %s AND comment_approved != 'trash' AND ( comment_author = %s ",
+		$dupe_id = WP_Comment_Gateway::find_duplicate_id(
+			$wpdb,
 			WP_Formatting_Functions::wp_unslash( $commentdata['comment_post_ID'] ),
 			WP_Formatting_Functions::wp_unslash( $commentdata['comment_parent'] ),
-			WP_Formatting_Functions::wp_unslash( $commentdata['comment_author'] )
-		);
-		if ( $commentdata['comment_author_email'] ) {
-			$dupe .= $wpdb->prepare(
-				'AND comment_author_email = %s ',
-				WP_Formatting_Functions::wp_unslash( $commentdata['comment_author_email'] )
-			);
-		}
-		$dupe .= $wpdb->prepare(
-			') AND comment_content = %s LIMIT 1',
+			WP_Formatting_Functions::wp_unslash( $commentdata['comment_author'] ),
+			$commentdata['comment_author_email'] ? WP_Formatting_Functions::wp_unslash( $commentdata['comment_author_email'] ) : null,
 			WP_Formatting_Functions::wp_unslash( $commentdata['comment_content'] )
 		);
-
-		$dupe_id = $wpdb->get_var( $dupe );
 
 		/**
 		 * Filters the ID, if any, of the duplicate comment found when creating a new comment.
@@ -623,22 +593,9 @@ class WP_Comment_Functions {
 
 		$hour_ago = gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS );
 
-		if ( is_user_logged_in() ) {
-			$user         = WP_User_Functions::get_current_user_id();
-			$check_column = '`user_id`';
-		} else {
-			$user         = $ip;
-			$check_column = '`comment_author_IP`';
-		}
-
-		$sql = $wpdb->prepare(
-			"SELECT `comment_date_gmt` FROM `$wpdb->comments` WHERE `comment_date_gmt` >= %s AND ( $check_column = %s OR `comment_author_email` = %s ) ORDER BY `comment_date_gmt` DESC LIMIT 1",
-			$hour_ago,
-			$user,
-			$email
-		);
-
-		$lasttime = $wpdb->get_var( $sql );
+		$logged_in = is_user_logged_in();
+		$user      = $logged_in ? WP_User_Functions::get_current_user_id() : $ip;
+		$lasttime  = WP_Comment_Gateway::find_recent_comment_date( $wpdb, $hour_ago, $user, $email, $logged_in );
 
 		if ( $lasttime ) {
 			$time_lastcomment = WP_Functions_Functions::mysql2date( 'U', $lasttime, false );
@@ -953,12 +910,7 @@ class WP_Comment_Functions {
 	public static function wp_check_comment_data( &$wpdb, $comment_data ) {
 		if ( ! empty( $comment_data['user_id'] ) ) {
 			$user        = get_userdata( $comment_data['user_id'] );
-			$post_author = (int) $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT post_author FROM $wpdb->posts WHERE ID = %d LIMIT 1",
-					$comment_data['comment_post_ID']
-				)
-			);
+			$post_author = WP_Post_Gateway::get_author_id( $wpdb, $comment_data['comment_post_ID'] );
 		}
 
 		if ( isset( $user ) && ( $comment_data['user_id'] === $post_author || $user->has_cap( 'moderate_comments' ) ) ) {
@@ -2160,7 +2112,7 @@ class WP_Comment_Functions {
 			$new = (int) $new;
 		}
 
-		$wpdb->update( $wpdb->posts, array( 'comment_count' => $new ), array( 'ID' => $post_id ) );
+		WP_Post_Gateway::update_comment_count( $wpdb, $post_id, $new );
 
 		\clean_post_cache( $post );
 
@@ -2260,7 +2212,7 @@ class WP_Comment_Functions {
 		$pinged  = WP_Post_Functions::get_pung( $post );
 
 		if ( empty( $to_ping ) ) {
-			$wpdb->update( $wpdb->posts, array( 'to_ping' => '' ), array( 'ID' => $post->ID ) );
+			WP_Post_Gateway::clear_pending_pings( $wpdb, $post->ID );
 			return;
 		}
 
@@ -2285,13 +2237,7 @@ class WP_Comment_Functions {
 				WP_Comment_Functions::trackback( $wpdb, $tb_ping, $post_title, $excerpt, $post->ID );
 				$pinged[] = $tb_ping;
 			} else {
-				$wpdb->query(
-					$wpdb->prepare(
-						"UPDATE $wpdb->posts SET to_ping = TRIM(REPLACE(to_ping, %s, '')) WHERE ID = %d",
-						$tb_ping,
-						$post->ID
-					)
-				);
+				WP_Post_Gateway::remove_pending_ping( $wpdb, $post->ID, $tb_ping );
 			}
 		}
 	}
@@ -2387,8 +2333,8 @@ class WP_Comment_Functions {
 			return null;
 		}
 
-		$wpdb->query( $wpdb->prepare( "UPDATE $wpdb->posts SET pinged = CONCAT(pinged, '\n', %s) WHERE ID = %d", $trackback_url, $post_id ) );
-		return $wpdb->query( $wpdb->prepare( "UPDATE $wpdb->posts SET to_ping = TRIM(REPLACE(to_ping, %s, '')) WHERE ID = %d", $trackback_url, $post_id ) );
+		WP_Post_Gateway::append_sent_ping( $wpdb, $post_id, $trackback_url );
+		return WP_Post_Gateway::remove_pending_ping( $wpdb, $post_id, $trackback_url );
 	}
 
 	/** @see pingback_ping_source_uri() */
@@ -2951,7 +2897,7 @@ class WP_Comment_Functions {
 		$lock_name = 'update_comment_type.lock';
 
 		// Try to lock.
-		$lock_result = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO `$wpdb->options` ( `option_name`, `option_value`, `autoload` ) VALUES (%s, %s, 'no') /* LOCK */", $lock_name, time() ) );
+		$lock_result = WP_Option_Gateway::insert_lock( $wpdb, $lock_name, time() );
 
 		if ( ! $lock_result ) {
 			$lock_result = \get_option( $lock_name );
@@ -2967,11 +2913,7 @@ class WP_Comment_Functions {
 		\update_option( $lock_name, time() );
 
 		// Check if there's still an empty comment type.
-		$empty_comment_type = $wpdb->get_var(
-			"SELECT comment_ID FROM $wpdb->comments
-		WHERE comment_type = ''
-		LIMIT 1"
-		);
+		$empty_comment_type = WP_Comment_Gateway::find_untyped_id( $wpdb );
 
 		// No empty comment type, we're done here.
 		if ( ! $empty_comment_type ) {
@@ -2993,27 +2935,10 @@ class WP_Comment_Functions {
 		$comment_batch_size = (int) apply_filters( 'wp_update_comment_type_batch_size', 100 );
 
 		// Get the IDs of the comments to update.
-		$comment_ids = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT comment_ID
-			FROM {$wpdb->comments}
-			WHERE comment_type = ''
-			ORDER BY comment_ID DESC
-			LIMIT %d",
-				$comment_batch_size
-			)
-		);
+		$comment_ids = WP_Comment_Gateway::find_untyped_ids( $wpdb, $comment_batch_size );
 
 		if ( $comment_ids ) {
-			$comment_id_list = implode( ',', $comment_ids );
-
-			// Update the `comment_type` field value to be `comment` for the next batch of comments.
-			$wpdb->query(
-				"UPDATE {$wpdb->comments}
-			SET comment_type = 'comment'
-			WHERE comment_type = ''
-			AND comment_ID IN ({$comment_id_list})" // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			);
+			WP_Comment_Gateway::update_untyped_comments( $wpdb, $comment_ids );
 
 			// Make sure to clean the comment cache.
 			WP_Comment_Functions::clean_comment_cache( $comment_ids );
