@@ -78,6 +78,7 @@ return array(
 	'wp_admin_network_site_themes_page_controller' => 'wp-admin/network/class-wp-admin-network-site-themes-page-controller.php',
 	'wp_admin_network_site_users_page_controller' => 'wp-admin/network/class-wp-admin-network-site-users-page-controller.php',
 	'wp_admin_network_sites_page_controller' => 'wp-admin/network/class-wp-admin-network-sites-page-controller.php',
+	'wp_admin_network_themes_page_controller' => 'wp-admin/network/class-wp-admin-network-themes-page-controller.php',
 	'wp_admin_network_upgrade_page_controller' => 'wp-admin/network/class-wp-admin-network-upgrade-page-controller.php',
 	'wp_admin_network_user_new_page_controller' => 'wp-admin/network/class-wp-admin-network-user-new-page-controller.php',
 	'wp_admin_network_users_page_controller' => 'wp-admin/network/class-wp-admin-network-users-page-controller.php',

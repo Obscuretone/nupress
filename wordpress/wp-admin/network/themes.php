@@ -37,38 +37,20 @@ $referer                = WP_Functions_Functions::remove_query_arg( $temp_args, 
 if ( $action ) {
 	switch ( $action ) {
 		case 'enable':
-			check_admin_referer( 'enable-theme_' . $_GET['theme'] );
-			WP_Theme::network_enable_theme( $_GET['theme'] );
-			if ( ! str_contains( $referer, '/network/themes.php' ) ) {
-				wp_redirect( WP_Link_Template_Functions::network_admin_url( 'themes.php?enabled=1' ) );
-			} else {
-				wp_safe_redirect( \add_query_arg( 'enabled', 1, $referer ) );
-			}
-			exit;
 		case 'disable':
-			check_admin_referer( 'disable-theme_' . $_GET['theme'] );
-			WP_Theme::network_disable_theme( $_GET['theme'] );
-			wp_safe_redirect( \add_query_arg( 'disabled', '1', $referer ) );
-			exit;
 		case 'enable-selected':
-			check_admin_referer( 'bulk-themes' );
-			$themes = isset( $_POST['checked'] ) ? (array) $_POST['checked'] : array();
-			if ( empty( $themes ) ) {
-				wp_safe_redirect( \add_query_arg( 'error', 'none', $referer ) );
-				exit;
-			}
-			WP_Theme::network_enable_theme( (array) $themes );
-			wp_safe_redirect( \add_query_arg( 'enabled', count( $themes ), $referer ) );
-			exit;
 		case 'disable-selected':
-			check_admin_referer( 'bulk-themes' );
-			$themes = isset( $_POST['checked'] ) ? (array) $_POST['checked'] : array();
-			if ( empty( $themes ) ) {
-				wp_safe_redirect( \add_query_arg( 'error', 'none', $referer ) );
-				exit;
+			$controller = new WP_Admin_Network_Themes_Page_Controller(
+				check_admin_referer( ... ),
+				WP_Theme::network_enable_theme( ... ),
+				WP_Theme::network_disable_theme( ... )
+			);
+			$result = $controller->availability( $action, $referer, $_GET, $_POST );
+			if ( $result['safe'] ) {
+				wp_safe_redirect( $result['location'] );
+			} else {
+				wp_redirect( $result['location'] );
 			}
-			WP_Theme::network_disable_theme( (array) $themes );
-			wp_safe_redirect( \add_query_arg( 'disabled', count( $themes ), $referer ) );
 			exit;
 		case 'update-selected':
 			check_admin_referer( 'bulk-themes' );

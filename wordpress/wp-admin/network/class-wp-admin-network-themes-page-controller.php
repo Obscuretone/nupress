@@ -1,0 +1,50 @@
+<?php
+/**
+ * Handles theme availability actions for a multisite network.
+ *
+ * @package WordPress
+ * @subpackage Multisite
+ */
+
+class WP_Admin_Network_Themes_Page_Controller {
+	public function __construct(
+		private Closure $check_referer,
+		private Closure $enable_themes,
+		private Closure $disable_themes
+	) {}
+
+	public function availability( string $action, $referer, array &$query, array &$post ): array {
+		$enable = 'enable' === $action || 'enable-selected' === $action;
+
+		if ( 'enable' === $action || 'disable' === $action ) {
+			($this->check_referer)( $action . '-theme_' . $query['theme'] );
+			$themes = $query['theme'];
+			$count  = 1;
+		} else {
+			($this->check_referer)( 'bulk-themes' );
+			$themes = (array) ( $post['checked'] ?? array() );
+			if ( empty( $themes ) ) {
+				return array( 'location' => \add_query_arg( 'error', 'none', $referer ), 'safe' => true );
+			}
+			$count = count( $themes );
+		}
+
+		if ( $enable ) {
+			($this->enable_themes)( $themes );
+		} else {
+			($this->disable_themes)( $themes );
+		}
+
+		if ( 'enable' === $action && ! str_contains( $referer, '/network/themes.php' ) ) {
+			return array(
+				'location' => WP_Link_Template_Functions::network_admin_url( 'themes.php?enabled=1' ),
+				'safe'     => false,
+			);
+		}
+
+		return array(
+			'location' => \add_query_arg( $enable ? 'enabled' : 'disabled', $count, $referer ),
+			'safe'     => true,
+		);
+	}
+}
