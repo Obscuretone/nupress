@@ -108,7 +108,7 @@ class WP_Pluggable_Functions {
 			 * TODO: What should the error message be? (Or would these even happen?)
 			 * Only needed if all authentication handlers fail to return anything.
 			 */
-			$user = new WP_Error( 'authentication_failed', __( '<strong>Error:</strong> Invalid username, email address or incorrect password.' ) );
+			$user = WP_Error_Factory::create( 'authentication_failed', __( '<strong>Error:</strong> Invalid username, email address or incorrect password.' ) );
 		}
 
 		$ignore_codes = array( 'empty_username', 'empty_password' );
@@ -1912,7 +1912,9 @@ class WP_Pluggable_Functions {
 	}
 
 	/** @see wp_mail() */
-	public static function wp_mail( &$phpmailer, $to, $subject, $message, $headers = '', $attachments = array(), $embeds = array() ) {
+	public static function wp_mail( &$phpmailer, $to, $subject, $message, $headers = '', $attachments = array(), $embeds = array(), ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		// Compact the input, apply the filters, and extract them back out.
 
 		/**
@@ -2176,7 +2178,7 @@ class WP_Pluggable_Functions {
 			$mail_error_data['phpmailer_exception_code'] = $e->getCode();
 
 			/** This filter is documented in wp-includes/pluggable.php */
-			do_action( 'wp_mail_failed', new WP_Error( 'wp_mail_failed', $e->getMessage(), $mail_error_data ) );
+			do_action( 'wp_mail_failed', $create_error( 'wp_mail_failed', $e->getMessage(), $mail_error_data ) );
 
 			return false;
 		}
@@ -2386,7 +2388,7 @@ class WP_Pluggable_Functions {
 			 * @param WP_Error $error A WP_Error object with the PHPMailer\PHPMailer\Exception message, and an array
 			 *                        containing the mail recipient, subject, message, headers, attachments, and embeds.
 			 */
-			do_action( 'wp_mail_failed', new WP_Error( 'wp_mail_failed', $e->getMessage(), $mail_data ) );
+			do_action( 'wp_mail_failed', $create_error( 'wp_mail_failed', $e->getMessage(), $mail_data ) );
 
 			return false;
 		}

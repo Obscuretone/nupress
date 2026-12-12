@@ -85,7 +85,7 @@ function wp_login_viewport_meta() {
  */
 
 $action = isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) ? $_REQUEST['action'] : 'login';
-$errors = new WP_Error();
+$errors = WP_Error_Factory::create();
 
 if ( isset( $_GET['key'] ) ) {
 	$action = 'resetpass';
@@ -576,7 +576,7 @@ switch ( $action ) {
 			exit;
 		}
 
-		$errors = new WP_Error();
+		$errors = WP_Error_Factory::create();
 
 		// Check if password is one or all empty spaces.
 		if ( ! empty( $_POST['pass1'] ) ) {
@@ -816,7 +816,7 @@ switch ( $action ) {
 
 	case 'checkemail':
 		$redirect_to = WP_Link_Template_Functions::admin_url();
-		$errors      = new WP_Error();
+		$errors      = WP_Error_Factory::create();
 
 		if ( 'confirm' === $_GET['checkemail'] ) {
 			$errors->add(
@@ -927,7 +927,7 @@ switch ( $action ) {
 
 		if ( empty( $_COOKIE[ LOGGED_IN_COOKIE ] ) ) {
 			if ( headers_sent() ) {
-				$user = new WP_Error(
+				$user = WP_Error_Factory::create(
 					'test_cookie',
 					sprintf(
 						/* translators: 1: Browser cookie documentation URL, 2: Support forums URL. */
@@ -938,7 +938,7 @@ switch ( $action ) {
 				);
 			} elseif ( isset( $_POST['testcookie'] ) && empty( $_COOKIE[ TEST_COOKIE ] ) ) {
 				// If cookies are disabled, the user can't log in even with a valid username and password.
-				$user = new WP_Error(
+				$user = WP_Error_Factory::create(
 					'test_cookie',
 					sprintf(
 						/* translators: %s: Browser cookie documentation URL. */
@@ -1033,11 +1033,11 @@ switch ( $action ) {
 		$errors = $user;
 		// Clear errors if loggedout is set.
 		if ( ! empty( $_GET['loggedout'] ) || $reauth ) {
-			$errors = new WP_Error();
+			$errors = WP_Error_Factory::create();
 		}
 
 		if ( empty( $_POST ) && $errors->get_error_codes() === array( 'empty_username', 'empty_password' ) ) {
-			$errors = new WP_Error( '', '' );
+			$errors = WP_Error_Factory::create( '', '' );
 		}
 
 		if ( $interim_login ) {

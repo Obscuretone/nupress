@@ -7,7 +7,9 @@
 
 class WP_Page_Wp_Login_Functions {
 	/** @see login_header() */
-	public static function login_header( &$error, &$interim_login, &$action, $title = null, $message = '', $wp_error = null ) {
+	public static function login_header( &$error, &$interim_login, &$action, $title = null, $message = '', $wp_error = null, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( null === $title ) {
 			$title = __( 'Log In' );
 		}
@@ -19,7 +21,7 @@ class WP_Page_Wp_Login_Functions {
 		WP_Plugin_Functions::add_action( 'login_head', 'wp_login_viewport_meta' );
 
 		if ( ! WP_Load_Functions::is_wp_error( $wp_error ) ) {
-			$wp_error = new WP_Error();
+			$wp_error = $create_error();
 		}
 
 		// Shake it!

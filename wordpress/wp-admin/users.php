@@ -254,7 +254,7 @@ switch ( $wp_list_table->current_action() ) {
 		check_admin_referer( 'bulk-users' );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_users' ) ) {
-			$errors = new WP_Error( 'edit_users', __( 'Sorry, you are not allowed to edit users.' ) );
+			$errors = WP_Error_Factory::create( 'edit_users', __( 'Sorry, you are not allowed to edit users.' ) );
 		}
 
 		if ( empty( $_REQUEST['users'] ) ) {
@@ -306,7 +306,7 @@ switch ( $wp_list_table->current_action() ) {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_users' ) ) {
-			$errors = new WP_Error( 'edit_users', __( 'Sorry, you are not allowed to delete users.' ) );
+			$errors = WP_Error_Factory::create( 'edit_users', __( 'Sorry, you are not allowed to delete users.' ) );
 		}
 
 		if ( empty( $_REQUEST['users'] ) ) {
@@ -546,7 +546,7 @@ switch ( $wp_list_table->current_action() ) {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'remove_users' ) ) {
-			$error = new WP_Error( 'edit_users', __( 'Sorry, you are not allowed to remove users.' ) );
+			$error = WP_Error_Factory::create( 'edit_users', __( 'Sorry, you are not allowed to remove users.' ) );
 		}
 
 		if ( empty( $_REQUEST['users'] ) ) {

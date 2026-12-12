@@ -27,7 +27,7 @@ class WP_Filesystem_Direct extends WP_Filesystem_Base {
 		// The $arg parameter is required for signature parity with the other transports, but is unused here.
 		unset( $arg );
 		$this->method = 'direct';
-		$this->errors = new WP_Error();
+		$this->errors = WP_Error_Factory::create();
 	}
 
 	/**

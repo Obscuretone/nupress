@@ -345,7 +345,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( $this->auth_failed ) {
-			$user = new WP_Error( 'login_prevented' );
+			$user = WP_Error_Factory::create( 'login_prevented' );
 		} else {
 			$user = wp_authenticate( (string) $username, (string) $password );
 		}

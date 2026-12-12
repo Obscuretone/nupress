@@ -121,7 +121,9 @@ class WP_Admin_Image_Functions {
 	}
 
 	/** @see wp_update_image_subsizes() */
-	public static function wp_update_image_subsizes( $attachment_id ) {
+	public static function wp_update_image_subsizes( $attachment_id, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$image_meta = WP_Post_Functions::wp_get_attachment_metadata( $attachment_id );
 		$image_file = WP_Post_Functions::wp_get_original_image_path( $attachment_id );
 
@@ -133,7 +135,7 @@ class WP_Admin_Image_Functions {
 			if ( ! empty( $image_file ) ) {
 				$image_meta = WP_Admin_Image_Functions::wp_create_image_subsizes( $image_file, $attachment_id );
 			} else {
-				return new WP_Error( 'invalid_attachment', __( 'The attached file cannot be found.' ) );
+				return $create_error( 'invalid_attachment', __( 'The attached file cannot be found.' ) );
 			}
 		} else {
 			$missing_sizes = WP_Admin_Image_Functions::wp_get_missing_image_subsizes( $attachment_id );

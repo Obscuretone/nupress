@@ -892,7 +892,9 @@ CREATE TABLE $wpdb->signups (
 	}
 
 	/** @see populate_network() */
-	public static function populate_network( &$wpdb, &$current_site, &$wp_rewrite, &$wp_db_version, $network_id = 1, $domain = '', $email = '', $site_name = '', $path = '/', $subdomain_install = false, ?callable $create_object = null ) {
+	public static function populate_network( &$wpdb, &$current_site, &$wp_rewrite, &$wp_db_version, $network_id = 1, $domain = '', $email = '', $site_name = '', $path = '/', $subdomain_install = false, ?callable $create_object = null, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
 
 		$network_id = (int) $network_id;
@@ -911,7 +913,7 @@ CREATE TABLE $wpdb->signups (
 		 */
 		do_action( 'before_populate_network', $network_id, $domain, $email, $site_name, $path, $subdomain_install );
 
-		$errors = new WP_Error();
+		$errors = $create_error();
 		if ( '' === $domain ) {
 			$errors->add( 'empty_domain', __( 'You must provide a domain name.' ) );
 		}
@@ -1086,7 +1088,7 @@ CREATE TABLE $wpdb->signups (
 
 				$msg .= '<p>' . __( 'You can still use your site but any subdomain you create may not be accessible. If you know your DNS is correct, ignore this message.' ) . '</p>';
 
-				return new WP_Error( 'no_wildcard_dns', $msg );
+				return $create_error( 'no_wildcard_dns', $msg );
 			}
 		}
 

@@ -97,7 +97,7 @@ class WP_Filesystem_SSH2 extends WP_Filesystem_Base {
 	 */
 	public function __construct( $opt = null ) {
 		$this->method  = 'ssh2';
-		$this->errors  = new WP_Error();
+		$this->errors  = WP_Error_Factory::create();
 		$this->options = array(
 			'port'     => 22,
 			'hostname' => '',

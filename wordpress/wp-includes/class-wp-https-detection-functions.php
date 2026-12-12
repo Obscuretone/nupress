@@ -42,7 +42,9 @@ class WP_HTTPS_Detection_Functions {
 	}
 
 	/** @see wp_get_https_detection_errors() */
-	public static function wp_get_https_detection_errors() {
+	public static function wp_get_https_detection_errors( ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		/**
 		 * Short-circuits the process of detecting errors related to HTTPS support.
 		 *
@@ -59,7 +61,7 @@ class WP_HTTPS_Detection_Functions {
 			return $support_errors->errors;
 		}
 
-		$support_errors = new WP_Error();
+		$support_errors = $create_error();
 
 		$response = WP_HTTP_Functions::wp_remote_request(
 			WP_Link_Template_Functions::home_url( '/', 'https' ),

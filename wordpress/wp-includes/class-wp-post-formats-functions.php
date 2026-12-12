@@ -43,11 +43,13 @@ class WP_Post_Formats_Functions {
 	}
 
 	/** @see set_post_format() */
-	public static function set_post_format( $post, $format ) {
+	public static function set_post_format( $post, $format, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$post = \get_post( $post );
 
 		if ( ! $post ) {
-			return new WP_Error( 'invalid_post', __( 'Invalid post.' ) );
+			return $create_error( 'invalid_post', __( 'Invalid post.' ) );
 		}
 
 		if ( ! empty( $format ) ) {

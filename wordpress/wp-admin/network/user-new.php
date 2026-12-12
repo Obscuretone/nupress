@@ -52,7 +52,7 @@ if ( isset( $_REQUEST['action'] ) && 'add-user' === $_REQUEST['action'] ) {
 		$user_id  = WP_MS_Functions_Functions::wpmu_create_user( WP_Formatting_Functions::esc_html( strtolower( $user['username'] ) ), $password, WP_Formatting_Functions::sanitize_email( $user['email'] ) );
 
 		if ( ! $user_id ) {
-			$add_user_errors = new WP_Error( 'add_user_fail', __( 'Cannot add user.' ) );
+			$add_user_errors = WP_Error_Factory::create( 'add_user_fail', __( 'Cannot add user.' ) );
 		} else {
 			/**
 			 * Fires after a new user has been created via the network user-new.php page.

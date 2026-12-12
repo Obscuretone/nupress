@@ -26,7 +26,7 @@ class WP_Classic_To_Block_Menu_Converter {
 	public static function convert( $menu ) {
 
 		if ( ! WP_Nav_Menu_Functions::is_nav_menu( $menu ) ) {
-			return new WP_Error(
+			return WP_Error_Factory::create(
 				'invalid_menu',
 				__( 'The menu provided is not a valid menu.' )
 			);

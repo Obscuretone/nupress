@@ -245,7 +245,7 @@ class WP_Fatal_Error_Handler {
 		 */
 		$args = apply_filters( 'wp_php_error_args', $args, $error );
 
-		$wp_error = new WP_Error(
+		$wp_error = WP_Error_Factory::create(
 			'internal_server_error',
 			$message,
 			array(

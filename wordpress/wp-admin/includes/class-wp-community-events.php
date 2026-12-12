@@ -114,13 +114,13 @@ class WP_Community_Events {
 		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			$response_error = $response;
 		} elseif ( 200 !== $response_code ) {
-			$response_error = new WP_Error(
+			$response_error = WP_Error_Factory::create(
 				'api-error',
 				/* translators: %d: Numeric HTTP status code, e.g. 400, 403, 500, 504, etc. */
 				sprintf( __( 'Invalid API response code (%d).' ), $response_code )
 			);
 		} elseif ( ! isset( $response_body['location'], $response_body['events'] ) ) {
-			$response_error = new WP_Error(
+			$response_error = WP_Error_Factory::create(
 				'api-invalid-response',
 				$response_body['error'] ?? __( 'Unknown API error.' )
 			);

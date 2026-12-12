@@ -399,7 +399,9 @@ class WP_Admin_Nav_Menu_Functions {
 	}
 
 	/** @see wp_get_nav_menu_to_edit() */
-	public static function wp_get_nav_menu_to_edit( $menu_id = 0 ) {
+	public static function wp_get_nav_menu_to_edit( $menu_id = 0, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$menu = WP_Nav_Menu_Functions::wp_get_nav_menu_object( $menu_id );
 
 		// If the menu exists, get its items.
@@ -427,7 +429,7 @@ class WP_Admin_Nav_Menu_Functions {
 			if ( class_exists( $walker_class_name ) ) {
 				$walker = new $walker_class_name();
 			} else {
-				return new WP_Error(
+				return $create_error(
 					'menu_walker_not_exist',
 					sprintf(
 						/* translators: %s: Walker class name. */

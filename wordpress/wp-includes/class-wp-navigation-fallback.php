@@ -143,7 +143,7 @@ class WP_Navigation_Fallback {
 		$classic_nav_menu = self::get_fallback_classic_menu();
 
 		if ( ! $classic_nav_menu ) {
-			return new WP_Error( 'no_classic_menus', __( 'No Classic Menus found.' ) );
+			return WP_Error_Factory::create( 'no_classic_menus', __( 'No Classic Menus found.' ) );
 		}
 
 		// If there is a classic menu then convert it to blocks.
@@ -154,7 +154,7 @@ class WP_Navigation_Fallback {
 		}
 
 		if ( empty( $classic_nav_menu_blocks ) ) {
-			return new WP_Error( 'cannot_convert_classic_menu', __( 'Unable to convert Classic Menu to blocks.' ) );
+			return WP_Error_Factory::create( 'cannot_convert_classic_menu', __( 'Unable to convert Classic Menu to blocks.' ) );
 		}
 
 		// Create a new navigation menu from the classic menu.

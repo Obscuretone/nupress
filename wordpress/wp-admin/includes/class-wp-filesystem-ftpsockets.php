@@ -57,7 +57,7 @@ class WP_Filesystem_ftpsockets extends WP_Filesystem_Base {
 	 */
 	public function __construct( $opt = null ) {
 		$this->method  = 'ftpsockets';
-		$this->errors  = new WP_Error();
+		$this->errors  = WP_Error_Factory::create();
 		$this->options = array(
 			'port'     => 21,
 			'hostname' => '',

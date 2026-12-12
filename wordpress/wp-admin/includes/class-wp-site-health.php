@@ -3105,7 +3105,7 @@ class WP_Site_Health {
 		$cron_tasks = WP_Cron_Functions::_get_cron_array();
 
 		if ( empty( $cron_tasks ) ) {
-			$this->crons = new WP_Error( 'no_tasks', __( 'No scheduled events exist on this site.' ) );
+			$this->crons = WP_Error_Factory::create( 'no_tasks', __( 'No scheduled events exist on this site.' ) );
 			return;
 		}
 
@@ -3645,7 +3645,7 @@ class WP_Site_Health {
 				return $http_response;
 			}
 			if ( WP_HTTP_Functions::wp_remote_retrieve_response_code( $http_response ) !== 200 ) {
-				return new WP_Error(
+				return WP_Error_Factory::create(
 					'http_' . WP_HTTP_Functions::wp_remote_retrieve_response_code( $http_response ),
 					WP_HTTP_Functions::wp_remote_retrieve_response_message( $http_response )
 				);

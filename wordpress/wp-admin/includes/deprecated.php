@@ -513,7 +513,7 @@ class WP_User_Search {
 		if ( $this->results )
 			$this->total_users_for_query = $wpdb->get_var("SELECT COUNT(DISTINCT($wpdb->users.ID))" . $this->query_from . $this->query_where); // No limit.
 		else
-			$this->search_errors = new WP_Error('no_matching_users_found', __('No users found.'));
+			$this->search_errors = WP_Error_Factory::create('no_matching_users_found', __('No users found.'));
 	}
 
 	/**

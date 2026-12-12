@@ -65,7 +65,7 @@ final class WP_Block_Templates_Registry {
 		if ( $error_message ) {
 			WP_Functions_Functions::_doing_it_wrong( __METHOD__, $error_message, '6.7.0' );
 
-			return new WP_Error( $error_code, $error_message );
+			return WP_Error_Factory::create( $error_code, $error_message );
 		}
 
 		if ( ! $template ) {
@@ -227,7 +227,7 @@ final class WP_Block_Templates_Registry {
 
 			WP_Functions_Functions::_doing_it_wrong( __METHOD__, $error_message, '6.7.0' );
 
-			return new WP_Error( 'template_not_registered', $error_message );
+			return WP_Error_Factory::create( 'template_not_registered', $error_message );
 		}
 
 		$unregistered_template = $this->registered_templates[ $template_name ];

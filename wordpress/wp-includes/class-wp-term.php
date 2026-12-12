@@ -167,7 +167,7 @@ final class WP_Term {
 
 					// Only hit if we've already identified a term in a valid taxonomy.
 					if ( $_term ) {
-						return new WP_Error( 'ambiguous_term_id', __( 'Term ID is shared between multiple taxonomies' ), $term_id );
+						return WP_Error_Factory::create( 'ambiguous_term_id', __( 'Term ID is shared between multiple taxonomies' ), $term_id );
 					}
 
 					$_term = $t;
@@ -180,7 +180,7 @@ final class WP_Term {
 
 			// Don't return terms from invalid taxonomies.
 			if ( ! \taxonomy_exists( $_term->taxonomy ) ) {
-				return new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy.' ) );
+				return WP_Error_Factory::create( 'invalid_taxonomy', __( 'Invalid taxonomy.' ) );
 			}
 
 			$_term = WP_Taxonomy_Functions::sanitize_term( $_term, $_term->taxonomy, 'raw' );

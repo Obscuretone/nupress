@@ -60,7 +60,9 @@ class WP_Admin_Taxonomy_Functions {
 	}
 
 	/** @see wp_insert_category() */
-	public static function wp_insert_category( $catarr, $wp_error = false ) {
+	public static function wp_insert_category( $catarr, $wp_error = false, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$cat_defaults = array(
 			'cat_ID'               => 0,
 			'taxonomy'             => 'category',
@@ -75,7 +77,7 @@ class WP_Admin_Taxonomy_Functions {
 			if ( ! $wp_error ) {
 				return 0;
 			} else {
-				return new WP_Error( 'cat_name', __( 'You did not enter a category name.' ) );
+				return $create_error( 'cat_name', __( 'You did not enter a category name.' ) );
 			}
 		}
 

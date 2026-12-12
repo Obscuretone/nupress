@@ -371,16 +371,16 @@ if ( isset( $_GET['update'] ) ) {
 				$messages[] = __( 'That user is already a member of this site.' );
 				break;
 			case 'could_not_add':
-				$add_user_errors = new WP_Error( 'could_not_add', __( 'That user could not be added to this site.' ) );
+				$add_user_errors = WP_Error_Factory::create( 'could_not_add', __( 'That user could not be added to this site.' ) );
 				break;
 			case 'created_could_not_add':
-				$add_user_errors = new WP_Error( 'created_could_not_add', __( 'User has been created, but could not be added to this site.' ) );
+				$add_user_errors = WP_Error_Factory::create( 'created_could_not_add', __( 'User has been created, but could not be added to this site.' ) );
 				break;
 			case 'does_not_exist':
-				$add_user_errors = new WP_Error( 'does_not_exist', __( 'The requested user does not exist.' ) );
+				$add_user_errors = WP_Error_Factory::create( 'does_not_exist', __( 'The requested user does not exist.' ) );
 				break;
 			case 'enter_email':
-				$add_user_errors = new WP_Error( 'enter_email', __( 'Please enter a valid email address.' ) );
+				$add_user_errors = WP_Error_Factory::create( 'enter_email', __( 'Please enter a valid email address.' ) );
 				break;
 		}
 	} else {

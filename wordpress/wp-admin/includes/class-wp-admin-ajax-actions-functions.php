@@ -776,7 +776,9 @@ class WP_Admin_Ajax_Actions_Functions {
 	}
 
 	/** @see wp_ajax_dim_comment() */
-	public static function wp_ajax_dim_comment( &$wp_request_post, ?callable $create_response = null ) {
+	public static function wp_ajax_dim_comment( &$wp_request_post, ?callable $create_response = null, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$create_response ??= array( WP_Ajax_Response_Factory::class, 'create' );
 
 		$id      = isset( $wp_request_post['id'] ) ? (int) $wp_request_post['id'] : 0;
@@ -786,7 +788,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			$response = $create_response(
 				array(
 					'what' => 'comment',
-					'id'   => new WP_Error(
+					'id'   => $create_error(
 						'invalid_comment',
 						/* translators: %d: Comment ID. */
 						sprintf( __( 'Comment %d does not exist' ), $id )
@@ -4179,7 +4181,9 @@ class WP_Admin_Ajax_Actions_Functions {
 	}
 
 	/** @see wp_ajax_add_tag() */
-	public static function wp_ajax_add_tag( &$wp_request_post, ?callable $create_response = null ) {
+	public static function wp_ajax_add_tag( &$wp_request_post, ?callable $create_response = null, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$create_response ??= array( WP_Ajax_Response_Factory::class, 'create' );
 
 		check_ajax_referer( 'add-tag', '_wpnonce_add-tag' );
@@ -4214,7 +4218,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			$response->add(
 				array(
 					'what' => 'taxonomy',
-					'data' => new WP_Error( $error_code, $message ),
+					'data' => $create_error( $error_code, $message ),
 				)
 			);
 			$response->send();
