@@ -16,6 +16,59 @@ class WP_Admin_Comment_Page_Controller {
 		private Closure $edit_comment
 	) {}
 
+	public function edit_form( int $comment_id, &$comment ): WP_Page_Response {
+		if ( ! $comment ) {
+			WP_Admin_Comment_Functions::comment_footer_die( __( 'Invalid comment ID.' ) . sprintf( ' <a href="%s">' . __( 'Go back' ) . '</a>.', 'javascript:history.go(-1)' ) );
+		}
+
+		if ( ! ($this->current_user_can)( 'edit_comment', $comment_id ) ) {
+			WP_Admin_Comment_Functions::comment_footer_die( __( 'Sorry, you are not allowed to edit this comment.' ) );
+		}
+
+		if ( 'trash' === $comment->comment_approved ) {
+			WP_Admin_Comment_Functions::comment_footer_die( __( 'This comment is in the Trash. Please move it out of the Trash if you want to edit it.' ) );
+		}
+
+		$comment = WP_Admin_Comment_Functions::get_comment_to_edit( $comment_id );
+
+		return WP_Page_Response::for_view( ABSPATH . 'wp-admin/edit-form-comment.php', array() );
+	}
+
+	public function moderation_redirect( string $action, int $comment_id, $comment ): ?string {
+		if ( ! $comment ) {
+			return WP_Link_Template_Functions::admin_url( 'edit-comments.php?error=1' );
+		}
+
+		if ( ! ($this->current_user_can)( 'edit_comment', $comment->comment_ID ) ) {
+			return WP_Link_Template_Functions::admin_url( 'edit-comments.php?error=2' );
+		}
+
+		// No need to re-approve/re-trash/re-spam a comment.
+		if ( str_replace( '1', 'approve', $comment->comment_approved ) === $action ) {
+			return WP_Link_Template_Functions::admin_url( 'edit-comments.php?same=' . $comment_id );
+		}
+
+		return null;
+	}
+
+	public function moderation_form( string $action, int $comment_id, &$title, &$comment, &$post_id ): WP_Page_Response {
+		$formaction    = $action . 'comment';
+		$nonce_action  = ( 'approve' === $action ) ? 'approve-comment_' : 'delete-comment_';
+		$nonce_action .= $comment_id;
+
+		return WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/comment-moderation.php',
+			array(
+				'action'       => $action,
+				'title'        => &$title,
+				'comment'      => &$comment,
+				'formaction'   => $formaction,
+				'nonce_action' => $nonce_action,
+				'post_id'      => &$post_id,
+			)
+		);
+	}
+
 	public function moderate( string $action, &$comment_id, &$comment ) {
 		$comment_id = WP_Load_Functions::absint( $this->request['c'] );
 

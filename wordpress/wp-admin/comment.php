@@ -86,21 +86,7 @@ switch ( $action ) {
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'comment' );
 		require_once ABSPATH . 'wp-admin/admin-header.php';
 
-		if ( ! $comment ) {
-			WP_Admin_Comment_Functions::comment_footer_die( __( 'Invalid comment ID.' ) . sprintf( ' <a href="%s">' . __( 'Go back' ) . '</a>.', 'javascript:history.go(-1)' ) );
-		}
-
-		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_comment', $comment_id ) ) {
-			WP_Admin_Comment_Functions::comment_footer_die( __( 'Sorry, you are not allowed to edit this comment.' ) );
-		}
-
-		if ( 'trash' === $comment->comment_approved ) {
-			WP_Admin_Comment_Functions::comment_footer_die( __( 'This comment is in the Trash. Please move it out of the Trash if you want to edit it.' ) );
-		}
-
-		$comment = WP_Admin_Comment_Functions::get_comment_to_edit( $comment_id );
-
-		$response = WP_Page_Response::for_view( ABSPATH . 'wp-admin/edit-form-comment.php', array() );
+		$response = $controller->edit_form( $comment_id, $comment );
 		$response->send();
 
 		break;
@@ -112,39 +98,15 @@ switch ( $action ) {
 		// Used in the HTML title tag.
 		$title = __( 'Moderate Comment' );
 
-		if ( ! $comment ) {
-			wp_redirect( WP_Link_Template_Functions::admin_url( 'edit-comments.php?error=1' ) );
-			die();
-		}
-
-		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_comment', $comment->comment_ID ) ) {
-			wp_redirect( WP_Link_Template_Functions::admin_url( 'edit-comments.php?error=2' ) );
-			die();
-		}
-
-		// No need to re-approve/re-trash/re-spam a comment.
-		if ( str_replace( '1', 'approve', $comment->comment_approved ) === $action ) {
-			wp_redirect( WP_Link_Template_Functions::admin_url( 'edit-comments.php?same=' . $comment_id ) );
+		$redirect = $controller->moderation_redirect( $action, $comment_id, $comment );
+		if ( null !== $redirect ) {
+			wp_redirect( $redirect );
 			die();
 		}
 
 		require_once ABSPATH . 'wp-admin/admin-header.php';
 
-		$formaction    = $action . 'comment';
-		$nonce_action  = ( 'approve' === $action ) ? 'approve-comment_' : 'delete-comment_';
-		$nonce_action .= $comment_id;
-
-		$response = WP_Page_Response::for_view(
-			ABSPATH . 'views/wp-admin/comment-moderation.php',
-			array(
-				'action'       => $action,
-				'title'        => &$title,
-				'comment'      => &$comment,
-				'formaction'   => $formaction,
-				'nonce_action' => $nonce_action,
-				'post_id'      => &$post_id,
-			)
-		);
+		$response = $controller->moderation_form( $action, $comment_id, $title, $comment, $post_id );
 		$response->send();
 		break;
 
