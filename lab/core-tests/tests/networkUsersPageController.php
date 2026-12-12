@@ -43,4 +43,33 @@ class Tests_Nupress_Network_Users_Page_Controller extends WP_UnitTestCase {
 			revoke_super_admin( $id );
 		}
 	}
+
+	/** @group ms-required */
+	public function test_opt_in_propagates_spam_to_a_child_site_but_preserves_the_main_site() {
+		$user_id = self::factory()->user->create();
+		$main    = get_main_site_id();
+		$child   = self::factory()->blog->create();
+		add_user_to_blog( $main, $user_id, 'subscriber' );
+		add_user_to_blog( $child, $user_id, 'subscriber' );
+
+		$propagate = static fn ( $enabled, $id ) => $id === $user_id;
+		add_filter( 'propagate_network_user_spam_to_blogs', $propagate, 10, 2 );
+		$controller = new WP_Admin_Network_Users_Page_Controller(
+			static fn () => null,
+			static fn () => true,
+			static fn () => null
+		);
+
+		try {
+			$this->assertSame( 'all_spam', $controller->set_spam( $user_id, true ) );
+			$this->assertSame( 1, (int) get_site( $child )->spam );
+			$this->assertSame( 0, (int) get_site( $main )->spam );
+
+			$this->assertSame( 'all_notspam', $controller->set_spam( $user_id, false ) );
+			$this->assertSame( 0, (int) get_site( $child )->spam );
+			$this->assertSame( 0, (int) get_site( $main )->spam );
+		} finally {
+			remove_filter( 'propagate_network_user_spam_to_blogs', $propagate, 10 );
+		}
+	}
 }
