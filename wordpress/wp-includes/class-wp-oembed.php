@@ -46,12 +46,25 @@ class WP_oEmbed {
 	 */
 	private $compat_methods = array( '_fetch_with_format', '_parse_json', '_parse_xml', '_parse_xml_body' );
 
+	/** @var callable */
+	private $create_error = array( WP_Error_Factory::class, 'create' );
+
+	/** @var callable */
+	private $create_document = array( WP_oEmbed_Factory::class, 'create_document' );
+
+	/** @var callable */
+	private $create_xml_result = array( WP_oEmbed_Factory::class, 'create_xml_result' );
+
 	/**
 	 * Constructor.
 	 *
 	 * @since 2.9.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_error = null, ?callable $create_document = null, ?callable $create_xml_result = null ) {
+		$this->create_error      = $create_error ?? $this->create_error;
+		$this->create_document   = $create_document ?? $this->create_document;
+		$this->create_xml_result = $create_xml_result ?? $this->create_xml_result;
+
 		$host      = urlencode( WP_Link_Template_Functions::home_url() );
 		$providers = array(
 			'#https?://((m|www)\.)?youtube\.com/watch.*#i' => array( 'https://www.youtube.com/oembed', true ),
@@ -629,7 +642,7 @@ class WP_oEmbed {
 		$response = WP_HTTP_Functions::wp_safe_remote_get( $provider_url_with_args, $args );
 
 		if ( 501 === WP_HTTP_Functions::wp_remote_retrieve_response_code( $response ) ) {
-			return new WP_Error( 'not-implemented' );
+			return ( $this->create_error )( 'not-implemented' );
 		}
 
 		$body = WP_HTTP_Functions::wp_remote_retrieve_body( $response );
@@ -705,7 +718,7 @@ class WP_oEmbed {
 			return false;
 		}
 
-		$dom     = new DOMDocument();
+		$dom     = ( $this->create_document )();
 		$success = $dom->loadXML( $response_body );
 		if ( ! $success ) {
 			return false;
@@ -726,7 +739,7 @@ class WP_oEmbed {
 			return false;
 		}
 
-		$return = new stdClass();
+		$return = ( $this->create_xml_result )();
 		foreach ( $xml as $key => $value ) {
 			$return->$key = (string) $value;
 		}

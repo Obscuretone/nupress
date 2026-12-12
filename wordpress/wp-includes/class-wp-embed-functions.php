@@ -51,11 +51,12 @@ class WP_Embed_Functions {
 	}
 
 	/** @see _wp_oembed_get_object() */
-	public static function _wp_oembed_get_object() {
+	public static function _wp_oembed_get_object( ?callable $create_client = null ) {
 		static $wp_oembed = null;
 
 		if ( is_null( $wp_oembed ) ) {
-			$wp_oembed = new WP_oEmbed();
+			$create_client ??= array( WP_oEmbed_Factory::class, 'create_client' );
+			$wp_oembed = $create_client();
 		}
 		return $wp_oembed;
 	}
@@ -181,8 +182,9 @@ class WP_Embed_Functions {
 	}
 
 	/** @see wp_oembed_register_route() */
-	public static function wp_oembed_register_route() {
-		$controller = new WP_oEmbed_Controller( _wp_compose_instance_dependencies( array( 'wp_embed', 'wp_scripts' ) ) );
+	public static function wp_oembed_register_route( ?callable $create_controller = null ) {
+		$create_controller ??= array( WP_oEmbed_Factory::class, 'create_controller' );
+		$controller = $create_controller();
 		$controller->register_routes();
 	}
 
@@ -566,13 +568,14 @@ class WP_Embed_Functions {
 	}
 
 	/** @see _oembed_create_xml() */
-	public static function _oembed_create_xml( $data, $node = null ) {
+	public static function _oembed_create_xml( $data, $node = null, ?callable $create_xml = null ) {
 		if ( ! is_array( $data ) || empty( $data ) ) {
 			return false;
 		}
 
 		if ( null === $node ) {
-			$node = new SimpleXMLElement( '<oembed></oembed>' );
+			$create_xml ??= array( WP_oEmbed_Factory::class, 'create_xml' );
+			$node = $create_xml();
 		}
 
 		foreach ( $data as $key => $value ) {

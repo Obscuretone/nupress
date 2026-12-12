@@ -441,6 +441,7 @@ return array(
 	'wp_object_cache' => 'wp-includes/class-wp-object-cache.php',
 	'wp_oembed' => 'wp-includes/class-wp-oembed.php',
 	'wp_oembed_controller' => 'wp-includes/class-wp-oembed-controller.php',
+	'wp_oembed_factory' => 'wp-includes/class-wp-oembed-factory.php',
 	'wp_option_functions' => 'wp-includes/class-wp-option-functions.php',
 	'wp_page_wp_activate_functions' => 'class-wp-page-wp-activate-functions.php',
 	'wp_page_wp_cron_functions' => 'class-wp-page-wp-cron-functions.php',

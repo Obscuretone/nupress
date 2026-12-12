@@ -20,12 +20,16 @@ final class WP_oEmbed_Controller {
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
+	/** @var callable */
+	private $create_error;
+
 	private function wp_instance_dependencies(): array {
 		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_embed', 'wp_scripts' ) );
 	}
 
-	public function __construct( ?array $instance_dependencies = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_error = null ) {
 		$this->wp_instance_dependencies = $instance_dependencies;
+		$this->create_error             = $create_error ?? array( WP_Error_Factory::class, 'create' );
 	}
 
 	/**
@@ -143,7 +147,7 @@ final class WP_oEmbed_Controller {
 		$data = WP_Embed_Functions::get_oembed_response_data( $post_id, $request['maxwidth'] );
 
 		if ( ! $data ) {
-			return new WP_Error( 'oembed_invalid_url', \get_status_header_desc( 404 ), array( 'status' => 404 ) );
+			return ( $this->create_error )( 'oembed_invalid_url', \get_status_header_desc( 404 ), array( 'status' => 404 ) );
 		}
 
 		return $data;
@@ -158,7 +162,7 @@ final class WP_oEmbed_Controller {
 	 */
 	public function get_proxy_item_permissions_check() {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
-			return new WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to make proxied oEmbed requests.' ), array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() ) );
+			return ( $this->create_error )( 'rest_forbidden', __( 'Sorry, you are not allowed to make proxied oEmbed requests.' ), array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() ) );
 		}
 		return true;
 	}
@@ -235,7 +239,7 @@ final class WP_oEmbed_Controller {
 				);
 			}
 
-			return new WP_Error( 'oembed_invalid_url', \get_status_header_desc( 404 ), array( 'status' => 404 ) );
+			return ( $this->create_error )( 'oembed_invalid_url', \get_status_header_desc( 404 ), array( 'status' => 404 ) );
 		}
 
 		// Only embed handlers return scripts.
