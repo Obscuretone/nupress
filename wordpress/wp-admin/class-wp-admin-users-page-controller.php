@@ -144,4 +144,89 @@ class WP_Admin_Users_Page_Controller {
 		);
 		return $redirect;
 	}
+
+	public function remove_users( array &$request, &$redirect, &$update, &$blog_id ): string {
+		($this->check_referer)( 'remove-users' );
+
+		if ( ! WP_Load_Functions::is_multisite() ) {
+			\wp_die( __( 'You cannot remove users.' ), 400 );
+		}
+
+		if ( empty( $request['users'] ) ) {
+			return $redirect;
+		}
+
+		if ( ! WP_Capabilities_Functions::current_user_can( 'remove_users' ) ) {
+			\wp_die( __( 'Sorry, you are not allowed to remove users.' ), 403 );
+		}
+
+		$user_ids = array_map( 'intval', (array) $request['users'] );
+		$update   = 'remove';
+
+		foreach ( $user_ids as $id ) {
+			if ( ! WP_Capabilities_Functions::current_user_can( 'remove_user', $id ) ) {
+				$update = 'err_admin_remove';
+				continue;
+			}
+
+			\remove_user_from_blog( $id, $blog_id );
+		}
+
+		$redirect = \add_query_arg( array( 'update' => $update ), $redirect );
+		return $redirect;
+	}
+
+	public function select_for_delete( array &$request, &$errors, &$current_user ): ?array {
+		if ( WP_Load_Functions::is_multisite() ) {
+			\wp_die( __( 'User deletion is not allowed from this screen.' ), 400 );
+		}
+
+		($this->check_referer)( 'bulk-users' );
+
+		if ( empty( $request['users'] ) && empty( $request['user'] ) ) {
+			return null;
+		}
+
+		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_users' ) ) {
+			$errors = WP_Error_Factory::create( 'edit_users', __( 'Sorry, you are not allowed to delete users.' ) );
+		}
+
+		if ( empty( $request['users'] ) ) {
+			$user_ids = array( (int) $request['user'] );
+		} else {
+			$user_ids = array_map( 'intval', (array) $request['users'] );
+		}
+
+		$all_user_ids = $user_ids;
+
+		if ( in_array( $current_user->ID, $user_ids, true ) ) {
+			$user_ids = array_diff( $user_ids, array( $current_user->ID ) );
+		}
+
+		return array( $user_ids, $all_user_ids );
+	}
+
+	public function select_for_remove( array &$request, &$error ): ?array {
+		($this->check_referer)( 'bulk-users' );
+
+		if ( ! WP_Load_Functions::is_multisite() ) {
+			\wp_die( __( 'You cannot remove users.' ), 400 );
+		}
+
+		if ( empty( $request['users'] ) && empty( $request['user'] ) ) {
+			return null;
+		}
+
+		if ( ! WP_Capabilities_Functions::current_user_can( 'remove_users' ) ) {
+			$error = WP_Error_Factory::create( 'edit_users', __( 'Sorry, you are not allowed to remove users.' ) );
+		}
+
+		if ( empty( $request['users'] ) ) {
+			$user_ids = array( (int) $request['user'] );
+		} else {
+			$user_ids = array_map( 'intval', (array) $request['users'] );
+		}
+
+		return $user_ids;
+	}
 }
