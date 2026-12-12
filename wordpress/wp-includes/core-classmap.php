@@ -128,6 +128,7 @@ return array(
 	'wp_admin_site_health_action_controller' => 'wp-admin/class-wp-admin-site-health-action-controller.php',
 	'wp_admin_taxonomy_functions' => 'wp-admin/includes/class-wp-admin-taxonomy-functions.php',
 	'wp_admin_template_functions' => 'wp-admin/includes/class-wp-admin-template-functions.php',
+	'wp_admin_term_messages' => 'wp-admin/includes/class-wp-admin-term-messages.php',
 	'wp_admin_terms_list_page_controller' => 'wp-admin/class-wp-admin-terms-list-page-controller.php',
 	'wp_admin_theme_functions' => 'wp-admin/includes/class-wp-admin-theme-functions.php',
 	'wp_admin_theme_install_functions' => 'wp-admin/includes/class-wp-admin-theme-install-functions.php',

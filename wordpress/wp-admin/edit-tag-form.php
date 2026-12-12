@@ -47,8 +47,7 @@ if ( 'category' === $taxonomy ) {
 $wp_http_referer = ! empty( $_REQUEST['wp_http_referer'] ) ? WP_Formatting_Functions::sanitize_url( $_REQUEST['wp_http_referer'] ) : '';
 $wp_http_referer = WP_Functions_Functions::remove_query_arg( array( 'action', 'message', 'tag_ID' ), $wp_http_referer );
 
-// Also used by Edit Tags.
-require_once ABSPATH . 'wp-admin/includes/edit-tag-messages.php';
+$message = WP_Admin_Term_Messages::for_request( $taxonomy, $_REQUEST['message'] ?? null );
 
 /**
  * Fires before the Edit Term form for all taxonomies.

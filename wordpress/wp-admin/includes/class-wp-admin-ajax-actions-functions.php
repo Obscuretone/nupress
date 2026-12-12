@@ -4242,7 +4242,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		$wp_list_table->single_row( $tag );
 		$parents = ob_get_clean();
 
-		require ABSPATH . 'wp-admin/includes/edit-tag-messages.php';
+		$messages = WP_Admin_Term_Messages::all();
 
 		$message = '';
 		if ( isset( $messages[ $taxonomy_object->name ][1] ) ) {

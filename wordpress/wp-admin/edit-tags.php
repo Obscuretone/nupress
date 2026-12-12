@@ -194,8 +194,7 @@ if ( 'category' === $taxonomy || 'link_category' === $taxonomy || 'post_tag' ===
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
-// Also used by the Edit Tag form.
-require_once ABSPATH . 'wp-admin/includes/edit-tag-messages.php';
+$message = WP_Admin_Term_Messages::for_request( $taxonomy, $_REQUEST['message'] ?? null );
 
 if ( WP_Admin_Plugin_Functions::is_plugin_active( 'wpcat2tag-importer/wpcat2tag-importer.php' ) ) {
 	$import_link = WP_Link_Template_Functions::admin_url( 'admin.php?import=wpcat2tag' );
