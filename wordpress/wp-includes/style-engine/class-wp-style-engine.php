@@ -870,18 +870,20 @@ final class WP_Style_Engine {
 	 *                                   otherwise a concatenated string of properties and values.
 	 * @return string A compiled CSS string.
 	 */
-	public static function compile_css( $css_declarations, $css_selector ) {
+	public static function compile_css( $css_declarations, $css_selector, ?callable $create_rule = null, ?callable $create_declarations = null ) {
 		if ( empty( $css_declarations ) || ! is_array( $css_declarations ) ) {
 			return '';
 		}
 
 		// Return an entire rule if there is a selector.
 		if ( $css_selector ) {
-			$css_rule = new WP_Style_Engine_CSS_Rule( $css_selector, $css_declarations );
+			$create_rule ??= array( WP_Style_Engine_Factory::class, 'create_rule' );
+			$css_rule = $create_rule( $css_selector, $css_declarations );
 			return $css_rule->get_css();
 		}
 
-		$css_declarations = new WP_Style_Engine_CSS_Declarations( $css_declarations );
+		$create_declarations ??= array( WP_Style_Engine_Factory::class, 'create_declarations' );
+		$css_declarations = $create_declarations( $css_declarations );
 		return $css_declarations->get_declarations_string();
 	}
 
@@ -905,8 +907,9 @@ final class WP_Style_Engine {
 	 * }
 	 * @return string A compiled stylesheet from stored CSS rules.
 	 */
-	public static function compile_stylesheet_from_css_rules( $css_rules, $options = array() ) {
-		$processor = new WP_Style_Engine_Processor();
+	public static function compile_stylesheet_from_css_rules( $css_rules, $options = array(), ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Style_Engine_Factory::class, 'create_processor' );
+		$processor = $create_processor();
 		$processor->add_rules( $css_rules );
 		return $processor->get_css( $options );
 	}

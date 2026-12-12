@@ -15,6 +15,9 @@
 #[AllowDynamicProperties]
 class WP_Style_Engine_Processor {
 
+	/** @var callable */
+	protected $create_rule = array( WP_Style_Engine_Factory::class, 'create_rule' );
+
 	/**
 	 * A collection of Style Engine Store objects.
 	 *
@@ -189,7 +192,7 @@ class WP_Style_Engine_Processor {
 			}
 			// Create a new rule with the combined selectors.
 			$duplicate_selectors                     = implode( ',', $duplicates );
-			$this->css_rules[ $duplicate_selectors ] = new WP_Style_Engine_CSS_Rule( $duplicate_selectors, $declarations );
+			$this->css_rules[ $duplicate_selectors ] = ( $this->create_rule )( $duplicate_selectors, $declarations );
 		}
 	}
 }

@@ -19,6 +19,9 @@
 #[AllowDynamicProperties]
 class WP_Style_Engine_CSS_Rules_Store {
 
+	/** @var callable */
+	protected $create_rule = array( WP_Style_Engine_Factory::class, 'create_rule' );
+
 	/**
 	 * An array of named WP_Style_Engine_CSS_Rules_Store objects.
 	 *
@@ -58,7 +61,7 @@ class WP_Style_Engine_CSS_Rules_Store {
 			return null;
 		}
 		if ( ! isset( static::$stores[ $store_name ] ) ) {
-			static::$stores[ $store_name ] = new static();
+			static::$stores[ $store_name ] = WP_Style_Engine_Factory::create_store( static::class );
 			// Set the store name.
 			static::$stores[ $store_name ]->set_name( $store_name );
 		}
@@ -142,14 +145,14 @@ class WP_Style_Engine_CSS_Rules_Store {
 
 		if ( ! empty( $rules_group ) ) {
 			if ( empty( $this->rules[ "$rules_group $selector" ] ) ) {
-				$this->rules[ "$rules_group $selector" ] = new WP_Style_Engine_CSS_Rule( $selector, array(), $rules_group );
+				$this->rules[ "$rules_group $selector" ] = ( $this->create_rule )( $selector, array(), $rules_group );
 			}
 			return $this->rules[ "$rules_group $selector" ];
 		}
 
 		// Create the rule if it doesn't exist.
 		if ( empty( $this->rules[ $selector ] ) ) {
-			$this->rules[ $selector ] = new WP_Style_Engine_CSS_Rule( $selector );
+			$this->rules[ $selector ] = ( $this->create_rule )( $selector );
 		}
 
 		return $this->rules[ $selector ];

@@ -17,6 +17,9 @@
 #[AllowDynamicProperties]
 class WP_Style_Engine_CSS_Rule {
 
+	/** @var callable */
+	private $create_declarations = array( WP_Style_Engine_Factory::class, 'create_declarations' );
+
 	/**
 	 * The selector.
 	 *
@@ -58,7 +61,9 @@ class WP_Style_Engine_CSS_Rule {
 	 * @param string                                    $rules_group  A parent CSS selector in the case of nested CSS, or a CSS nested @rule,
 	 *                                                                such as `@media (min-width: 80rem)` or `@layer module`.
 	 */
-	public function __construct( $selector = '', $declarations = array(), $rules_group = '' ) {
+	public function __construct( $selector = '', $declarations = array(), $rules_group = '', ?callable $create_declarations = null ) {
+		$this->create_declarations = $create_declarations ?? $this->create_declarations;
+
 		$this->set_selector( $selector );
 		$this->add_declarations( $declarations );
 		$this->set_rules_group( $rules_group );
@@ -97,7 +102,7 @@ class WP_Style_Engine_CSS_Rule {
 				$this->declarations = $declarations;
 				return $this;
 			}
-			$this->declarations = new WP_Style_Engine_CSS_Declarations();
+			$this->declarations = ( $this->create_declarations )();
 		}
 
 		foreach ( $declarations_array as $property => $value ) {

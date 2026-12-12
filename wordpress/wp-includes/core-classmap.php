@@ -592,6 +592,7 @@ return array(
 	'wp_style_engine_css_declarations' => 'wp-includes/style-engine/class-wp-style-engine-css-declarations.php',
 	'wp_style_engine_css_rule' => 'wp-includes/style-engine/class-wp-style-engine-css-rule.php',
 	'wp_style_engine_css_rules_store' => 'wp-includes/style-engine/class-wp-style-engine-css-rules-store.php',
+	'wp_style_engine_factory' => 'wp-includes/style-engine/class-wp-style-engine-factory.php',
 	'wp_style_engine_functions' => 'wp-includes/class-wp-style-engine-functions.php',
 	'wp_style_engine_processor' => 'wp-includes/style-engine/class-wp-style-engine-processor.php',
 	'wp_styles' => 'wp-includes/class-wp-styles.php',

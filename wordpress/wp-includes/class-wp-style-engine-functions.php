@@ -66,7 +66,7 @@ class WP_Style_Engine_Functions {
 				WP_Style_Engine::store_css_rule( $options['context'], $css_rule['selector'], $declarations, $rules_group );
 			}
 
-			$css_rule_objects[] = new WP_Style_Engine_CSS_Rule( $css_rule['selector'], $declarations, $rules_group );
+			$css_rule_objects[] = WP_Style_Engine_Factory::create_rule( $css_rule['selector'], $declarations, $rules_group );
 		}
 
 		if ( empty( $css_rule_objects ) ) {
