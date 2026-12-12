@@ -837,7 +837,7 @@ class WP_Admin_Upgrade_Functions {
 	/** @see upgrade_old_slugs() */
 	public static function upgrade_old_slugs( &$wpdb ) {
 		// Upgrade people who were using the Redirect Old Slugs plugin.
-		$wpdb->query( "UPDATE $wpdb->postmeta SET meta_key = '_wp_old_slug' WHERE meta_key = 'old_slug'" );
+		WP_Legacy_Upgrade_Gateway::rename_old_slug_metadata( $wpdb );
 	}
 
 	/** @see upgrade_250() */
@@ -849,7 +849,7 @@ class WP_Admin_Upgrade_Functions {
 
 	/** @see upgrade_252() */
 	public static function upgrade_252( &$wpdb ) {
-		$wpdb->query( "UPDATE $wpdb->users SET user_activation_key = ''" );
+		WP_Legacy_Upgrade_Gateway::clear_legacy_activation_keys( $wpdb );
 	}
 
 	/** @see upgrade_260() */
@@ -867,7 +867,7 @@ class WP_Admin_Upgrade_Functions {
 
 		// Update post_date for unpublished posts with empty timestamp.
 		if ( $wp_current_db_version < 8921 ) {
-			$wpdb->query( "UPDATE $wpdb->posts SET post_date = post_modified WHERE post_date = '0000-00-00 00:00:00'" );
+			WP_Legacy_Upgrade_Gateway::restore_missing_post_dates( $wpdb );
 		}
 	}
 
@@ -878,7 +878,7 @@ class WP_Admin_Upgrade_Functions {
 		}
 		if ( WP_Load_Functions::is_multisite() ) {
 			$start = 0;
-			while ( $rows = $wpdb->get_results( "SELECT option_name, option_value FROM $wpdb->options ORDER BY option_id LIMIT $start, 20" ) ) {
+			while ( $rows = WP_Legacy_Upgrade_Gateway::read_option_batch( $wpdb, $start ) ) {
 				foreach ( $rows as $row ) {
 					$value = WP_Functions_Functions::maybe_unserialize( $row->option_value );
 					if ( $value === $row->option_value ) {
@@ -920,38 +920,14 @@ class WP_Admin_Upgrade_Functions {
 
 		// 3.0 screen options key name changes.
 		if ( WP_Admin_Upgrade_Functions::wp_should_upgrade_global_tables() ) {
-			$sql    = "DELETE FROM $wpdb->usermeta
-			WHERE meta_key LIKE %s
-			OR meta_key LIKE %s
-			OR meta_key LIKE %s
-			OR meta_key LIKE %s
-			OR meta_key LIKE %s
-			OR meta_key LIKE %s
-			OR meta_key = 'manageedittagscolumnshidden'
-			OR meta_key = 'managecategoriescolumnshidden'
-			OR meta_key = 'manageedit-tagscolumnshidden'
-			OR meta_key = 'manageeditcolumnshidden'
-			OR meta_key = 'categories_per_page'
-			OR meta_key = 'edit_tags_per_page'";
-			$prefix = $wpdb->esc_like( $wpdb->base_prefix );
-			$wpdb->query(
-				$wpdb->prepare(
-					$sql,
-					$prefix . '%' . $wpdb->esc_like( 'meta-box-hidden' ) . '%',
-					$prefix . '%' . $wpdb->esc_like( 'closedpostboxes' ) . '%',
-					$prefix . '%' . $wpdb->esc_like( 'manage-' ) . '%' . $wpdb->esc_like( '-columns-hidden' ) . '%',
-					$prefix . '%' . $wpdb->esc_like( 'meta-box-order' ) . '%',
-					$prefix . '%' . $wpdb->esc_like( 'metaboxorder' ) . '%',
-					$prefix . '%' . $wpdb->esc_like( 'screen_layout' ) . '%'
-				)
-			);
+			WP_Legacy_Upgrade_Gateway::delete_legacy_screen_preferences( $wpdb );
 		}
 	}
 
 	/** @see upgrade_330() */
 	public static function upgrade_330( &$wp_current_db_version, &$wpdb, &$wp_registered_widgets, &$sidebars_widgets ) {
 		if ( $wp_current_db_version < 19061 && WP_Admin_Upgrade_Functions::wp_should_upgrade_global_tables() ) {
-			$wpdb->query( "DELETE FROM $wpdb->usermeta WHERE meta_key IN ('show_admin_bar_admin', 'plugins_last_view')" );
+			WP_Legacy_Upgrade_Gateway::delete_obsolete_admin_preferences( $wpdb );
 		}
 
 		if ( $wp_current_db_version >= 11548 ) {
@@ -1035,11 +1011,11 @@ class WP_Admin_Upgrade_Functions {
 		}
 
 		if ( $wp_current_db_version < 20022 && WP_Admin_Upgrade_Functions::wp_should_upgrade_global_tables() ) {
-			$wpdb->query( "DELETE FROM $wpdb->usermeta WHERE meta_key = 'themes_last_view'" );
+			WP_Legacy_Upgrade_Gateway::delete_obsolete_theme_preferences( $wpdb );
 		}
 
 		if ( $wp_current_db_version < 20080 ) {
-			if ( 'yes' === $wpdb->get_var( "SELECT autoload FROM $wpdb->options WHERE option_name = 'uninstall_plugins'" ) ) {
+			if ( 'yes' === WP_Legacy_Upgrade_Gateway::get_legacy_uninstall_autoload( $wpdb ) ) {
 				$uninstall_plugins = \get_option( 'uninstall_plugins' );
 				\delete_option( 'uninstall_plugins' );
 				\add_option( 'uninstall_plugins', $uninstall_plugins, '', false );
@@ -1049,7 +1025,7 @@ class WP_Admin_Upgrade_Functions {
 
 	/** @see upgrade_350() */
 	public static function upgrade_350( &$wp_current_db_version, &$wpdb ) {
-		if ( $wp_current_db_version < 22006 && $wpdb->get_var( "SELECT link_id FROM $wpdb->links LIMIT 1" ) ) {
+		if ( $wp_current_db_version < 22006 && WP_Legacy_Upgrade_Gateway::find_any_bookmark( $wpdb ) ) {
 			\update_option( 'link_manager_enabled', 1 ); // Previously set to 0 by populate_options().
 		}
 
@@ -1203,7 +1179,7 @@ class WP_Admin_Upgrade_Functions {
 
 		// Remove unused email confirmation options, moved to usermeta.
 		if ( $wp_current_db_version < 36679 && WP_Load_Functions::is_multisite() ) {
-			$wpdb->query( "DELETE FROM $wpdb->options WHERE option_name REGEXP '^[0-9]+_new_email$'" );
+			WP_Legacy_Upgrade_Gateway::delete_legacy_email_confirmations( $wpdb );
 		}
 
 		// Remove unused user setting for wpLink.
@@ -1486,7 +1462,7 @@ class WP_Admin_Upgrade_Functions {
 			WP_Option_Functions::delete_site_option( 'deactivated_sitewide_plugins' );
 
 			$start = 0;
-			while ( $rows = $wpdb->get_results( "SELECT meta_key, meta_value FROM {$wpdb->sitemeta} ORDER BY meta_id LIMIT $start, 20" ) ) {
+			while ( $rows = WP_Legacy_Upgrade_Gateway::read_network_option_batch( $wpdb, $start ) ) {
 				foreach ( $rows as $row ) {
 					$value = $row->meta_value;
 					if ( ! @unserialize( $value ) ) {
@@ -2455,7 +2431,7 @@ class WP_Admin_Upgrade_Functions {
 
 	/** @see maybe_disable_link_manager() */
 	public static function maybe_disable_link_manager( &$wp_current_db_version, &$wpdb ) {
-		if ( $wp_current_db_version >= 22006 && \get_option( 'link_manager_enabled' ) && ! $wpdb->get_var( "SELECT link_id FROM $wpdb->links LIMIT 1" ) ) {
+		if ( $wp_current_db_version >= 22006 && \get_option( 'link_manager_enabled' ) && ! WP_Legacy_Upgrade_Gateway::find_any_bookmark( $wpdb ) ) {
 			\update_option( 'link_manager_enabled', 0 );
 		}
 	}

@@ -417,6 +417,7 @@ return array(
 	'wp_kses_functions' => 'wp-includes/class-wp-kses-functions.php',
 	'wp_kses_processor' => 'wp-includes/html-api/class-wp-kses-processor.php',
 	'wp_l10n_functions' => 'wp-includes/class-wp-l10n-functions.php',
+	'wp_legacy_upgrade_gateway' => 'wp-includes/class-wp-legacy-upgrade-gateway.php',
 	'wp_link_template_functions' => 'wp-includes/class-wp-link-template-functions.php',
 	'wp_links_list_table' => 'wp-admin/includes/class-wp-links-list-table.php',
 	'wp_list_table' => 'wp-admin/includes/class-wp-list-table.php',
