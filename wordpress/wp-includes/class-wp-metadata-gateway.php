@@ -134,4 +134,24 @@ class WP_Metadata_Gateway {
 			)
 		);
 	}
+
+	public static function find_legacy_user_meta_row( $wpdb, $user_id, $meta_key ) {
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->usermeta WHERE user_id = %d AND meta_key = %s", $user_id, $meta_key ) );
+	}
+
+	public static function find_legacy_user_meta_values( $wpdb, $user_id, $meta_key = null ) {
+		if ( null === $meta_key ) {
+			return $wpdb->get_col( $wpdb->prepare( "SELECT meta_value FROM $wpdb->usermeta WHERE user_id = %d", $user_id ) );
+		}
+
+		return $wpdb->get_col( $wpdb->prepare( "SELECT meta_value FROM $wpdb->usermeta WHERE user_id = %d AND meta_key = %s", $user_id, $meta_key ) );
+	}
+
+	public static function delete_legacy_user_meta( $wpdb, $user_id, $meta_key, $meta_value ) {
+		if ( ! empty( $meta_value ) ) {
+			return $wpdb->query( $wpdb->prepare( "DELETE FROM $wpdb->usermeta WHERE user_id = %d AND meta_key = %s AND meta_value = %s", $user_id, $meta_key, $meta_value ) );
+		}
+
+		return $wpdb->query( $wpdb->prepare( "DELETE FROM $wpdb->usermeta WHERE user_id = %d AND meta_key = %s", $user_id, $meta_key ) );
+	}
 }

@@ -114,4 +114,8 @@ class WP_User_Gateway {
 
 		return $wpdb->get_results( "SELECT * FROM $wpdb->users WHERE ID IN ($ids) ORDER BY display_name" );
 	}
+
+	public static function find_legacy_user_level_rows( $wpdb, $blog_prefix ) {
+		return $wpdb->get_results( "SELECT user_id, user_id AS ID, user_login, display_name, user_email, meta_value FROM $wpdb->users, $wpdb->usermeta WHERE {$wpdb->users}.ID = {$wpdb->usermeta}.user_id AND meta_key = '{$blog_prefix}capabilities' ORDER BY {$wpdb->usermeta}.user_id" );
+	}
 }

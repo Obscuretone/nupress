@@ -1145,15 +1145,12 @@ class WP_Deprecated_Functions {
 			$meta_value = serialize($meta_value);
 		$meta_value = trim( $meta_value );
 
-		$cur = $wpdb->get_row( $wpdb->prepare("SELECT * FROM $wpdb->usermeta WHERE user_id = %d AND meta_key = %s", $user_id, $meta_key) );
+		$cur = WP_Metadata_Gateway::find_legacy_user_meta_row( $wpdb, $user_id, $meta_key );
 
 		if ( $cur && $cur->umeta_id )
 			do_action( 'delete_usermeta', $cur->umeta_id, $user_id, $meta_key, $meta_value );
 
-		if ( ! empty($meta_value) )
-			$wpdb->query( $wpdb->prepare("DELETE FROM $wpdb->usermeta WHERE user_id = %d AND meta_key = %s AND meta_value = %s", $user_id, $meta_key, $meta_value) );
-		else
-			$wpdb->query( $wpdb->prepare("DELETE FROM $wpdb->usermeta WHERE user_id = %d AND meta_key = %s", $user_id, $meta_key) );
+		WP_Metadata_Gateway::delete_legacy_user_meta( $wpdb, $user_id, $meta_key, $meta_value );
 
 		WP_User_Functions::clean_user_cache( $user_id );
 		wp_cache_delete( $user_id, 'user_meta' );
@@ -1179,9 +1176,9 @@ class WP_Deprecated_Functions {
 			if ( false !== $user && isset($user->$meta_key) )
 				$metas = array($user->$meta_key);
 			else
-				$metas = $wpdb->get_col( $wpdb->prepare("SELECT meta_value FROM $wpdb->usermeta WHERE user_id = %d AND meta_key = %s", $user_id, $meta_key) );
+				$metas = WP_Metadata_Gateway::find_legacy_user_meta_values( $wpdb, $user_id, $meta_key );
 		} else {
-			$metas = $wpdb->get_col( $wpdb->prepare("SELECT meta_value FROM $wpdb->usermeta WHERE user_id = %d", $user_id) );
+			$metas = WP_Metadata_Gateway::find_legacy_user_meta_values( $wpdb, $user_id );
 		}
 
 		if ( empty($metas) ) {
@@ -1215,15 +1212,15 @@ class WP_Deprecated_Functions {
 			return WP_Deprecated_Functions::delete_usermeta( $wpdb, $user_id, $meta_key);
 		}
 
-		$cur = $wpdb->get_row( $wpdb->prepare("SELECT * FROM $wpdb->usermeta WHERE user_id = %d AND meta_key = %s", $user_id, $meta_key) );
+		$cur = WP_Metadata_Gateway::find_legacy_user_meta_row( $wpdb, $user_id, $meta_key );
 
 		if ( $cur )
 			do_action( 'update_usermeta', $cur->umeta_id, $user_id, $meta_key, $meta_value );
 
 		if ( !$cur )
-			$wpdb->insert($wpdb->usermeta, compact('user_id', 'meta_key', 'meta_value') );
+			WP_Metadata_Gateway::insert( $wpdb, $wpdb->usermeta, 'user_id', $user_id, $meta_key, $meta_value );
 		elseif ( $cur->meta_value != $meta_value )
-			$wpdb->update($wpdb->usermeta, compact('meta_value'), compact('user_id', 'meta_key') );
+			WP_Metadata_Gateway::update( $wpdb, $wpdb->usermeta, compact( 'meta_value' ), compact( 'user_id', 'meta_key' ) );
 		else
 			return false;
 
@@ -1246,7 +1243,7 @@ class WP_Deprecated_Functions {
 			$id = \get_current_blog_id();
 		}
 		$blog_prefix = $wpdb->get_blog_prefix($id);
-		$users = $wpdb->get_results( "SELECT user_id, user_id AS ID, user_login, display_name, user_email, meta_value FROM $wpdb->users, $wpdb->usermeta WHERE {$wpdb->users}.ID = {$wpdb->usermeta}.user_id AND meta_key = '{$blog_prefix}capabilities' ORDER BY {$wpdb->usermeta}.user_id" );
+		$users = WP_User_Gateway::find_legacy_user_level_rows( $wpdb, $blog_prefix );
 		return $users;
 	}
 
@@ -2359,28 +2356,7 @@ class WP_Deprecated_Functions {
 	/** @see get_page_by_title() */
 	public static function get_page_by_title( &$wpdb, $page_title, $output = OBJECT, $post_type = 'page' ) {
 		WP_Functions_Functions::_deprecated_function( 'get_page_by_title', '6.2.0', 'WP_Query' );
-		if ( is_array( $post_type ) ) {
-			$post_type           = \esc_sql( $post_type );
-			$post_type_in_string = "'" . implode( "','", $post_type ) . "'";
-			$sql                 = $wpdb->prepare(
-				"SELECT ID
-			FROM $wpdb->posts
-			WHERE post_title = %s
-			AND post_type IN ($post_type_in_string)",
-				$page_title
-			);
-		} else {
-			$sql = $wpdb->prepare(
-				"SELECT ID
-			FROM $wpdb->posts
-			WHERE post_title = %s
-			AND post_type = %s",
-				$page_title,
-				$post_type
-			);
-		}
-
-		$page = $wpdb->get_var( $sql );
+		$page = WP_Post_Gateway::find_id_by_title_and_types( $wpdb, $page_title, $post_type );
 
 		if ( $page ) {
 			return \get_post( $page, $output );
