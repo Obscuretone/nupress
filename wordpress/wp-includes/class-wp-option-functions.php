@@ -421,7 +421,7 @@ class WP_Option_Functions {
 		WP_Option_Functions::wp_protect_special_option( $option );
 
 		// Get the ID, if no ID then return.
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT autoload FROM $wpdb->options WHERE option_name = %s", $option ) );
+		$row = WP_Option_Gateway::find_autoload_row( $wpdb, $option );
 		if ( is_null( $row ) ) {
 			return false;
 		}
@@ -435,7 +435,7 @@ class WP_Option_Functions {
 		 */
 		do_action( 'delete_option', $option );
 
-		$result = $wpdb->delete( $wpdb->options, array( 'option_name' => $option ) );
+		$result = WP_Option_Gateway::delete( $wpdb, $option );
 
 		if ( ! WP_Load_Functions::wp_installing() ) {
 			if ( in_array( $row->autoload, WP_Option_Functions::wp_autoload_values_to_autoload(), true ) ) {
@@ -2067,7 +2067,7 @@ class WP_Option_Functions {
 
 				if ( false === $value ) {
 
-					$row = $wpdb->get_row( $wpdb->prepare( "SELECT option_value FROM $wpdb->options WHERE option_name = %s LIMIT 1", $option ) );
+					$row = WP_Option_Gateway::find_value_row( $wpdb, $option );
 
 					// Has to be get_row() instead of get_var() because of funkiness with 0, false, null values.
 					if ( is_object( $row ) ) {
@@ -2084,7 +2084,7 @@ class WP_Option_Functions {
 			}
 		} else {
 			$suppress = $wpdb->suppress_errors();
-			$row      = $wpdb->get_row( $wpdb->prepare( "SELECT option_value FROM $wpdb->options WHERE option_name = %s LIMIT 1", $option ) );
+			$row      = WP_Option_Gateway::find_value_row( $wpdb, $option );
 			$wpdb->suppress_errors( $suppress );
 
 			if ( is_object( $row ) ) {
@@ -2226,7 +2226,7 @@ class WP_Option_Functions {
 			$update_args['autoload'] = WP_Option_Functions::wp_determine_option_autoload_value( $option, $value, $serialized_value, $autoload );
 		} else {
 			// Retrieve the current autoload value to reevaluate it in case it was set automatically.
-			$raw_autoload = $wpdb->get_var( $wpdb->prepare( "SELECT autoload FROM $wpdb->options WHERE option_name = %s LIMIT 1", $option ) );
+			$raw_autoload = WP_Option_Gateway::get_autoload( $wpdb, $option );
 			$allow_values = array( 'auto-on', 'auto-off', 'auto' );
 			if ( in_array( $raw_autoload, $allow_values, true ) ) {
 				$autoload = WP_Option_Functions::wp_determine_option_autoload_value( $option, $value, $serialized_value, $autoload );
@@ -2236,7 +2236,7 @@ class WP_Option_Functions {
 			}
 		}
 
-		$result = $wpdb->update( $wpdb->options, $update_args, array( 'option_name' => $option ) );
+		$result = WP_Option_Gateway::update( $wpdb, $option, $update_args );
 		if ( ! $result ) {
 			return false;
 		}
@@ -2380,7 +2380,7 @@ class WP_Option_Functions {
 		 */
 		do_action( 'add_option', $option, $value );
 
-		$result = $wpdb->query( $wpdb->prepare( "INSERT INTO `$wpdb->options` (`option_name`, `option_value`, `autoload`) VALUES (%s, %s, %s) ON DUPLICATE KEY UPDATE `option_name` = VALUES(`option_name`), `option_value` = VALUES(`option_value`), `autoload` = VALUES(`autoload`)", $option, $serialized_value, $autoload ) );
+		$result = WP_Option_Gateway::upsert( $wpdb, $option, $serialized_value, $autoload );
 		if ( ! $result ) {
 			return false;
 		}

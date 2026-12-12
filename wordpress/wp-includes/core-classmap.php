@@ -456,6 +456,7 @@ return array(
 	'wp_oembed_controller' => 'wp-includes/class-wp-oembed-controller.php',
 	'wp_oembed_factory' => 'wp-includes/class-wp-oembed-factory.php',
 	'wp_option_functions' => 'wp-includes/class-wp-option-functions.php',
+	'wp_option_gateway' => 'wp-includes/class-wp-option-gateway.php',
 	'wp_page_wp_activate_functions' => 'class-wp-page-wp-activate-functions.php',
 	'wp_page_wp_cron_functions' => 'class-wp-page-wp-cron-functions.php',
 	'wp_page_wp_login_functions' => 'class-wp-page-wp-login-functions.php',
