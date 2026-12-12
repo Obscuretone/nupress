@@ -1452,7 +1452,7 @@ class WP_Admin_Plugin_Functions {
 
 		if ( false === $credentials ) {
 			if ( ! empty( $data ) ) {
-				require_once ABSPATH . 'wp-admin/admin-header.php';
+				_wp_render_admin_header();
 				echo $data;
 				WP_Admin_Template_Functions::render_admin_footer( _wp_instance_global_reference( 'hook_suffix' ) );
 				exit;
@@ -1467,7 +1467,7 @@ class WP_Admin_Plugin_Functions {
 			$data = ob_get_clean();
 
 			if ( ! empty( $data ) ) {
-				require_once ABSPATH . 'wp-admin/admin-header.php';
+				_wp_render_admin_header();
 				echo $data;
 				WP_Admin_Template_Functions::render_admin_footer( _wp_instance_global_reference( 'hook_suffix' ) );
 				exit;

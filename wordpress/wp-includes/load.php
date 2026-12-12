@@ -22,6 +22,26 @@ function _wp_load_installation_dropin( &$wpdb ): void {
 	}
 }
 
+/** @internal Renders the admin header for administration API responses that own a page. */
+function _wp_render_admin_header(): void {
+	if ( ! WP_Admin_Template_Functions::begin_admin_header() ) {
+		return;
+	}
+
+	if ( ! defined( 'WP_ADMIN' ) ) {
+		require_once ABSPATH . 'wp-admin/admin.php';
+	}
+
+	global $title, $current_screen, $hook_suffix, $wp_locale, $typenow, $parent_file;
+
+	WP_Admin_Template_Functions::render_admin_header_body( $title, $current_screen, $hook_suffix, $wp_locale, $typenow, $admin_title, $admin_body_class );
+	WP_Admin_Template_Functions::render_admin_header_notices( $current_screen, $parent_file );
+
+	if ( 'options-general.php' === $parent_file ) {
+		WP_Admin_Template_Functions::render_options_header( $_GET );
+	}
+}
+
 /** @internal Supplies the active database connection to core composition code. */
 function &_wp_current_database() {
 	global $wpdb;

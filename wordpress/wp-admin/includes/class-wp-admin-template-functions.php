@@ -6,6 +6,280 @@
  */
 
 class WP_Admin_Template_Functions {
+	/** Claims the admin header so the document opening and its hooks run once. */
+	public static function begin_admin_header(): bool {
+		static $rendered = false;
+
+		if ( $rendered ) {
+			return false;
+		}
+		$rendered = true;
+
+		WP_Page_Response::for_headers( array( 'Content-Type: ' . \get_option( 'html_type' ) . '; charset=' . \get_option( 'blog_charset' ) ) )->send();
+
+		return true;
+	}
+
+	/** Renders the document head and opens the administration body. */
+	public static function render_admin_header_body( &$title, &$current_screen, &$hook_suffix, &$wp_locale, &$typenow, &$admin_title, &$admin_body_class ): void {
+		// Catch plugins that include admin-header.php before admin.php completes.
+		if ( empty( $current_screen ) ) {
+			WP_Admin_Screen_Functions::set_current_screen();
+		}
+
+		\get_admin_page_title();
+		$title = strip_tags( $title );
+
+		if ( \is_network_admin() ) {
+			/* translators: Network admin screen title. %s: Network title. */
+			$admin_title = sprintf( __( 'Network Admin: %s' ), \get_network()->site_name );
+		} elseif ( \is_user_admin() ) {
+			/* translators: User dashboard screen title. %s: Network title. */
+			$admin_title = sprintf( __( 'User Dashboard: %s' ), \get_network()->site_name );
+		} else {
+			$admin_title = \get_bloginfo( 'name' );
+		}
+
+		if ( $admin_title === $title ) {
+			/* translators: Admin screen title. %s: Admin screen name. */
+			$admin_title = sprintf( __( '%s &#8212; WordPress' ), $title );
+		} else {
+			$screen_title = $title;
+
+			if ( 'post' === $current_screen->base && 'add' !== $current_screen->action ) {
+				$post_title = WP_Post_Template_Functions::get_the_title();
+				if ( ! empty( $post_title ) ) {
+					$post_type_obj = \get_post_type_object( $typenow );
+					$screen_title  = sprintf(
+						/* translators: Editor admin screen title. 1: "Edit item" text for the post type, 2: Post title. */
+						__( '%1$s &#8220;%2$s&#8221;' ),
+						$post_type_obj->labels->edit_item,
+						$post_title
+					);
+				}
+			}
+
+			/* translators: Admin screen title. 1: Admin screen name, 2: Network or site name. */
+			$admin_title = sprintf( __( '%1$s &lsaquo; %2$s &#8212; WordPress' ), $screen_title, $admin_title );
+		}
+
+		if ( WP_Load_Functions::wp_is_recovery_mode() ) {
+			/* translators: %s: Admin screen title. */
+			$admin_title = sprintf( __( 'Recovery Mode &#8212; %s' ), $admin_title );
+		}
+
+		/**
+		 * Filters the title tag content for an admin page.
+		 *
+		 * @since 3.1.0
+		 *
+		 * @param string $admin_title The page title, with extra context added.
+		 * @param string $title       The original page title.
+		 */
+		$admin_title = apply_filters( 'admin_title', $admin_title, $title );
+
+		\wp_user_settings();
+
+		\_wp_admin_html_begin();
+		WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/admin-title.php',
+			array( 'admin_title' => $admin_title )
+		)->send();
+
+		/*
+		 * The dependencies of `colors` and the `utils` script are prefetched from the login screen by
+		 * wp_prefetch_admin_assets(), which needs updating if these change.
+		 */
+		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'colors' );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'utils' );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'svg-painter' );
+
+		/*
+		 * View transitions animate the admin menu, so they are only enqueued on screens that print it.
+		 * Iframe screens such as Thickbox modals do not load this header and so do not opt in.
+		 */
+		WP_View_Transitions_Functions::wp_enqueue_view_transitions_admin_css();
+
+		$admin_body_class = preg_replace( '/[^a-z0-9_-]+/i', '-', $hook_suffix );
+
+		// Print the global admin inline scripts through the script tag API so the
+		// `wp_inline_script_attributes` filter (e.g. a CSP nonce) applies.
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
+			<<<'JS'
+			function addLoadEvent( func ) {
+				if ( typeof jQuery !== 'undefined' ) {
+					jQuery( function () {
+						func();
+					} );
+				} else if ( typeof wpOnload !== 'function' ) {
+					window.wpOnload = func;
+				} else {
+					const oldOnload = window.wpOnload;
+					window.wpOnload = function () {
+						oldOnload();
+						func();
+					};
+				}
+			}
+			JS
+		);
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
+			sprintf(
+				'Object.assign( window, %s );',
+				WP_Functions_Functions::wp_json_encode(
+					array(
+						'ajaxurl'            => WP_Link_Template_Functions::admin_url( 'admin-ajax.php', 'relative' ),
+						'pagenow'            => $current_screen->id,
+						'typenow'            => $current_screen->post_type,
+						'adminpage'          => $admin_body_class,
+						'thousandsSeparator' => $wp_locale->number_format['thousands_sep'],
+						'decimalPoint'       => $wp_locale->number_format['decimal_point'],
+						'isRtl'              => (int) \is_rtl(),
+					),
+					JSON_HEX_TAG | JSON_UNESCAPED_SLASHES
+				)
+			)
+		);
+
+		/**
+		 * Fires when enqueuing scripts for all admin pages.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param string $hook_suffix The current admin page.
+		 */
+		do_action( 'admin_enqueue_scripts', $hook_suffix );
+
+		/**
+		 * Fires when styles are printed for a specific admin page based on $hook_suffix.
+		 *
+		 * @since 2.6.0
+		 */
+		do_action( "admin_print_styles-{$hook_suffix}" ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+
+		/**
+		 * Fires when styles are printed for all admin pages.
+		 *
+		 * @since 2.6.0
+		 */
+		do_action( 'admin_print_styles' );
+
+		/**
+		 * Fires when scripts are printed for a specific admin page based on $hook_suffix.
+		 *
+		 * @since 2.1.0
+		 */
+		do_action( "admin_print_scripts-{$hook_suffix}" ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+
+		/**
+		 * Fires when scripts are printed for all admin pages.
+		 *
+		 * @since 2.1.0
+		 */
+		do_action( 'admin_print_scripts' );
+
+		/**
+		 * Fires in head section for a specific admin page.
+		 *
+		 * The dynamic portion of the hook name, `$hook_suffix`, refers to the hook suffix
+		 * for the admin page.
+		 *
+		 * @since 2.1.0
+		 */
+		do_action( "admin_head-{$hook_suffix}" ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+
+		/**
+		 * Fires in head section for all admin pages.
+		 *
+		 * @since 2.1.0
+		 */
+		do_action( 'admin_head' );
+
+		if ( 'f' === WP_Option_Functions::get_user_setting( 'mfold' ) ) {
+			$admin_body_class .= ' folded';
+		}
+
+		if ( ! WP_Option_Functions::get_user_setting( 'unfold' ) ) {
+			$admin_body_class .= ' auto-fold';
+		}
+
+		if ( \is_admin_bar_showing() ) {
+			$admin_body_class .= ' admin-bar';
+		}
+
+		if ( \is_rtl() ) {
+			$admin_body_class .= ' rtl';
+		}
+
+		if ( $current_screen->post_type ) {
+			$admin_body_class .= ' post-type-' . $current_screen->post_type;
+		}
+
+		if ( $current_screen->taxonomy ) {
+			$admin_body_class .= ' taxonomy-' . $current_screen->taxonomy;
+		}
+
+		$admin_body_class .= ' branch-' . str_replace( array( '.', ',' ), '-', (float) \get_bloginfo( 'version' ) );
+		$admin_body_class .= ' version-' . str_replace( '.', '-', preg_replace( '/^([.0-9]+).*/', '$1', \get_bloginfo( 'version' ) ) );
+		$admin_body_class .= ' admin-color-' . WP_Formatting_Functions::sanitize_html_class( \get_user_option( 'admin_color' ), 'modern' );
+		$admin_body_class .= ' locale-' . WP_Formatting_Functions::sanitize_html_class( strtolower( str_replace( '_', '-', WP_L10n_Functions::get_user_locale() ) ) );
+
+		if ( \wp_is_mobile() ) {
+			$admin_body_class .= ' mobile';
+		}
+
+		if ( WP_Load_Functions::is_multisite() ) {
+			$admin_body_class .= ' multisite';
+		}
+
+		if ( \is_network_admin() ) {
+			$admin_body_class .= ' network-admin';
+		}
+
+		$admin_body_class .= ' no-customize-support svg';
+
+		if ( $current_screen->is_block_editor() ) {
+			$admin_body_class .= ' block-editor-page wp-embed-responsive';
+		}
+
+		if ( ! WP_Admin_Screen_Functions::wp_is_meta_box_reordering_enabled() ) {
+			$admin_body_class .= ' meta-box-reordering-disabled';
+		}
+
+		$admin_body_class .= ' wp-theme-' . WP_Formatting_Functions::sanitize_html_class( WP_Theme_Functions::get_template() );
+		if ( \is_child_theme() ) {
+			$admin_body_class .= ' wp-child-theme-' . WP_Formatting_Functions::sanitize_html_class( WP_Theme_Functions::get_stylesheet() );
+		}
+
+		$error_get_last = error_get_last();
+
+		// Print a CSS class to make PHP errors visible.
+		if ( $error_get_last && WP_DEBUG && WP_DEBUG_DISPLAY && ini_get( 'display_errors' )
+			// Don't print the class for PHP notices in wp-config.php, as they happen before WP_DEBUG takes effect,
+			// and should not be displayed with the `error_reporting` level previously set in wp-load.php.
+			&& ( E_NOTICE !== $error_get_last['type'] || 'wp-config.php' !== WP_Formatting_Functions::wp_basename( $error_get_last['file'] ) )
+		) {
+			$admin_body_class .= ' php-error';
+		}
+
+		unset( $error_get_last );
+
+		WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/admin-body-opening.php',
+			array( 'admin_body_class' => &$admin_body_class )
+		)->send();
+	}
+
+	/** Applies screen parentage and renders notices within the administration body. */
+	public static function render_admin_header_notices( &$current_screen, &$parent_file ): void {
+		$current_screen->set_parentage( $parent_file );
+
+		WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/admin-notices.php',
+			array( 'current_screen' => &$current_screen )
+		)->send();
+	}
+
 	/** Renders the admin footer once, including its screen-specific hooks. */
 	public static function render_admin_footer( &$hook_suffix ): void {
 		static $rendered = false;
