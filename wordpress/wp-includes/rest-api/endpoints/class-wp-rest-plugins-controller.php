@@ -16,9 +16,6 @@
  */
 class WP_REST_Plugins_Controller extends WP_REST_Controller {
 
-	/** @var callable Factory for WordPress error objects. */
-	private $wp_rest_error_factory = array( WP_Error_Factory::class, 'create' );
-
 	/** @var callable Factory for language upgrader objects. */
 	private $create_language_upgrader = array( WP_Upgrader_Factory::class, 'create_language_upgrader' );
 	/** @var array<string, callable>|null The configured dependencies. */

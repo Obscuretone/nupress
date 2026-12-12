@@ -31,7 +31,8 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 	 *
 	 * @param string $post_type Post type.
 	 */
-	public function __construct( $post_type, ?callable $create_response = null ) {
+	public function __construct( $post_type, ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->post_type = $post_type;
 		$obj             = \get_post_type_object( $post_type );
@@ -186,7 +187,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 		 * This capability is required to edit/view/delete templates.
 		 */
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_manage_templates',
 				__( 'Sorry, you are not allowed to access the templates on this site.' ),
 				array(
@@ -252,7 +253,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 			}
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_cannot_manage_templates',
 			__( 'Sorry, you are not allowed to access the templates on this site.' ),
 			array(
@@ -314,7 +315,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 			}
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_cannot_manage_templates',
 			__( 'Sorry, you are not allowed to access the templates on this site.' ),
 			array(
@@ -339,7 +340,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! $template ) {
-			return new WP_Error( 'rest_template_not_found', __( 'No templates exist with that id.' ), array( 'status' => 404 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_template_not_found', __( 'No templates exist with that id.' ), array( 'status' => 404 ) );
 		}
 
 		return $this->prepare_item_for_response( $template, $request );
@@ -368,7 +369,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 	public function update_item( $request ) {
 		$template = WP_Block_Template_Utils_Functions::get_block_template( $request['id'], $this->post_type );
 		if ( ! $template ) {
-			return new WP_Error( 'rest_template_not_found', __( 'No templates exist with that id.' ), array( 'status' => 404 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_template_not_found', __( 'No templates exist with that id.' ), array( 'status' => 404 ) );
 		}
 
 		$post_before = \get_post( $template->wp_id );
@@ -466,7 +467,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 		}
 		$posts = WP_Block_Template_Utils_Functions::get_block_templates( array( 'wp_id' => $post_id ), $this->post_type );
 		if ( ! count( $posts ) ) {
-			return new WP_Error( 'rest_template_insert_error', __( 'No templates exist with that id.' ), array( 'status' => 400 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_template_insert_error', __( 'No templates exist with that id.' ), array( 'status' => 400 ) );
 		}
 		$id            = $posts[0]->id;
 		$post          = \get_post( $post_id );
@@ -513,10 +514,10 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 	public function delete_item( $request ) {
 		$template = WP_Block_Template_Utils_Functions::get_block_template( $request['id'], $this->post_type );
 		if ( ! $template ) {
-			return new WP_Error( 'rest_template_not_found', __( 'No templates exist with that id.' ), array( 'status' => 404 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_template_not_found', __( 'No templates exist with that id.' ), array( 'status' => 404 ) );
 		}
 		if ( 'custom' !== $template->source ) {
-			return new WP_Error( 'rest_invalid_template', __( 'Templates based on theme files can\'t be removed.' ), array( 'status' => 400 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_invalid_template', __( 'Templates based on theme files can\'t be removed.' ), array( 'status' => 400 ) );
 		}
 
 		$id    = $template->wp_id;
@@ -538,7 +539,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 		} else {
 			// Otherwise, only trash if we haven't already.
 			if ( 'trash' === $template->status ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_template_already_trashed',
 					__( 'The template has already been deleted.' ),
 					array( 'status' => 410 )
@@ -555,7 +556,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! $result ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_delete',
 				__( 'The template cannot be deleted.' ),
 				array( 'status' => 500 )
@@ -646,7 +647,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 
 			if ( WP_User_Functions::get_current_user_id() !== $post_author && $current_author !== $post_author ) {
 				if ( ! \is_user_member_of_blog( $post_author ) ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_invalid_author',
 						__( 'Invalid author ID.' ),
 						array( 'status' => 400 )
@@ -685,7 +686,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 		 * on `null` is a fatal error, so answer with an error response instead.
 		 */
 		if ( ! $item ) {
-			return new WP_Error( 'rest_template_not_found', __( 'No templates exist with that id.' ), array( 'status' => 404 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_template_not_found', __( 'No templates exist with that id.' ), array( 'status' => 404 ) );
 		}
 
 		// Don't prepare the response body for HEAD requests.

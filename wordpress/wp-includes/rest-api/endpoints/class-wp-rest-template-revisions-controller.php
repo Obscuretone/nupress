@@ -46,7 +46,8 @@ class WP_REST_Template_Revisions_Controller extends WP_REST_Revisions_Controller
 	 *
 	 * @param string $parent_post_type Post type of the parent.
 	 */
-	public function __construct( $parent_post_type, ?callable $create_response = null ) {
+	public function __construct( $parent_post_type, ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		parent::__construct( $parent_post_type );
 		$this->parent_post_type = $parent_post_type;
@@ -168,7 +169,7 @@ class WP_REST_Template_Revisions_Controller extends WP_REST_Revisions_Controller
 		$template = WP_Block_Template_Utils_Functions::get_block_template( $parent_template_id, $this->parent_post_type );
 
 		if ( ! $template ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_post_invalid_parent',
 				__( 'Invalid template parent ID.' ),
 				array( 'status' => WP_Http::NOT_FOUND )
@@ -178,7 +179,7 @@ class WP_REST_Template_Revisions_Controller extends WP_REST_Revisions_Controller
 		$parent_post_id = isset( $template->wp_id ) ? (int) $template->wp_id : 0;
 
 		if ( $parent_post_id <= 0 ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_invalid_template',
 				__( 'Templates based on theme files can\'t have revisions.' ),
 				array( 'status' => WP_Http::BAD_REQUEST )
@@ -242,7 +243,7 @@ class WP_REST_Template_Revisions_Controller extends WP_REST_Revisions_Controller
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $parent->ID ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_delete',
 				__( 'Sorry, you are not allowed to delete revisions of this post.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -255,7 +256,7 @@ class WP_REST_Template_Revisions_Controller extends WP_REST_Revisions_Controller
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_delete',
 				__( 'Sorry, you are not allowed to delete this revision.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )

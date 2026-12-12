@@ -50,7 +50,8 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 	 *
 	 * @param string $parent_post_type Post type of the parent.
 	 */
-	public function __construct( $parent_post_type = 'wp_global_styles', ?callable $create_post_query = null, ?callable $create_response = null, ?callable $create_theme_json = null ) {
+	public function __construct( $parent_post_type = 'wp_global_styles', ?callable $create_post_query = null, ?callable $create_response = null, ?callable $create_theme_json = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->create_theme_json = $create_theme_json ?? $this->create_theme_json;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		parent::__construct( $parent_post_type, null, $create_post_query );
@@ -137,7 +138,7 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 			return $decoded_json;
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_global_styles_not_found',
 			__( 'Cannot find user global styles revisions.' ),
 			array( 'status' => 404 )
@@ -229,13 +230,13 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 			}
 			if ( $total_revisions > 0 ) {
 				if ( $offset >= $total_revisions ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_revision_invalid_offset_number',
 						__( 'The offset number requested is larger than or equal to the number of available revisions.' ),
 						array( 'status' => 400 )
 					);
 				} elseif ( ! $offset && $page > $max_pages ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_revision_invalid_page_number',
 						__( 'The page number requested is larger than the number of pages available.' ),
 						array( 'status' => 400 )

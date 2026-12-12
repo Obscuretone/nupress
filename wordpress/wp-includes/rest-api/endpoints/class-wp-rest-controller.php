@@ -14,6 +14,9 @@
  */
 #[AllowDynamicProperties]
 abstract class WP_REST_Controller {
+
+	/** @var callable Factory for WordPress error objects. */
+	protected $wp_rest_error_factory = array( WP_Error_Factory::class, 'create' );
 	/** @var callable Factory for REST response objects. */
 	protected $wp_rest_response_factory = array( WP_REST_Response_Factory::class, 'create' );
 
@@ -24,7 +27,8 @@ abstract class WP_REST_Controller {
 		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_rest_additional_fields' ) );
 	}
 
-	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 	}
@@ -79,7 +83,7 @@ abstract class WP_REST_Controller {
 	 * @return true|WP_Error True if the request has read access, WP_Error object otherwise.
 	 */
 	public function get_items_permissions_check( $request ) {
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'invalid-method',
 			/* translators: %s: Method name. */
 			sprintf( __( "Method '%s' not implemented. Must be overridden in subclass." ), __METHOD__ ),
@@ -96,7 +100,7 @@ abstract class WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_items( $request ) {
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'invalid-method',
 			/* translators: %s: Method name. */
 			sprintf( __( "Method '%s' not implemented. Must be overridden in subclass." ), __METHOD__ ),
@@ -113,7 +117,7 @@ abstract class WP_REST_Controller {
 	 * @return true|WP_Error True if the request has read access for the item, WP_Error object otherwise.
 	 */
 	public function get_item_permissions_check( $request ) {
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'invalid-method',
 			/* translators: %s: Method name. */
 			sprintf( __( "Method '%s' not implemented. Must be overridden in subclass." ), __METHOD__ ),
@@ -130,7 +134,7 @@ abstract class WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_item( $request ) {
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'invalid-method',
 			/* translators: %s: Method name. */
 			sprintf( __( "Method '%s' not implemented. Must be overridden in subclass." ), __METHOD__ ),
@@ -147,7 +151,7 @@ abstract class WP_REST_Controller {
 	 * @return true|WP_Error True if the request has access to create items, WP_Error object otherwise.
 	 */
 	public function create_item_permissions_check( $request ) {
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'invalid-method',
 			/* translators: %s: Method name. */
 			sprintf( __( "Method '%s' not implemented. Must be overridden in subclass." ), __METHOD__ ),
@@ -164,7 +168,7 @@ abstract class WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function create_item( $request ) {
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'invalid-method',
 			/* translators: %s: Method name. */
 			sprintf( __( "Method '%s' not implemented. Must be overridden in subclass." ), __METHOD__ ),
@@ -181,7 +185,7 @@ abstract class WP_REST_Controller {
 	 * @return true|WP_Error True if the request has access to update the item, WP_Error object otherwise.
 	 */
 	public function update_item_permissions_check( $request ) {
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'invalid-method',
 			/* translators: %s: Method name. */
 			sprintf( __( "Method '%s' not implemented. Must be overridden in subclass." ), __METHOD__ ),
@@ -198,7 +202,7 @@ abstract class WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function update_item( $request ) {
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'invalid-method',
 			/* translators: %s: Method name. */
 			sprintf( __( "Method '%s' not implemented. Must be overridden in subclass." ), __METHOD__ ),
@@ -215,7 +219,7 @@ abstract class WP_REST_Controller {
 	 * @return true|WP_Error True if the request has access to delete the item, WP_Error object otherwise.
 	 */
 	public function delete_item_permissions_check( $request ) {
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'invalid-method',
 			/* translators: %s: Method name. */
 			sprintf( __( "Method '%s' not implemented. Must be overridden in subclass." ), __METHOD__ ),
@@ -232,7 +236,7 @@ abstract class WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function delete_item( $request ) {
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'invalid-method',
 			/* translators: %s: Method name. */
 			sprintf( __( "Method '%s' not implemented. Must be overridden in subclass." ), __METHOD__ ),
@@ -249,7 +253,7 @@ abstract class WP_REST_Controller {
 	 * @return object|WP_Error The prepared item, or WP_Error object on failure.
 	 */
 	protected function prepare_item_for_database( $request ) {
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'invalid-method',
 			/* translators: %s: Method name. */
 			sprintf( __( "Method '%s' not implemented. Must be overridden in subclass." ), __METHOD__ ),
@@ -267,7 +271,7 @@ abstract class WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function prepare_item_for_response( $item, $request ) {
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'invalid-method',
 			/* translators: %s: Method name. */
 			sprintf( __( "Method '%s' not implemented. Must be overridden in subclass." ), __METHOD__ ),

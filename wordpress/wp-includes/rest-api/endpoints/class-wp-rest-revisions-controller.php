@@ -66,7 +66,8 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	 *
 	 * @param string $parent_post_type Post type of the parent.
 	 */
-	public function __construct( $parent_post_type, ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_response = null ) {
+	public function __construct( $parent_post_type, ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
@@ -163,7 +164,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	 * @return WP_Post|WP_Error Post object if ID is valid, WP_Error otherwise.
 	 */
 	protected function get_parent( $parent_post_id ) {
-		$error = new WP_Error(
+		$error = ( $this->wp_rest_error_factory )(
 			'rest_post_invalid_parent',
 			__( 'Invalid post parent ID.' ),
 			array( 'status' => 404 )
@@ -199,7 +200,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $parent->ID ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_read',
 				__( 'Sorry, you are not allowed to view revisions of this post.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -218,7 +219,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	 * @return WP_Post|WP_Error Revision post object if ID is valid, WP_Error otherwise.
 	 */
 	protected function get_revision( $id ) {
-		$error = new WP_Error(
+		$error = ( $this->wp_rest_error_factory )(
 			'rest_post_invalid_id',
 			__( 'Invalid revision ID.' ),
 			array( 'status' => 404 )
@@ -254,7 +255,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 
 		// Ensure a search string is set in case the orderby is set to 'relevance'.
 		if ( ! empty( $request['orderby'] ) && 'relevance' === $request['orderby'] && empty( $request['search'] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_no_search_term_defined',
 				__( 'You need to define a search term to order by relevance.' ),
 				array( 'status' => 400 )
@@ -263,7 +264,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 
 		// Ensure an include parameter is set in case the orderby is set to 'include'.
 		if ( ! empty( $request['orderby'] ) && 'include' === $request['orderby'] && empty( $request['include'] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_orderby_include_missing_include',
 				__( 'You need to define an include parameter to order by include.' ),
 				array( 'status' => 400 )
@@ -359,13 +360,13 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 
 			if ( $total_revisions > 0 ) {
 				if ( $offset >= $total_revisions ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_revision_invalid_offset_number',
 						__( 'The offset number requested is larger than or equal to the number of available revisions.' ),
 						array( 'status' => 400 )
 					);
 				} elseif ( ! $offset && $page > $max_pages ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_revision_invalid_page_number',
 						__( 'The page number requested is larger than the number of pages available.' ),
 						array( 'status' => 400 )
@@ -452,7 +453,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 		}
 
 		if ( (int) $parent->ID !== (int) $revision->post_parent ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_revision_parent_id_mismatch',
 				/* translators: %d: A post id. */
 				sprintf( __( 'The revision does not belong to the specified parent with id of "%d"' ), $parent->ID ),
@@ -479,7 +480,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $parent->ID ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_delete',
 				__( 'Sorry, you are not allowed to delete revisions of this post.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -497,7 +498,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $revision->ID ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_delete',
 				__( 'Sorry, you are not allowed to delete this revision.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -525,7 +526,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 
 		// We don't support trashing for revisions.
 		if ( ! $force ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_trash_not_supported',
 				/* translators: %s: force=true */
 				sprintf( __( "Revisions do not support trashing. Set '%s' to delete." ), 'force=true' ),
@@ -550,7 +551,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 		do_action( 'rest_delete_revision', $result, $request );
 
 		if ( ! $result ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_delete',
 				__( 'The post cannot be deleted.' ),
 				array( 'status' => 500 )

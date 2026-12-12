@@ -56,7 +56,8 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 	 *
 	 * @param string $parent_post_type Post type of the parent.
 	 */
-	public function __construct( $parent_post_type, ?callable $create_response = null ) {
+	public function __construct( $parent_post_type, ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->parent_post_type = $parent_post_type;
 		$post_type_object       = \get_post_type_object( $parent_post_type );
@@ -166,7 +167,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $parent->ID ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_read',
 				__( 'Sorry, you are not allowed to view autosaves of this post.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -191,7 +192,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 		$id = $request->get_param( 'id' );
 
 		if ( empty( $id ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_post_invalid_id',
 				__( 'Invalid item ID.' ),
 				array( 'status' => 404 )
@@ -281,7 +282,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 		$parent_id = (int) $request->get_param( 'parent' );
 
 		if ( $parent_id <= 0 ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_post_invalid_id',
 				__( 'Invalid post parent ID.' ),
 				array( 'status' => 404 )
@@ -291,7 +292,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 		$autosave = WP_Revision_Functions::wp_get_post_autosave( $parent_id );
 
 		if ( ! $autosave ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_post_no_autosave',
 				__( 'There is no autosave revision for this post.' ),
 				array( 'status' => 404 )

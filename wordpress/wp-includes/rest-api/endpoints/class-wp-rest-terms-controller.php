@@ -16,9 +16,6 @@
  */
 class WP_REST_Terms_Controller extends WP_REST_Controller {
 
-	/** @var callable Factory for WordPress error objects. */
-	protected $wp_rest_error_factory = array( WP_Error_Factory::class, 'create' );
-
 	/**
 	 * Taxonomy key.
 	 *
