@@ -56,6 +56,15 @@ $vendor      = '~^wp-includes/(?:ID3|IXR|PHPMailer|Requests|SimplePie|Text|php-a
 	. '|^wp-includes/(?:atomlib|class-IXR|class-json|class-phpass|class-pop3|class-requests|class-simplepie|class-snoopy|rss)\.php$'
 	. '|^wp-admin/includes/(?:class-ftp[^/]*|class-pclzip)\.php$~';
 
+// These audited diff components have fixed declaration dependencies.
+$diff_components = array(
+	'wp-includes/Text/Diff.php',
+	'wp-includes/Text/Diff/Renderer.php',
+	'wp-includes/Text/Diff/Renderer/inline.php',
+	'wp-includes/Text/Exception.php',
+	'wp-includes/class-wp-text-diff-renderer-table.php',
+);
+
 $files = new AppendIterator();
 $files->append( new DirectoryIterator( $root ) );
 foreach ( array( 'wp-admin', 'wp-includes' ) as $directory ) {
@@ -73,6 +82,9 @@ foreach ( $files as $file ) {
 	}
 	$statements = $traverser->traverse( $parser->parse( $code ) ?? array() );
 	$reason     = preg_match( $vendor, $path ) ? 'bundled library' : ( defines_only_classes( $statements ) ? '' : 'mixed or conditional definition' );
+	if ( in_array( $path, $diff_components, true ) ) {
+		$reason = '';
+	}
 	foreach ( $finder->findInstanceOf( $statements, Node\Stmt\ClassLike::class ) as $class ) {
 		if ( $class->name && isset( $class->namespacedName ) ) {
 			$name = strtolower( $class->namespacedName->toString() );

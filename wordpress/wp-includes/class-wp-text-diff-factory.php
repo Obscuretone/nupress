@@ -7,6 +7,19 @@
 
 /** @internal */
 final class WP_Text_Diff_Factory {
+	/** Loads the bundled diff classes and WordPress renderers. */
+	public static function load_legacy_renderers(): void {
+		if ( ! class_exists( Text_Diff::class, false ) ) {
+			class_exists( Text_Diff::class );
+			class_exists( Text_Diff_Renderer::class );
+			class_exists( Text_Diff_Renderer_inline::class );
+			class_exists( Text_Exception::class );
+		}
+
+		class_exists( WP_Text_Diff_Renderer_Table::class );
+		class_exists( WP_Text_Diff_Renderer_inline::class );
+	}
+
 	public static function create_diff( $engine, $params ): Text_Diff {
 		return new Text_Diff( $engine, $params );
 	}

@@ -2451,7 +2451,7 @@ class WP_Pluggable_Functions {
 		$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		if ( ! class_exists( 'WP_Text_Diff_Renderer_Table', false ) ) {
-			require ABSPATH . WPINC . '/wp-diff.php';
+			WP_Text_Diff_Factory::load_legacy_renderers();
 		}
 
 		$left_string  = WP_Formatting_Functions::normalize_whitespace( $left_string );
