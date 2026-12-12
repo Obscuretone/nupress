@@ -92,65 +92,52 @@ if ( ! defined( 'WP_ALLOW_REPAIR' ) || ! WP_ALLOW_REPAIR ) {
 	'</h1>';
 
 	$optimize = '2' === $_GET['repair'];
-	$okay     = true;
 	$problems = array();
 
-	$tables = $wpdb->tables();
+	$tables = WP_Database_Repair_Transaction::tables( $wpdb );
 
-	/**
-	 * Filters additional database tables to repair.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param string[] $tables Array of prefixed table names to be repaired.
-	 */
-	$tables = array_merge( $tables, (array) apply_filters( 'tables_to_repair', array() ) );
-
-	// Loop over the tables, checking and repairing as needed.
 	foreach ( $tables as $table ) {
-		$check = WP_Schema_Gateway::check_table( $wpdb, $table );
-
-		echo '<p>';
-		if ( 'OK' === $check->Msg_text ) {
-			/* translators: %s: Table name. */
-			printf( __( 'The %s table is okay.' ), "<code>$table</code>" );
-		} else {
-			/* translators: 1: Table name, 2: Error message. */
-			printf( __( 'The %1$s table is not okay. It is reporting the following error: %2$s. WordPress will attempt to repair this table&hellip;' ), "<code>$table</code>", "<code>$check->Msg_text</code>" );
-
-			$repair = WP_Schema_Gateway::repair_table( $wpdb, $table );
+		$steps = WP_Database_Repair_Transaction::repair( $wpdb, $table, $optimize, empty( $problems ) );
+		foreach ( $steps as $step => $message ) {
+			if ( 'check' === $step ) {
+				echo '<p>';
+				if ( 'OK' === $message ) {
+					/* translators: %s: Table name. */
+					printf( __( 'The %s table is okay.' ), "<code>$table</code>" );
+				} else {
+					/* translators: 1: Table name, 2: Error message. */
+					printf( __( 'The %1$s table is not okay. It is reporting the following error: %2$s. WordPress will attempt to repair this table&hellip;' ), "<code>$table</code>", "<code>$message</code>" );
+				}
+				continue;
+			}
 
 			echo '<br />&nbsp;&nbsp;&nbsp;&nbsp;';
-			if ( 'OK' === $repair->Msg_text ) {
+			if ( 'repair' === $step ) {
+				if ( 'OK' === $message ) {
+					/* translators: %s: Table name. */
+					printf( __( 'Successfully repaired the %s table.' ), "<code>$table</code>" );
+				} else {
+					/* translators: 1: Table name, 2: Error message. */
+					printf( __( 'Failed to repair the %1$s table. Error: %2$s' ), "<code>$table</code>", "<code>$message</code>" );
+					echo '<br />';
+				}
+			} elseif ( 'analyze' === $step ) {
+				if ( 'Table is already up to date' === $message ) {
+					/* translators: %s: Table name. */
+					printf( __( 'The %s table is already optimized.' ), "<code>$table</code>" );
+				}
+			} elseif ( 'OK' === $message || 'Table is already up to date' === $message ) {
 				/* translators: %s: Table name. */
-				printf( __( 'Successfully repaired the %s table.' ), "<code>$table</code>" );
+				printf( __( 'Successfully optimized the %s table.' ), "<code>$table</code>" );
 			} else {
 				/* translators: 1: Table name, 2: Error message. */
-				printf( __( 'Failed to repair the %1$s table. Error: %2$s' ), "<code>$table</code>", "<code>$repair->Msg_text</code>" ) . '<br />';
-				$problems[ $table ] = $repair->Msg_text;
-				$okay               = false;
+				printf( __( 'Failed to optimize the %1$s table. Error: %2$s' ), "<code>$table</code>", "<code>$message</code>" );
 			}
 		}
 
-		if ( $okay && $optimize ) {
-			$analyze = WP_Schema_Gateway::analyze_table( $wpdb, $table );
-
-			echo '<br />&nbsp;&nbsp;&nbsp;&nbsp;';
-			if ( 'Table is already up to date' === $analyze->Msg_text ) {
-				/* translators: %s: Table name. */
-				printf( __( 'The %s table is already optimized.' ), "<code>$table</code>" );
-			} else {
-				$optimize = WP_Schema_Gateway::optimize_table( $wpdb, $table );
-
-				echo '<br />&nbsp;&nbsp;&nbsp;&nbsp;';
-				if ( 'OK' === $optimize->Msg_text || 'Table is already up to date' === $optimize->Msg_text ) {
-					/* translators: %s: Table name. */
-					printf( __( 'Successfully optimized the %s table.' ), "<code>$table</code>" );
-				} else {
-					/* translators: 1: Table name. 2: Error message. */
-					printf( __( 'Failed to optimize the %1$s table. Error: %2$s' ), "<code>$table</code>", "<code>$optimize->Msg_text</code>" );
-				}
-			}
+		$problem = $steps->getReturn();
+		if ( null !== $problem ) {
+			$problems[ $table ] = $problem;
 		}
 		echo '</p>';
 	}

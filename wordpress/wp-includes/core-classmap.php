@@ -328,6 +328,7 @@ return array(
 	'wp_customize_upload_control' => 'wp-includes/customize/class-wp-customize-upload-control.php',
 	'wp_customize_widgets' => 'wp-includes/class-wp-customize-widgets.php',
 	'wp_database_factory' => 'wp-includes/class-wp-database-factory.php',
+	'wp_database_repair_transaction' => 'wp-admin/includes/class-wp-database-repair-transaction.php',
 	'wp_date_factory' => 'wp-includes/class-wp-date-factory.php',
 	'wp_date_query' => 'wp-includes/class-wp-date-query.php',
 	'wp_date_query_gateway' => 'wp-includes/class-wp-date-query-gateway.php',
