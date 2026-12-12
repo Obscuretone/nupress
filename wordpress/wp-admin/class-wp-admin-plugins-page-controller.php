@@ -299,6 +299,51 @@ class WP_Admin_Plugins_Page_Controller {
 		return true;
 	}
 
+	public function delete_confirmation( &$plugins, &$plugin ): WP_Page_Response {
+		$plugin_info              = array();
+		$have_non_network_plugins = false;
+
+		foreach ( (array) $plugins as $plugin ) {
+			$plugin_slug = dirname( $plugin );
+
+			if ( '.' === $plugin_slug ) {
+				$data = WP_Admin_Plugin_Functions::get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin );
+				if ( $data ) {
+					$plugin_info[ $plugin ]                     = $data;
+					$plugin_info[ $plugin ]['is_uninstallable'] = WP_Admin_Plugin_Functions::is_uninstallable_plugin( $plugin );
+					if ( ! $plugin_info[ $plugin ]['Network'] ) {
+						$have_non_network_plugins = true;
+					}
+				}
+			} else {
+				// Get plugins list from that folder.
+				$folder_plugins = WP_Admin_Plugin_Functions::get_plugins( '/' . $plugin_slug );
+				if ( $folder_plugins ) {
+					foreach ( $folder_plugins as $plugin_file => $data ) {
+						$plugin_info[ $plugin_file ]                     = WP_Admin_Plugin_Functions::_get_plugin_data_markup_translate( $plugin_file, $data );
+						$plugin_info[ $plugin_file ]['is_uninstallable'] = WP_Admin_Plugin_Functions::is_uninstallable_plugin( $plugin );
+						if ( ! $plugin_info[ $plugin_file ]['Network'] ) {
+							$have_non_network_plugins = true;
+						}
+					}
+				}
+			}
+		}
+
+		$plugins_to_delete = count( $plugin_info );
+
+		return WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/plugins-confirm-delete.php',
+			array(
+				'plugins'                  => &$plugins,
+				'plugin'                   => &$plugin,
+				'plugin_info'              => $plugin_info,
+				'plugins_to_delete'        => $plugins_to_delete,
+				'have_non_network_plugins' => $have_non_network_plugins,
+			)
+		);
+	}
+
 	public function delete_selected( &$plugins, &$plugins_to_delete, &$user_ID, &$status, &$page, &$s ): void {
 		$delete_result = \delete_plugins( $plugins );
 
