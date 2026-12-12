@@ -24,7 +24,9 @@ class WP_Admin_Comment_Functions {
 	}
 
 	/** @see edit_comment() */
-	public static function edit_comment( &$wp_request_post ) {
+	public static function edit_comment( &$wp_request_post, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_comment', (int) $wp_request_post['comment_ID'] ) ) {
 			\wp_die( __( 'Sorry, you are not allowed to edit comments on this post.' ) );
 		}
@@ -62,7 +64,7 @@ class WP_Admin_Comment_Functions {
 		 * break the rule that replies share their parent's type.
 		 */
 		if ( $comment && isset( $wp_request_post['comment_type'] ) && $wp_request_post['comment_type'] !== $comment->comment_type ) {
-			return new WP_Error( 'comment_type_invalid', __( 'The comment type cannot be changed.' ) );
+			return $create_error( 'comment_type_invalid', __( 'The comment type cannot be changed.' ) );
 		}
 
 		/*
@@ -82,7 +84,7 @@ class WP_Admin_Comment_Functions {
 			$wp_request_post['comment_post_ID'] = $target_post_id;
 
 			if ( $target_post_id !== $comment_post_id ) {
-				$target_post_check = WP_Admin_Comment_Functions::_wp_check_comment_target_post( $comment, $target_post_id );
+				$target_post_check = WP_Admin_Comment_Functions::_wp_check_comment_target_post( $comment, $target_post_id, create_error: $create_error );
 
 				if ( WP_Load_Functions::is_wp_error( $target_post_check ) ) {
 					return $target_post_check;
@@ -99,11 +101,11 @@ class WP_Admin_Comment_Functions {
 
 			if ( $comment && $comment_parent && $comment_parent !== (int) $comment->comment_parent ) {
 				if ( ! \get_option( 'thread_comments' ) ) {
-					return new WP_Error( 'comment_parent_invalid', __( 'The comment parent cannot be changed because threaded comments are disabled.' ) );
+					return $create_error( 'comment_parent_invalid', __( 'The comment parent cannot be changed because threaded comments are disabled.' ) );
 				}
 
 				if ( $comment_parent === $comment_id ) {
-					return new WP_Error( 'comment_parent_invalid', __( 'A comment cannot be a reply to itself.' ) );
+					return $create_error( 'comment_parent_invalid', __( 'A comment cannot be a reply to itself.' ) );
 				}
 
 				$parent              = \get_comment( $comment_parent );
@@ -119,7 +121,7 @@ class WP_Admin_Comment_Functions {
 					|| in_array( $parent_status, array( 'spam', 'trash' ), true )
 					|| ( $comment_is_approved && 'approved' !== $parent_status )
 				) {
-					return new WP_Error( 'comment_parent_invalid', __( 'Invalid parent comment.' ) );
+					return $create_error( 'comment_parent_invalid', __( 'Invalid parent comment.' ) );
 				}
 
 				// Walk up the new parent's ancestors to prevent creating a threading loop.
@@ -129,7 +131,7 @@ class WP_Admin_Comment_Functions {
 
 				while ( $ancestor && $ancestor->comment_parent && ! isset( $ancestors[ $ancestor->comment_ID ] ) ) {
 					if ( (int) $ancestor->comment_parent === $comment_id ) {
-						return new WP_Error( 'comment_parent_invalid', __( 'A comment cannot be a reply to one of its own replies.' ) );
+						return $create_error( 'comment_parent_invalid', __( 'A comment cannot be a reply to one of its own replies.' ) );
 					}
 
 					$ancestors[ $ancestor->comment_ID ] = true;
@@ -166,7 +168,7 @@ class WP_Admin_Comment_Functions {
 					}
 
 					if ( $parent_depth + $subtree_height > $max_thread_depth ) {
-						return new WP_Error( 'comment_parent_invalid', __( 'The comment cannot be moved there because it or its replies would exceed the maximum threading depth.' ) );
+						return $create_error( 'comment_parent_invalid', __( 'The comment cannot be moved there because it or its replies would exceed the maximum threading depth.' ) );
 					}
 				}
 			}
@@ -180,7 +182,7 @@ class WP_Admin_Comment_Functions {
 				$parent = \get_comment( $kept_parent );
 
 				if ( ! $parent || (int) $parent->comment_post_ID !== $comment_post_id ) {
-					return new WP_Error( 'comment_parent_invalid', __( 'Invalid parent comment.' ) );
+					return $create_error( 'comment_parent_invalid', __( 'Invalid parent comment.' ) );
 				}
 			}
 		}
@@ -290,11 +292,13 @@ class WP_Admin_Comment_Functions {
 	}
 
 	/** @see _wp_check_comment_target_post() */
-	public static function _wp_check_comment_target_post( WP_Comment $comment, int $post_id ) {
+	public static function _wp_check_comment_target_post( WP_Comment $comment, int $post_id, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$post = $post_id ? \get_post( $post_id ) : null;
 
 		if ( ! $post ) {
-			return new WP_Error( 'comment_post_invalid', __( 'Invalid post ID.' ) );
+			return $create_error( 'comment_post_invalid', __( 'Invalid post ID.' ) );
 		}
 
 		/*
@@ -312,7 +316,7 @@ class WP_Admin_Comment_Functions {
 		}
 
 		if ( ! $can_target_post ) {
-			return new WP_Error( 'comment_post_invalid', __( 'Sorry, you are not allowed to move this comment to that post.' ) );
+			return $create_error( 'comment_post_invalid', __( 'Sorry, you are not allowed to move this comment to that post.' ) );
 		}
 
 		if ( ! $is_note ) {
@@ -332,11 +336,11 @@ class WP_Admin_Comment_Functions {
 		}
 
 		if ( ! $supports_notes ) {
-			return new WP_Error( 'comment_post_invalid', __( 'Sorry, this post type does not support notes.' ) );
+			return $create_error( 'comment_post_invalid', __( 'Sorry, this post type does not support notes.' ) );
 		}
 
 		if ( 'trash' === $post->post_status || ! WP_Capabilities_Functions::current_user_can( 'read_post', $post->ID ) ) {
-			return new WP_Error( 'comment_post_invalid', __( 'Sorry, you are not allowed to move this comment to that post.' ) );
+			return $create_error( 'comment_post_invalid', __( 'Sorry, you are not allowed to move this comment to that post.' ) );
 		}
 
 		// Replies and reactions stay on the note's post, so a move would separate them.
@@ -350,7 +354,7 @@ class WP_Admin_Comment_Functions {
 		);
 
 		if ( $children ) {
-			return new WP_Error( 'comment_post_invalid', __( 'A note with replies or reactions cannot be moved to another post.' ) );
+			return $create_error( 'comment_post_invalid', __( 'A note with replies or reactions cannot be moved to another post.' ) );
 		}
 
 		return true;

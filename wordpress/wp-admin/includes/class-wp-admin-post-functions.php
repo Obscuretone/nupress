@@ -7,7 +7,9 @@
 
 class WP_Admin_Post_Functions {
 	/** @see _wp_translate_postdata() */
-	public static function _wp_translate_postdata( &$wp_request_post, $update = false, $post_data = null ) {
+	public static function _wp_translate_postdata( &$wp_request_post, $update = false, $post_data = null, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 
 		if ( empty( $post_data ) ) {
 			$post_data = &$wp_request_post;
@@ -21,9 +23,9 @@ class WP_Admin_Post_Functions {
 		 */
 		if ( ! $update && ! empty( $post_data['ID'] ) ) {
 			if ( 'page' === $post_data['post_type'] ) {
-				return new WP_Error( 'edit_others_pages', __( 'Sorry, you are not allowed to edit pages as this user.' ) );
+				return $create_error( 'edit_others_pages', __( 'Sorry, you are not allowed to edit pages as this user.' ) );
 			} else {
-				return new WP_Error( 'edit_others_posts', __( 'Sorry, you are not allowed to edit posts as this user.' ) );
+				return $create_error( 'edit_others_posts', __( 'Sorry, you are not allowed to edit posts as this user.' ) );
 			}
 		}
 
@@ -35,15 +37,15 @@ class WP_Admin_Post_Functions {
 
 		if ( $update && ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_data['ID'] ) ) {
 			if ( 'page' === $post_data['post_type'] ) {
-				return new WP_Error( 'edit_others_pages', __( 'Sorry, you are not allowed to edit pages as this user.' ) );
+				return $create_error( 'edit_others_pages', __( 'Sorry, you are not allowed to edit pages as this user.' ) );
 			} else {
-				return new WP_Error( 'edit_others_posts', __( 'Sorry, you are not allowed to edit posts as this user.' ) );
+				return $create_error( 'edit_others_posts', __( 'Sorry, you are not allowed to edit posts as this user.' ) );
 			}
 		} elseif ( ! $update && ! WP_Capabilities_Functions::current_user_can( $ptype->cap->create_posts ) ) {
 			if ( 'page' === $post_data['post_type'] ) {
-				return new WP_Error( 'edit_others_pages', __( 'Sorry, you are not allowed to create pages as this user.' ) );
+				return $create_error( 'edit_others_pages', __( 'Sorry, you are not allowed to create pages as this user.' ) );
 			} else {
-				return new WP_Error( 'edit_others_posts', __( 'Sorry, you are not allowed to create posts as this user.' ) );
+				return $create_error( 'edit_others_posts', __( 'Sorry, you are not allowed to create posts as this user.' ) );
 			}
 		}
 
@@ -80,15 +82,15 @@ class WP_Admin_Post_Functions {
 
 			if ( $update ) {
 				if ( 'page' === $post_data['post_type'] ) {
-					return new WP_Error( 'edit_others_pages', __( 'Sorry, you are not allowed to edit pages as this user.' ) );
+					return $create_error( 'edit_others_pages', __( 'Sorry, you are not allowed to edit pages as this user.' ) );
 				} else {
-					return new WP_Error( 'edit_others_posts', __( 'Sorry, you are not allowed to edit posts as this user.' ) );
+					return $create_error( 'edit_others_posts', __( 'Sorry, you are not allowed to edit posts as this user.' ) );
 				}
 			} else {
 				if ( 'page' === $post_data['post_type'] ) {
-					return new WP_Error( 'edit_others_pages', __( 'Sorry, you are not allowed to create pages as this user.' ) );
+					return $create_error( 'edit_others_pages', __( 'Sorry, you are not allowed to create pages as this user.' ) );
 				} else {
-					return new WP_Error( 'edit_others_posts', __( 'Sorry, you are not allowed to create posts as this user.' ) );
+					return $create_error( 'edit_others_posts', __( 'Sorry, you are not allowed to create posts as this user.' ) );
 				}
 			}
 		}
@@ -189,7 +191,7 @@ class WP_Admin_Post_Functions {
 
 			$valid_date = WP_Functions_Functions::wp_checkdate( $mm, $jj, $aa, $post_data['post_date'] );
 			if ( ! $valid_date ) {
-				return new WP_Error( 'invalid_date', __( 'Invalid date.' ) );
+				return $create_error( 'invalid_date', __( 'Invalid date.' ) );
 			}
 
 			/*
@@ -834,7 +836,9 @@ class WP_Admin_Post_Functions {
 	}
 
 	/** @see wp_write_post() */
-	public static function wp_write_post( &$wp_request_post, &$wp_dependency_current_user, &$wpdb ) {
+	public static function wp_write_post( &$wp_request_post, &$wp_dependency_current_user, &$wpdb, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( isset( $wp_request_post['post_type'] ) ) {
 			$ptype = \get_post_type_object( $wp_request_post['post_type'] );
 		} else {
@@ -843,9 +847,9 @@ class WP_Admin_Post_Functions {
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $ptype->cap->edit_posts ) ) {
 			if ( 'page' === $ptype->name ) {
-				return new WP_Error( 'edit_pages', __( 'Sorry, you are not allowed to create pages on this site.' ) );
+				return $create_error( 'edit_pages', __( 'Sorry, you are not allowed to create pages on this site.' ) );
 			} else {
-				return new WP_Error( 'edit_posts', __( 'Sorry, you are not allowed to create posts or drafts on this site.' ) );
+				return $create_error( 'edit_posts', __( 'Sorry, you are not allowed to create posts or drafts on this site.' ) );
 			}
 		}
 
@@ -875,7 +879,7 @@ class WP_Admin_Post_Functions {
 			}
 		}
 
-		$translated = WP_Admin_Post_Functions::_wp_translate_postdata( $wp_request_post, false );
+		$translated = WP_Admin_Post_Functions::_wp_translate_postdata( $wp_request_post, false, create_error: $create_error );
 		if ( WP_Load_Functions::is_wp_error( $translated ) ) {
 			return $translated;
 		}
@@ -1615,7 +1619,9 @@ class WP_Admin_Post_Functions {
 	}
 
 	/** @see wp_autosave() */
-	public static function wp_autosave( $post_data ) {
+	public static function wp_autosave( $post_data, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		// Back-compat.
 		if ( ! defined( 'DOING_AUTOSAVE' ) ) {
 			define( 'DOING_AUTOSAVE', true );
@@ -1626,13 +1632,13 @@ class WP_Admin_Post_Functions {
 		$post_data['post_ID'] = $post_id;
 
 		if ( false === wp_verify_nonce( $post_data['_wpnonce'], 'update-post_' . $post_id ) ) {
-			return new WP_Error( 'invalid_nonce', __( 'Error while saving.' ) );
+			return $create_error( 'invalid_nonce', __( 'Error while saving.' ) );
 		}
 
 		$post = \get_post( $post_id );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID ) ) {
-			return new WP_Error( 'edit_posts', __( 'Sorry, you are not allowed to edit this item.' ) );
+			return $create_error( 'edit_posts', __( 'Sorry, you are not allowed to edit this item.' ) );
 		}
 
 		if ( 'auto-draft' === $post->post_status ) {
