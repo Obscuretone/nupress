@@ -1024,13 +1024,13 @@ class WP_Admin_Upgrade_Functions {
 	public static function upgrade_340( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version < 19798 ) {
 			$wpdb->hide_errors();
-			$wpdb->query( "ALTER TABLE $wpdb->options DROP COLUMN blog_id" );
+			WP_Schema_Gateway::drop_options_blog_id( $wpdb );
 			$wpdb->show_errors();
 		}
 
 		if ( $wp_current_db_version < 19799 ) {
 			$wpdb->hide_errors();
-			$wpdb->query( "ALTER TABLE $wpdb->comments DROP INDEX comment_approved" );
+			WP_Schema_Gateway::drop_comment_approved_index( $wpdb );
 			$wpdb->show_errors();
 		}
 
@@ -1183,7 +1183,7 @@ class WP_Admin_Upgrade_Functions {
 	/** @see upgrade_440() */
 	public static function upgrade_440( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version < 34030 ) {
-			$wpdb->query( "ALTER TABLE {$wpdb->options} MODIFY option_name VARCHAR(191)" );
+			WP_Schema_Gateway::expand_legacy_option_name( $wpdb );
 		}
 
 		// Remove the unused 'add_users' role.
@@ -1294,9 +1294,9 @@ class WP_Admin_Upgrade_Functions {
 			 * Clean up the `post_category` column removed from schema in version 2.8.0.
 			 * Its presence may conflict with `WP_Post::__get()`.
 			 */
-			$post_category_exists = $wpdb->get_var( "SHOW COLUMNS FROM $wpdb->posts LIKE 'post_category'" );
+			$post_category_exists = WP_Schema_Gateway::has_legacy_post_category( $wpdb );
 			if ( ! is_null( $post_category_exists ) ) {
-				$wpdb->query( "ALTER TABLE $wpdb->posts DROP COLUMN `post_category`" );
+				WP_Schema_Gateway::drop_legacy_post_category( $wpdb );
 			}
 
 			/*
@@ -1552,15 +1552,15 @@ class WP_Admin_Upgrade_Functions {
 		// 4.2.0
 		if ( $wp_current_db_version < 31351 && 'utf8mb4' === $wpdb->charset ) {
 			if ( WP_Admin_Upgrade_Functions::wp_should_upgrade_global_tables() ) {
-				$wpdb->query( "ALTER TABLE $wpdb->usermeta DROP INDEX meta_key, ADD INDEX meta_key(meta_key(191))" );
-				$wpdb->query( "ALTER TABLE $wpdb->site DROP INDEX domain, ADD INDEX domain(domain(140),path(51))" );
-				$wpdb->query( "ALTER TABLE $wpdb->sitemeta DROP INDEX meta_key, ADD INDEX meta_key(meta_key(191))" );
-				$wpdb->query( "ALTER TABLE $wpdb->signups DROP INDEX domain_path, ADD INDEX domain_path(domain(140),path(51))" );
+				WP_Schema_Gateway::shorten_user_meta_key_index( $wpdb );
+				WP_Schema_Gateway::shorten_network_domain_index( $wpdb );
+				WP_Schema_Gateway::shorten_network_meta_key_index( $wpdb );
+				WP_Schema_Gateway::shorten_signup_domain_path_index( $wpdb );
 
 				$tables = $wpdb->tables( 'global' );
 
 				// sitecategories may not exist.
-				if ( ! $wpdb->get_var( "SHOW TABLES LIKE '{$tables['sitecategories']}'" ) ) {
+				if ( ! WP_Schema_Gateway::has_legacy_site_categories( $wpdb, $tables['sitecategories'] ) ) {
 					unset( $tables['sitecategories'] );
 				}
 
@@ -1574,7 +1574,7 @@ class WP_Admin_Upgrade_Functions {
 		if ( $wp_current_db_version < 33055 && 'utf8mb4' === $wpdb->charset ) {
 			if ( WP_Admin_Upgrade_Functions::wp_should_upgrade_global_tables() ) {
 				$upgrade = false;
-				$indexes = $wpdb->get_results( "SHOW INDEXES FROM $wpdb->signups" );
+				$indexes = WP_Schema_Gateway::get_signup_indexes( $wpdb );
 				foreach ( $indexes as $index ) {
 					if ( 'domain_path' === $index->Key_name && 'domain' === $index->Column_name && '140' !== $index->Sub_part ) {
 						$upgrade = true;
@@ -1583,13 +1583,13 @@ class WP_Admin_Upgrade_Functions {
 				}
 
 				if ( $upgrade ) {
-					$wpdb->query( "ALTER TABLE $wpdb->signups DROP INDEX domain_path, ADD INDEX domain_path(domain(140),path(51))" );
+					WP_Schema_Gateway::shorten_signup_domain_path_index( $wpdb );
 				}
 
 				$tables = $wpdb->tables( 'global' );
 
 				// sitecategories may not exist.
-				if ( ! $wpdb->get_var( "SHOW TABLES LIKE '{$tables['sitecategories']}'" ) ) {
+				if ( ! WP_Schema_Gateway::has_legacy_site_categories( $wpdb, $tables['sitecategories'] ) ) {
 					unset( $tables['sitecategories'] );
 				}
 
@@ -1646,7 +1646,7 @@ class WP_Admin_Upgrade_Functions {
 		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
 
 		$all_options = $create_object();
-		$options     = $wpdb->get_results( "SELECT option_name, option_value FROM $wpdb->options" );
+		$options     = WP_Option_Gateway::find_all_values( $wpdb );
 		if ( $options ) {
 			foreach ( $options as $option ) {
 				if ( 'siteurl' === $option->option_name || 'home' === $option->option_name || 'category_base' === $option->option_name ) {
@@ -1668,7 +1668,7 @@ class WP_Admin_Upgrade_Functions {
 			return WP_Formatting_Functions::untrailingslashit( WP_SITEURL );
 		}
 
-		$option = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM $wpdb->options WHERE option_name = %s", $setting ) );
+		$option = WP_Option_Gateway::find_legacy_value( $wpdb, $setting );
 
 		if ( 'home' === $setting && ! $option ) {
 			return WP_Admin_Upgrade_Functions::__get_option( $wpdb, 'siteurl' );

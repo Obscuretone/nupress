@@ -123,4 +123,8 @@ class WP_Option_Gateway {
 	public static function insert_lock( $wpdb, $option, $timestamp, $autoload = 'no' ) {
 		return $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO `$wpdb->options` ( `option_name`, `option_value`, `autoload` ) VALUES (%s, %s, %s) /* LOCK */", $option, $timestamp, $autoload ) );
 	}
+
+	public static function find_legacy_value( $wpdb, $setting ) {
+		return $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM $wpdb->options WHERE option_name = %s", $setting ) );
+	}
 }

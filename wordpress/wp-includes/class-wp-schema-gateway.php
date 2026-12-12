@@ -177,4 +177,44 @@ class WP_Schema_Gateway {
 	public static function has_legacy_term_meta_index( &$wpdb ) {
 		return $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->termmeta}'" ) && $wpdb->get_results( "SHOW INDEX FROM {$wpdb->termmeta} WHERE Column_name = 'meta_key'" );
 	}
+
+	public static function shorten_network_domain_index( $wpdb ) {
+		return $wpdb->query( "ALTER TABLE $wpdb->site DROP INDEX domain, ADD INDEX domain(domain(140),path(51))" );
+	}
+
+	public static function shorten_network_meta_key_index( $wpdb ) {
+		return $wpdb->query( "ALTER TABLE $wpdb->sitemeta DROP INDEX meta_key, ADD INDEX meta_key(meta_key(191))" );
+	}
+
+	public static function shorten_signup_domain_path_index( $wpdb ) {
+		return $wpdb->query( "ALTER TABLE $wpdb->signups DROP INDEX domain_path, ADD INDEX domain_path(domain(140),path(51))" );
+	}
+
+	public static function get_signup_indexes( $wpdb ) {
+		return $wpdb->get_results( "SHOW INDEXES FROM $wpdb->signups" );
+	}
+
+	public static function has_legacy_site_categories( $wpdb, $table ) {
+		return $wpdb->get_var( "SHOW TABLES LIKE '{$table}'" );
+	}
+
+	public static function drop_options_blog_id( $wpdb ) {
+		return $wpdb->query( "ALTER TABLE $wpdb->options DROP COLUMN blog_id" );
+	}
+
+	public static function drop_comment_approved_index( $wpdb ) {
+		return $wpdb->query( "ALTER TABLE $wpdb->comments DROP INDEX comment_approved" );
+	}
+
+	public static function expand_legacy_option_name( $wpdb ) {
+		return $wpdb->query( "ALTER TABLE {$wpdb->options} MODIFY option_name VARCHAR(191)" );
+	}
+
+	public static function drop_legacy_post_category( $wpdb ) {
+		return $wpdb->query( "ALTER TABLE $wpdb->posts DROP COLUMN `post_category`" );
+	}
+
+	public static function has_legacy_post_category( $wpdb ) {
+		return $wpdb->get_var( "SHOW COLUMNS FROM $wpdb->posts LIKE 'post_category'" );
+	}
 }
