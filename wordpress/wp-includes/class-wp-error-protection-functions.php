@@ -11,7 +11,7 @@ class WP_Error_Protection_Functions {
 		static $storage = null;
 
 		if ( null === $storage ) {
-			$storage = new WP_Paused_Extensions_Storage( 'plugin' );
+			$storage = WP_Recovery_Mode_Factory::create_paused_extensions_storage( 'plugin' );
 		}
 
 		return $storage;
@@ -22,7 +22,7 @@ class WP_Error_Protection_Functions {
 		static $storage = null;
 
 		if ( null === $storage ) {
-			$storage = new WP_Paused_Extensions_Storage( 'theme' );
+			$storage = WP_Recovery_Mode_Factory::create_paused_extensions_storage( 'theme' );
 		}
 
 		return $storage;
@@ -96,10 +96,7 @@ class WP_Error_Protection_Functions {
 		static $wp_recovery_mode;
 
 		if ( ! $wp_recovery_mode ) {
-			$wp_recovery_mode = new WP_Recovery_Mode(
-				_wp_compose_instance_dependencies( array( '@request', 'wp_theme_directories' ) ),
-				self::compose_recovery_mode_services()
-			);
+			$wp_recovery_mode = WP_Recovery_Mode_Factory::create_mode();
 		}
 
 		return $wp_recovery_mode;
@@ -110,17 +107,8 @@ class WP_Error_Protection_Functions {
 	 *
 	 * @internal
 	 */
-	public static function compose_recovery_mode_services(): array {
-		$cookie = new WP_Recovery_Mode_Cookie_Service( _wp_request_environment() );
-		$key    = new WP_Recovery_Mode_Key_Service();
-		$link   = new WP_Recovery_Mode_Link_Service( $cookie, $key, _wp_compose_instance_dependencies( array( '@has', '@read', '@request' ) ) );
-
-		return array(
-			'cookie' => $cookie,
-			'key'    => $key,
-			'link'   => $link,
-			'email'  => new WP_Recovery_Mode_Email_Service( $link, _wp_request_environment() ),
-		);
+	public static function compose_recovery_mode_services( ?callable $create_error = null ): array {
+		return WP_Recovery_Mode_Factory::create_services( $create_error );
 	}
 
 	/** @see wp_register_fatal_error_handler() */
@@ -135,7 +123,7 @@ class WP_Error_Protection_Functions {
 		}
 
 		if ( ! is_object( $handler ) || ! is_callable( array( $handler, 'handle' ) ) ) {
-			$handler = new WP_Fatal_Error_Handler( _wp_compose_instance_dependencies( array( '@has' ) ) );
+			$handler = WP_Recovery_Mode_Factory::create_fatal_error_handler();
 		}
 
 		register_shutdown_function( array( $handler, 'handle' ) );

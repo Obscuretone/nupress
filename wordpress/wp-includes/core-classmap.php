@@ -474,6 +474,7 @@ return array(
 	'wp_recovery_mode' => 'wp-includes/class-wp-recovery-mode.php',
 	'wp_recovery_mode_cookie_service' => 'wp-includes/class-wp-recovery-mode-cookie-service.php',
 	'wp_recovery_mode_email_service' => 'wp-includes/class-wp-recovery-mode-email-service.php',
+	'wp_recovery_mode_factory' => 'wp-includes/class-wp-recovery-mode-factory.php',
 	'wp_recovery_mode_key_service' => 'wp-includes/class-wp-recovery-mode-key-service.php',
 	'wp_recovery_mode_link_service' => 'wp-includes/class-wp-recovery-mode-link-service.php',
 	'wp_request_environment' => 'wp-includes/class-wp-request-environment.php',

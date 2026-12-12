@@ -94,7 +94,7 @@ class WP_Recovery_Mode {
 		$this->wp_recovery_error_factory = $create_error ?? $this->wp_recovery_error_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
-		$services ??= WP_Error_Protection_Functions::compose_recovery_mode_services();
+		$services ??= WP_Recovery_Mode_Factory::create_services( $create_error );
 		$this->cookie_service = $services['cookie'];
 		$this->key_service    = $services['key'];
 		$this->link_service   = $services['link'];
