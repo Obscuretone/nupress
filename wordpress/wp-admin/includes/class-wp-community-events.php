@@ -95,8 +95,7 @@ class WP_Community_Events {
 			return $cached_events;
 		}
 
-		// Include an unmodified $wp_version.
-		require ABSPATH . WPINC . '/version.php';
+		$wp_version = WP_Functions_Functions::wp_get_wp_version();
 
 		$api_url                    = 'http://api.wordpress.org/events/1.0/';
 		$request_args               = $this->get_request_args( $location_search, $timezone );

@@ -347,7 +347,7 @@ class WP_Site_Health_Auto_Updates {
 	public function test_all_files_writable() {
 		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
-		require ABSPATH . WPINC . '/version.php'; // $wp_version; // x.y.z
+		$wp_version = WP_Functions_Functions::wp_get_wp_version();
 
 		$skin    = ( $this->create_automatic_skin )();
 		$success = $skin->request_filesystem_credentials( false, ABSPATH );
@@ -431,7 +431,7 @@ class WP_Site_Health_Auto_Updates {
 	 *                          False if it isn't a development version. Null if the test passed.
 	 */
 	public function test_accepts_dev_updates() {
-		require ABSPATH . WPINC . '/version.php'; // $wp_version; // x.y.z
+		$wp_version = WP_Functions_Functions::wp_get_wp_version();
 		// Only for dev versions.
 		if ( ! str_contains( $wp_version, '-' ) ) {
 			return false;

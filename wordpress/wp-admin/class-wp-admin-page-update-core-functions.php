@@ -497,8 +497,7 @@ class WP_Admin_Page_Update_Core_Functions {
 	public static function core_upgrade_preamble() {
 		$updates = WP_Admin_Update_Functions::get_core_updates();
 
-		// Include an unmodified $wp_version.
-		require ABSPATH . WPINC . '/version.php';
+		$wp_version = WP_Functions_Functions::wp_get_wp_version();
 
 		$is_development_version = preg_match( '/alpha|beta|RC/', $wp_version );
 
