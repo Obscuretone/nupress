@@ -17,20 +17,11 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'delete_site' ) ) {
 	\wp_die( __( 'Sorry, you are not allowed to delete this site.' ) );
 }
 
-if ( isset( $_GET['h'] ) && '' !== $_GET['h'] && false !== \get_option( 'delete_blog_hash' ) ) {
-	if ( hash_equals( \get_option( 'delete_blog_hash' ), $_GET['h'] ) ) {
-		WP_Admin_MS_Functions::wpmu_delete_blog( \get_current_blog_id() );
-		\wp_die(
-			sprintf(
-				/* translators: %s: Network title. */
-				__( 'Thank you for using %s, your site has been deleted. Happy trails to you until we meet again.' ),
-				\get_network()->site_name
-			)
-		);
-	} else {
-		\wp_die( __( 'Sorry, the link you clicked is stale. Please select another option.' ) );
-	}
-}
+$controller = new WP_Admin_MS_Delete_Site_Page_Controller(
+	WP_Admin_MS_Functions::wpmu_delete_blog( ... ),
+	check_admin_referer( ... )
+);
+$controller->confirm_deletion( $_GET );
 
 $blog = WP_MS_Site_Functions::get_site();
 $user = wp_get_current_user();
@@ -41,71 +32,7 @@ $parent_file = 'tools.php';
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
-$confirmation_requested = isset( $_POST['action'] ) && 'deleteblog' === $_POST['action'] && isset( $_POST['confirmdelete'] ) && '1' === $_POST['confirmdelete'];
-
-if ( $confirmation_requested ) {
-	check_admin_referer( 'delete-blog' );
-
-	$hash = wp_generate_password( 20, false );
-	\update_option( 'delete_blog_hash', $hash, false );
-
-	$url_delete = WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'ms-delete-site.php?h=' . $hash ) );
-
-	$switched_locale = \switch_to_locale( \get_locale() );
-
-	/* translators: Do not translate USERNAME, URL_DELETE, SITENAME, SITEURL: those are placeholders. */
-	$content = __(
-		"Howdy ###USERNAME###,
-
-You recently clicked the 'Delete Site' link on your site and filled in a
-form on that page.
-
-If you really want to delete your site, click the link below. You will not
-be asked to confirm again so only click this link if you are absolutely certain:
-###URL_DELETE###
-
-If you delete your site, please consider opening a new site here some time in
-the future! (But remember that your current site and username are gone forever.)
-
-Thank you for using the site,
-All at ###SITENAME###
-###SITEURL###"
-	);
-	/**
-	 * Filters the text for the email sent to the site admin when a request to delete a site in a Multisite network is submitted.
-	 *
-	 * The following strings have a special meaning and will get replaced dynamically:
-	 *
-	 *  - `###USERNAME###`   The current user's username.
-	 *  - `###URL_DELETE###` The link to click on to confirm the site deletion.
-	 *  - `###SITENAME###`   The name of the site.
-	 *  - `###SITEURL###`    The URL to the site.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param string $content The email text.
-	 */
-	$content = apply_filters( 'delete_site_email_content', $content );
-
-	$content = str_replace( '###USERNAME###', $user->user_login, $content );
-	$content = str_replace( '###URL_DELETE###', $url_delete, $content );
-	$content = str_replace( '###SITENAME###', \get_network()->site_name, $content );
-	$content = str_replace( '###SITEURL###', WP_Link_Template_Functions::network_home_url(), $content );
-
-	wp_mail(
-		\get_option( 'admin_email' ),
-		sprintf(
-			/* translators: %s: Site title. */
-			__( '[%s] Delete My Site' ),
-			WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ) )
-		),
-		$content
-	);
-
-	if ( $switched_locale ) {
-		\restore_previous_locale();
-	}
-}
+$confirmation_requested = $controller->request_confirmation( $_POST, $user );
 
 $response = WP_Page_Response::for_view(
 	ABSPATH . 'views/wp-admin/ms-delete-site.php',
