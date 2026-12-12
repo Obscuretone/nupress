@@ -64,6 +64,7 @@ return array(
 	'wp_admin_image_functions' => 'wp-admin/includes/class-wp-admin-image-functions.php',
 	'wp_admin_import_functions' => 'wp-admin/includes/class-wp-admin-import-functions.php',
 	'wp_admin_import_page_controller' => 'wp-admin/class-wp-admin-import-page-controller.php',
+	'wp_admin_install_page_controller' => 'wp-admin/class-wp-admin-install-page-controller.php',
 	'wp_admin_link_page_controller' => 'wp-admin/class-wp-admin-link-page-controller.php',
 	'wp_admin_links_list_page_controller' => 'wp-admin/class-wp-admin-links-list-page-controller.php',
 	'wp_admin_list_table_functions' => 'wp-admin/includes/class-wp-admin-list-table-functions.php',

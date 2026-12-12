@@ -261,50 +261,8 @@ switch ( $step ) {
 		$scripts_to_print[] = 'user-profile';
 
 		WP_Admin_Page_Install_Functions::display_header();
-		// Fill in the data we gathered.
-		$weblog_title         = isset( $_POST['weblog_title'] ) ? trim( WP_Formatting_Functions::wp_unslash( $_POST['weblog_title'] ) ) : '';
-		$user_name            = isset( $_POST['user_name'] ) ? trim( WP_Formatting_Functions::wp_unslash( $_POST['user_name'] ) ) : '';
-		$admin_password       = isset( $_POST['admin_password'] ) ? WP_Formatting_Functions::wp_unslash( $_POST['admin_password'] ) : '';
-		$admin_password_check = isset( $_POST['admin_password2'] ) ? WP_Formatting_Functions::wp_unslash( $_POST['admin_password2'] ) : '';
-		$admin_email          = isset( $_POST['admin_email'] ) ? trim( WP_Formatting_Functions::wp_unslash( $_POST['admin_email'] ) ) : '';
-		$public               = isset( $_POST['blog_public'] ) ? (int) $_POST['blog_public'] : 1;
-
-		// Check email address.
-		$error = false;
-		if ( empty( $user_name ) ) {
-			// TODO: Poka-yoke.
-			\display_setup_form( __( 'Please provide a valid username.' ) );
-			$error = true;
-		} elseif ( WP_Formatting_Functions::sanitize_user( $user_name, true ) !== $user_name ) {
-			\display_setup_form( __( 'The username you provided has invalid characters.' ) );
-			$error = true;
-		} elseif ( $admin_password !== $admin_password_check ) {
-			// TODO: Poka-yoke.
-			\display_setup_form( __( 'Your passwords do not match. Please try again.' ) );
-			$error = true;
-		} elseif ( empty( $admin_email ) ) {
-			// TODO: Poka-yoke.
-			\display_setup_form( __( 'You must provide an email address.' ) );
-			$error = true;
-		} elseif ( ! WP_Formatting_Functions::is_email( $admin_email ) ) {
-			// TODO: Poka-yoke.
-			\display_setup_form( __( 'Sorry, that is not a valid email address. Email addresses look like <code>username@example.com</code>.' ) );
-			$error = true;
-		}
-
-		if ( false === $error ) {
-			$wpdb->show_errors();
-			$result = wp_install( $weblog_title, $user_name, $admin_email, $public, '', WP_Formatting_Functions::wp_slash( $admin_password ), $loaded_language );
-			$response = WP_Page_Response::for_view(
-				ABSPATH . 'views/wp-admin/install-success.php',
-				array(
-					'user_name'            => $user_name,
-					'result'               => $result,
-					'admin_password_check' => $admin_password_check,
-				)
-			);
-			$response->send();
-		}
+		$controller = new WP_Admin_Install_Page_Controller( display_setup_form( ... ), wp_install( ... ) );
+		$controller->submit( $_POST, $wpdb, $loaded_language )?->send();
 		break;
 }
 
