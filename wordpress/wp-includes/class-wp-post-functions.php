@@ -1506,7 +1506,7 @@ class WP_Post_Functions {
 	/** @see set_post_type() */
 	public static function set_post_type( &$wpdb, &$_wp_suspend_cache_invalidation, &$wp_dependency_post, $post_id = 0, $post_type = 'post' ) {
 		$post_type = WP_Post_Functions::sanitize_post_field( 'post_type', $post_type, $post_id, 'db' );
-		$return    = $wpdb->update( $wpdb->posts, array( 'post_type' => $post_type ), array( 'ID' => $post_id ) );
+		$return    = WP_Post_Gateway::update( $wpdb, $post_id, array( 'post_type' => $post_type ) );
 
 		WP_Post_Functions::clean_post_cache( $_wp_suspend_cache_invalidation, $wp_dependency_post, $post_id );
 
@@ -2820,7 +2820,7 @@ class WP_Post_Functions {
 		 */
 		do_action( 'trash_post_comments', $post_id );
 
-		$comments = $wpdb->get_results( $wpdb->prepare( "SELECT comment_ID, comment_approved FROM $wpdb->comments WHERE comment_post_ID = %d", $post_id ) );
+		$comments = WP_Comment_Gateway::find_post_comment_statuses( $wpdb, $post_id );
 
 		if ( ! $comments ) {
 			return null;
@@ -2834,7 +2834,7 @@ class WP_Post_Functions {
 		WP_Post_Functions::add_post_meta( $post_id, '_wp_trash_meta_comments_status', $statuses );
 
 		// Set status for all comments to post-trashed.
-		$result = $wpdb->update( $wpdb->comments, array( 'comment_approved' => 'post-trashed' ), array( 'comment_post_ID' => $post_id ) );
+		$result = WP_Comment_Gateway::set_post_comment_status( $wpdb, $post_id, 'post-trashed' );
 
 		WP_Comment_Functions::clean_comment_cache( array_keys( $statuses ) );
 
@@ -2887,8 +2887,7 @@ class WP_Post_Functions {
 			if ( 'post-trashed' === $status ) {
 				$status = '0';
 			}
-			$comments_in = implode( ', ', array_map( 'intval', $comments ) );
-			$wpdb->query( $wpdb->prepare( "UPDATE $wpdb->comments SET comment_approved = %s WHERE comment_ID IN ($comments_in)", $status ) );
+			WP_Comment_Gateway::set_comment_statuses( $wpdb, $comments, $status );
 		}
 
 		WP_Comment_Functions::clean_comment_cache( array_keys( $statuses ) );
@@ -3047,7 +3046,7 @@ class WP_Post_Functions {
 			WP_Post_Functions::wp_set_post_terms( $post->ID, array( $default_term_id ), $taxonomy );
 		}
 
-		$wpdb->update( $wpdb->posts, array( 'post_status' => 'publish' ), array( 'ID' => $post->ID ) );
+		WP_Post_Gateway::update( $wpdb, $post->ID, array( 'post_status' => 'publish' ) );
 
 		WP_Post_Functions::clean_post_cache( $_wp_suspend_cache_invalidation, $wp_dependency_post, $post->ID );
 
@@ -3506,7 +3505,7 @@ class WP_Post_Functions {
 		 */
 		$new = apply_filters( 'add_ping', $new );
 
-		$return = $wpdb->update( $wpdb->posts, array( 'pinged' => $new ), array( 'ID' => $post->ID ) );
+		$return = WP_Post_Gateway::update( $wpdb, $post->ID, array( 'pinged' => $new ) );
 		WP_Post_Functions::clean_post_cache( $_wp_suspend_cache_invalidation, $wp_dependency_post, $post->ID );
 		return $return;
 	}
@@ -3821,7 +3820,7 @@ class WP_Post_Functions {
 
 	/** @see wp_delete_attachment() */
 	public static function wp_delete_attachment( &$wpdb, &$wp_dependency_post, &$_wp_suspend_cache_invalidation, $post_id, $force_delete = false ) {
-		$post = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->posts WHERE ID = %d", $post_id ) );
+		$post = WP_Post_Gateway::find_by_id( $wpdb, $post_id );
 
 		if ( ! $post ) {
 			return $post;
@@ -3881,21 +3880,21 @@ class WP_Post_Functions {
 
 		WP_Comment_Functions::wp_defer_comment_counting( true );
 
-		$comment_ids = $wpdb->get_col( $wpdb->prepare( "SELECT comment_ID FROM $wpdb->comments WHERE comment_post_ID = %d ORDER BY comment_ID DESC", $post_id ) );
+		$comment_ids = WP_Comment_Gateway::find_post_comment_ids( $wpdb, $post_id );
 		foreach ( $comment_ids as $comment_id ) {
 			\wp_delete_comment( $comment_id, true );
 		}
 
 		WP_Comment_Functions::wp_defer_comment_counting( false );
 
-		$post_meta_ids = $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->postmeta WHERE post_id = %d ", $post_id ) );
+		$post_meta_ids = WP_Post_Gateway::find_meta_ids( $wpdb, $post_id );
 		foreach ( $post_meta_ids as $mid ) {
 			\delete_metadata_by_mid( 'post', $mid );
 		}
 
 		/** This action is documented in wp-includes/post.php */
 		do_action( 'delete_post', $post_id, $post );
-		$result = $wpdb->delete( $wpdb->posts, array( 'ID' => $post_id ) );
+		$result = WP_Post_Gateway::delete( $wpdb, $post_id );
 		if ( ! $result ) {
 			return false;
 		}
@@ -3916,7 +3915,7 @@ class WP_Post_Functions {
 
 		if ( ! empty( $meta['thumb'] ) ) {
 			// Don't delete the thumb if another attachment uses it.
-			if ( ! $wpdb->get_row( $wpdb->prepare( "SELECT meta_id FROM $wpdb->postmeta WHERE meta_key = '_wp_attachment_metadata' AND meta_value LIKE %s AND post_id <> %d", '%' . $wpdb->esc_like( $meta['thumb'] ) . '%', $post_id ) ) ) {
+			if ( ! WP_Post_Gateway::find_other_attachment_thumbnail( $wpdb, $post_id, $meta['thumb'] ) ) {
 				$thumbfile = str_replace( WP_Formatting_Functions::wp_basename( $file ), $meta['thumb'], $file );
 
 				if ( ! empty( $thumbfile ) ) {
@@ -4773,7 +4772,7 @@ class WP_Post_Functions {
 		if ( 'publish' !== $old_status && 'publish' === $new_status ) {
 			// Reset GUID if transitioning to publish and it is empty.
 			if ( '' === WP_Post_Template_Functions::get_the_guid( $post->ID ) ) {
-				$wpdb->update( $wpdb->posts, array( 'guid' => WP_Link_Template_Functions::get_permalink( $post->ID ) ), array( 'ID' => $post->ID ) );
+				WP_Post_Gateway::update( $wpdb, $post->ID, array( 'guid' => WP_Link_Template_Functions::get_permalink( $post->ID ) ) );
 			}
 
 			/**
@@ -5092,7 +5091,7 @@ class WP_Post_Functions {
 		}
 		WP_Post_Functions::add_post_meta( $post->ID, '_wp_desired_post_slug', $post->post_name );
 		$post_name = WP_Formatting_Functions::wp_truncate_slug( $post->post_name, 191 ) . '__trashed';
-		$wpdb->update( $wpdb->posts, array( 'post_name' => $post_name ), array( 'ID' => $post->ID ) );
+		WP_Post_Gateway::update( $wpdb, $post->ID, array( 'post_name' => $post_name ) );
 		WP_Post_Functions::clean_post_cache( $_wp_suspend_cache_invalidation, $wp_dependency_post, $post->ID );
 		return $post_name;
 	}
@@ -5372,7 +5371,7 @@ class WP_Post_Functions {
 			return false;
 		}
 
-		$post = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->posts WHERE ID = %d", $post_id ) );
+		$post = WP_Post_Gateway::find_by_id( $wpdb, $post_id );
 
 		if ( ! $post ) {
 			return $post;
@@ -5423,28 +5422,17 @@ class WP_Post_Functions {
 
 		WP_Taxonomy_Functions::wp_delete_object_term_relationships( $post_id, \get_object_taxonomies( $post->post_type ) );
 
-		$parent_data  = array( 'post_parent' => $post->post_parent );
-		$parent_where = array( 'post_parent' => $post_id );
-
 		if ( WP_Post_Functions::is_post_type_hierarchical( $post->post_type ) ) {
 			// Point children of this page to its parent, also clean the cache of affected children.
-			$children_query = $wpdb->prepare(
-				"SELECT * FROM $wpdb->posts WHERE post_parent = %d AND post_type = %s",
-				$post_id,
-				$post->post_type
-			);
-
-			$children = $wpdb->get_results( $children_query );
+			$children = WP_Post_Gateway::find_children_by_type( $wpdb, $post_id, $post->post_type );
 
 			if ( $children ) {
-				$wpdb->update( $wpdb->posts, $parent_data, $parent_where + array( 'post_type' => $post->post_type ) );
+				WP_Post_Gateway::reparent_children_by_type( $wpdb, $post_id, $post->post_parent, $post->post_type );
 			}
 		}
 
 		// Do raw query. wp_get_post_revisions() is filtered.
-		$revision_ids = $wpdb->get_col(
-			$wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_parent = %d AND post_type = 'revision'", $post_id )
-		);
+		$revision_ids = WP_Post_Gateway::find_revision_ids( $wpdb, $post_id );
 
 		// Use wp_delete_post (via wp_delete_post_revision) again. Ensures any meta/misplaced data gets cleaned up.
 		foreach ( $revision_ids as $revision_id ) {
@@ -5452,13 +5440,11 @@ class WP_Post_Functions {
 		}
 
 		// Point all attachments to this post up one level.
-		$wpdb->update( $wpdb->posts, $parent_data, $parent_where + array( 'post_type' => 'attachment' ) );
+		WP_Post_Gateway::reparent_children_by_type( $wpdb, $post_id, $post->post_parent, 'attachment' );
 
 		WP_Comment_Functions::wp_defer_comment_counting( true );
 
-		$comment_ids = $wpdb->get_col(
-			$wpdb->prepare( "SELECT comment_ID FROM $wpdb->comments WHERE comment_post_ID = %d ORDER BY comment_ID DESC", $post_id )
-		);
+		$comment_ids = WP_Comment_Gateway::find_post_comment_ids( $wpdb, $post_id );
 
 		foreach ( $comment_ids as $comment_id ) {
 			\wp_delete_comment( $comment_id, true );
@@ -5466,9 +5452,7 @@ class WP_Post_Functions {
 
 		WP_Comment_Functions::wp_defer_comment_counting( false );
 
-		$post_meta_ids = $wpdb->get_col(
-			$wpdb->prepare( "SELECT meta_id FROM $wpdb->postmeta WHERE post_id = %d ", $post_id )
-		);
+		$post_meta_ids = WP_Post_Gateway::find_meta_ids( $wpdb, $post_id );
 
 		foreach ( $post_meta_ids as $mid ) {
 			\delete_metadata_by_mid( 'post', $mid );
@@ -5498,7 +5482,7 @@ class WP_Post_Functions {
 		 */
 		do_action( 'delete_post', $post_id, $post );
 
-		$result = $wpdb->delete( $wpdb->posts, array( 'ID' => $post_id ) );
+		$result = WP_Post_Gateway::delete( $wpdb, $post_id );
 		if ( ! $result ) {
 			return false;
 		}
@@ -5987,8 +5971,7 @@ class WP_Post_Functions {
 			$data = apply_filters( 'wp_insert_post_data', $data, $postarr, $unsanitized_postarr, $update );
 		}
 
-		$data  = WP_Formatting_Functions::wp_unslash( $data );
-		$where = array( 'ID' => $post_id );
+		$data = WP_Formatting_Functions::wp_unslash( $data );
 
 		if ( $update ) {
 			/**
@@ -6001,7 +5984,7 @@ class WP_Post_Functions {
 			 */
 			do_action( 'pre_post_update', $post_id, $data );
 
-			if ( false === $wpdb->update( $wpdb->posts, $data, $where ) ) {
+			if ( false === WP_Post_Gateway::update( $wpdb, $post_id, $data ) ) {
 				if ( $wp_error ) {
 					if ( 'attachment' === $post_type ) {
 						$message = __( 'Could not update attachment in the database.' );
@@ -6019,7 +6002,7 @@ class WP_Post_Functions {
 			if ( ! empty( $import_id ) ) {
 				$import_id = (int) $import_id;
 
-				if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE ID = %d", $import_id ) ) ) {
+				if ( ! WP_Post_Gateway::find_existing_id( $wpdb, $import_id ) ) {
 					$data['ID'] = $import_id;
 				}
 			}
@@ -6033,7 +6016,7 @@ class WP_Post_Functions {
 			 */
 			do_action( 'pre_post_insert', $data );
 
-			if ( false === $wpdb->insert( $wpdb->posts, $data ) ) {
+			if ( false === WP_Post_Gateway::insert( $wpdb, $data ) ) {
 				if ( $wp_error ) {
 					if ( 'attachment' === $post_type ) {
 						$message = __( 'Could not insert attachment into the database.' );
@@ -6048,15 +6031,12 @@ class WP_Post_Functions {
 			}
 
 			$post_id = (int) $wpdb->insert_id;
-
-			// Use the newly generated $post_id.
-			$where = array( 'ID' => $post_id );
 		}
 
 		if ( empty( $data['post_name'] ) && ! in_array( $data['post_status'], array( 'draft', 'pending', 'auto-draft' ), true ) ) {
 			$data['post_name'] = WP_Post_Functions::wp_unique_post_slug( $wpdb, $wp_rewrite, $wp_dependency_post, WP_Formatting_Functions::sanitize_title( $data['post_title'], $post_id ), $post_id, $data['post_status'], $post_type, $post_parent );
 
-			$wpdb->update( $wpdb->posts, array( 'post_name' => $data['post_name'] ), $where );
+			WP_Post_Gateway::update( $wpdb, $post_id, array( 'post_name' => $data['post_name'] ) );
 			WP_Post_Functions::clean_post_cache( $_wp_suspend_cache_invalidation, $wp_dependency_post, $post_id );
 		}
 
@@ -6127,7 +6107,7 @@ class WP_Post_Functions {
 
 		// Set GUID.
 		if ( ! $update && '' === $current_guid ) {
-			$wpdb->update( $wpdb->posts, array( 'guid' => WP_Link_Template_Functions::get_permalink( $post_id ) ), $where );
+			WP_Post_Gateway::update( $wpdb, $post_id, array( 'guid' => WP_Link_Template_Functions::get_permalink( $post_id ) ) );
 		}
 
 		if ( 'attachment' === $postarr['post_type'] ) {

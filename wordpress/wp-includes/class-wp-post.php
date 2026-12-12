@@ -290,7 +290,7 @@ final class WP_Post {
 
 		// A cached value that is not usable as a post is treated as a cache miss.
 		if ( ! ( $_post instanceof stdClass || $_post instanceof WP_Post ) || ! isset( $_post->ID ) ) {
-			$_post = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->posts WHERE ID = %d LIMIT 1", $post_id ) );
+			$_post = WP_Post_Gateway::find_instance_row( $wpdb, $post_id );
 
 			if ( ! $_post ) {
 				return false;

@@ -165,4 +165,22 @@ class WP_Comment_Gateway {
 	public static function find_by_id( $wpdb, $comment_id ) {
 		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->comments WHERE comment_ID = %d LIMIT 1", $comment_id ) );
 	}
+
+	public static function find_post_comment_ids( $wpdb, $post_id ) {
+		return $wpdb->get_col( $wpdb->prepare( "SELECT comment_ID FROM $wpdb->comments WHERE comment_post_ID = %d ORDER BY comment_ID DESC", $post_id ) );
+	}
+
+	public static function find_post_comment_statuses( $wpdb, $post_id ) {
+		return $wpdb->get_results( $wpdb->prepare( "SELECT comment_ID, comment_approved FROM $wpdb->comments WHERE comment_post_ID = %d", $post_id ) );
+	}
+
+	public static function set_post_comment_status( $wpdb, $post_id, $status ) {
+		return $wpdb->update( $wpdb->comments, array( 'comment_approved' => $status ), array( 'comment_post_ID' => $post_id ) );
+	}
+
+	public static function set_comment_statuses( $wpdb, $comment_ids, $status ) {
+		$comments_in = implode( ', ', array_map( 'intval', $comment_ids ) );
+
+		return $wpdb->query( $wpdb->prepare( "UPDATE $wpdb->comments SET comment_approved = %s WHERE comment_ID IN ($comments_in)", $status ) );
+	}
 }
