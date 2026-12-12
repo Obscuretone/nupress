@@ -444,6 +444,7 @@ return array(
 	'wp_locale' => 'wp-includes/class-wp-locale.php',
 	'wp_locale_switcher' => 'wp-includes/class-wp-locale-switcher.php',
 	'wp_mail_factory' => 'wp-includes/class-wp-mail-factory.php',
+	'wp_mail_page_controller' => 'class-wp-mail-page-controller.php',
 	'wp_matchesmapregex' => 'wp-includes/class-wp-matchesmapregex.php',
 	'wp_media_attachment_transaction' => 'wp-admin/includes/class-wp-media-attachment-transaction.php',
 	'wp_media_factory' => 'wp-includes/class-wp-media-factory.php',
