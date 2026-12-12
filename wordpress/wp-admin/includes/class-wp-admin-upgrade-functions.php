@@ -384,7 +384,7 @@ class WP_Admin_Upgrade_Functions {
 				$link_name        = WP_Admin_Upgrade_Functions::deslash( $link->link_name );
 				$link_description = WP_Admin_Upgrade_Functions::deslash( $link->link_description );
 
-				$wpdb->update( $wpdb->links, compact( 'link_name', 'link_description' ), array( 'link_id' => $link->link_id ) );
+				WP_Bookmark_Gateway::update( $wpdb, $link->link_id, compact( 'link_name', 'link_description' ) );
 			}
 		}
 
@@ -499,14 +499,14 @@ class WP_Admin_Upgrade_Functions {
 		if ( $wp_current_db_version > 2541 && $wp_current_db_version <= 3091 ) {
 			$objects = WP_Legacy_Upgrade_Gateway::read_legacy_attachments( $wpdb );
 			foreach ( $objects as $object ) {
-				$wpdb->update(
-					$wpdb->posts,
+				WP_Post_Gateway::update(
+					$wpdb,
+					$object->ID,
 					array(
 						'post_status'    => 'attachment',
 						'post_mime_type' => $object->post_type,
 						'post_type'      => '',
-					),
-					array( 'ID' => $object->ID )
+					)
 				);
 
 				$meta = WP_Post_Functions::get_post_meta( $object->ID, 'imagedata', true );
@@ -962,8 +962,7 @@ class WP_Admin_Upgrade_Functions {
 				}
 			}
 			if ( $meta_keys ) {
-				$meta_keys = implode( "', '", $meta_keys );
-				$wpdb->query( "DELETE FROM $wpdb->usermeta WHERE meta_key IN ('$meta_keys')" );
+				WP_Legacy_Upgrade_Gateway::delete_legacy_paging_preferences( $wpdb, $meta_keys );
 			}
 		}
 
@@ -1059,12 +1058,7 @@ class WP_Admin_Upgrade_Functions {
 
 		$allowed_length = (int) $content_length['length'] - 10;
 
-		$comments = $wpdb->get_results(
-			"SELECT `comment_ID` FROM `{$wpdb->comments}`
-			WHERE `comment_date_gmt` > '2015-04-26'
-			AND LENGTH( `comment_content` ) >= {$allowed_length}
-			AND ( `comment_content` LIKE '%<%' OR `comment_content` LIKE '%>%' )"
-		);
+		$comments = WP_Legacy_Upgrade_Gateway::find_legacy_oversize_comments( $wpdb, $allowed_length );
 
 		foreach ( $comments as $comment ) {
 			\wp_delete_comment( $comment->comment_ID, true );
@@ -1221,12 +1215,7 @@ class WP_Admin_Upgrade_Functions {
 		}
 
 		if ( $wp_current_db_version < 49752 ) {
-			$results = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT 1 FROM {$wpdb->usermeta} WHERE meta_key = %s LIMIT 1",
-					WP_Application_Passwords::USERMETA_KEY_APPLICATION_PASSWORDS
-				)
-			);
+			$results = WP_Legacy_Upgrade_Gateway::find_legacy_password_usage( $wpdb );
 
 			if ( ! empty( $results ) ) {
 				$network_id = WP_Functions_Functions::get_main_network_id();
@@ -1289,13 +1278,7 @@ class WP_Admin_Upgrade_Functions {
 			$stylesheet = WP_Theme_Functions::get_stylesheet();
 
 			// Set autoload=no for all themes except the current one.
-			$theme_mods_options = $wpdb->get_col(
-				$wpdb->prepare(
-					"SELECT option_name FROM $wpdb->options WHERE autoload = 'yes' AND option_name != %s AND option_name LIKE %s",
-					"theme_mods_$stylesheet",
-					$wpdb->esc_like( 'theme_mods_' ) . '%'
-				)
-			);
+			$theme_mods_options = WP_Legacy_Upgrade_Gateway::find_other_autoloaded_theme_mods( $wpdb, $stylesheet );
 
 			$autoload = array_fill_keys( $theme_mods_options, false );
 			\wp_set_option_autoload_values( $autoload );
@@ -1354,14 +1337,7 @@ class WP_Admin_Upgrade_Functions {
 	public static function upgrade_700( &$wp_current_db_version, &$wpdb ) {
 		// Migrate users with 'fresh' admin color to 'modern'.
 		if ( $wp_current_db_version < 61644 ) {
-			$wpdb->update(
-				$wpdb->usermeta,
-				array( 'meta_value' => 'modern' ),
-				array(
-					'meta_key'   => 'admin_color',
-					'meta_value' => 'fresh',
-				)
-			);
+			WP_Legacy_Upgrade_Gateway::migrate_legacy_admin_color( $wpdb );
 		}
 	}
 
@@ -2819,24 +2795,18 @@ Commenter avatars come from <a href="%s">Gravatar</a>.'
 			$wp_rewrite->flush_rules();
 
 			$user = $create_user( $user_id, '', 0 );
-			$wpdb->update( $wpdb->options, array( 'option_value' => $user->user_email ), array( 'option_name' => 'admin_email' ) );
+			WP_Option_Gateway::update( $wpdb, 'admin_email', array( 'option_value' => $user->user_email ) );
 
 			// Remove all perms except for the login user.
-			$wpdb->query( $wpdb->prepare( "DELETE FROM $wpdb->usermeta WHERE user_id != %d AND meta_key = %s", $user_id, $table_prefix . 'user_level' ) );
-			$wpdb->query( $wpdb->prepare( "DELETE FROM $wpdb->usermeta WHERE user_id != %d AND meta_key = %s", $user_id, $table_prefix . 'capabilities' ) );
+			WP_Legacy_Upgrade_Gateway::remove_other_user_permissions( $wpdb, $user_id, $table_prefix . 'user_level' );
+			WP_Legacy_Upgrade_Gateway::remove_other_user_permissions( $wpdb, $user_id, $table_prefix . 'capabilities' );
 
 			/*
 			 * Delete any caps that snuck into the previously active blog. (Hardcoded to blog 1 for now.)
 			 * TODO: Get previous_blog_id.
 			 */
 			if ( ! WP_Capabilities_Functions::is_super_admin( $user_id ) && 1 !== $user_id ) {
-				$wpdb->delete(
-					$wpdb->usermeta,
-					array(
-						'user_id'  => $user_id,
-						'meta_key' => $wpdb->base_prefix . '1_capabilities',
-					)
-				);
+				WP_Legacy_Upgrade_Gateway::remove_primary_blog_capabilities( $wpdb, $user_id );
 			}
 		}
 	}

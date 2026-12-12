@@ -297,4 +297,85 @@ class WP_Legacy_Upgrade_Gateway {
 	public static function count_legacy_published_posts( $wpdb, $tt_id ) {
 		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->term_relationships, $wpdb->posts WHERE $wpdb->posts.ID = $wpdb->term_relationships.object_id AND post_status = 'publish' AND post_type = 'post' AND term_taxonomy_id = %d", $tt_id ) );
 	}
+
+	public static function find_legacy_oversize_comments( $wpdb, $allowed_length ) {
+		return $wpdb->get_results(
+			"SELECT `comment_ID` FROM `{$wpdb->comments}`
+			WHERE `comment_date_gmt` > '2015-04-26'
+			AND LENGTH( `comment_content` ) >= {$allowed_length}
+			AND ( `comment_content` LIKE '%<%' OR `comment_content` LIKE '%>%' )"
+		);
+	}
+
+	public static function find_legacy_password_usage( $wpdb ) {
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT 1 FROM {$wpdb->usermeta} WHERE meta_key = %s LIMIT 1",
+				WP_Application_Passwords::USERMETA_KEY_APPLICATION_PASSWORDS
+			)
+		);
+	}
+
+	public static function find_other_autoloaded_theme_mods( $wpdb, $stylesheet ) {
+		return $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT option_name FROM $wpdb->options WHERE autoload = 'yes' AND option_name != %s AND option_name LIKE %s",
+				"theme_mods_$stylesheet",
+				$wpdb->esc_like( 'theme_mods_' ) . '%'
+			)
+		);
+	}
+
+	public static function migrate_legacy_admin_color( $wpdb ) {
+		return $wpdb->update(
+			$wpdb->usermeta,
+			array( 'meta_value' => 'modern' ),
+			array(
+				'meta_key'   => 'admin_color',
+				'meta_value' => 'fresh',
+			)
+		);
+	}
+
+	public static function remove_primary_blog_capabilities( $wpdb, $user_id ) {
+		return $wpdb->delete(
+			$wpdb->usermeta,
+			array(
+				'user_id'  => $user_id,
+				'meta_key' => $wpdb->base_prefix . '1_capabilities',
+			)
+		);
+	}
+
+	public static function remove_other_user_permissions( $wpdb, $user_id, $key ) {
+		return $wpdb->query( $wpdb->prepare( "DELETE FROM $wpdb->usermeta WHERE user_id != %d AND meta_key = %s", $user_id, $key ) );
+	}
+
+	public static function delete_legacy_paging_preferences( $wpdb, $keys ) {
+		$meta_keys = implode( "', '", $wpdb->_escape( $keys ) );
+
+		return $wpdb->query( "DELETE FROM $wpdb->usermeta WHERE meta_key IN ('$meta_keys')" );
+	}
+
+	public static function delete_legacy_rss_cache( $wpdb ) {
+		return $wpdb->query( "DELETE FROM $wpdb->options WHERE option_name REGEXP '^rss_[0-9a-f]{32}(_ts)?$'" );
+	}
+
+	public static function find_existing_network_id( $wpdb, $network_id ) {
+		return (int) $wpdb->get_var(
+			$wpdb->prepare( "SELECT id FROM $wpdb->site WHERE id = %d", $network_id )
+		);
+	}
+
+	public static function find_old_network_admin_id( $wpdb, $network_id ) {
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT meta_value
+			FROM $wpdb->sitemeta
+			WHERE meta_key = %s AND site_id = %d",
+				'admin_user_id',
+				$network_id
+			)
+		);
+	}
 }

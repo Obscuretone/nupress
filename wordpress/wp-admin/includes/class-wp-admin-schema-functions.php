@@ -658,7 +658,7 @@ CREATE TABLE $wpdb->signups (
 		}
 
 		// Delete obsolete magpie stuff.
-		$wpdb->query( "DELETE FROM $wpdb->options WHERE option_name REGEXP '^rss_[0-9a-f]{32}(_ts)?$'" );
+		WP_Legacy_Upgrade_Gateway::delete_legacy_rss_cache( $wpdb );
 
 		// Clear expired transients.
 		\delete_expired_transients( true );
@@ -921,9 +921,7 @@ CREATE TABLE $wpdb->signups (
 				$errors->add( 'siteid_exists', __( 'The network already exists.' ) );
 			}
 		} else {
-			if ( $network_id === (int) $wpdb->get_var(
-				$wpdb->prepare( "SELECT id FROM $wpdb->site WHERE id = %d", $network_id )
-			) ) {
+			if ( $network_id === WP_Legacy_Upgrade_Gateway::find_existing_network_id( $wpdb, $network_id ) ) {
 				$errors->add( 'siteid_exists', __( 'The network already exists.' ) );
 			}
 		}
@@ -995,28 +993,13 @@ CREATE TABLE $wpdb->signups (
 			);
 			$current_site->blog_id = $wpdb->insert_id;
 
-			$site_user_id = (int) $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT meta_value
-				FROM $wpdb->sitemeta
-				WHERE meta_key = %s AND site_id = %d",
-					'admin_user_id',
-					$network_id
-				)
-			);
+			$site_user_id = WP_Legacy_Upgrade_Gateway::find_old_network_admin_id( $wpdb, $network_id );
 
 			WP_User_Functions::update_user_meta( $site_user_id, 'source_domain', $domain );
 			WP_User_Functions::update_user_meta( $site_user_id, 'primary_blog', $current_site->blog_id );
 
 			// Unable to use update_network_option() while populating the network.
-			$wpdb->insert(
-				$wpdb->sitemeta,
-				array(
-					'site_id'    => $network_id,
-					'meta_key'   => 'main_site',
-					'meta_value' => $current_site->blog_id,
-				)
-			);
+			WP_Network_Option_Gateway::insert( $wpdb, $network_id, 'main_site', $current_site->blog_id );
 
 			if ( $subdomain_install ) {
 				$wp_rewrite->set_permalink_structure( '/%year%/%monthnum%/%day%/%postname%/' );

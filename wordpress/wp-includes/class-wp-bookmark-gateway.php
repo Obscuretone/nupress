@@ -13,4 +13,8 @@ class WP_Bookmark_Gateway {
 	public static function reassign_owner_links( $wpdb, $user_id, $new_owner_id ) {
 		return $wpdb->update( $wpdb->links, array( 'link_owner' => $new_owner_id ), array( 'link_owner' => $user_id ) );
 	}
+
+	public static function update( $wpdb, $link_id, $fields ) {
+		return $wpdb->update( $wpdb->links, $fields, array( 'link_id' => $link_id ) );
+	}
 }
