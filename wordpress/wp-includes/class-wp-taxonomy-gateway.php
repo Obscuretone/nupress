@@ -78,4 +78,76 @@ class WP_Taxonomy_Gateway {
 	public static function update_term_count( $wpdb, $tt_id, $count ) {
 		return $wpdb->update( $wpdb->term_taxonomy, compact( 'count' ), array( 'term_taxonomy_id' => $tt_id ) );
 	}
+
+	public static function find_term_metadata( $wpdb, $term_id ) {
+		return $wpdb->get_results( $wpdb->prepare( "SELECT meta_key, meta_value, meta_id, term_id FROM $wpdb->termmeta WHERE term_id = %d ORDER BY meta_key,meta_id", $term_id ), ARRAY_A );
+	}
+
+	public static function find_taxonomy_children( $wpdb, $parent_id ) {
+		return $wpdb->get_results( "SELECT term_id, term_taxonomy_id FROM $wpdb->term_taxonomy WHERE `parent` = " . (int) $parent_id );
+	}
+
+	public static function find_term_meta_ids( $wpdb, $term_id ) {
+		return $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->termmeta WHERE term_id = %d ", $term_id ) );
+	}
+
+	public static function find_duplicate_term( $wpdb, $slug, $parent, $taxonomy, $term_id, $tt_id ) {
+		return $wpdb->get_row( $wpdb->prepare( "SELECT t.term_id, t.slug, tt.term_taxonomy_id, tt.taxonomy FROM $wpdb->terms AS t INNER JOIN $wpdb->term_taxonomy AS tt ON ( tt.term_id = t.term_id ) WHERE t.slug = %s AND tt.parent = %d AND tt.taxonomy = %s AND t.term_id < %d AND tt.term_taxonomy_id != %d", $slug, $parent, $taxonomy, $term_id, $tt_id ) );
+	}
+
+	public static function find_term_rows( $wpdb, $term_ids ) {
+		return $wpdb->get_results( sprintf( "SELECT t.*, tt.* FROM $wpdb->terms AS t INNER JOIN $wpdb->term_taxonomy AS tt ON t.term_id = tt.term_id WHERE t.term_id IN (%s)", implode( ',', array_map( 'intval', $term_ids ) ) ) );
+	}
+
+	public static function count_term_taxonomies( $wpdb, $term_id ) {
+		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->term_taxonomy WHERE term_id = %d", $term_id ) );
+	}
+
+	public static function find_term_taxonomy_id( $wpdb, $taxonomy, $term_id ) {
+		return $wpdb->get_var( $wpdb->prepare( "SELECT tt.term_taxonomy_id FROM $wpdb->term_taxonomy AS tt INNER JOIN $wpdb->terms AS t ON tt.term_id = t.term_id WHERE tt.taxonomy = %s AND t.term_id = %d", $taxonomy, $term_id ) );
+	}
+
+	public static function get_max_term_group( $wpdb ) {
+		return $wpdb->get_var( "SELECT MAX(term_group) FROM $wpdb->terms" );
+	}
+
+	public static function delete_term_taxonomy( $wpdb, $tt_id ) {
+		return $wpdb->delete( $wpdb->term_taxonomy, array( 'term_taxonomy_id' => $tt_id ) );
+	}
+
+	public static function delete_term( $wpdb, $term_id ) {
+		return $wpdb->delete( $wpdb->terms, array( 'term_id' => $term_id ) );
+	}
+
+	public static function insert_term( $wpdb, $data ) {
+		return $wpdb->insert( $wpdb->terms, $data );
+	}
+
+	public static function insert_term_taxonomy( $wpdb, $fields ) {
+		return $wpdb->insert( $wpdb->term_taxonomy, $fields );
+	}
+
+	public static function update_term( $wpdb, $term_id, $data ) {
+		return $wpdb->update( $wpdb->terms, $data, compact( 'term_id' ) );
+	}
+
+	public static function update_term_taxonomy( $wpdb, $tt_id, $fields ) {
+		return $wpdb->update( $wpdb->term_taxonomy, $fields, array( 'term_taxonomy_id' => $tt_id ) );
+	}
+
+	public static function reparent_taxonomy_children( $wpdb, $parent_id, $parent, $taxonomy ) {
+		return $wpdb->update( $wpdb->term_taxonomy, compact( 'parent' ), array( 'parent' => $parent_id ) + compact( 'taxonomy' ) );
+	}
+
+	public static function find_slug( $wpdb, $slug, $exclude_id = null ) {
+		if ( null !== $exclude_id ) {
+			return $wpdb->get_var( $wpdb->prepare( "SELECT slug FROM $wpdb->terms WHERE slug = %s AND term_id != %d", $slug, $exclude_id ) );
+		}
+
+		return $wpdb->get_var( $wpdb->prepare( "SELECT slug FROM $wpdb->terms WHERE slug = %s", $slug ) );
+	}
+
+	public static function find_term_rows_by_id( $wpdb, $term_id ) {
+		return $wpdb->get_results( $wpdb->prepare( "SELECT t.*, tt.* FROM $wpdb->terms AS t INNER JOIN $wpdb->term_taxonomy AS tt ON t.term_id = tt.term_id WHERE t.term_id = %d", $term_id ) );
+	}
 }

@@ -139,7 +139,7 @@ final class WP_Term {
 			$_term = false;
 
 			// Grab all matching terms, in case any are shared between taxonomies.
-			$terms = $wpdb->get_results( $wpdb->prepare( "SELECT t.*, tt.* FROM $wpdb->terms AS t INNER JOIN $wpdb->term_taxonomy AS tt ON t.term_id = tt.term_id WHERE t.term_id = %d", $term_id ) );
+			$terms = WP_Taxonomy_Gateway::find_term_rows_by_id( $wpdb, $term_id );
 			if ( ! $terms ) {
 				return false;
 			}

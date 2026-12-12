@@ -26,4 +26,25 @@ class Tests_Nupress_TaxonomyGateway extends WP_UnitTestCase {
 			unregister_taxonomy( $taxonomy );
 		}
 	}
+
+	public function test_deleting_a_term_reparents_children_and_removes_its_metadata() {
+		$taxonomy = 'nupress_hierarchy';
+		register_taxonomy( $taxonomy, 'post', array( 'hierarchical' => true ) );
+
+		try {
+			$root   = self::factory()->term->create( array( 'taxonomy' => $taxonomy ) );
+			$parent = self::factory()->term->create( array( 'taxonomy' => $taxonomy, 'parent' => $root ) );
+			$child  = self::factory()->term->create( array( 'taxonomy' => $taxonomy, 'parent' => $parent ) );
+			add_term_meta( $parent, 'nupress_fixture', 'stored' );
+
+			$this->assertIsArray( wp_update_term( $child, $taxonomy, array( 'name' => 'Renamed child' ) ) );
+			$this->assertTrue( wp_delete_term( $parent, $taxonomy ) );
+			$this->assertNull( get_term( $parent, $taxonomy ) );
+			$this->assertSame( $root, (int) get_term( $child, $taxonomy )->parent );
+			$this->assertSame( 'Renamed child', get_term( $child, $taxonomy )->name );
+			$this->assertSame( array(), get_term_meta( $parent, 'nupress_fixture' ) );
+		} finally {
+			unregister_taxonomy( $taxonomy );
+		}
+	}
 }

@@ -842,7 +842,7 @@ class WP_Taxonomy_Functions {
 			return $check;
 		}
 
-		return $wpdb->get_results( $wpdb->prepare( "SELECT meta_key, meta_value, meta_id, term_id FROM $wpdb->termmeta WHERE term_id = %d ORDER BY meta_key,meta_id", $term_id ), ARRAY_A );
+		return WP_Taxonomy_Gateway::find_term_metadata( $wpdb, $term_id );
 	}
 
 	/** @see register_term_meta() */
@@ -1261,7 +1261,7 @@ class WP_Taxonomy_Functions {
 			}
 			$parent = $term_obj->parent;
 
-			$edit_ids    = $wpdb->get_results( "SELECT term_id, term_taxonomy_id FROM $wpdb->term_taxonomy WHERE `parent` = " . (int) $term_obj->term_id );
+			$edit_ids    = WP_Taxonomy_Gateway::find_taxonomy_children( $wpdb, $term_obj->term_id );
 			$edit_tt_ids = WP_Functions_Functions::wp_list_pluck( $edit_ids, 'term_taxonomy_id' );
 
 			/**
@@ -1273,7 +1273,7 @@ class WP_Taxonomy_Functions {
 			 */
 			do_action( 'edit_term_taxonomies', $edit_tt_ids );
 
-			$wpdb->update( $wpdb->term_taxonomy, compact( 'parent' ), array( 'parent' => $term_obj->term_id ) + compact( 'taxonomy' ) );
+			WP_Taxonomy_Gateway::reparent_taxonomy_children( $wpdb, $term_obj->term_id, $parent, $taxonomy );
 
 			// Clean the cache for all child terms.
 			$edit_term_ids = WP_Functions_Functions::wp_list_pluck( $edit_ids, 'term_id' );
@@ -1328,7 +1328,7 @@ class WP_Taxonomy_Functions {
 			WP_Taxonomy_Functions::clean_object_term_cache( $_wp_suspend_cache_invalidation, $wp_taxonomies, $object_ids, $object_type );
 		}
 
-		$term_meta_ids = $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->termmeta WHERE term_id = %d ", $term ) );
+		$term_meta_ids = WP_Taxonomy_Gateway::find_term_meta_ids( $wpdb, $term );
 		foreach ( $term_meta_ids as $mid ) {
 			\delete_metadata_by_mid( 'term', $mid );
 		}
@@ -1342,7 +1342,7 @@ class WP_Taxonomy_Functions {
 		 */
 		do_action( 'delete_term_taxonomy', $tt_id );
 
-		$wpdb->delete( $wpdb->term_taxonomy, array( 'term_taxonomy_id' => $tt_id ) );
+		WP_Taxonomy_Gateway::delete_term_taxonomy( $wpdb, $tt_id );
 
 		/**
 		 * Fires immediately after a term taxonomy ID is deleted.
@@ -1354,8 +1354,8 @@ class WP_Taxonomy_Functions {
 		do_action( 'deleted_term_taxonomy', $tt_id );
 
 		// Delete the term if no taxonomies use it.
-		if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->term_taxonomy WHERE term_id = %d", $term ) ) ) {
-			$wpdb->delete( $wpdb->terms, array( 'term_id' => $term ) );
+		if ( ! WP_Taxonomy_Gateway::count_term_taxonomies( $wpdb, $term ) ) {
+			WP_Taxonomy_Gateway::delete_term( $wpdb, $term );
 		}
 
 		WP_Taxonomy_Functions::clean_term_cache( $wpdb, $_wp_suspend_cache_invalidation, $term, $taxonomy );
@@ -1622,7 +1622,7 @@ class WP_Taxonomy_Functions {
 				 * The alias is not in a group, so we create a new one
 				 * and add the alias to it.
 				 */
-				$term_group = $wpdb->get_var( "SELECT MAX(term_group) FROM $wpdb->terms" ) + 1;
+				$term_group = WP_Taxonomy_Gateway::get_max_term_group( $wpdb ) + 1;
 
 				WP_Taxonomy_Functions::wp_update_term(
 					$wpdb, $wp_taxonomies, $_wp_suspend_cache_invalidation,
@@ -1710,7 +1710,7 @@ class WP_Taxonomy_Functions {
 		 */
 		$data = apply_filters( 'wp_insert_term_data', $data, $taxonomy, $args );
 
-		if ( false === $wpdb->insert( $wpdb->terms, $data ) ) {
+		if ( false === WP_Taxonomy_Gateway::insert_term( $wpdb, $data ) ) {
 			return $create_error( 'db_insert_error', __( 'Could not insert term into the database.' ), $wpdb->last_error );
 		}
 
@@ -1722,14 +1722,14 @@ class WP_Taxonomy_Functions {
 
 			/** This action is documented in wp-includes/taxonomy.php */
 			do_action( 'edit_terms', $term_id, $taxonomy, $args );
-			$wpdb->update( $wpdb->terms, compact( 'slug' ), compact( 'term_id' ) );
+			WP_Taxonomy_Gateway::update_term( $wpdb, $term_id, compact( 'slug' ) );
 
 			/** This action is documented in wp-includes/taxonomy.php */
 			do_action( 'edited_terms', $term_id, $taxonomy, $args );
 		}
 
 		/** @var decimal-int-string|null $tt_id */
-		$tt_id = $wpdb->get_var( $wpdb->prepare( "SELECT tt.term_taxonomy_id FROM $wpdb->term_taxonomy AS tt INNER JOIN $wpdb->terms AS t ON tt.term_id = t.term_id WHERE tt.taxonomy = %s AND t.term_id = %d", $taxonomy, $term_id ) );
+		$tt_id = WP_Taxonomy_Gateway::find_term_taxonomy_id( $wpdb, $taxonomy, $term_id );
 
 		if ( ! empty( $tt_id ) ) {
 			return array(
@@ -1738,7 +1738,7 @@ class WP_Taxonomy_Functions {
 			);
 		}
 
-		if ( false === $wpdb->insert( $wpdb->term_taxonomy, compact( 'term_id', 'taxonomy', 'description', 'parent' ) + array( 'count' => 0 ) ) ) {
+		if ( false === WP_Taxonomy_Gateway::insert_term_taxonomy( $wpdb, compact( 'term_id', 'taxonomy', 'description', 'parent' ) + array( 'count' => 0 ) ) ) {
 			return $create_error( 'db_insert_error', __( 'Could not insert term taxonomy into the database.' ), $wpdb->last_error );
 		}
 
@@ -1750,7 +1750,7 @@ class WP_Taxonomy_Functions {
 		 * and term_taxonomy_id of the older term instead. Then return out of the function so that the "create" hooks
 		 * are not fired.
 		 */
-		$duplicate_term = $wpdb->get_row( $wpdb->prepare( "SELECT t.term_id, t.slug, tt.term_taxonomy_id, tt.taxonomy FROM $wpdb->terms AS t INNER JOIN $wpdb->term_taxonomy AS tt ON ( tt.term_id = t.term_id ) WHERE t.slug = %s AND tt.parent = %d AND tt.taxonomy = %s AND t.term_id < %d AND tt.term_taxonomy_id != %d", $slug, $parent, $taxonomy, $term_id, $tt_id ) );
+		$duplicate_term = WP_Taxonomy_Gateway::find_duplicate_term( $wpdb, $slug, $parent, $taxonomy, $term_id, $tt_id );
 
 		/**
 		 * Filters the duplicate term check that takes place during term creation.
@@ -1771,8 +1771,8 @@ class WP_Taxonomy_Functions {
 		$duplicate_term = apply_filters( 'wp_insert_term_duplicate_term_check', $duplicate_term, $term, $taxonomy, $args, $tt_id );
 
 		if ( $duplicate_term ) {
-			$wpdb->delete( $wpdb->terms, array( 'term_id' => $term_id ) );
-			$wpdb->delete( $wpdb->term_taxonomy, array( 'term_taxonomy_id' => $tt_id ) );
+			WP_Taxonomy_Gateway::delete_term( $wpdb, $term_id );
+			WP_Taxonomy_Gateway::delete_term_taxonomy( $wpdb, $tt_id );
 
 			$term_id = (int) $duplicate_term->term_id;
 			$tt_id   = (int) $duplicate_term->term_taxonomy_id;
@@ -2197,20 +2197,15 @@ class WP_Taxonomy_Functions {
 				$slug = WP_Formatting_Functions::wp_truncate_slug( $slug . $parent_suffix, 200 );
 			}
 
-			if ( ! empty( $term->term_id ) ) {
-				$query = $wpdb->prepare( "SELECT slug FROM $wpdb->terms WHERE slug = %s AND term_id != %d", $slug, $term->term_id );
-			} else {
-				$query = $wpdb->prepare( "SELECT slug FROM $wpdb->terms WHERE slug = %s", $slug );
-			}
-
-			if ( $wpdb->get_var( $query ) ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			$exclude_id = empty( $term->term_id ) ? null : $term->term_id;
+			if ( WP_Taxonomy_Gateway::find_slug( $wpdb, $slug, $exclude_id ) ) {
 				$num = 2;
 				do {
 					// Reserve room for the suffix so the result still fits the 200 character column.
 					$numeric_suffix = "-$num";
 					$alt_slug       = WP_Formatting_Functions::wp_truncate_slug( $slug, 200 - strlen( $numeric_suffix ) ) . $numeric_suffix;
 					++$num;
-					$slug_check = $wpdb->get_var( $wpdb->prepare( "SELECT slug FROM $wpdb->terms WHERE slug = %s", $alt_slug ) );
+					$slug_check = WP_Taxonomy_Gateway::find_slug( $wpdb, $alt_slug );
 				} while ( $slug_check );
 				$slug = $alt_slug;
 			}
@@ -2303,7 +2298,7 @@ class WP_Taxonomy_Functions {
 				 * The alias is not in a group, so we create a new one
 				 * and add the alias to it.
 				 */
-				$term_group = $wpdb->get_var( "SELECT MAX(term_group) FROM $wpdb->terms" ) + 1;
+				$term_group = WP_Taxonomy_Gateway::get_max_term_group( $wpdb ) + 1;
 
 				WP_Taxonomy_Functions::wp_update_term(
 					$wpdb, $wp_taxonomies, $_wp_suspend_cache_invalidation,
@@ -2348,7 +2343,7 @@ class WP_Taxonomy_Functions {
 			}
 		}
 
-		$tt_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT tt.term_taxonomy_id FROM $wpdb->term_taxonomy AS tt INNER JOIN $wpdb->terms AS t ON tt.term_id = t.term_id WHERE tt.taxonomy = %s AND t.term_id = %d", $taxonomy, $term_id ) );
+		$tt_id = (int) WP_Taxonomy_Gateway::find_term_taxonomy_id( $wpdb, $taxonomy, $term_id );
 
 		// Check whether this is a shared term that needs splitting.
 		$_term_id = WP_Taxonomy_Functions::_split_shared_term( $wpdb, $_wp_suspend_cache_invalidation, $term_id, $tt_id, create_error: $create_error );
@@ -2382,11 +2377,11 @@ class WP_Taxonomy_Functions {
 		 */
 		$data = apply_filters( 'wp_update_term_data', $data, $term_id, $taxonomy, $args );
 
-		$wpdb->update( $wpdb->terms, $data, compact( 'term_id' ) );
+		WP_Taxonomy_Gateway::update_term( $wpdb, $term_id, $data );
 
 		if ( empty( $slug ) ) {
 			$slug = WP_Formatting_Functions::sanitize_title( $name, $term_id );
-			$wpdb->update( $wpdb->terms, compact( 'slug' ), compact( 'term_id' ) );
+			WP_Taxonomy_Gateway::update_term( $wpdb, $term_id, compact( 'slug' ) );
 		}
 
 		/**
@@ -2414,7 +2409,7 @@ class WP_Taxonomy_Functions {
 		 */
 		do_action( 'edit_term_taxonomy', $tt_id, $taxonomy, $args );
 
-		$wpdb->update( $wpdb->term_taxonomy, compact( 'term_id', 'taxonomy', 'description', 'parent' ), array( 'term_taxonomy_id' => $tt_id ) );
+		WP_Taxonomy_Gateway::update_term_taxonomy( $wpdb, $tt_id, compact( 'term_id', 'taxonomy', 'description', 'parent' ) );
 
 		/**
 		 * Fires immediately after a term-taxonomy relationship is updated.
@@ -2838,7 +2833,7 @@ class WP_Taxonomy_Functions {
 	public static function _prime_term_caches( &$wpdb, $term_ids, $update_meta_cache = true ) {
 		$non_cached_ids = WP_Functions_Functions::_get_non_cached_ids( $term_ids, 'terms' );
 		if ( ! empty( $non_cached_ids ) ) {
-			$fresh_terms = $wpdb->get_results( sprintf( "SELECT t.*, tt.* FROM $wpdb->terms AS t INNER JOIN $wpdb->term_taxonomy AS tt ON t.term_id = tt.term_id WHERE t.term_id IN (%s)", implode( ',', array_map( 'intval', $non_cached_ids ) ) ) );
+			$fresh_terms = WP_Taxonomy_Gateway::find_term_rows( $wpdb, $non_cached_ids );
 
 			WP_Taxonomy_Functions::update_term_cache( $fresh_terms );
 		}
@@ -2970,7 +2965,7 @@ class WP_Taxonomy_Functions {
 			'term_group' => $shared_term->term_group,
 		);
 
-		if ( false === $wpdb->insert( $wpdb->terms, $new_term_data ) ) {
+		if ( false === WP_Taxonomy_Gateway::insert_term( $wpdb, $new_term_data ) ) {
 			return $create_error( 'db_insert_error', __( 'Could not split shared term.' ), $wpdb->last_error );
 		}
 
@@ -3230,7 +3225,7 @@ class WP_Taxonomy_Functions {
 			return false;
 		}
 
-		$tt_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->term_taxonomy WHERE term_id = %d", $term_id ) );
+		$tt_count = WP_Taxonomy_Gateway::count_term_taxonomies( $wpdb, $term_id );
 
 		return $tt_count > 1;
 	}
