@@ -704,13 +704,11 @@ class WP_Feed_Functions {
 		$create_error     ??= array( WP_Error_Factory::class, 'create' );
 
 
-		if ( ! class_exists( 'SimplePie\SimplePie', false ) ) {
-			require_once ABSPATH . WPINC . '/class-simplepie.php';
-		}
+		_wp_load_simplepie_library();
 
-		require_once ABSPATH . WPINC . '/class-wp-feed-cache-transient.php';
-		require_once ABSPATH . WPINC . '/class-wp-simplepie-file.php';
-		require_once ABSPATH . WPINC . '/class-wp-simplepie-sanitize-kses.php';
+		class_exists( WP_Feed_Cache_Transient::class );
+		class_exists( WP_SimplePie_File::class );
+		class_exists( WP_SimplePie_Sanitize_KSES::class );
 
 		$feed = $create_feed();
 
@@ -728,7 +726,7 @@ class WP_Feed_Functions {
 			$feed->set_cache_location( 'wp_transient' );
 		} else {
 			// Back-compat for SimplePie 1.2.x.
-			require_once ABSPATH . WPINC . '/class-wp-feed-cache.php';
+			class_exists( WP_Feed_Cache::class );
 			$feed->set_cache_class( 'WP_Feed_Cache' );
 		}
 

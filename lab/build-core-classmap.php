@@ -56,14 +56,19 @@ $vendor      = '~^wp-includes/(?:ID3|PHPMailer|Requests|SimplePie|Text|php-ai-cl
 	. '|^wp-includes/(?:atomlib|class-IXR|class-json|class-phpass|class-pop3|class-requests|class-simplepie|class-snoopy|rss)\.php$'
 	. '|^wp-admin/includes/(?:class-ftp[^/]*|class-pclzip)\.php$~';
 
-// These audited diff components have fixed declaration dependencies.
-$diff_components = array(
+// These audited components can load on demand with their declaration dependencies.
+$loadable_components = array(
 	'wp-includes/Text/Diff.php',
 	'wp-includes/Text/Diff/Renderer.php',
 	'wp-includes/Text/Diff/Renderer/inline.php',
 	'wp-includes/Text/Exception.php',
 	'wp-includes/class-wp-text-diff-renderer-table.php',
+	'wp-includes/class-wp-feed-cache.php',
+	'wp-includes/class-wp-simplepie-sanitize-kses.php',
 );
+
+// The runtime class loader starts SimplePie's native autoloader for these adapters.
+$simplepie_parents = array( 'simplepie\cache', 'simplepie\cache\base', 'simplepie\file', 'simplepie\sanitize' );
 
 $files = new AppendIterator();
 $files->append( new DirectoryIterator( $root ) );
@@ -82,7 +87,7 @@ foreach ( $files as $file ) {
 	}
 	$statements = $traverser->traverse( $parser->parse( $code ) ?? array() );
 	$reason     = preg_match( $vendor, $path ) ? 'bundled library' : ( defines_only_classes( $statements ) ? '' : 'mixed or conditional definition' );
-	if ( in_array( $path, $diff_components, true ) ) {
+	if ( in_array( $path, $loadable_components, true ) ) {
 		$reason = '';
 	}
 	foreach ( $finder->findInstanceOf( $statements, Node\Stmt\ClassLike::class ) as $class ) {
@@ -115,7 +120,7 @@ do {
 	$previous_count = count( $map );
 	foreach ( $map as $name => $path ) {
 		foreach ( $dependencies[ $name ] as $parent ) {
-			if ( ! isset( $map[ $parent ] ) && ! class_exists( $parent, false ) && ! interface_exists( $parent, false ) && ! trait_exists( $parent, false ) ) {
+			if ( ! isset( $map[ $parent ] ) && ! in_array( $parent, $simplepie_parents, true ) && ! class_exists( $parent, false ) && ! interface_exists( $parent, false ) && ! trait_exists( $parent, false ) ) {
 				$deferred[ $name ] = "requires existing loader for $parent";
 				unset( $map[ $name ] );
 				break;

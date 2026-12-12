@@ -9,11 +9,9 @@
 
 WP_Functions_Functions::_deprecated_file( basename( __FILE__ ), '4.7.0', 'fetch_feed()' );
 
-if ( ! class_exists( 'SimplePie\SimplePie', false ) ) {
-	require_once ABSPATH . WPINC . '/class-simplepie.php';
-}
+_wp_load_simplepie_library();
 
-require_once ABSPATH . WPINC . '/class-wp-feed-cache.php';
-require_once ABSPATH . WPINC . '/class-wp-feed-cache-transient.php';
-require_once ABSPATH . WPINC . '/class-wp-simplepie-file.php';
-require_once ABSPATH . WPINC . '/class-wp-simplepie-sanitize-kses.php';
+class_exists( WP_Feed_Cache::class );
+class_exists( WP_Feed_Cache_Transient::class );
+class_exists( WP_SimplePie_File::class );
+class_exists( WP_SimplePie_Sanitize_KSES::class );
