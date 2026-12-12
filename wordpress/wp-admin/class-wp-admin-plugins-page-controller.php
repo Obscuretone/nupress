@@ -177,4 +177,74 @@ class WP_Admin_Plugins_Page_Controller {
 
 		wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?deactivate-multi=true&plugin_status=$status&paged=$page&s=$s" ) );
 	}
+
+	public function update_auto_updates( &$action, &$plugin, &$plugins, &$status, &$page, &$s, array &$post ): void {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) || ! WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'plugin' ) ) {
+			\wp_die( __( 'Sorry, you are not allowed to manage plugins automatic updates.' ) );
+		}
+
+		if ( WP_Load_Functions::is_multisite() && ! \is_network_admin() ) {
+			\wp_die( __( 'Please connect to your network admin to manage plugins automatic updates.' ) );
+		}
+
+		$redirect = WP_Link_Template_Functions::self_admin_url( "plugins.php?plugin_status={$status}&paged={$page}&s={$s}" );
+
+		if ( 'enable-auto-update' === $action || 'disable-auto-update' === $action ) {
+			if ( empty( $plugin ) ) {
+				wp_redirect( $redirect );
+				return;
+			}
+
+			($this->check_referer)( 'updates' );
+		} else {
+			if ( empty( $post['checked'] ) ) {
+				wp_redirect( $redirect );
+				return;
+			}
+
+			($this->check_referer)( 'bulk-plugins' );
+		}
+
+		$auto_updates = (array) WP_Option_Functions::get_site_option( 'auto_update_plugins', array() );
+
+		if ( 'enable-auto-update' === $action ) {
+			$auto_updates[] = $plugin;
+			$auto_updates   = array_unique( $auto_updates );
+			$redirect       = \add_query_arg( array( 'enabled-auto-update' => 'true' ), $redirect );
+		} elseif ( 'disable-auto-update' === $action ) {
+			$auto_updates = array_diff( $auto_updates, array( $plugin ) );
+			$redirect     = \add_query_arg( array( 'disabled-auto-update' => 'true' ), $redirect );
+		} else {
+			$plugins = (array) WP_Formatting_Functions::wp_unslash( $post['checked'] );
+
+			if ( 'enable-auto-update-selected' === $action ) {
+				$new_auto_updates = array_merge( $auto_updates, $plugins );
+				$new_auto_updates = array_unique( $new_auto_updates );
+				$query_args       = array( 'enabled-auto-update-multi' => 'true' );
+			} else {
+				$new_auto_updates = array_diff( $auto_updates, $plugins );
+				$query_args       = array( 'disabled-auto-update-multi' => 'true' );
+			}
+
+			// Return early if all selected plugins already have auto-updates enabled or disabled.
+			// Must use non-strict comparison, so that array order is not treated as significant.
+			if ( $new_auto_updates == $auto_updates ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual
+				wp_redirect( $redirect );
+				return;
+			}
+
+			$auto_updates = $new_auto_updates;
+			$redirect     = \add_query_arg( $query_args, $redirect );
+		}
+
+		/** This filter is documented in wp-admin/includes/class-wp-plugins-list-table.php */
+		$all_items = apply_filters( 'all_plugins', WP_Admin_Plugin_Functions::get_plugins() );
+
+		// Remove plugins that don't exist or have been deleted since the option was last updated.
+		$auto_updates = array_intersect( $auto_updates, array_keys( $all_items ) );
+
+		WP_Option_Functions::update_site_option( 'auto_update_plugins', $auto_updates );
+
+		wp_redirect( $redirect );
+	}
 }
