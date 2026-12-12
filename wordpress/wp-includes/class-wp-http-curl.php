@@ -21,6 +21,13 @@
 #[AllowDynamicProperties]
 class WP_Http_Curl {
 
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_http_error_factory = array( WP_Error_Factory::class, 'create' );
+
+	public function __construct( ?callable $create_error = null ) {
+		$this->wp_http_error_factory = $create_error ?? $this->wp_http_error_factory;
+	}
+
 	/**
 	 * Temporary header storage for during requests.
 	 *
@@ -192,7 +199,7 @@ class WP_Http_Curl {
 				$this->stream_handle = fopen( $parsed_args['filename'], 'w+' );
 			}
 			if ( ! $this->stream_handle ) {
-				return new WP_Error(
+				return ( $this->wp_http_error_factory )(
 					'http_request_failed',
 					sprintf(
 						/* translators: 1: fopen(), 2: File name. */
@@ -246,7 +253,7 @@ class WP_Http_Curl {
 					curl_close( $handle );
 				}
 
-				return new WP_Error( 'http_request_failed', $curl_error );
+				return ( $this->wp_http_error_factory )( 'http_request_failed', $curl_error );
 			}
 
 			if ( in_array( curl_getinfo( $handle, CURLINFO_HTTP_CODE ), array( 301, 302 ), true ) ) {
@@ -254,7 +261,7 @@ class WP_Http_Curl {
 					curl_close( $handle );
 				}
 
-				return new WP_Error( 'http_request_failed', __( 'Too many redirects.' ) );
+				return ( $this->wp_http_error_factory )( 'http_request_failed', __( 'Too many redirects.' ) );
 			}
 
 			if ( PHP_VERSION_ID < 80000 ) { // curl_close() has no effect as of PHP 8.0.
@@ -295,13 +302,13 @@ class WP_Http_Curl {
 
 						fclose( $this->stream_handle );
 
-						return new WP_Error( 'http_request_failed', __( 'Failed to write request to temporary file.' ) );
+						return ( $this->wp_http_error_factory )( 'http_request_failed', __( 'Failed to write request to temporary file.' ) );
 					} else {
 						if ( PHP_VERSION_ID < 80000 ) { // curl_close() has no effect as of PHP 8.0.
 							curl_close( $handle );
 						}
 
-						return new WP_Error( 'http_request_failed', curl_error( $handle ) );
+						return ( $this->wp_http_error_factory )( 'http_request_failed', curl_error( $handle ) );
 					}
 				}
 			} else {
@@ -312,7 +319,7 @@ class WP_Http_Curl {
 						curl_close( $handle );
 					}
 
-					return new WP_Error( 'http_request_failed', $curl_error );
+					return ( $this->wp_http_error_factory )( 'http_request_failed', $curl_error );
 				}
 			}
 
@@ -321,7 +328,7 @@ class WP_Http_Curl {
 					curl_close( $handle );
 				}
 
-				return new WP_Error( 'http_request_failed', __( 'Too many redirects.' ) );
+				return ( $this->wp_http_error_factory )( 'http_request_failed', __( 'Too many redirects.' ) );
 			}
 		}
 

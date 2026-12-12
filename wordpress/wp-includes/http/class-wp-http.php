@@ -19,6 +19,13 @@
 #[AllowDynamicProperties]
 class WP_Http {
 
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_http_error_factory = array( WP_Error_Factory::class, 'create' );
+
+	public function __construct( ?callable $create_error = null ) {
+		$this->wp_http_error_factory = $create_error ?? $this->wp_http_error_factory;
+	}
+
 	// Aliases for HTTP response codes.
 	const HTTP_CONTINUE       = 100;
 	const SWITCHING_PROTOCOLS = 101;
@@ -279,7 +286,7 @@ class WP_Http {
 		$parsed_url = parse_url( $url );
 
 		if ( empty( $url ) || empty( $parsed_url['scheme'] ) ) {
-			$response = new WP_Error( 'http_request_failed', __( 'A valid URL was not provided.' ) );
+			$response = ( $this->wp_http_error_factory )( 'http_request_failed', __( 'A valid URL was not provided.' ) );
 			/** This action is documented in wp-includes/class-wp-http.php */
 			do_action( 'http_api_debug', $response, 'response', 'WpOrg\Requests\Requests', $parsed_args, $url );
 			return $response;
@@ -287,7 +294,7 @@ class WP_Http {
 
 		if ( $this->block_request( $url ) ) {
 			/* translators: %s: URL to which the HTTP request was blocked. */
-			$response = new WP_Error( 'http_request_not_executed', sprintf( __( 'User has blocked requests through HTTP to the URL: %s.' ), $url ) );
+			$response = ( $this->wp_http_error_factory )( 'http_request_not_executed', sprintf( __( 'User has blocked requests through HTTP to the URL: %s.' ), $url ) );
 			/** This action is documented in wp-includes/class-wp-http.php */
 			do_action( 'http_api_debug', $response, 'response', 'WpOrg\Requests\Requests', $parsed_args, $url );
 			return $response;
@@ -304,7 +311,7 @@ class WP_Http {
 			// and perms of destination directory.
 			$parsed_args['blocking'] = true;
 			if ( ! WP_Functions_Functions::wp_is_writable( dirname( $parsed_args['filename'] ) ) ) {
-				$response = new WP_Error( 'http_request_failed', __( 'Destination directory for file streaming does not exist or is not writable.' ) );
+				$response = ( $this->wp_http_error_factory )( 'http_request_failed', __( 'Destination directory for file streaming does not exist or is not writable.' ) );
 				/** This action is documented in wp-includes/class-wp-http.php */
 				do_action( 'http_api_debug', $response, 'response', 'WpOrg\Requests\Requests', $parsed_args, $url );
 				return $response;
@@ -409,7 +416,7 @@ class WP_Http {
 			// Add the original object to the array.
 			$response['http_response'] = $http_response;
 		} catch ( WpOrg\Requests\Exception $e ) {
-			$response = new WP_Error( 'http_request_failed', $e->getMessage() );
+			$response = ( $this->wp_http_error_factory )( 'http_request_failed', $e->getMessage() );
 		}
 
 		WP_Functions_Functions::reset_mbstring_encoding();
@@ -601,7 +608,7 @@ class WP_Http {
 
 		$class = $this->_get_first_available_transport( $args, $url );
 		if ( ! $class ) {
-			return new WP_Error( 'http_failure', __( 'There are no HTTP transports available which can complete the requested request.' ) );
+			return ( $this->wp_http_error_factory )( 'http_failure', __( 'There are no HTTP transports available which can complete the requested request.' ) );
 		}
 
 		// Transport claims to support request, instantiate it and give it a whirl.
@@ -1071,7 +1078,7 @@ class WP_Http {
 
 		// Don't redirect if we've run out of redirects.
 		if ( $args['redirection']-- <= 0 ) {
-			return new WP_Error( 'http_request_failed', __( 'Too many redirects.' ) );
+			return WP_Error_Factory::create( 'http_request_failed', __( 'Too many redirects.' ) );
 		}
 
 		$redirect_location = $response['headers']['location'];

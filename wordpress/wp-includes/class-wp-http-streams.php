@@ -17,6 +17,13 @@
  */
 #[AllowDynamicProperties]
 class WP_Http_Streams {
+
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_http_error_factory = array( WP_Error_Factory::class, 'create' );
+
+	public function __construct( ?callable $create_error = null ) {
+		$this->wp_http_error_factory = $create_error ?? $this->wp_http_error_factory;
+	}
 	/**
 	 * Send a HTTP request to a URI using PHP Streams.
 	 *
@@ -198,16 +205,16 @@ class WP_Http_Streams {
 		if ( false === $handle ) {
 			// SSL connection failed due to expired/invalid cert, or, OpenSSL configuration is broken.
 			if ( $secure_transport && 0 === $connection_error && '' === $connection_error_str ) {
-				return new WP_Error( 'http_request_failed', __( 'The SSL certificate for the host could not be verified.' ) );
+				return ( $this->wp_http_error_factory )( 'http_request_failed', __( 'The SSL certificate for the host could not be verified.' ) );
 			}
 
-			return new WP_Error( 'http_request_failed', $connection_error . ': ' . $connection_error_str );
+			return ( $this->wp_http_error_factory )( 'http_request_failed', $connection_error . ': ' . $connection_error_str );
 		}
 
 		// Verify that the SSL certificate is valid for this request.
 		if ( $secure_transport && $ssl_verify && ! $proxy->is_enabled() ) {
 			if ( ! self::verify_ssl_certificate( $handle, $parsed_url['host'] ) ) {
-				return new WP_Error( 'http_request_failed', __( 'The SSL certificate for the host could not be verified.' ) );
+				return ( $this->wp_http_error_factory )( 'http_request_failed', __( 'The SSL certificate for the host could not be verified.' ) );
 			}
 		}
 
@@ -289,7 +296,7 @@ class WP_Http_Streams {
 			}
 
 			if ( ! $stream_handle ) {
-				return new WP_Error(
+				return ( $this->wp_http_error_factory )(
 					'http_request_failed',
 					sprintf(
 						/* translators: 1: fopen(), 2: File name. */
@@ -329,7 +336,7 @@ class WP_Http_Streams {
 				if ( $bytes_written_to_file !== $this_block_size ) {
 					fclose( $handle );
 					fclose( $stream_handle );
-					return new WP_Error( 'http_request_failed', __( 'Failed to write request to temporary file.' ) );
+					return ( $this->wp_http_error_factory )( 'http_request_failed', __( 'Failed to write request to temporary file.' ) );
 				}
 
 				$bytes_written += $bytes_written_to_file;
