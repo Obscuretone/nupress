@@ -76,4 +76,8 @@ class WP_Network_Option_Gateway {
 			)
 		);
 	}
+
+	public static function has_legacy_subdomain_install( $wpdb ) {
+		return (bool) $wpdb->get_var( "SELECT meta_value FROM $wpdb->sitemeta WHERE site_id = 1 AND meta_key = 'subdomain_install'" );
+	}
 }

@@ -28,4 +28,12 @@ class WP_Bookmark_Gateway {
 			)
 		);
 	}
+
+	public static function insert( $wpdb, $fields ) {
+		return $wpdb->insert( $wpdb->links, $fields );
+	}
+
+	public static function delete( $wpdb, $link_id ) {
+		return $wpdb->delete( $wpdb->links, array( 'link_id' => $link_id ) );
+	}
 }

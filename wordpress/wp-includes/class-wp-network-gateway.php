@@ -17,4 +17,8 @@ class WP_Network_Gateway {
 	public static function insert( $wpdb, $data ) {
 		return $wpdb->insert( $wpdb->site, $data );
 	}
+
+	public static function find_first_domain( $wpdb ) {
+		return $wpdb->get_var( "SELECT domain FROM $wpdb->site ORDER BY id ASC LIMIT 1" );
+	}
 }

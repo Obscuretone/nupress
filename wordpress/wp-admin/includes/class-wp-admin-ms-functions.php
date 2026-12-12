@@ -798,25 +798,8 @@ var tb_pathToImage = "<?php echo WP_Formatting_Functions::esc_js( WP_Link_Templa
 							$user_has_content = (bool) apply_filters( 'users_have_additional_content', false, array( $delete_user->ID ) );
 
 							if ( ! $user_has_content ) {
-								if ( $wpdb->get_var(
-									$wpdb->prepare(
-										"SELECT ID FROM {$wpdb->posts}
-									WHERE post_author = %d
-									LIMIT 1",
-										$delete_user->ID
-									)
-								) ) {
-									$user_has_content = true;
-								} elseif ( $wpdb->get_var(
-									$wpdb->prepare(
-										"SELECT link_id FROM {$wpdb->links}
-									WHERE link_owner = %d
-									LIMIT 1",
-										$delete_user->ID
-									)
-								) ) {
-									$user_has_content = true;
-								}
+								$user_has_content = WP_Post_Gateway::has_author_posts( $wpdb, $delete_user->ID )
+									|| WP_Bookmark_Gateway::has_owner_links( $wpdb, $delete_user->ID );
 							}
 							\restore_current_blog();
 

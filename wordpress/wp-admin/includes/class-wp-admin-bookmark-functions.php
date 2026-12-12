@@ -72,7 +72,7 @@ class WP_Admin_Bookmark_Functions {
 
 		WP_Taxonomy_Functions::wp_delete_object_term_relationships( $link_id, 'link_category' );
 
-		$wpdb->delete( $wpdb->links, array( 'link_id' => $link_id ) );
+		WP_Bookmark_Gateway::delete( $wpdb, $link_id );
 
 		/**
 		 * Fires after a link has been deleted.
@@ -155,7 +155,7 @@ class WP_Admin_Bookmark_Functions {
 		}
 
 		if ( $update ) {
-			if ( false === $wpdb->update( $wpdb->links, compact( 'link_url', 'link_name', 'link_image', 'link_target', 'link_description', 'link_visible', 'link_owner', 'link_rating', 'link_rel', 'link_notes', 'link_rss', 'link_updated' ), compact( 'link_id' ) ) ) {
+			if ( false === WP_Bookmark_Gateway::update( $wpdb, $link_id, compact( 'link_url', 'link_name', 'link_image', 'link_target', 'link_description', 'link_visible', 'link_owner', 'link_rating', 'link_rel', 'link_notes', 'link_rss', 'link_updated' ) ) ) {
 				if ( $wp_error ) {
 					return $create_error( 'db_update_error', __( 'Could not update link in the database.' ), $wpdb->last_error );
 				} else {
@@ -163,7 +163,7 @@ class WP_Admin_Bookmark_Functions {
 				}
 			}
 		} else {
-			if ( false === $wpdb->insert( $wpdb->links, compact( 'link_url', 'link_name', 'link_image', 'link_target', 'link_description', 'link_visible', 'link_owner', 'link_rating', 'link_rel', 'link_notes', 'link_rss', 'link_updated' ) ) ) {
+			if ( false === WP_Bookmark_Gateway::insert( $wpdb, compact( 'link_url', 'link_name', 'link_image', 'link_target', 'link_description', 'link_visible', 'link_owner', 'link_rating', 'link_rel', 'link_notes', 'link_rss', 'link_updated' ) ) ) {
 				if ( $wp_error ) {
 					return $create_error( 'db_insert_error', __( 'Could not insert link into the database.' ), $wpdb->last_error );
 				} else {

@@ -346,4 +346,8 @@ class WP_Post_Gateway {
 			)
 		);
 	}
+
+	public static function find_old_published_post( $wpdb ) {
+		return $wpdb->get_row( "SELECT ID FROM $wpdb->posts WHERE post_date < DATE_SUB(NOW(), INTERVAL 1 MONTH) AND post_status = 'publish'" );
+	}
 }

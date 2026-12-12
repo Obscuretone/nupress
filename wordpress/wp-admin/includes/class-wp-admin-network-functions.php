@@ -8,8 +8,8 @@
 class WP_Admin_Network_Functions {
 	/** @see network_domain_check() */
 	public static function network_domain_check( &$wpdb ) {
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->site ) ) ) ) {
-			return $wpdb->get_var( "SELECT domain FROM $wpdb->site ORDER BY id ASC LIMIT 1" );
+		if ( WP_Schema_Gateway::find_matching_table( $wpdb, $wpdb->site ) ) {
+			return WP_Network_Gateway::find_first_domain( $wpdb );
 		}
 
 		return false;
@@ -44,7 +44,7 @@ class WP_Admin_Network_Functions {
 			return true;
 		}
 
-		$post = $wpdb->get_row( "SELECT ID FROM $wpdb->posts WHERE post_date < DATE_SUB(NOW(), INTERVAL 1 MONTH) AND post_status = 'publish'" );
+		$post = WP_Post_Gateway::find_old_published_post( $wpdb );
 		if ( empty( $post ) ) {
 			return true;
 		}
@@ -106,7 +106,7 @@ class WP_Admin_Network_Functions {
 	<p><?php _e( 'The original configuration steps are shown here for reference.' ); ?></p>
 			<?php
 			} else {
-				$subdomain_install = (bool) $wpdb->get_var( "SELECT meta_value FROM $wpdb->sitemeta WHERE site_id = 1 AND meta_key = 'subdomain_install'" );
+				$subdomain_install = WP_Network_Option_Gateway::has_legacy_subdomain_install( $wpdb );
 
 				WP_Functions_Functions::wp_admin_notice(
 					'<strong>' . __( 'Warning:' ) . '</strong> ' . __( 'An existing WordPress network was detected.' ),
