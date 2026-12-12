@@ -8,7 +8,9 @@
 
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
-require ABSPATH . 'wp-admin/includes/theme-install.php';
+WP_Admin_Theme_Install_Functions::register_legacy_functions();
+$themes_allowedtags   = WP_Admin_Theme_Install_Functions::allowed_theme_tags();
+$theme_field_defaults = WP_Admin_Theme_Install_Functions::default_theme_fields();
 
 $tab = ! empty( $_REQUEST['tab'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['tab'] ) : '';
 

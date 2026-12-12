@@ -33,7 +33,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 	 * @global array  $theme_field_defaults
 	 */
 	public function prepare_items() {
-		require ABSPATH . 'wp-admin/includes/theme-install.php';
+		WP_Admin_Theme_Install_Functions::register_legacy_functions();
 
 		$tabs =& $this->list_table_state()->value( 'tabs' );
 		$tab =& $this->list_table_state()->value( 'tab' );
