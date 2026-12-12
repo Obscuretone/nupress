@@ -276,96 +276,16 @@ switch ( $action ) {
 		 */
 		do_action( 'admin_email_confirm', $errors );
 
-		?>
 
-		<form class="admin-email-confirm-form" name="admin-email-confirm-form" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::site_url( 'wp-login.php?action=confirm_admin_email', 'login_post' ) ); ?>" method="post">
-			<?php
-			/**
-			 * Fires inside the admin-email-confirm-form form tags, before the hidden fields.
-			 *
-			 * @since 5.3.0
-			 */
-			do_action( 'admin_email_confirm_form' );
-
-			WP_Functions_Functions::wp_nonce_field( 'confirm_admin_email', 'confirm_admin_email_nonce' );
-
-			?>
-			<input type="hidden" name="redirect_to" value="<?php echo WP_Formatting_Functions::esc_attr( $redirect_to ); ?>" />
-
-			<h1 class="admin-email__heading">
-				<?php _e( 'Administration email verification' ); ?>
-			</h1>
-			<p class="admin-email__details">
-				<?php _e( 'Please verify that the <strong>administration email</strong> for this website is still correct.' ); ?>
-				<?php
-
-				/* translators: URL to the WordPress help section about admin email. */
-				$admin_email_help_url = __( 'https://wordpress.org/documentation/article/settings-general-screen/#email-address' );
-
-				$accessibility_text = sprintf(
-					'<span class="screen-reader-text"> %s</span>',
-					/* translators: Hidden accessibility text. */
-					__( '(opens in a new tab)' )
-				);
-
-				printf(
-					'<a href="%s" target="_blank">%s%s</a>',
-					WP_Formatting_Functions::esc_url( $admin_email_help_url ),
-					__( 'Why is this important?' ),
-					$accessibility_text
-				);
-
-				?>
-			</p>
-			<p class="admin-email__details">
-				<?php
-
-				printf(
-					/* translators: %s: Admin email address. */
-					__( 'Current administration email: %s' ),
-					'<strong>' . WP_Formatting_Functions::esc_html( $admin_email ) . '</strong>'
-				);
-
-				?>
-			</p>
-			<p class="admin-email__details">
-				<?php _e( 'This email may be different from your personal email address.' ); ?>
-			</p>
-
-			<div class="admin-email__actions">
-				<div class="admin-email__actions-primary">
-					<?php
-
-					$change_link = WP_Link_Template_Functions::admin_url( 'options-general.php' );
-					$change_link = \add_query_arg( 'highlight', 'confirm_admin_email', $change_link );
-
-					?>
-					<a class="button button-large" href="<?php echo WP_Formatting_Functions::esc_url( $change_link ); ?>"><?php _e( 'Update' ); ?></a>
-					<input type="submit" name="correct-admin-email" id="correct-admin-email" class="button button-primary button-large" value="<?php esc_attr_e( 'The email is correct' ); ?>" />
-				</div>
-				<?php if ( $remind_interval > 0 ) : ?>
-					<div class="admin-email__actions-secondary">
-						<?php
-
-						$remind_me_link = WP_General_Template_Functions::wp_login_url( $redirect_to );
-						$remind_me_link = \add_query_arg(
-							array(
-								'action'          => 'confirm_admin_email',
-								'remind_me_later' => wp_create_nonce( 'remind_me_later_nonce' ),
-							),
-							$remind_me_link
-						);
-
-						?>
-						<a href="<?php echo WP_Formatting_Functions::esc_url( $remind_me_link ); ?>"><?php _e( 'Remind me later' ); ?></a>
-					</div>
-				<?php endif; ?>
-			</div>
-		</form>
-
-		<?php
-
-		\login_footer();
+		$response = WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-login/confirm-admin-email.php',
+			array(
+				'redirect_to'     => &$redirect_to,
+				'admin_email'     => &$admin_email,
+				'remind_interval' => &$remind_interval,
+			)
+		);
+		$response->send();
 		break;
 
 	case 'postpass':
@@ -601,73 +521,17 @@ switch ( $action ) {
 			$errors
 		);
 
-		?>
-		<form name="resetpassform" id="resetpassform" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_site_url( 'wp-login.php?action=resetpass', 'login_post' ) ); ?>" method="post" autocomplete="off">
-			<input type="hidden" id="user_login" value="<?php echo WP_Formatting_Functions::esc_attr( $rp_login ); ?>" autocomplete="off" />
 
-			<div class="user-pass1-wrap">
-				<p>
-					<label for="pass1"><?php _e( 'New password' ); ?></label>
-				</p>
-
-				<div class="wp-pwd">
-					<input type="password" name="pass1" id="pass1" class="input password-input ltr" size="24" value="" autocomplete="new-password" spellcheck="false" data-reveal="1" data-pw="<?php echo WP_Formatting_Functions::esc_attr( wp_generate_password( 16 ) ); ?>" aria-describedby="pass-strength-result" />
-
-					<button type="button" class="button button-secondary wp-hide-pw hide-if-no-js" data-toggle="0" aria-label="<?php esc_attr_e( 'Hide password' ); ?>">
-						<span class="dashicons dashicons-hidden" aria-hidden="true"></span>
-					</button>
-					<div id="pass-strength-result" class="hide-if-no-js" aria-live="polite"><?php _e( 'Strength indicator' ); ?></div>
-				</div>
-				<div class="pw-weak">
-					<input type="checkbox" name="pw_weak" id="pw-weak" class="pw-checkbox" />
-					<label for="pw-weak"><?php _e( 'Confirm use of weak password' ); ?></label>
-				</div>
-			</div>
-
-			<p class="user-pass2-wrap">
-				<label for="pass2"><?php _e( 'Confirm new password' ); ?></label>
-				<input type="password" name="pass2" id="pass2" class="input" size="20" value="" autocomplete="new-password" spellcheck="false" />
-			</p>
-
-			<p class="description indicator-hint"><?php echo WP_User_Functions::wp_get_password_hint(); ?></p>
-
-			<?php
-
-			/**
-			 * Fires following the 'Strength indicator' meter in the user password reset form.
-			 *
-			 * @since 3.9.0
-			 *
-			 * @param WP_User $user User object of the user whose password is being reset.
-			 */
-			do_action( 'resetpass_form', $user );
-
-			?>
-			<input type="hidden" name="rp_key" value="<?php echo WP_Formatting_Functions::esc_attr( $rp_key ); ?>" />
-			<p class="submit reset-pass-submit">
-				<button type="button" class="button wp-generate-pw hide-if-no-js skip-aria-expanded"><?php _e( 'Generate Password' ); ?></button>
-				<input type="submit" name="wp-submit" id="wp-submit" class="button button-primary button-large" value="<?php esc_attr_e( 'Save Password' ); ?>" />
-			</p>
-		</form>
-
-		<p id="nav">
-			<a class="wp-login-log-in" href="<?php echo WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_login_url() ); ?>"><?php _e( 'Log in' ); ?></a>
-			<?php
-
-			if ( \get_option( 'users_can_register' ) ) {
-				$registration_url = sprintf( '<a class="wp-login-register" href="%s">%s</a>', WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_registration_url() ), __( 'Register' ) );
-
-				echo WP_Formatting_Functions::esc_html( $login_link_separator );
-
-				/** This filter is documented in wp-includes/general-template.php */
-				echo apply_filters( 'register', $registration_url );
-			}
-
-			?>
-		</p>
-		<?php
-
-		\login_footer( 'pass1' );
+		$response = WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-login/reset-password.php',
+			array(
+				'rp_login'             => &$rp_login,
+				'rp_key'               => &$rp_key,
+				'user'                 => &$user,
+				'login_link_separator' => &$login_link_separator,
+			)
+		);
+		$response->send();
 		break;
 
 	case 'register':
@@ -735,51 +599,17 @@ switch ( $action ) {
 			$errors
 		);
 
-		?>
-		<form name="registerform" id="registerform" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::site_url( 'wp-login.php?action=register', 'login_post' ) ); ?>" method="post" novalidate="novalidate">
-			<p>
-				<label for="user_login"><?php _e( 'Username' ); ?></label>
-				<input type="text" name="user_login" id="user_login" class="input ltr" value="<?php echo WP_Formatting_Functions::esc_attr( $user_login ); ?>" size="20" autocapitalize="off" autocomplete="username" required="required" />
-			</p>
-			<p>
-				<label for="user_email"><?php _e( 'Email' ); ?></label>
-				<input type="email" name="user_email" id="user_email" class="input" value="<?php echo WP_Formatting_Functions::esc_attr( $user_email ); ?>" size="25" autocomplete="email" required="required" />
-			</p>
-			<?php
 
-			/**
-			 * Fires following the 'Email' field in the user registration form.
-			 *
-			 * @since 2.1.0
-			 */
-			do_action( 'register_form' );
-
-			?>
-			<p id="reg_passmail">
-				<?php _e( 'Registration confirmation will be emailed to you.' ); ?>
-			</p>
-			<input type="hidden" name="redirect_to" value="<?php echo WP_Formatting_Functions::esc_attr( $redirect_to ); ?>" />
-			<p class="submit">
-				<input type="submit" name="wp-submit" id="wp-submit" class="button button-primary button-large" value="<?php esc_attr_e( 'Register' ); ?>" />
-			</p>
-		</form>
-
-		<p id="nav">
-			<a class="wp-login-log-in" href="<?php echo WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_login_url() ); ?>"><?php _e( 'Log in' ); ?></a>
-			<?php
-
-			echo WP_Formatting_Functions::esc_html( $login_link_separator );
-
-			$html_link = sprintf( '<a class="wp-login-lost-password" href="%s">%s</a>', WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_lostpassword_url() ), __( 'Lost your password?' ) );
-
-			/** This filter is documented in wp-login.php */
-			echo apply_filters( 'lost_password_html_link', $html_link );
-
-			?>
-		</p>
-		<?php
-
-		\login_footer( 'user_login' );
+		$response = WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-login/register.php',
+			array(
+				'user_login'           => &$user_login,
+				'user_email'           => &$user_email,
+				'redirect_to'          => &$redirect_to,
+				'login_link_separator' => &$login_link_separator,
+			)
+		);
+		$response->send();
 		break;
 
 	case 'checkemail':
@@ -1087,6 +917,7 @@ switch ( $action ) {
 
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'user-profile' );
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-tooltip' );
+
 		$response = WP_Page_Response::for_view(
 			ABSPATH . 'views/wp-login/log-in.php',
 			array(
