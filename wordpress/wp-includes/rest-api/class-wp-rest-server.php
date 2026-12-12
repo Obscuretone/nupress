@@ -47,6 +47,9 @@
  */
 #[AllowDynamicProperties]
 class WP_REST_Server {
+
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_rest_error_factory = array( WP_Error_Factory::class, 'create' );
 	/** @var callable Factory for REST request objects. */
 	protected $wp_rest_request_factory = array( WP_REST_Request_Factory::class, 'create' );
 
@@ -160,7 +163,8 @@ class WP_REST_Server {
 	 *
 	 * @since 4.4.0
 	 */
-	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null, ?callable $create_request = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null, ?callable $create_request = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_request_factory = $create_request ?? $this->wp_rest_request_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
@@ -614,7 +618,7 @@ class WP_REST_Server {
 
 			if ( $json_error_message ) {
 				$this->set_status( 500 );
-				$json_error_obj = new WP_Error(
+				$json_error_obj = ( $this->wp_rest_error_factory )(
 					'rest_encode_error',
 					$json_error_message,
 					array( 'status' => 500 )
@@ -1288,7 +1292,7 @@ class WP_REST_Server {
 		list( $route, $handler ) = $matched;
 
 		if ( ! is_callable( $handler['callback'] ) ) {
-			$error = new WP_Error(
+			$error = ( $this->wp_rest_error_factory )(
 				'rest_invalid_handler',
 				__( 'The handler for the route is invalid.' ),
 				array( 'status' => 500 )
@@ -1340,7 +1344,7 @@ class WP_REST_Server {
 		$match = $this->find_handler_for_request( $request );
 
 		if ( null === $match ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_no_route',
 				__( 'No route was found matching the URL and request method.' ),
 				array( 'status' => 404 )
@@ -1479,7 +1483,7 @@ class WP_REST_Server {
 			if ( WP_Load_Functions::is_wp_error( $permission ) ) {
 				$response = $permission;
 			} elseif ( false === $permission || null === $permission ) {
-				$response = new WP_Error(
+				$response = ( $this->wp_rest_error_factory )(
 					'rest_forbidden',
 					__( 'Sorry, you are not allowed to do that.' ),
 					array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -1744,7 +1748,7 @@ class WP_REST_Server {
 		$namespace = $request['namespace'];
 
 		if ( ! isset( $this->namespaces[ $namespace ] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_invalid_namespace',
 				__( 'The specified namespace could not be found.' ),
 				array( 'status' => 404 )
@@ -1947,7 +1951,7 @@ class WP_REST_Server {
 			$parsed_url = WP_HTTP_Functions::wp_parse_url( $args['path'] );
 
 			if ( false === $parsed_url ) {
-				$requests[] = new WP_Error( 'parse_path_failed', __( 'Could not parse the path.' ), array( 'status' => 400 ) );
+				$requests[] = ( $this->wp_rest_error_factory )( 'parse_path_failed', __( 'Could not parse the path.' ), array( 'status' => 400 ) );
 
 				continue;
 			}
@@ -2002,7 +2006,7 @@ class WP_REST_Server {
 				}
 
 				if ( ! is_array( $allow_batch ) || empty( $allow_batch['v1'] ) ) {
-					$error = new WP_Error(
+					$error = ( $this->wp_rest_error_factory )(
 						'rest_batch_not_allowed',
 						__( 'The requested route does not support batch requests.' ),
 						array( 'status' => 400 )
@@ -2081,7 +2085,7 @@ class WP_REST_Server {
 					list( $route, $handler ) = $match;
 
 					if ( ! $error && ! is_callable( $handler['callback'] ) ) {
-						$error = new WP_Error(
+						$error = ( $this->wp_rest_error_factory )(
 							'rest_invalid_handler',
 							__( 'The handler for the route is invalid' ),
 							array( 'status' => 500 )

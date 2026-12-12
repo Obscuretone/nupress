@@ -77,6 +77,9 @@
 #[AllowDynamicProperties]
 class WP_REST_Request implements ArrayAccess {
 
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_rest_error_factory = array( WP_Error_Factory::class, 'create' );
+
 	/**
 	 * HTTP method.
 	 *
@@ -164,7 +167,8 @@ class WP_REST_Request implements ArrayAccess {
 	 *
 	 * @phpstan-param Attributes $attributes
 	 */
-	public function __construct( $method = '', $route = '', $attributes = array() ) {
+	public function __construct( $method = '', $route = '', $attributes = array(), ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->params = array(
 			'URL'      => array(),
 			'GET'      => array(),
@@ -787,7 +791,7 @@ class WP_REST_Request implements ArrayAccess {
 				'json_error_message' => json_last_error_msg(),
 			);
 
-			return new WP_Error( 'rest_invalid_json', __( 'Invalid JSON body passed.' ), $error_data );
+			return ( $this->wp_rest_error_factory )( 'rest_invalid_json', __( 'Invalid JSON body passed.' ), $error_data );
 		}
 
 		$this->params['JSON'] = $params;
@@ -936,7 +940,7 @@ class WP_REST_Request implements ArrayAccess {
 		}
 
 		if ( $invalid_params ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_invalid_param',
 				/* translators: %s: List of invalid parameters. */
 				sprintf( __( 'Invalid parameter(s): %s' ), implode( ', ', array_keys( $invalid_params ) ) ),
@@ -979,7 +983,7 @@ class WP_REST_Request implements ArrayAccess {
 		}
 
 		if ( ! empty( $required ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_missing_callback_param',
 				/* translators: %s: List of required parameters. */
 				sprintf( __( 'Missing parameter(s): %s' ), implode( ', ', $required ) ),
@@ -1018,7 +1022,7 @@ class WP_REST_Request implements ArrayAccess {
 		}
 
 		if ( $invalid_params ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_invalid_param',
 				/* translators: %s: List of invalid parameters. */
 				sprintf( __( 'Invalid parameter(s): %s' ), implode( ', ', array_keys( $invalid_params ) ) ),
@@ -1039,7 +1043,7 @@ class WP_REST_Request implements ArrayAccess {
 
 			if ( false === $valid_check ) {
 				// A WP_Error instance is preferred, but false is supported for parity with the per-arg validate_callback.
-				return new WP_Error( 'rest_invalid_params', __( 'Invalid parameters.' ), array( 'status' => 400 ) );
+				return ( $this->wp_rest_error_factory )( 'rest_invalid_params', __( 'Invalid parameters.' ), array( 'status' => 400 ) );
 			}
 		}
 

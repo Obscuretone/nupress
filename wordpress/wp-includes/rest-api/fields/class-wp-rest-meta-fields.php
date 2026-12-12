@@ -15,6 +15,13 @@
 #[AllowDynamicProperties]
 abstract class WP_REST_Meta_Fields {
 
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_rest_error_factory = array( WP_Error_Factory::class, 'create' );
+
+	public function __construct( ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
+	}
+
 	/**
 	 * Retrieves the object meta type.
 	 *
@@ -141,7 +148,7 @@ abstract class WP_REST_Meta_Fields {
 	 */
 	public function update_value( $meta, $object_id ) {
 		$fields = $this->get_registered_fields();
-		$error  = new WP_Error();
+		$error  = ( $this->wp_rest_error_factory )();
 
 		foreach ( $fields as $meta_key => $args ) {
 			$name = $args['name'];
@@ -163,7 +170,7 @@ abstract class WP_REST_Meta_Fields {
 				if ( $args['single'] ) {
 					$current = WP_Meta_Functions::get_metadata( $this->get_meta_type(), $object_id, $meta_key, true );
 
-					if ( WP_Load_Functions::is_wp_error( WP_REST_Api_Functions::rest_validate_value_from_schema( $current, $args['schema'] ) ) ) {
+					if ( WP_Load_Functions::is_wp_error( WP_REST_Api_Functions::rest_validate_value_from_schema( $current, $args['schema'], create_error: $this->wp_rest_error_factory ) ) ) {
 						$error->add(
 							'rest_invalid_stored_value',
 							/* translators: %s: Custom field key. */
@@ -191,14 +198,14 @@ abstract class WP_REST_Meta_Fields {
 				continue;
 			}
 
-			$is_valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $value, $args['schema'], 'meta.' . $name );
+			$is_valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $value, $args['schema'], 'meta.' . $name, $this->wp_rest_error_factory );
 			if ( WP_Load_Functions::is_wp_error( $is_valid ) ) {
 				$is_valid->add_data( array( 'status' => 400 ) );
 				$error->merge_from( $is_valid );
 				continue;
 			}
 
-			$value = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $value, $args['schema'] );
+			$value = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $value, $args['schema'], create_error: $this->wp_rest_error_factory );
 
 			if ( $args['single'] ) {
 				$result = $this->update_meta_value( $object_id, $meta_key, $name, $value );
@@ -235,7 +242,7 @@ abstract class WP_REST_Meta_Fields {
 		$meta_type = $this->get_meta_type();
 
 		if ( ! WP_Capabilities_Functions::current_user_can( "delete_{$meta_type}_meta", $object_id, $meta_key ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_delete',
 				/* translators: %s: Custom field key. */
 				sprintf( __( 'Sorry, you are not allowed to edit the %s custom field.' ), $name ),
@@ -251,7 +258,7 @@ abstract class WP_REST_Meta_Fields {
 		}
 
 		if ( ! \delete_metadata( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ) ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_meta_database_error',
 				__( 'Could not delete meta value from database.' ),
 				array(
@@ -284,7 +291,7 @@ abstract class WP_REST_Meta_Fields {
 		$meta_type = $this->get_meta_type();
 
 		if ( ! WP_Capabilities_Functions::current_user_can( "edit_{$meta_type}_meta", $object_id, $meta_key ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_update',
 				/* translators: %s: Custom field key. */
 				sprintf( __( 'Sorry, you are not allowed to edit the %s custom field.' ), $name ),
@@ -339,7 +346,7 @@ abstract class WP_REST_Meta_Fields {
 
 		foreach ( $to_remove as $value ) {
 			if ( ! \delete_metadata( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ), WP_Formatting_Functions::wp_slash( $value ) ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_meta_database_error',
 					/* translators: %s: Custom field key. */
 					sprintf( __( 'Could not update the meta value of %s in database.' ), $meta_key ),
@@ -353,7 +360,7 @@ abstract class WP_REST_Meta_Fields {
 
 		foreach ( $to_add as $value ) {
 			if ( ! \add_metadata( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ), WP_Formatting_Functions::wp_slash( $value ) ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_meta_database_error',
 					/* translators: %s: Custom field key. */
 					sprintf( __( 'Could not update the meta value of %s in database.' ), $meta_key ),
@@ -394,7 +401,7 @@ abstract class WP_REST_Meta_Fields {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( "edit_{$meta_type}_meta", $object_id, $meta_key ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_update',
 				/* translators: %s: Custom field key. */
 				sprintf( __( 'Sorry, you are not allowed to edit the %s custom field.' ), $name ),
@@ -406,7 +413,7 @@ abstract class WP_REST_Meta_Fields {
 		}
 
 		if ( ! \update_metadata( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ), WP_Formatting_Functions::wp_slash( $value ) ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_meta_database_error',
 				/* translators: %s: Custom field key. */
 				sprintf( __( 'Could not update the meta value of %s in database.' ), $meta_key ),
