@@ -207,10 +207,12 @@ class WP_MS_Load_Functions {
 	}
 
 	/** @see ms_load_current_site_and_network() */
-	public static function ms_load_current_site_and_network( &$current_site, &$current_blog, $domain, $path, $subdomain = false ) {
+	public static function ms_load_current_site_and_network( &$current_site, &$current_blog, $domain, $path, $subdomain = false, ?callable $create_object = null ) {
+		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
+
 		// If the network is defined in wp-config.php, we can simply use that.
 		if ( defined( 'DOMAIN_CURRENT_SITE' ) && defined( 'PATH_CURRENT_SITE' ) ) {
-			$current_site         = new stdClass();
+			$current_site         = $create_object();
 			$current_site->id     = defined( 'SITE_ID_CURRENT_SITE' ) ? SITE_ID_CURRENT_SITE : 1;
 			$current_site->domain = DOMAIN_CURRENT_SITE;
 			$current_site->path   = PATH_CURRENT_SITE;
@@ -302,7 +304,7 @@ class WP_MS_Load_Functions {
 
 		// During activation of a new subdomain, the requested site does not yet exist.
 		if ( empty( $current_blog ) && WP_Load_Functions::wp_installing() ) {
-			$current_blog          = new stdClass();
+			$current_blog          = $create_object();
 			$current_blog->blog_id = 1;
 			$blog_id               = 1;
 			$current_blog->public  = 1;

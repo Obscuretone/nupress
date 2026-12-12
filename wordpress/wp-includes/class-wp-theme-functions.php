@@ -783,7 +783,9 @@ class WP_Theme_Functions {
 	}
 
 	/** @see _get_random_header_data() */
-	public static function _get_random_header_data( &$_wp_default_headers, &$_wp_theme_features ) {
+	public static function _get_random_header_data( &$_wp_default_headers, &$_wp_theme_features, ?callable $create_object = null ) {
+		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
+
 		static $_wp_random_header = null;
 
 		if ( empty( $_wp_random_header ) ) {
@@ -803,7 +805,7 @@ class WP_Theme_Functions {
 			}
 
 			if ( empty( $headers ) ) {
-				return new stdClass();
+				return $create_object();
 			}
 
 			$_wp_random_header = (object) $headers[ array_rand( $headers ) ];

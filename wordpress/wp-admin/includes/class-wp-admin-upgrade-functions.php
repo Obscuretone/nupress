@@ -1710,8 +1710,10 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see get_alloptions_110() */
-	public static function get_alloptions_110( &$wpdb ) {
-		$all_options = new stdClass();
+	public static function get_alloptions_110( &$wpdb, ?callable $create_object = null ) {
+		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
+
+		$all_options = $create_object();
 		$options     = $wpdb->get_results( "SELECT option_name, option_value FROM $wpdb->options" );
 		if ( $options ) {
 			foreach ( $options as $option ) {

@@ -407,7 +407,9 @@ class WP_User_Functions {
 	}
 
 	/** @see get_blogs_of_user() */
-	public static function get_blogs_of_user( &$wpdb, $user_id, $all = false ) {
+	public static function get_blogs_of_user( &$wpdb, $user_id, $all = false, ?callable $create_object = null ) {
+		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
+
 		$user_id = (int) $user_id;
 
 		// Logged out users can't have sites.
@@ -441,7 +443,7 @@ class WP_User_Functions {
 
 		if ( ! WP_Load_Functions::is_multisite() ) {
 			$site_id                        = \get_current_blog_id();
-			$sites                          = array( $site_id => new stdClass() );
+			$sites                          = array( $site_id => $create_object() );
 			$sites[ $site_id ]->userblog_id = $site_id;
 			$sites[ $site_id ]->blogname    = \get_option( 'blogname' );
 			$sites[ $site_id ]->domain      = '';

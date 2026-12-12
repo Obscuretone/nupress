@@ -1043,7 +1043,7 @@ class WP_Capabilities_Functions {
 		if ( empty( $user ) ) {
 			// User is logged out, create anonymous user object.
 			$user = WP_User_Factory::create( 0, '', 0 );
-			$user->init( new stdClass() );
+			$user->init( WP_Object_Factory::create_std_class() );
 		}
 
 		return $user->has_cap( $capability, ...$args );
@@ -1058,7 +1058,7 @@ class WP_Capabilities_Functions {
 		if ( empty( $user ) ) {
 			// User is logged out, create anonymous user object.
 			$user = WP_User_Factory::create( 0, '', 0 );
-			$user->init( new stdClass() );
+			$user->init( WP_Object_Factory::create_std_class() );
 		}
 
 		// Check if the blog ID is valid.

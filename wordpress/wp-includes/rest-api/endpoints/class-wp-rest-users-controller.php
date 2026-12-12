@@ -1196,7 +1196,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 * @return object User object.
 	 */
 	protected function prepare_item_for_database( $request ) {
-		$prepared_user = new stdClass();
+		$prepared_user = WP_Object_Factory::create_std_class();
 
 		$schema = $this->get_item_schema();
 

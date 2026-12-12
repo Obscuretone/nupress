@@ -244,7 +244,7 @@ final class WP_Term {
 	public function __get( $key ) {
 		switch ( $key ) {
 			case 'data':
-				$data    = new stdClass();
+				$data    = WP_Object_Factory::create_std_class();
 				$columns = array( 'term_id', 'name', 'slug', 'term_group', 'term_taxonomy_id', 'taxonomy', 'description', 'parent', 'count' );
 				foreach ( $columns as $column ) {
 					$data->{$column} = $this->{$column} ?? null;

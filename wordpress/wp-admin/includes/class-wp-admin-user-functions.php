@@ -12,11 +12,13 @@ class WP_Admin_User_Functions {
 	}
 
 	/** @see edit_user() */
-	public static function edit_user( &$request_post, $user_id = 0, ?callable $create_error = null ) {
+	public static function edit_user( &$request_post, $user_id = 0, ?callable $create_error = null, ?callable $create_object = null ) {
+		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
+
 		$create_error ??= array( WP_Error_Factory::class, 'create' );
 
 		$wp_roles = \wp_roles();
-		$user     = new stdClass();
+		$user     = $create_object();
 		$user_id  = (int) $user_id;
 		if ( $user_id ) {
 			$update           = true;

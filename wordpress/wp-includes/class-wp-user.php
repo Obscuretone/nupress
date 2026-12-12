@@ -177,7 +177,7 @@ class WP_User {
 		if ( $data ) {
 			$this->init( $data, $site_id );
 		} else {
-			$this->data = new stdClass();
+			$this->data = WP_Object_Factory::create_std_class();
 		}
 	}
 

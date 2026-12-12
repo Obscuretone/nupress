@@ -753,14 +753,16 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see wp_maybe_transition_site_statuses_on_update() */
-	public static function wp_maybe_transition_site_statuses_on_update( $new_site, $old_site = null, ?callable $create_site = null ) {
+	public static function wp_maybe_transition_site_statuses_on_update( $new_site, $old_site = null, ?callable $create_site = null, ?callable $create_object = null ) {
+		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
+
 		$create_site ??= array( WP_Multisite_Factory::class, 'create_site' );
 
 		$site_id = $new_site->id;
 
 		// Use the default values for a site if no previous state is given.
 		if ( ! $old_site ) {
-			$old_site = $create_site( new stdClass() );
+			$old_site = $create_site( $create_object() );
 		}
 
 		if ( $new_site->spam !== $old_site->spam ) {

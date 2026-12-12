@@ -2219,9 +2219,11 @@ class WP_Post_Functions {
 	}
 
 	/** @see wp_count_posts() */
-	public static function wp_count_posts( &$wpdb, &$wp_post_statuses, &$wp_post_types, $type = 'post', $perm = '' ) {
+	public static function wp_count_posts( &$wpdb, &$wp_post_statuses, &$wp_post_types, $type = 'post', $perm = '', ?callable $create_object = null ) {
+		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
+
 		if ( ! WP_Post_Functions::post_type_exists( $type ) ) {
-			return new stdClass();
+			return $create_object();
 		}
 
 		/**

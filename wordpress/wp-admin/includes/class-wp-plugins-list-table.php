@@ -259,7 +259,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 				'banners_rtl'   => array(),
 				'tested'        => '',
 				'requires_php'  => '',
-				'compatibility' => new stdClass(),
+				'compatibility' => WP_Object_Factory::create_std_class(),
 			);
 
 			$filter_payload = (object) WP_Functions_Functions::wp_parse_args( $plugin_data, $filter_payload );

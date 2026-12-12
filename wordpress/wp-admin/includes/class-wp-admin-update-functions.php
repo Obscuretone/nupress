@@ -109,7 +109,9 @@ class WP_Admin_Update_Functions {
 	}
 
 	/** @see core_update_footer() */
-	public static function core_update_footer( $msg = '' ) {
+	public static function core_update_footer( $msg = '', ?callable $create_object = null ) {
+		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
+
 		if ( ! WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 			/* translators: %s: WordPress version. */
 			return sprintf( __( 'Version %s' ), \get_bloginfo( 'version', 'display' ) );
@@ -118,7 +120,7 @@ class WP_Admin_Update_Functions {
 		$cur = WP_Admin_Update_Functions::get_preferred_from_update_core();
 
 		if ( ! is_object( $cur ) ) {
-			$cur = new stdClass();
+			$cur = $create_object();
 		}
 
 		if ( ! isset( $cur->current ) ) {

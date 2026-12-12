@@ -215,7 +215,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 	public function value() {
 		$type_label = null;
 		if ( $this->is_previewed && \get_current_blog_id() === $this->_previewed_blog_id ) {
-			$undefined  = new stdClass(); // Symbol.
+			$undefined  = WP_Object_Factory::create_std_class(); // Symbol.
 			$post_value = $this->post_value( $undefined );
 
 			if ( $undefined === $post_value ) {
@@ -456,7 +456,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 			return false;
 		}
 
-		$undefined      = new stdClass();
+		$undefined      = WP_Object_Factory::create_std_class();
 		$is_placeholder = ( $this->post_id < 0 );
 		$is_dirty       = ( $undefined !== $this->post_value( $undefined ) );
 		if ( ! $is_placeholder && ! $is_dirty ) {

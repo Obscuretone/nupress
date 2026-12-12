@@ -892,7 +892,9 @@ CREATE TABLE $wpdb->signups (
 	}
 
 	/** @see populate_network() */
-	public static function populate_network( &$wpdb, &$current_site, &$wp_rewrite, &$wp_db_version, $network_id = 1, $domain = '', $email = '', $site_name = '', $path = '/', $subdomain_install = false ) {
+	public static function populate_network( &$wpdb, &$current_site, &$wp_rewrite, &$wp_db_version, $network_id = 1, $domain = '', $email = '', $site_name = '', $path = '/', $subdomain_install = false, ?callable $create_object = null ) {
+		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
+
 		$network_id = (int) $network_id;
 
 		/**
@@ -981,7 +983,7 @@ CREATE TABLE $wpdb->signups (
 		 * created.
 		 */
 		if ( ! WP_Load_Functions::is_multisite() ) {
-			$current_site            = new stdClass();
+			$current_site            = $create_object();
 			$current_site->domain    = $domain;
 			$current_site->path      = $path;
 			$current_site->site_name = ucfirst( $domain );

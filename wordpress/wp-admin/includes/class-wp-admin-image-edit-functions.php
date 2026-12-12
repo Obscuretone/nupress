@@ -63,13 +63,15 @@ class WP_Admin_Image_Edit_Functions {
 	}
 
 	/** @see wp_restore_image() */
-	public static function wp_restore_image( $post_id ) {
+	public static function wp_restore_image( $post_id, ?callable $create_object = null ) {
+		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
+
 		$meta             = WP_Post_Functions::wp_get_attachment_metadata( $post_id );
 		$file             = WP_Post_Functions::get_attached_file( $post_id );
 		$backup_sizes     = WP_Post_Functions::get_post_meta( $post_id, '_wp_attachment_backup_sizes', true );
 		$old_backup_sizes = $backup_sizes;
 		$restored         = false;
-		$msg              = new stdClass();
+		$msg              = $create_object();
 
 		if ( ! is_array( $meta ) || ! is_array( $backup_sizes ) ) {
 			$msg->error = __( 'Cannot load image metadata.' );
@@ -160,10 +162,12 @@ class WP_Admin_Image_Edit_Functions {
 	}
 
 	/** @see wp_save_image() */
-	public static function wp_save_image( &$request_parameters, $post_id ) {
+	public static function wp_save_image( &$request_parameters, $post_id, ?callable $create_object = null ) {
+		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
+
 		$_wp_additional_image_sizes = \wp_get_additional_image_sizes();
 
-		$return  = new stdClass();
+		$return  = $create_object();
 		$success = false;
 		$delete  = false;
 		$scaled  = false;

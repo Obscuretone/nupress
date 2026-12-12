@@ -120,7 +120,7 @@ global $wpdb;
 if ( IS_PROFILE_PAGE && isset( $_GET['newuseremail'] ) && $current_user->ID ) {
 	$new_email = WP_User_Functions::get_user_meta( $current_user->ID, '_new_email', true );
 	if ( $new_email && hash_equals( $new_email['hash'], $_GET['newuseremail'] ) ) {
-		$user             = new stdClass();
+		$user             = WP_Object_Factory::create_std_class();
 		$user->ID         = $current_user->ID;
 		$user->user_email = WP_Formatting_Functions::esc_html( trim( $new_email['newemail'] ) );
 		if ( WP_Load_Functions::is_multisite() && $wpdb->get_var( $wpdb->prepare( "SELECT user_login FROM {$wpdb->signups} WHERE user_login = %s", $current_user->user_login ) ) ) {

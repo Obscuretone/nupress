@@ -3215,7 +3215,7 @@ class WP_Site_Health {
 			'banners_rtl'   => array(),
 			'tested'        => '5.5.0',
 			'requires_php'  => '5.6.20',
-			'compatibility' => new stdClass(),
+			'compatibility' => WP_Object_Factory::create_std_class(),
 		);
 
 		$mock_theme = (object) array(

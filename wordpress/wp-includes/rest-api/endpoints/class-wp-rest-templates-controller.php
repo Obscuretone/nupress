@@ -168,7 +168,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 		} while ( ! empty( $hierarchy ) && empty( $fallback_template->content ) );
 
 		// To maintain original behavior, return an empty object rather than a 404 error when no template is found.
-		$response = $fallback_template ? $this->prepare_item_for_response( $fallback_template, $request ) : new stdClass();
+		$response = $fallback_template ? $this->prepare_item_for_response( $fallback_template, $request ) : WP_Object_Factory::create_std_class();
 
 		return WP_REST_Api_Functions::rest_ensure_response( $response );
 	}
@@ -576,7 +576,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 	 */
 	protected function prepare_item_for_database( $request ) {
 		$template = $request['id'] ? WP_Block_Template_Utils_Functions::get_block_template( $request['id'], $this->post_type ) : null;
-		$changes  = new stdClass();
+		$changes  = WP_Object_Factory::create_std_class();
 		if ( null === $template ) {
 			$changes->post_type   = $this->post_type;
 			$changes->post_status = 'publish';

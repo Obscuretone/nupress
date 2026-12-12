@@ -3332,7 +3332,7 @@ class WP_Query {
 						$this->posts  = array();
 
 						foreach ( $cached_post_parents as $cache_key => $post_parent ) {
-							$obj              = new stdClass();
+							$obj              = WP_Object_Factory::create_std_class();
 							$obj->ID          = (int) str_replace( 'post_parent:', '', $cache_key );
 							$obj->post_parent = (int) $post_parent;
 

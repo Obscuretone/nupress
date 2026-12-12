@@ -242,7 +242,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 	 * @return stdClass|WP_Error Prepared item on success. WP_Error on when the custom CSS is not valid.
 	 */
 	protected function prepare_item_for_database( $request ) {
-		$changes     = new stdClass();
+		$changes     = WP_Object_Factory::create_std_class();
 		$changes->ID = $request['id'];
 
 		$post            = \get_post( $request['id'] );
@@ -348,11 +348,11 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( WP_REST_Api_Functions::rest_is_field_included( 'settings', $fields ) ) {
-			$data['settings'] = ! empty( $config['settings'] ) && $is_global_styles_user_theme_json ? $config['settings'] : new stdClass();
+			$data['settings'] = ! empty( $config['settings'] ) && $is_global_styles_user_theme_json ? $config['settings'] : WP_Object_Factory::create_std_class();
 		}
 
 		if ( WP_REST_Api_Functions::rest_is_field_included( 'styles', $fields ) ) {
-			$data['styles'] = ! empty( $config['styles'] ) && $is_global_styles_user_theme_json ? $config['styles'] : new stdClass();
+			$data['styles'] = ! empty( $config['styles'] ) && $is_global_styles_user_theme_json ? $config['styles'] : WP_Object_Factory::create_std_class();
 		}
 
 		$context = ! empty( $request['context'] ) ? $request['context'] : 'view';

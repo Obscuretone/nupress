@@ -302,7 +302,9 @@ class WP_Update_Functions {
 	}
 
 	/** @see wp_update_themes() */
-	public static function wp_update_themes( $extra_stats = array() ) {
+	public static function wp_update_themes( $extra_stats = array(), ?callable $create_object = null ) {
+		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
+
 		if ( WP_Load_Functions::wp_installing() ) {
 			return;
 		}
@@ -313,7 +315,7 @@ class WP_Update_Functions {
 		$last_update = WP_Option_Functions::get_site_transient( 'update_themes' );
 
 		if ( ! is_object( $last_update ) ) {
-			$last_update = new stdClass();
+			$last_update = $create_object();
 		}
 
 		$themes  = array();
@@ -453,7 +455,7 @@ class WP_Update_Functions {
 			return;
 		}
 
-		$new_update               = new stdClass();
+		$new_update               = $create_object();
 		$new_update->last_checked = time();
 		$new_update->checked      = $checked;
 
@@ -603,7 +605,9 @@ class WP_Update_Functions {
 	}
 
 	/** @see wp_version_check() */
-	public static function wp_version_check( &$wpdb, &$wp_local_package, $extra_stats = array(), $force_check = false ) {
+	public static function wp_version_check( &$wpdb, &$wp_local_package, $extra_stats = array(), $force_check = false, ?callable $create_object = null ) {
+		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
+
 		if ( WP_Load_Functions::wp_installing() ) {
 			return;
 		}
@@ -619,7 +623,7 @@ class WP_Update_Functions {
 		}
 
 		if ( ! is_object( $current ) ) {
-			$current                  = new stdClass();
+			$current                  = $create_object();
 			$current->updates         = array();
 			$current->version_checked = WP_Functions_Functions::wp_get_wp_version();
 		}
@@ -880,7 +884,7 @@ class WP_Update_Functions {
 			);
 		}
 
-		$updates                  = new stdClass();
+		$updates                  = $create_object();
 		$updates->updates         = $offers;
 		$updates->last_checked    = time();
 		$updates->version_checked = WP_Functions_Functions::wp_get_wp_version();
@@ -912,7 +916,9 @@ class WP_Update_Functions {
 	}
 
 	/** @see wp_update_plugins() */
-	public static function wp_update_plugins( $extra_stats = array() ) {
+	public static function wp_update_plugins( $extra_stats = array(), ?callable $create_object = null ) {
+		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
+
 		if ( WP_Load_Functions::wp_installing() ) {
 			return;
 		}
@@ -929,7 +935,7 @@ class WP_Update_Functions {
 		$current = WP_Option_Functions::get_site_transient( 'update_plugins' );
 
 		if ( ! is_object( $current ) ) {
-			$current = new stdClass();
+			$current = $create_object();
 		}
 
 		$doing_cron = WP_Load_Functions::wp_doing_cron();
@@ -1048,7 +1054,7 @@ class WP_Update_Functions {
 			return;
 		}
 
-		$updates               = new stdClass();
+		$updates               = $create_object();
 		$updates->last_checked = time();
 		$updates->response     = array();
 		$updates->translations = array();

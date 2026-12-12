@@ -38,8 +38,10 @@ class WP_Admin_Bookmark_Functions {
 	}
 
 	/** @see get_default_link_to_edit() */
-	public static function get_default_link_to_edit( &$request_get ) {
-		$link = new stdClass();
+	public static function get_default_link_to_edit( &$request_get, ?callable $create_object = null ) {
+		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
+
+		$link = $create_object();
 		if ( isset( $request_get['linkurl'] ) ) {
 			$link->link_url = WP_Formatting_Functions::esc_url( WP_Formatting_Functions::wp_unslash( $request_get['linkurl'] ) );
 		} else {

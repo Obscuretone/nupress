@@ -909,7 +909,7 @@ class WP_Term_Query {
 		if ( 'all_with_object_id' === $_fields && ! empty( $args['object_ids'] ) ) {
 			$term_cache = array();
 			foreach ( $term_objects as $term ) {
-				$object            = new stdClass();
+				$object            = WP_Object_Factory::create_std_class();
 				$object->term_id   = $term->term_id;
 				$object->object_id = $term->object_id;
 				$term_cache[]      = $object;
@@ -917,7 +917,7 @@ class WP_Term_Query {
 		} elseif ( 'all' === $_fields && $args['pad_counts'] ) {
 			$term_cache = array();
 			foreach ( $term_objects as $term ) {
-				$object          = new stdClass();
+				$object          = WP_Object_Factory::create_std_class();
 				$object->term_id = $term->term_id;
 				$object->count   = $term->count;
 				$term_cache[]    = $object;

@@ -1300,7 +1300,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 * @return stdClass|WP_Error Post object or WP_Error.
 	 */
 	protected function prepare_item_for_database( $request ) {
-		$prepared_post  = new stdClass();
+		$prepared_post  = WP_Object_Factory::create_std_class();
 		$current_status = '';
 
 		// Post ID.

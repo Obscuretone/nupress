@@ -367,7 +367,7 @@ class WP_Customize_Setting {
 		 * then the preview short-circuits because there is nothing that needs
 		 * to be previewed.
 		 */
-		$undefined     = new stdClass();
+		$undefined     = WP_Object_Factory::create_std_class();
 		$needs_preview = ( $undefined !== $this->post_value( $undefined ) );
 		$value         = null;
 
@@ -537,7 +537,7 @@ class WP_Customize_Setting {
 			return $original;
 		}
 
-		$undefined  = new stdClass(); // Symbol hack.
+		$undefined  = WP_Object_Factory::create_std_class(); // Symbol hack.
 		$post_value = $this->post_value( $undefined );
 		if ( $undefined !== $post_value ) {
 			$value = $post_value;

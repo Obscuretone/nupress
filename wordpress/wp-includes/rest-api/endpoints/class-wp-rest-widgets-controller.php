@@ -745,8 +745,8 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 				$prepared['instance']['hash']    = wp_hash( $serialized_instance );
 
 				if ( ! empty( $widget_object->widget_options['show_instance_in_rest'] ) ) {
-					// Use new stdClass so that JSON result is {} and not [].
-					$prepared['instance']['raw'] = empty( $instance ) ? new stdClass() : $instance;
+					// Keep the empty JSON value an object.
+					$prepared['instance']['raw'] = empty( $instance ) ? WP_Object_Factory::create_std_class() : $instance;
 				}
 			}
 		}

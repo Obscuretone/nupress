@@ -692,7 +692,9 @@ class WP_Admin_Post_Functions {
 	}
 
 	/** @see get_default_post_to_edit() */
-	public static function get_default_post_to_edit( &$request_parameters, $post_type = 'post', $create_in_db = false, ?callable $create_post = null ) {
+	public static function get_default_post_to_edit( &$request_parameters, $post_type = 'post', $create_in_db = false, ?callable $create_post = null, ?callable $create_object = null ) {
+		$create_object ??= array( WP_Object_Factory::class, 'create_std_class' );
+
 		$create_post ??= array( WP_Post_Factory::class, 'create' );
 
 		$post_title = '';
@@ -738,7 +740,7 @@ class WP_Admin_Post_Functions {
 				WP_Cron_Functions::wp_schedule_event( time(), 'daily', 'wp_scheduled_auto_draft_delete' );
 			}
 		} else {
-			$post                 = new stdClass();
+			$post                 = $create_object();
 			$post->ID             = 0;
 			$post->post_author    = '';
 			$post->post_date      = '';

@@ -1064,7 +1064,7 @@ class WP_Debug_Data {
 						'banners_rtl'   => array(),
 						'tested'        => '',
 						'requires_php'  => '',
-						'compatibility' => new stdClass(),
+						'compatibility' => WP_Object_Factory::create_std_class(),
 					);
 					$item = WP_Functions_Functions::wp_parse_args( $plugin, $item );
 				}
