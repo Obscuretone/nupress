@@ -195,8 +195,7 @@ if ( isset( $_GET['editwidget'] ) && $_GET['editwidget'] ) {
 			'multi_number'           => $multi_number,
 		)
 	);
-	$response->send();
-	exit;
+	return $response->finish( __FILE__, true );
 }
 
 $messages = array(

@@ -8,6 +8,8 @@
 require_once __DIR__ . '/render-page-view.php';
 
 class WP_Page_Response {
+	private ?Closure $after_send = null;
+
 	private function __construct(
 		private ?string $view,
 		private array $variables = array(),
@@ -27,6 +29,12 @@ class WP_Page_Response {
 	 */
 	public static function for_headers( array $headers = array(), array $cookies = array() ): self {
 		return new self( null, array(), $headers, $cookies );
+	}
+
+	/** Adds output that must follow the response body. */
+	public function after_send( Closure $callback ): self {
+		$this->after_send = $callback;
+		return $this;
 	}
 
 	/** Returns terminal responses to the dispatcher, or sends them on direct entry. */
@@ -50,10 +58,10 @@ class WP_Page_Response {
 		foreach ( $this->cookies as $cookie ) {
 			setcookie( ...$cookie );
 		}
-		if ( null === $this->view ) {
-			return;
+		if ( null !== $this->view ) {
+			_wp_render_page_view( $this->view, $this->variables );
 		}
 
-		_wp_render_page_view( $this->view, $this->variables );
+		$this->after_send?->__invoke();
 	}
 }

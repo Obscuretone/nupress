@@ -30,8 +30,7 @@ if ( empty( $plugins ) ) {
 		ABSPATH . 'views/wp-admin/plugin-editor-empty.php',
 		array( 'title' => &$title )
 	);
-	$response->send();
-	exit;
+	return $response->finish( __FILE__, true );
 }
 
 $file   = '';

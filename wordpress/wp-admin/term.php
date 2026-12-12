@@ -80,5 +80,5 @@ $response = WP_Page_Response::for_view(
 		'taxonomy' => $taxonomy,
 	)
 );
-$response->send();
-require_once ABSPATH . 'wp-admin/admin-footer.php';
+global $hook_suffix;
+return WP_Admin_Template_Functions::with_admin_footer( $response, $hook_suffix )->finish( __FILE__ );

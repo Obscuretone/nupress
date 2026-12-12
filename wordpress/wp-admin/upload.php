@@ -207,8 +207,7 @@ if ( 'grid' === $mode ) {
 			'message' => $message ?? '',
 		)
 	);
-	$response->send();
-	exit;
+	return $response->finish( __FILE__, true );
 }
 
 $wp_list_table = \_get_list_table( 'WP_Media_List_Table' );

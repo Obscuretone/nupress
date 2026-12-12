@@ -87,9 +87,8 @@ switch ( $action ) {
 		require_once ABSPATH . 'wp-admin/admin-header.php';
 
 		$response = $controller->edit_form( $comment_id, $comment );
-		$response->send();
-
-		break;
+		global $hook_suffix;
+		return WP_Admin_Template_Functions::with_admin_footer( $response, $hook_suffix )->finish( __FILE__ );
 
 	case 'delete':
 	case 'approve':
@@ -107,8 +106,8 @@ switch ( $action ) {
 		require_once ABSPATH . 'wp-admin/admin-header.php';
 
 		$response = $controller->moderation_form( $action, $comment_id, $title, $comment, $post_id );
-		$response->send();
-		break;
+		global $hook_suffix;
+		return WP_Admin_Template_Functions::with_admin_footer( $response, $hook_suffix )->finish( __FILE__ );
 
 	case 'deletecomment':
 	case 'trashcomment':

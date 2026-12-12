@@ -296,6 +296,13 @@ class WP_Admin_Template_Functions {
 		$response->send();
 	}
 
+	/** Completes a page response with the footer for the current admin screen. */
+	public static function with_admin_footer( WP_Page_Response $response, &$hook_suffix ): WP_Page_Response {
+		return $response->after_send( static function () use ( &$hook_suffix ) {
+			self::render_admin_footer( $hook_suffix );
+		} );
+	}
+
 	/** Displays settings notices, including legacy redirect notices. */
 	public static function render_options_header( array $query ): void {
 		if ( isset( $query['updated'] ) && isset( $query['page'] ) ) {

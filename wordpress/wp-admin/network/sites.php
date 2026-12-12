@@ -72,9 +72,8 @@ if ( isset( $_GET['action'] ) ) {
 
 		$response = $controller->confirmation( $id, $site_action, $manage_actions );
 		require_once ABSPATH . 'wp-admin/admin-header.php';
-		$response->send();
-		require_once ABSPATH . 'wp-admin/admin-footer.php';
-		exit;
+		global $hook_suffix;
+		return WP_Admin_Template_Functions::with_admin_footer( $response, $hook_suffix )->finish( __FILE__, true );
 	} elseif ( array_key_exists( $_GET['action'], $manage_actions ) ) {
 		$action = $_GET['action'];
 		check_admin_referer( $action . '_' . $id );
@@ -95,9 +94,8 @@ if ( isset( $_GET['action'] ) ) {
 			if ( isset( $result['confirm'] ) ) {
 				require_once ABSPATH . 'wp-admin/admin-header.php';
 				$response = $controller->bulk_delete_form( $_POST );
-				$response->send();
-				require_once ABSPATH . 'wp-admin/admin-footer.php';
-				exit;
+				global $hook_suffix;
+				return WP_Admin_Template_Functions::with_admin_footer( $response, $hook_suffix )->finish( __FILE__, true );
 			}
 
 			if ( array_key_exists( 'location', $result ) ) {

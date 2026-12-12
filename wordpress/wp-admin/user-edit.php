@@ -160,6 +160,5 @@ switch ( $action ) {
 				'wp_roles'                => &$wp_roles,
 			)
 		);
-		$response->send();
-		break;
+		return $response->finish( __FILE__ );
 }

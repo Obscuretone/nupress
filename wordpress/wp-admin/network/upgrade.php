@@ -51,8 +51,9 @@ $controller = new WP_Admin_Network_Upgrade_Page_Controller(
 	WP_HTTP_Functions::wp_remote_get( ... )
 );
 $response = $controller( $action, $_GET, $upgrade_error );
-$response->send();
-
-if ( null !== $upgrade_error ) {
-	\wp_die( $upgrade_error );
-}
+$response->after_send( static function () use ( &$upgrade_error ) {
+	if ( null !== $upgrade_error ) {
+		\wp_die( $upgrade_error );
+	}
+} );
+return $response->finish( __FILE__ );

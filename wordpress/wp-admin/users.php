@@ -381,8 +381,8 @@ switch ( $wp_list_table->current_action() ) {
 				'role_filter'   => $_REQUEST['role'] ?? '',
 			)
 		);
-		$response->send();
-		break;
+		global $hook_suffix;
+		return WP_Admin_Template_Functions::with_admin_footer( $response, $hook_suffix )->finish( __FILE__ );
 
 } // End of the $doaction switch.
 

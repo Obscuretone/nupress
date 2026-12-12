@@ -62,9 +62,10 @@ $response = WP_Page_Response::for_view(
 	ABSPATH . 'views/wp-admin/options-connectors.php',
 	array( 'page_title' => \get_admin_page_title() )
 );
-$response->send();
-
-WP_Admin_File_Functions::wp_print_request_filesystem_credentials_modal();
-WP_Admin_Update_Functions::wp_print_admin_notice_templates();
-
-require_once ABSPATH . 'wp-admin/admin-footer.php';
+global $hook_suffix;
+$response->after_send( static function () use ( &$hook_suffix ) {
+	WP_Admin_File_Functions::wp_print_request_filesystem_credentials_modal();
+	WP_Admin_Update_Functions::wp_print_admin_notice_templates();
+	WP_Admin_Template_Functions::render_admin_footer( $hook_suffix );
+} );
+return $response->finish( __FILE__ );

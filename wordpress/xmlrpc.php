@@ -35,8 +35,7 @@ $controller = new WP_Xmlrpc_Page_Controller(
 
 if ( isset( $_GET['rsd'] ) ) { // https://cyber.harvard.edu/blogs/gems/tech/rsd.html
 	$response = $controller->discovery();
-	$response->send();
-	exit;
+	return $response->finish( __FILE__, true );
 }
 
 require_once ABSPATH . 'wp-admin/includes/admin.php';

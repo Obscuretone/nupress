@@ -291,8 +291,7 @@ switch ( $action ) {
 				'remind_interval' => &$remind_interval,
 			)
 		);
-		$response->send();
-		break;
+		return $response->finish( __FILE__ );
 
 	case 'postpass':
 		$redirect_to = $_POST['redirect_to'] ?? \wp_get_referer();
@@ -432,8 +431,7 @@ switch ( $action ) {
 				'login_link_separator' => &$login_link_separator,
 			)
 		);
-		$response->send();
-		break;
+		return $response->finish( __FILE__ );
 
 	case 'resetpass':
 	case 'rp':
@@ -543,8 +541,7 @@ switch ( $action ) {
 				'login_link_separator' => &$login_link_separator,
 			)
 		);
-		$response->send();
-		break;
+		return $response->finish( __FILE__ );
 
 	case 'register':
 		if ( WP_Load_Functions::is_multisite() ) {
@@ -621,8 +618,7 @@ switch ( $action ) {
 				'login_link_separator' => &$login_link_separator,
 			)
 		);
-		$response->send();
-		break;
+		return $response->finish( __FILE__ );
 
 	case 'checkemail':
 		$redirect_to = WP_Link_Template_Functions::admin_url();
@@ -946,6 +942,5 @@ switch ( $action ) {
 				'error'                => &$error,
 			)
 		);
-		$response->send();
-		break;
+		return $response->finish( __FILE__ );
 } // End action switch.
