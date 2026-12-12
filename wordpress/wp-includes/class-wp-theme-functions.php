@@ -2079,7 +2079,7 @@ class WP_Theme_Functions {
 	}
 
 	/** @see _wp_customize_include() */
-	public static function _wp_customize_include( &$request_server, &$request_parameters, &$request_get, &$wp_request_post, &$wp_dependency_wp_customize ) {
+	public static function _wp_customize_include( &$request_server, &$request_parameters, &$request_get, &$wp_request_post, &$wp_dependency_wp_customize, ?callable $create_manager = null ) {
 
 		$is_customize_admin_page = ( \is_admin() && 'customize.php' === basename( $request_server['PHP_SELF'] ) );
 		$should_include          = (
@@ -2166,7 +2166,8 @@ class WP_Theme_Functions {
 		$settings_previewed       = ! $is_customize_save_action;
 
 		class_exists( 'WP_Customize_Manager' );
-		$wp_dependency_wp_customize = new WP_Customize_Manager(
+		$create_manager ??= array( WP_Customize_Factory::class, 'create_manager' );
+		$wp_dependency_wp_customize = $create_manager(
 			compact(
 				'changeset_uuid',
 				'theme',
@@ -2174,13 +2175,12 @@ class WP_Theme_Functions {
 				'settings_previewed',
 				'autosaved',
 				'branching'
-			),
-			_wp_compose_instance_dependencies( array( '@request', '_registered_pages', 'pagenow', 'wpdb' ) )
+			)
 		);
 	}
 
 	/** @see _wp_customize_publish_changeset() */
-	public static function _wp_customize_publish_changeset( &$wp_customize, $new_status, $old_status, $changeset_post ) {
+	public static function _wp_customize_publish_changeset( &$wp_customize, $new_status, $old_status, $changeset_post, ?callable $create_manager = null ) {
 		$is_publishing_changeset = (
 			'customize_changeset' === $changeset_post->post_type
 			&&
@@ -2194,12 +2194,12 @@ class WP_Theme_Functions {
 
 		if ( empty( $wp_customize ) ) {
 			class_exists( 'WP_Customize_Manager' );
-			$wp_customize = new WP_Customize_Manager(
+			$create_manager ??= array( WP_Customize_Factory::class, 'create_manager' );
+			$wp_customize = $create_manager(
 				array(
 					'changeset_uuid'     => $changeset_post->post_name,
 					'settings_previewed' => false,
-				),
-				_wp_compose_instance_dependencies( array( '@request', '_registered_pages', 'pagenow', 'wpdb' ) )
+				)
 			);
 		}
 

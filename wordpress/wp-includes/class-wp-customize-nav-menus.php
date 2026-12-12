@@ -22,6 +22,9 @@ final class WP_Customize_Nav_Menus {
 	/** @var callable Factory for WordPress error objects. */
 	private $wp_customize_error_factory = array( WP_Error_Factory::class, 'create' );
 
+	/** @var callable */
+	private $create_component = array( WP_Customize_Factory::class, 'create' );
+
 	/** @var callable Factory for post queries. */
 	private $wp_post_query_factory = array( WP_Query_Factory::class, 'create_post_query' );
 	/** @var array<string, callable>|null The configured dependencies. */
@@ -55,7 +58,8 @@ final class WP_Customize_Nav_Menus {
 	 *
 	 * @param WP_Customize_Manager $manager Customizer bootstrap instance.
 	 */
-	public function __construct( $manager, ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_error = null ) {
+	public function __construct( $manager, ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_error = null, ?callable $create_component = null ) {
+		$this->create_component = $create_component ?? $this->create_component;
 		$this->wp_customize_error_factory = $create_error ?? $this->wp_customize_error_factory;
 		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
@@ -512,8 +516,8 @@ final class WP_Customize_Nav_Menus {
 		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'customize-nav-menus' );
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'customize-nav-menus' );
 
-		$temp_nav_menu_setting      = new WP_Customize_Nav_Menu_Setting( $this->manager, 'nav_menu[-1]' );
-		$temp_nav_menu_item_setting = new WP_Customize_Nav_Menu_Item_Setting( $this->manager, 'nav_menu_item[-1]' );
+		$temp_nav_menu_setting      = ( $this->create_component )( WP_Customize_Nav_Menu_Setting::class, $this->manager, 'nav_menu[-1]' );
+		$temp_nav_menu_item_setting = ( $this->create_component )( WP_Customize_Nav_Menu_Item_Setting::class, $this->manager, 'nav_menu_item[-1]' );
 
 		$num_locations = count( \get_registered_nav_menus() );
 
@@ -695,7 +699,8 @@ final class WP_Customize_Nav_Menus {
 		 * this panel can be restricted to themes that support menus or widgets.
 		 */
 		$this->manager->add_panel(
-			new WP_Customize_Nav_Menus_Panel(
+			( $this->create_component )(
+				WP_Customize_Nav_Menus_Panel::class,
 				$this->manager,
 				'nav_menus',
 				array(
@@ -778,7 +783,8 @@ final class WP_Customize_Nav_Menus {
 			}
 
 			$this->manager->add_control(
-				new WP_Customize_Nav_Menu_Location_Control(
+				( $this->create_component )(
+					WP_Customize_Nav_Menu_Location_Control::class,
 					$this->manager,
 					$setting_id,
 					array(
@@ -803,7 +809,8 @@ final class WP_Customize_Nav_Menus {
 			// Create a section for each menu.
 			$section_id = 'nav_menu[' . $menu_id . ']';
 			$this->manager->add_section(
-				new WP_Customize_Nav_Menu_Section(
+				( $this->create_component )(
+					WP_Customize_Nav_Menu_Section::class,
 					$this->manager,
 					$section_id,
 					array(
@@ -816,7 +823,8 @@ final class WP_Customize_Nav_Menus {
 
 			$nav_menu_setting_id = 'nav_menu[' . $menu_id . ']';
 			$this->manager->add_setting(
-				new WP_Customize_Nav_Menu_Setting(
+				( $this->create_component )(
+					WP_Customize_Nav_Menu_Setting::class,
 					$this->manager,
 					$nav_menu_setting_id,
 					array(
@@ -840,7 +848,8 @@ final class WP_Customize_Nav_Menus {
 
 				$value['nav_menu_term_id'] = $menu_id;
 				$this->manager->add_setting(
-					new WP_Customize_Nav_Menu_Item_Setting(
+					( $this->create_component )(
+						WP_Customize_Nav_Menu_Item_Setting::class,
 						$this->manager,
 						$menu_item_setting_id,
 						array(
@@ -852,7 +861,8 @@ final class WP_Customize_Nav_Menus {
 
 				// Create a control for each menu item.
 				$this->manager->add_control(
-					new WP_Customize_Nav_Menu_Item_Control(
+					( $this->create_component )(
+						WP_Customize_Nav_Menu_Item_Control::class,
 						$this->manager,
 						$menu_item_setting_id,
 						array(
@@ -879,7 +889,8 @@ final class WP_Customize_Nav_Menus {
 		);
 
 		$this->manager->add_setting(
-			new WP_Customize_Filter_Setting(
+			( $this->create_component )(
+				WP_Customize_Filter_Setting::class,
 				$this->manager,
 				'nav_menus_created_posts',
 				array(

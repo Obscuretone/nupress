@@ -26,6 +26,9 @@ final class WP_Customize_Manager {
 	/** @var callable Factory for WordPress error objects. */
 	private $wp_customize_error_factory = array( WP_Error_Factory::class, 'create' );
 
+	/** @var callable */
+	private $create_component = array( WP_Customize_Factory::class, 'create' );
+
 	/** @var callable Factory for post queries. */
 	private $wp_post_query_factory = array( WP_Query_Factory::class, 'create_post_query' );
 	/** @var array<string, callable>|null The configured dependencies. */
@@ -272,7 +275,8 @@ final class WP_Customize_Manager {
 	 *     @type bool              $autosaved          If data from a changeset's autosaved revision should be loaded if it exists. Defaults to false.
 	 * }
 	 */
-	public function __construct( $args = array(), ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_error = null ) {
+	public function __construct( $args = array(), ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_error = null, ?callable $create_component = null ) {
+		$this->create_component = $create_component ?? $this->create_component;
 		$this->wp_customize_error_factory = $create_error ?? $this->wp_customize_error_factory;
 		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
@@ -376,16 +380,26 @@ final class WP_Customize_Manager {
 		$components = apply_filters( 'customize_loaded_components', $this->components, $this );
 
 		class_exists( 'WP_Customize_Selective_Refresh' );
-		$this->selective_refresh = new WP_Customize_Selective_Refresh( $this, _wp_request_environment() );
+		$this->selective_refresh = ( $this->create_component )( WP_Customize_Selective_Refresh::class, $this, _wp_request_environment() );
 
 		if ( in_array( 'widgets', $components, true ) ) {
 			class_exists( 'WP_Customize_Widgets' );
-			$this->widgets = new WP_Customize_Widgets( $this, _wp_compose_instance_dependencies( array( '@read', '@request', '@unset', 'sidebars_widgets', 'wp_registered_sidebars', 'wp_registered_widget_controls', 'wp_registered_widget_updates', 'wp_registered_widgets', 'wp_scripts', 'wp_widget_factory' ) ) );
+			$this->widgets = ( $this->create_component )(
+				WP_Customize_Widgets::class,
+				$this,
+				_wp_compose_instance_dependencies( array( '@read', '@request', '@unset', 'sidebars_widgets', 'wp_registered_sidebars', 'wp_registered_widget_controls', 'wp_registered_widget_updates', 'wp_registered_widgets', 'wp_scripts', 'wp_widget_factory' ) ),
+				create_component: $this->create_component
+			);
 		}
 
 		if ( in_array( 'nav_menus', $components, true ) ) {
 			class_exists( 'WP_Customize_Nav_Menus' );
-			$this->nav_menus = new WP_Customize_Nav_Menus( $this, _wp_compose_instance_dependencies( array( '@request', 'wp_post_statuses' ) ) );
+			$this->nav_menus = ( $this->create_component )(
+				WP_Customize_Nav_Menus::class,
+				$this,
+				_wp_compose_instance_dependencies( array( '@request', 'wp_post_statuses' ) ),
+				create_component: $this->create_component
+			);
 		}
 
 		WP_Plugin_Functions::add_action( 'setup_theme', array( $this, 'setup_theme' ) );
@@ -3809,7 +3823,7 @@ final class WP_Customize_Manager {
 			/** This filter is documented in wp-includes/class-wp-customize-manager.php */
 			$class = apply_filters( 'customize_dynamic_setting_class', $class, $id, $args );
 
-			$setting = new $class( $this, $id, $args );
+			$setting = ( $this->create_component )( $class, $this, $id, $args );
 		}
 
 		$this->settings[ $setting->id ] = $setting;
@@ -3869,7 +3883,7 @@ final class WP_Customize_Manager {
 			 */
 			$setting_class = apply_filters( 'customize_dynamic_setting_class', $setting_class, $setting_id, $setting_args );
 
-			$setting = new $setting_class( $this, $setting_id, $setting_args );
+			$setting = ( $this->create_component )( $setting_class, $this, $setting_id, $setting_args );
 
 			$this->add_setting( $setting );
 			$new_settings[] = $setting;
@@ -3920,7 +3934,7 @@ final class WP_Customize_Manager {
 		if ( $id instanceof WP_Customize_Panel ) {
 			$panel = $id;
 		} else {
-			$panel = new WP_Customize_Panel( $this, $id, $args );
+			$panel = ( $this->create_component )( WP_Customize_Panel::class, $this, $id, $args );
 		}
 
 		$this->panels[ $panel->id ] = $panel;
@@ -3991,7 +4005,7 @@ final class WP_Customize_Manager {
 	 */
 	public function render_panel_templates() {
 		foreach ( $this->registered_panel_types as $panel_type ) {
-			$panel = new $panel_type( $this, 'temp', array() );
+			$panel = ( $this->create_component )( $panel_type, $this, 'temp', array() );
 			$panel->print_template();
 		}
 	}
@@ -4014,7 +4028,7 @@ final class WP_Customize_Manager {
 		if ( $id instanceof WP_Customize_Section ) {
 			$section = $id;
 		} else {
-			$section = new WP_Customize_Section( $this, $id, $args );
+			$section = ( $this->create_component )( WP_Customize_Section::class, $this, $id, $args );
 		}
 
 		$this->sections[ $section->id ] = $section;
@@ -4068,7 +4082,7 @@ final class WP_Customize_Manager {
 	 */
 	public function render_section_templates() {
 		foreach ( $this->registered_section_types as $section_type ) {
-			$section = new $section_type( $this, 'temp', array() );
+			$section = ( $this->create_component )( $section_type, $this, 'temp', array() );
 			$section->print_template();
 		}
 	}
@@ -4091,7 +4105,7 @@ final class WP_Customize_Manager {
 		if ( $id instanceof WP_Customize_Control ) {
 			$control = $id;
 		} else {
-			$control = new WP_Customize_Control( $this, $id, $args );
+			$control = ( $this->create_component )( WP_Customize_Control::class, $this, $id, $args );
 		}
 
 		$this->controls[ $control->id ] = $control;
@@ -4160,7 +4174,8 @@ final class WP_Customize_Manager {
 		}
 
 		foreach ( $this->registered_control_types as $control_type ) {
-			$control = new $control_type(
+			$control = ( $this->create_component )(
+				$control_type,
 				$this,
 				'temp',
 				array(
@@ -5082,7 +5097,8 @@ final class WP_Customize_Manager {
 		/* Themes (controls are loaded via ajax) */
 
 		$this->add_panel(
-			new WP_Customize_Themes_Panel(
+			( $this->create_component )(
+				WP_Customize_Themes_Panel::class,
 				$this,
 				'themes',
 				array(
@@ -5098,7 +5114,8 @@ final class WP_Customize_Manager {
 		);
 
 		$this->add_section(
-			new WP_Customize_Themes_Section(
+			( $this->create_component )(
+				WP_Customize_Themes_Section::class,
 				$this,
 				'installed_themes',
 				array(
@@ -5113,7 +5130,8 @@ final class WP_Customize_Manager {
 
 		if ( ! WP_Load_Functions::is_multisite() ) {
 			$this->add_section(
-				new WP_Customize_Themes_Section(
+				( $this->create_component )(
+					WP_Customize_Themes_Section::class,
 					$this,
 					'wporg_themes',
 					array(
@@ -5130,7 +5148,8 @@ final class WP_Customize_Manager {
 
 		// Themes Setting (unused - the theme is considerably more fundamental to the Customizer experience).
 		$this->add_setting(
-			new WP_Customize_Filter_Setting(
+			( $this->create_component )(
+				WP_Customize_Filter_Setting::class,
 				$this,
 				'active_theme',
 				array(
@@ -5215,7 +5234,8 @@ final class WP_Customize_Manager {
 		);
 
 		$this->add_control(
-			new WP_Customize_Site_Icon_Control(
+			( $this->create_component )(
+				WP_Customize_Site_Icon_Control::class,
 				$this,
 				'site_icon',
 				array(
@@ -5245,7 +5265,8 @@ final class WP_Customize_Manager {
 
 		$custom_logo_args = \get_theme_support( 'custom-logo' );
 		$this->add_control(
-			new WP_Customize_Cropped_Image_Control(
+			( $this->create_component )(
+				WP_Customize_Cropped_Image_Control::class,
 				$this,
 				'custom_logo',
 				array(
@@ -5313,7 +5334,8 @@ final class WP_Customize_Manager {
 		);
 
 		$this->add_control(
-			new WP_Customize_Color_Control(
+			( $this->create_component )(
+				WP_Customize_Color_Control::class,
 				$this,
 				'header_textcolor',
 				array(
@@ -5336,7 +5358,8 @@ final class WP_Customize_Manager {
 		);
 
 		$this->add_control(
-			new WP_Customize_Color_Control(
+			( $this->create_component )(
+				WP_Customize_Color_Control::class,
 				$this,
 				'background_color',
 				array(
@@ -5413,7 +5436,8 @@ final class WP_Customize_Manager {
 		);
 
 		$this->add_setting(
-			new WP_Customize_Filter_Setting(
+			( $this->create_component )(
+				WP_Customize_Filter_Setting::class,
 				$this,
 				'header_image',
 				array(
@@ -5424,7 +5448,8 @@ final class WP_Customize_Manager {
 		);
 
 		$this->add_setting(
-			new WP_Customize_Header_Image_Setting(
+			( $this->create_component )(
+				WP_Customize_Header_Image_Setting::class,
 				$this,
 				'header_image_data',
 				array(
@@ -5445,7 +5470,8 @@ final class WP_Customize_Manager {
 		}
 
 		$this->add_control(
-			new WP_Customize_Media_Control(
+			( $this->create_component )(
+				WP_Customize_Media_Control::class,
 				$this,
 				'header_video',
 				array(
@@ -5470,7 +5496,7 @@ final class WP_Customize_Manager {
 			)
 		);
 
-		$this->add_control( new WP_Customize_Header_Image_Control( $this, _wp_compose_instance_dependencies( array( 'custom_image_header' ) ) ) );
+		$this->add_control( ( $this->create_component )( WP_Customize_Header_Image_Control::class, $this, _wp_compose_instance_dependencies( array( 'custom_image_header' ) ) ) );
 
 		$this->selective_refresh->add_partial(
 			'custom_header',
@@ -5503,7 +5529,8 @@ final class WP_Customize_Manager {
 		);
 
 		$this->add_setting(
-			new WP_Customize_Background_Image_Setting(
+			( $this->create_component )(
+				WP_Customize_Background_Image_Setting::class,
 				$this,
 				'background_image_thumb',
 				array(
@@ -5513,7 +5540,7 @@ final class WP_Customize_Manager {
 			)
 		);
 
-		$this->add_control( new WP_Customize_Background_Image_Control( $this ) );
+		$this->add_control( ( $this->create_component )( WP_Customize_Background_Image_Control::class, $this ) );
 
 		$this->add_setting(
 			'background_preset',
@@ -5559,7 +5586,8 @@ final class WP_Customize_Manager {
 		);
 
 		$this->add_control(
-			new WP_Customize_Background_Position_Control(
+			( $this->create_component )(
+				WP_Customize_Background_Position_Control::class,
 				$this,
 				'background_position',
 				array(
@@ -5765,7 +5793,8 @@ final class WP_Customize_Manager {
 			)
 		);
 
-		$custom_css_setting = new WP_Customize_Custom_CSS_Setting(
+		$custom_css_setting = ( $this->create_component )(
+			WP_Customize_Custom_CSS_Setting::class,
 			$this,
 			sprintf( 'custom_css[%s]', WP_Theme_Functions::get_stylesheet() ),
 			array(
@@ -5776,7 +5805,8 @@ final class WP_Customize_Manager {
 		$this->add_setting( $custom_css_setting );
 
 		$this->add_control(
-			new WP_Customize_Code_Editor_Control(
+			( $this->create_component )(
+				WP_Customize_Code_Editor_Control::class,
 				$this,
 				'custom_css',
 				array(

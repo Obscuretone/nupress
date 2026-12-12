@@ -21,6 +21,9 @@ final class WP_Customize_Widgets {
 
 	/** @var callable Factory for WordPress error objects. */
 	private $wp_customize_error_factory = array( WP_Error_Factory::class, 'create' );
+
+	/** @var callable */
+	private $create_component = array( WP_Customize_Factory::class, 'create' );
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -107,7 +110,8 @@ final class WP_Customize_Widgets {
 	 *
 	 * @param WP_Customize_Manager $manager Customizer bootstrap instance.
 	 */
-	public function __construct( $manager, ?array $instance_dependencies = null, ?callable $create_error = null ) {
+	public function __construct( $manager, ?array $instance_dependencies = null, ?callable $create_error = null, ?callable $create_component = null ) {
+		$this->create_component = $create_component ?? $this->create_component;
 		$this->wp_customize_error_factory = $create_error ?? $this->wp_customize_error_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
@@ -491,11 +495,12 @@ final class WP_Customize_Widgets {
 					 */
 					$section_args = apply_filters( 'customizer_widgets_section_args', $section_args, $section_id, $sidebar_id );
 
-					$section = new WP_Customize_Sidebar_Section( $this->manager, $section_id, $section_args );
+					$section = ( $this->create_component )( WP_Customize_Sidebar_Section::class, $this->manager, $section_id, $section_args );
 					$this->manager->add_section( $section );
 
 					if ( $use_widgets_block_editor ) {
-						$control = new WP_Sidebar_Block_Editor_Control(
+						$control = ( $this->create_component )(
+							WP_Sidebar_Block_Editor_Control::class,
 							$this->manager,
 							$setting_id,
 							array(
@@ -506,7 +511,8 @@ final class WP_Customize_Widgets {
 							)
 						);
 					} else {
-						$control = new WP_Widget_Area_Customize_Control(
+						$control = ( $this->create_component )(
+							WP_Widget_Area_Customize_Control::class,
 							$this->manager,
 							$setting_id,
 							array(
@@ -536,7 +542,8 @@ final class WP_Customize_Widgets {
 					$setting_id        = $this->get_setting_id( $widget_id );
 					$id_base           = $wp_registered_widget_controls[ $widget_id ]['id_base'];
 
-					$control = new WP_Widget_Form_Customize_Control(
+					$control = ( $this->create_component )(
+						WP_Widget_Form_Customize_Control::class,
 						$this->manager,
 						$setting_id,
 						array(
@@ -861,7 +868,8 @@ final class WP_Customize_Widgets {
 		 */
 
 		if ( WP_Widgets_Functions::wp_use_widgets_block_editor() ) {
-			$block_editor_context = new WP_Block_Editor_Context(
+			$block_editor_context = ( $this->create_component )(
+				WP_Block_Editor_Context::class,
 				array(
 					'name' => 'core/customize-widgets',
 				)

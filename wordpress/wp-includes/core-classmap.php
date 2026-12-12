@@ -286,6 +286,7 @@ return array(
 	'wp_customize_cropped_image_control' => 'wp-includes/customize/class-wp-customize-cropped-image-control.php',
 	'wp_customize_custom_css_setting' => 'wp-includes/customize/class-wp-customize-custom-css-setting.php',
 	'wp_customize_date_time_control' => 'wp-includes/customize/class-wp-customize-date-time-control.php',
+	'wp_customize_factory' => 'wp-includes/class-wp-customize-factory.php',
 	'wp_customize_filter_setting' => 'wp-includes/customize/class-wp-customize-filter-setting.php',
 	'wp_customize_header_image_control' => 'wp-includes/customize/class-wp-customize-header-image-control.php',
 	'wp_customize_header_image_setting' => 'wp-includes/customize/class-wp-customize-header-image-setting.php',
