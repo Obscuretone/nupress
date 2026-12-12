@@ -581,6 +581,7 @@ return array(
 	'wp_role' => 'wp-includes/class-wp-role.php',
 	'wp_role_factory' => 'wp-includes/class-wp-role-factory.php',
 	'wp_roles' => 'wp-includes/class-wp-roles.php',
+	'wp_schema_gateway' => 'wp-includes/class-wp-schema-gateway.php',
 	'wp_screen' => 'wp-admin/includes/class-wp-screen.php',
 	'wp_script_loader_functions' => 'wp-includes/class-wp-script-loader-functions.php',
 	'wp_script_modules' => 'wp-includes/class-wp-script-modules.php',

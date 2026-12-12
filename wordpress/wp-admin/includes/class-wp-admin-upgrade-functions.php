@@ -1615,98 +1615,30 @@ class WP_Admin_Upgrade_Functions {
 
 	/** @see maybe_create_table() */
 	public static function maybe_create_table( &$wpdb, $table_name, $create_ddl ) {
-		$query = $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_name ) );
-
-		if ( $wpdb->get_var( $query ) === $table_name ) {
-			return true;
-		}
-
-		// Didn't find it, so try to create it.
-		$wpdb->query( $create_ddl );
-
-		// We cannot directly tell that whether this succeeded!
-		if ( $wpdb->get_var( $query ) === $table_name ) {
-			return true;
-		}
-
-		return false;
+		return WP_Schema_Gateway::maybe_create_table( $wpdb, $table_name, $create_ddl );
 	}
 
 	/** @see drop_index() */
 	public static function drop_index( &$wpdb, $table, $index ) {
-		$wpdb->hide_errors();
-
-		$wpdb->query( "ALTER TABLE `$table` DROP INDEX `$index`" );
-
-		// Now we need to take out all the extra ones we may have created.
-		for ( $i = 0; $i < 25; $i++ ) {
-			$wpdb->query( "ALTER TABLE `$table` DROP INDEX `{$index}_$i`" );
-		}
-
-		$wpdb->show_errors();
-
-		return true;
+		return WP_Schema_Gateway::drop_index( $wpdb, $table, $index );
 	}
 
 	/** @see add_clean_index() */
 	public static function add_clean_index( &$wpdb, $table, $index ) {
 		WP_Admin_Upgrade_Functions::drop_index( $wpdb, $table, $index );
-		$wpdb->query( "ALTER TABLE `$table` ADD INDEX ( `$index` )" );
+		WP_Schema_Gateway::add_index( $wpdb, $table, $index );
 
 		return true;
 	}
 
 	/** @see maybe_add_column() */
 	public static function maybe_add_column( &$wpdb, $table_name, $column_name, $create_ddl ) {
-		foreach ( $wpdb->get_col( "DESC $table_name", 0 ) as $column ) {
-			if ( $column === $column_name ) {
-				return true;
-			}
-		}
-
-		// Didn't find it, so try to create it.
-		$wpdb->query( $create_ddl );
-
-		// We cannot directly tell that whether this succeeded!
-		foreach ( $wpdb->get_col( "DESC $table_name", 0 ) as $column ) {
-			if ( $column === $column_name ) {
-				return true;
-			}
-		}
-
-		return false;
+		return WP_Schema_Gateway::maybe_add_column( $wpdb, $table_name, $column_name, $create_ddl );
 	}
 
 	/** @see maybe_convert_table_to_utf8mb4() */
 	public static function maybe_convert_table_to_utf8mb4( &$wpdb, $table ) {
-		$results = $wpdb->get_results( "SHOW FULL COLUMNS FROM `$table`" );
-		if ( ! $results ) {
-			return false;
-		}
-
-		foreach ( $results as $column ) {
-			if ( $column->Collation ) {
-				list( $charset ) = explode( '_', $column->Collation );
-				$charset         = strtolower( $charset );
-				if ( 'utf8' !== $charset && 'utf8mb4' !== $charset ) {
-					// Don't upgrade tables that have non-utf8 columns.
-					return false;
-				}
-			}
-		}
-
-		$table_details = $wpdb->get_row( "SHOW TABLE STATUS LIKE '$table'" );
-		if ( ! $table_details ) {
-			return false;
-		}
-
-		list( $table_charset ) = explode( '_', $table_details->Collation );
-		$table_charset         = strtolower( $table_charset );
-		if ( 'utf8mb4' === $table_charset ) {
-			return true;
-		}
-
-		return $wpdb->query( "ALTER TABLE $table CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" );
+		return WP_Schema_Gateway::maybe_convert_table_to_utf8mb4( $wpdb, $table );
 	}
 
 	/** @see get_alloptions_110() */
@@ -1888,7 +1820,7 @@ class WP_Admin_Upgrade_Functions {
 
 			// Fetch the table column structure from the database.
 			$suppress    = $wpdb->suppress_errors();
-			$tablefields = $wpdb->get_results( "DESCRIBE {$table};" );
+			$tablefields = WP_Schema_Gateway::describe_table( $wpdb, $table );
 			$wpdb->suppress_errors( $suppress );
 
 			if ( ! $tablefields ) {
@@ -2120,7 +2052,7 @@ class WP_Admin_Upgrade_Functions {
 
 						if ( $do_change ) {
 							// Add a query to change the column type.
-							$cqueries[] = "ALTER TABLE {$table} CHANGE COLUMN `{$tablefield->Field}` " . $cfields[ $tablefield_field_lowercased ];
+							$cqueries[] = WP_Schema_Gateway::change_column_statement( $table, $tablefield->Field, $cfields[ $tablefield_field_lowercased ] );
 
 							$for_update[ $table . '.' . $tablefield->Field ] = "Changed type of {$table}.{$tablefield->Field} from {$tablefield->Type} to {$fieldtype}";
 						}
@@ -2131,7 +2063,7 @@ class WP_Admin_Upgrade_Functions {
 						$default_value = $matches[1];
 						if ( $tablefield->Default !== $default_value ) {
 							// Add a query to change the column's default value
-							$cqueries[] = "ALTER TABLE {$table} ALTER COLUMN `{$tablefield->Field}` SET DEFAULT '{$default_value}'";
+							$cqueries[] = WP_Schema_Gateway::change_default_statement( $table, $tablefield->Field, $default_value );
 
 							$for_update[ $table . '.' . $tablefield->Field ] = "Changed default value of {$table}.{$tablefield->Field} from {$tablefield->Default} to {$default_value}";
 						}
@@ -2147,13 +2079,13 @@ class WP_Admin_Upgrade_Functions {
 			// For every remaining field specified for the table.
 			foreach ( $cfields as $fieldname => $fielddef ) {
 				// Push a query line into $cqueries that adds the field to that table.
-				$cqueries[] = "ALTER TABLE {$table} ADD COLUMN $fielddef";
+				$cqueries[] = WP_Schema_Gateway::add_column_statement( $table, $fielddef );
 
 				$for_update[ $table . '.' . $fieldname ] = 'Added column ' . $table . '.' . $fieldname;
 			}
 
 			// Index stuff goes here. Fetch the table index structure from the database.
-			$tableindices = $wpdb->get_results( "SHOW INDEX FROM {$table};" );
+			$tableindices = WP_Schema_Gateway::list_table_indexes( $wpdb, $table );
 
 			if ( $tableindices ) {
 				// Clear the index array.
@@ -2224,7 +2156,7 @@ class WP_Admin_Upgrade_Functions {
 			// For every remaining index specified for the table.
 			foreach ( (array) $indices as $index ) {
 				// Push a query line into $cqueries that adds the index to that table.
-				$cqueries[] = "ALTER TABLE {$table} ADD $index";
+				$cqueries[] = WP_Schema_Gateway::add_index_statement( $table, $index );
 
 				$for_update[] = 'Added index ' . $table . ' ' . $index;
 			}
@@ -2236,7 +2168,7 @@ class WP_Admin_Upgrade_Functions {
 		$allqueries = array_merge( $cqueries, $iqueries );
 		if ( $execute ) {
 			foreach ( $allqueries as $query ) {
-				$wpdb->query( $query );
+				WP_Schema_Gateway::execute_delta_statement( $wpdb, $query );
 			}
 		}
 
