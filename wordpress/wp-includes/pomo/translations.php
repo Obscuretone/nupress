@@ -8,6 +8,7 @@
  * @since 2.8.0
  */
 
+require_once __DIR__ . '/class-wp-pomo-factory.php';
 require_once __DIR__ . '/plural-forms.php';
 require_once __DIR__ . '/entry.php';
 
@@ -47,7 +48,7 @@ if ( ! class_exists( 'Translations', false ) ) :
 		 */
 		public function add_entry( $entry ) {
 			if ( is_array( $entry ) ) {
-				$entry = new Translation_Entry( $entry );
+				$entry = WP_POMO_Factory::create_entry( $entry );
 			}
 			$key = $entry->key();
 			if ( false === $key ) {
@@ -67,7 +68,7 @@ if ( ! class_exists( 'Translations', false ) ) :
 		 */
 		public function add_entry_or_merge( $entry ) {
 			if ( is_array( $entry ) ) {
-				$entry = new Translation_Entry( $entry );
+				$entry = WP_POMO_Factory::create_entry( $entry );
 			}
 			$key = $entry->key();
 			if ( false === $key ) {
@@ -145,7 +146,7 @@ if ( ! class_exists( 'Translations', false ) ) :
 		 * @return string
 		 */
 		public function translate( $singular, $context = null ) {
-			$entry      = new Translation_Entry(
+			$entry      = WP_POMO_Factory::create_entry(
 				array(
 					'singular' => $singular,
 					'context'  => $context,
@@ -196,7 +197,7 @@ if ( ! class_exists( 'Translations', false ) ) :
 		 * @return string
 		 */
 		public function translate_plural( $singular, $plural, $count, $context = null ) {
-			$entry              = new Translation_Entry(
+			$entry              = WP_POMO_Factory::create_entry(
 				array(
 					'singular' => $singular,
 					'plural'   => $plural,
@@ -321,7 +322,7 @@ if ( ! class_exists( 'Translations', false ) ) :
 		 */
 		public function make_plural_form_function( $nplurals, $expression ) {
 			try {
-				$handler = new Plural_Forms( rtrim( $expression, ';' ) );
+				$handler = WP_POMO_Factory::create_plural_forms( rtrim( $expression, ';' ) );
 				return array( $handler, 'get' );
 			} catch ( Exception $e ) {
 				// Fall back to default plural-form function.

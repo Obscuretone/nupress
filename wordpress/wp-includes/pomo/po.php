@@ -326,7 +326,7 @@ if ( ! class_exists( 'PO', false ) ) :
 		 * @return null|false|array
 		 */
 		public function read_entry( $f, $lineno = 0 ) {
-			$entry = new Translation_Entry();
+			$entry = WP_POMO_Factory::create_entry();
 			// Where were we in the last step.
 			// Can be: comment, msgctxt, msgid, msgid_plural, msgstr, msgstr_plural.
 			$context      = '';

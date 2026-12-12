@@ -5,6 +5,8 @@
  *
  * @since 4.9.0
  */
+require_once __DIR__ . '/class-wp-pomo-factory.php';
+
 if ( ! class_exists( 'Plural_Forms', false ) ) :
 	#[AllowDynamicProperties]
 	class Plural_Forms {
@@ -141,7 +143,7 @@ if ( ! class_exists( 'Plural_Forms', false ) ) :
 						}
 
 						if ( ! $found ) {
-							throw new Exception( 'Mismatched parentheses' );
+							throw WP_POMO_Factory::create_exception( 'Mismatched parentheses' );
 						}
 
 						++$pos;
@@ -159,7 +161,7 @@ if ( ! class_exists( 'Plural_Forms', false ) ) :
 						$end_operator = strspn( $str, self::OP_CHARS, $pos );
 						$operator     = substr( $str, $pos, $end_operator );
 						if ( ! array_key_exists( $operator, self::$op_precedence ) ) {
-							throw new Exception( sprintf( 'Unknown operator "%s"', $operator ) );
+							throw WP_POMO_Factory::create_exception( sprintf( 'Unknown operator "%s"', $operator ) );
 						}
 
 						while ( ! empty( $stack ) ) {
@@ -200,7 +202,7 @@ if ( ! class_exists( 'Plural_Forms', false ) ) :
 						}
 
 						if ( ! $found ) {
-							throw new Exception( 'Missing starting "?" ternary operator' );
+							throw WP_POMO_Factory::create_exception( 'Missing starting "?" ternary operator' );
 						}
 						++$pos;
 						break;
@@ -214,14 +216,14 @@ if ( ! class_exists( 'Plural_Forms', false ) ) :
 							break;
 						}
 
-						throw new Exception( sprintf( 'Unknown symbol "%s"', $next ) );
+						throw WP_POMO_Factory::create_exception( sprintf( 'Unknown symbol "%s"', $next ) );
 				}
 			}
 
 			while ( ! empty( $stack ) ) {
 				$o2 = array_pop( $stack );
 				if ( '(' === $o2 || ')' === $o2 ) {
-					throw new Exception( 'Mismatched parentheses' );
+					throw WP_POMO_Factory::create_exception( 'Mismatched parentheses' );
 				}
 
 				$output[] = array( 'op', $o2 );
@@ -337,12 +339,12 @@ if ( ! class_exists( 'Plural_Forms', false ) ) :
 						break;
 
 					default:
-						throw new Exception( sprintf( 'Unknown operator "%s"', $next[1] ) );
+						throw WP_POMO_Factory::create_exception( sprintf( 'Unknown operator "%s"', $next[1] ) );
 				}
 			}
 
 			if ( count( $stack ) !== 1 ) {
-				throw new Exception( 'Too many values remaining on the stack' );
+				throw WP_POMO_Factory::create_exception( 'Too many values remaining on the stack' );
 			}
 
 			return (int) $stack[0];

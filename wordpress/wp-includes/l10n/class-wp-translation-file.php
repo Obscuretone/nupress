@@ -93,14 +93,7 @@ abstract class WP_Translation_File {
 			}
 		}
 
-		switch ( $filetype ) {
-			case 'mo':
-				return new WP_Translation_File_MO( $file );
-			case 'php':
-				return new WP_Translation_File_PHP( $file );
-			default:
-				return false;
-		}
+		return WP_Translation_Factory::create_file( $file, $filetype );
 	}
 
 	/**
@@ -119,15 +112,9 @@ abstract class WP_Translation_File {
 			return false;
 		}
 
-		switch ( $filetype ) {
-			case 'mo':
-				$destination = new WP_Translation_File_MO( '' );
-				break;
-			case 'php':
-				$destination = new WP_Translation_File_PHP( '' );
-				break;
-			default:
-				return false;
+		$destination = WP_Translation_Factory::create_file( '', $filetype );
+		if ( false === $destination ) {
+			return false;
 		}
 
 		$success = $destination->import( $source );
@@ -266,7 +253,7 @@ abstract class WP_Translation_File {
 	 */
 	protected function make_plural_form_function( string $expression ): callable {
 		try {
-			$handler = new Plural_Forms( rtrim( $expression, ';' ) );
+			$handler = WP_POMO_Factory::create_plural_forms( rtrim( $expression, ';' ) );
 			return array( $handler, 'get' );
 		} catch ( Exception $e ) {
 			// Fall back to default plural-form function.

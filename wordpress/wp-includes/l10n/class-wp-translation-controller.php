@@ -59,7 +59,7 @@ final class WP_Translation_Controller {
 	 * @return WP_Translation_Controller
 	 */
 	public static function get_instance(): WP_Translation_Controller {
-		self::$instance ??= new self();
+		self::$instance ??= WP_Translation_Factory::create_controller();
 
 		return self::$instance;
 	}

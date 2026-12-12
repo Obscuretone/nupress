@@ -43,7 +43,7 @@ if ( ! class_exists( 'MO', false ) ) :
 		 * @return bool True if the import from file was successful, otherwise false.
 		 */
 		public function import_from_file( $filename ) {
-			$reader = new POMO_FileReader( $filename );
+			$reader = WP_POMO_Factory::create_file_reader( $filename );
 
 			if ( ! $reader->is_resource() ) {
 				return false;
@@ -132,7 +132,7 @@ if ( ! class_exists( 'MO', false ) ) :
 			++$current_addr;
 			$originals_table = "\0";
 
-			$reader = new POMO_Reader();
+			$reader = WP_POMO_Factory::create_reader();
 
 			foreach ( $entries as $entry ) {
 				$originals_table .= $this->export_original( $entry ) . "\0";
@@ -317,7 +317,7 @@ if ( ! class_exists( 'MO', false ) ) :
 		 * @return Translation_Entry Entry instance.
 		 */
 		public function &make_entry( $original, $translation ) {
-			$entry = new Translation_Entry();
+			$entry = WP_POMO_Factory::create_entry();
 			// Look for context, separated by \4.
 			$parts = explode( "\4", $original );
 			if ( isset( $parts[1] ) ) {
