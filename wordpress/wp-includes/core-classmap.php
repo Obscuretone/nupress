@@ -684,6 +684,7 @@ return array(
 	'wp_user_query' => 'wp-includes/class-wp-user-query.php',
 	'wp_user_query_gateway' => 'wp-includes/class-wp-user-query-gateway.php',
 	'wp_user_request' => 'wp-includes/class-wp-user-request.php',
+	'wp_user_save_transaction' => 'wp-includes/class-wp-user-save-transaction.php',
 	'wp_users_list_table' => 'wp-admin/includes/class-wp-users-list-table.php',
 	'wp_utf8_functions' => 'wp-includes/class-wp-utf8-functions.php',
 	'wp_vars_functions' => 'wp-includes/class-wp-vars-functions.php',
