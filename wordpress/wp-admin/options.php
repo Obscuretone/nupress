@@ -272,84 +272,13 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 	}
 
 	if ( 'general' === $option_page ) {
-		// Handle custom date/time formats.
-		if ( ! empty( $_POST['date_format'] ) && isset( $_POST['date_format_custom'] )
-			&& '\c\u\s\t\o\m' === WP_Formatting_Functions::wp_unslash( $_POST['date_format'] )
-		) {
-			$_POST['date_format'] = $_POST['date_format_custom'];
-		}
-
-		if ( ! empty( $_POST['time_format'] ) && isset( $_POST['time_format_custom'] )
-			&& '\c\u\s\t\o\m' === WP_Formatting_Functions::wp_unslash( $_POST['time_format'] )
-		) {
-			$_POST['time_format'] = $_POST['time_format_custom'];
-		}
-
-		// Map UTC+- timezones to gmt_offsets and set timezone_string to empty.
-		if ( ! empty( $_POST['timezone_string'] ) && preg_match( '/^UTC[+-]/', $_POST['timezone_string'] ) ) {
-			$_POST['gmt_offset']      = $_POST['timezone_string'];
-			$_POST['gmt_offset']      = preg_replace( '/UTC\+?/', '', $_POST['gmt_offset'] );
-			$_POST['timezone_string'] = '';
-		} elseif ( isset( $_POST['timezone_string'] ) && ! in_array( $_POST['timezone_string'], timezone_identifiers_list( DateTimeZone::ALL_WITH_BC ), true ) ) {
-			// Reset to the current value.
-			$current_timezone_string = \get_option( 'timezone_string' );
-
-			if ( ! empty( $current_timezone_string ) ) {
-				$_POST['timezone_string'] = $current_timezone_string;
-			} else {
-				$_POST['gmt_offset']      = \get_option( 'gmt_offset' );
-				$_POST['timezone_string'] = '';
-			}
-
-			\add_settings_error(
-				'general',
-				'settings_updated',
-				__( 'The timezone you have entered is not valid. Please select a valid timezone.' ),
-				'error'
-			);
-		}
-
-		// Handle translation installation.
-		if ( ! empty( $_POST['WPLANG'] ) && WP_Capabilities_Functions::current_user_can( 'install_languages' ) ) {
-			WP_Admin_Translation_Install_Functions::register_legacy_functions();
-
-			if ( WP_Admin_Translation_Install_Functions::wp_can_install_language_pack() ) {
-				$language = WP_Admin_Translation_Install_Functions::wp_download_language_pack( $_POST['WPLANG'] );
-				if ( $language ) {
-					$_POST['WPLANG'] = $language;
-				}
-			}
-		}
+		WP_Settings_Transaction::normalize_general_settings( $_POST );
 	}
 
 	if ( $options ) {
 		$user_language_old = WP_L10n_Functions::get_user_locale();
 
-		foreach ( $options as $option ) {
-			if ( $unregistered ) {
-				WP_Functions_Functions::_deprecated_argument(
-					'options.php',
-					'2.7.0',
-					sprintf(
-						/* translators: 1: The option/setting, 2: Documentation URL. */
-						__( 'The %1$s setting is unregistered. Unregistered settings are deprecated. See <a href="%2$s">documentation on the Settings API</a>.' ),
-						'<code>' . WP_Formatting_Functions::esc_html( $option ) . '</code>',
-						__( 'https://developer.wordpress.org/plugins/settings/settings-api/' )
-					)
-				);
-			}
-
-			$option = trim( $option );
-			$value  = null;
-			if ( isset( $_POST[ $option ] ) ) {
-				$value = $_POST[ $option ];
-				if ( ! is_array( $value ) ) {
-					$value = trim( $value );
-				}
-				$value = WP_Formatting_Functions::wp_unslash( $value );
-			}
-			\update_option( $option, $value );
-		}
+		WP_Settings_Transaction::save( $options, $_POST, $unregistered );
 
 		/*
 		 * Switch translation in case WPLANG was changed.
@@ -407,7 +336,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
  */
 global $wpdb;
 
-$options = WP_Option_Gateway::find_all_ordered_by_name( $wpdb );
+$options = WP_Settings_Transaction::list_settings( $wpdb );
 
 foreach ( (array) $options as $option ) :
 	$disabled = false;

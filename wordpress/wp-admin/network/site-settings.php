@@ -37,29 +37,7 @@ $is_main_site = WP_Functions_Functions::is_main_site( $id );
 if ( isset( $_REQUEST['action'] ) && 'update-site' === $_REQUEST['action'] && is_array( $_POST['option'] ) ) {
 	check_admin_referer( 'edit-site' );
 
-	\switch_to_blog( $id );
-
-	$skip_options = array( 'allowedthemes' ); // Don't update these options since they are handled elsewhere in the form.
-	foreach ( (array) $_POST['option'] as $key => $val ) {
-		$key = WP_Formatting_Functions::wp_unslash( $key );
-		$val = WP_Formatting_Functions::wp_unslash( $val );
-		if ( 0 === $key || is_array( $val ) || in_array( $key, $skip_options, true ) ) {
-			continue; // Avoids "0 is a protected WP option and may not be modified" error when editing blog options.
-		}
-		\update_option( $key, $val );
-	}
-
-	/**
-	 * Fires after the site options are updated.
-	 *
-	 * @since 3.0.0
-	 * @since 4.4.0 Added `$id` parameter.
-	 *
-	 * @param int $id The ID of the site being updated.
-	 */
-	do_action( 'wpmu_update_blog_options', $id );
-
-	\restore_current_blog();
+	WP_Settings_Transaction::save_site_settings( $id, $_POST['option'] );
 	wp_redirect(
 		\add_query_arg(
 			array(
@@ -120,7 +98,7 @@ if ( ! empty( $messages ) ) {
 	<input type="hidden" name="id" value="<?php echo WP_Formatting_Functions::esc_attr( $id ); ?>" />
 	<table class="form-table" role="presentation">
 		<?php
-		$options = WP_Option_Gateway::find_site_settings( $wpdb, $id );
+		$options = WP_Settings_Transaction::list_site_settings( $wpdb, $id );
 
 		foreach ( $options as $option ) {
 			if ( 'default_role' === $option->option_name ) {
