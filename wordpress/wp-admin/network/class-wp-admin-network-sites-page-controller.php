@@ -1,13 +1,17 @@
 <?php
 /**
- * Handles network administration actions on individual sites.
+ * Handles network administration actions on sites.
  *
  * @package WordPress
  * @subpackage Multisite
  */
 
 class WP_Admin_Network_Sites_Page_Controller {
-	public function __construct( private Closure $update_status ) {}
+	public function __construct(
+		private Closure $update_status,
+		private Closure $check_referer,
+		private Closure $delete_site
+	) {}
 
 	public function update_site( int $id, $action ): string {
 		switch ( $action ) {
@@ -18,7 +22,7 @@ class WP_Admin_Network_Sites_Page_Controller {
 
 				$updated_action = 'not_deleted';
 				if ( 0 !== $id && ! WP_Functions_Functions::is_main_site( $id ) && WP_Capabilities_Functions::current_user_can( 'delete_site', $id ) ) {
-					WP_Admin_MS_Functions::wpmu_delete_blog( $id, true );
+					($this->delete_site)( $id, true );
 					$updated_action = 'delete';
 				}
 				return $updated_action;
@@ -66,5 +70,36 @@ class WP_Admin_Network_Sites_Page_Controller {
 		}
 
 		return '';
+	}
+	public function delete_sites( array &$post ): string {
+		$updated_action = '';
+		($this->check_referer)( 'ms-delete-sites' );
+
+		foreach ( (array) $post['site_ids'] as $site_id ) {
+			$site_id = (int) $site_id;
+
+			if ( WP_Functions_Functions::is_main_site( $site_id ) ) {
+				continue;
+			}
+
+			if ( ! WP_Capabilities_Functions::current_user_can( 'delete_site', $site_id ) ) {
+				$site         = WP_MS_Site_Functions::get_site( $site_id );
+				$site_address = WP_Formatting_Functions::untrailingslashit( $site->domain . $site->path );
+
+				\wp_die(
+					sprintf(
+						/* translators: %s: Site URL. */
+						__( 'Sorry, you are not allowed to delete the site %s.' ),
+						$site_address
+					),
+					403
+				);
+			}
+
+			$updated_action = 'all_delete';
+			($this->delete_site)( $site_id, true );
+		}
+
+		return $updated_action;
 	}
 }

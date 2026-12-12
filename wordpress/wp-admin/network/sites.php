@@ -128,37 +128,18 @@ if ( isset( $_GET['action'] ) ) {
 		check_admin_referer( 'bulk-sites' );
 	}
 
+	$controller = new WP_Admin_Network_Sites_Page_Controller(
+		\update_blog_status( ... ),
+		check_admin_referer( ... ),
+		WP_Admin_MS_Functions::wpmu_delete_blog( ... )
+	);
+
 	$updated_action = '';
 
 	switch ( $_GET['action'] ) {
 
 		case 'delete_sites':
-			check_admin_referer( 'ms-delete-sites' );
-
-			foreach ( (array) $_POST['site_ids'] as $site_id ) {
-				$site_id = (int) $site_id;
-
-				if ( WP_Functions_Functions::is_main_site( $site_id ) ) {
-					continue;
-				}
-
-				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_site', $site_id ) ) {
-					$site         = WP_MS_Site_Functions::get_site( $site_id );
-					$site_address = WP_Formatting_Functions::untrailingslashit( $site->domain . $site->path );
-
-					\wp_die(
-						sprintf(
-							/* translators: %s: Site URL. */
-							__( 'Sorry, you are not allowed to delete the site %s.' ),
-							$site_address
-						),
-						403
-					);
-				}
-
-				$updated_action = 'all_delete';
-				WP_Admin_MS_Functions::wpmu_delete_blog( $site_id, true );
-			}
+			$updated_action = $controller->delete_sites( $_POST );
 			break;
 
 		case 'allblogs':
@@ -225,7 +206,6 @@ if ( isset( $_GET['action'] ) ) {
 			break;
 
 		default:
-			$controller = new WP_Admin_Network_Sites_Page_Controller( \update_blog_status( ... ) );
 			$updated_action = $controller->update_site( $id, $_GET['action'] );
 			break;
 	}
