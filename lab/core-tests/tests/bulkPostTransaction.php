@@ -19,4 +19,19 @@ class Tests_Nupress_Bulk_Post_Transaction extends WP_UnitTestCase {
 			wp_set_current_user( $previous_user );
 		}
 	}
+
+	public function test_media_delete_cannot_delete_a_regular_post() {
+		$previous_user = get_current_user_id();
+		$post_id       = self::factory()->post->create();
+
+		try {
+			wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+			$result = WP_Bulk_Post_Transaction::delete( array( $post_id ), true );
+
+			$this->assertWPError( $result );
+			$this->assertSame( 'publish', get_post_status( $post_id ) );
+		} finally {
+			wp_set_current_user( $previous_user );
+		}
+	}
 }

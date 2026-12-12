@@ -15,7 +15,7 @@ class WP_Bulk_Post_Transaction {
 		return WP_Post_Gateway::find_ids_by_type_and_status( $wpdb, $post_type, $post_status );
 	}
 
-	public static function trash( $post_ids ) {
+	public static function trash( $post_ids, $check_locks = true ) {
 		$trashed = 0;
 		$locked  = 0;
 
@@ -24,7 +24,7 @@ class WP_Bulk_Post_Transaction {
 				return WP_Error_Factory::create( 'bulk_post_trash', __( 'Sorry, you are not allowed to move this item to the Trash.' ) );
 			}
 
-			if ( WP_Admin_Post_Functions::wp_check_post_lock( $post_id ) ) {
+			if ( $check_locks && WP_Admin_Post_Functions::wp_check_post_lock( $post_id ) ) {
 				++$locked;
 				continue;
 			}
@@ -36,7 +36,12 @@ class WP_Bulk_Post_Transaction {
 			++$trashed;
 		}
 
-		return array( 'trashed' => $trashed, 'ids' => implode( ',', $post_ids ), 'locked' => $locked );
+		$counts = array( 'trashed' => $trashed, 'ids' => implode( ',', $post_ids ) );
+		if ( $check_locks ) {
+			$counts['locked'] = $locked;
+		}
+
+		return $counts;
 	}
 
 	public static function untrash( $post_ids ) {
@@ -57,16 +62,16 @@ class WP_Bulk_Post_Transaction {
 		return array( 'untrashed' => $untrashed );
 	}
 
-	public static function delete( $post_ids ) {
+	public static function delete( $post_ids, $attachments_only = false ) {
 		$deleted = 0;
 		foreach ( (array) $post_ids as $post_id ) {
-			$post_del = \get_post( $post_id );
+			$post_del = $attachments_only ? null : \get_post( $post_id );
 
 			if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
 				return WP_Error_Factory::create( 'bulk_post_delete', __( 'Sorry, you are not allowed to delete this item.' ) );
 			}
 
-			if ( 'attachment' === $post_del->post_type ) {
+			if ( $attachments_only || 'attachment' === $post_del->post_type ) {
 				if ( ! \wp_delete_attachment( $post_id ) ) {
 					return WP_Error_Factory::create( 'bulk_post_delete', __( 'Error in deleting the attachment.' ) );
 				}

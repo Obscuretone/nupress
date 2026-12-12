@@ -267,7 +267,7 @@ if ( $doaction ) {
 		 */
 		global $wpdb;
 
-		$post_ids = WP_Post_Gateway::find_ids_by_type_and_status( $wpdb, 'attachment', 'trash' );
+		$post_ids = WP_Bulk_Post_Transaction::find_delete_ids( $wpdb, 'attachment', 'trash' );
 		$doaction = 'delete';
 	} elseif ( isset( $_REQUEST['media'] ) ) {
 		$post_ids = $_REQUEST['media'];
@@ -294,55 +294,21 @@ if ( $doaction ) {
 			break;
 
 		case 'trash':
-			if ( empty( $post_ids ) ) {
-				break;
-			}
-			foreach ( $post_ids as $post_id ) {
-				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
-					\wp_die( __( 'Sorry, you are not allowed to move this item to the Trash.' ) );
-				}
-
-				if ( ! WP_Post_Functions::wp_trash_post( $post_id ) ) {
-					\wp_die( __( 'Error in moving the item to Trash.' ) );
-				}
-			}
-			$location = \add_query_arg(
-				array(
-					'trashed' => count( $post_ids ),
-					'ids'     => implode( ',', $post_ids ),
-				),
-				$location
-			);
-			break;
 		case 'untrash':
-			if ( empty( $post_ids ) ) {
-				break;
-			}
-			foreach ( $post_ids as $post_id ) {
-				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
-					\wp_die( __( 'Sorry, you are not allowed to restore this item from the Trash.' ) );
-				}
-
-				if ( ! WP_Post_Functions::wp_untrash_post( $post_id ) ) {
-					\wp_die( __( 'Error in restoring the item from Trash.' ) );
-				}
-			}
-			$location = \add_query_arg( 'untrashed', count( $post_ids ), $location );
-			break;
 		case 'delete':
 			if ( empty( $post_ids ) ) {
 				break;
 			}
-			foreach ( $post_ids as $post_id_del ) {
-				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id_del ) ) {
-					\wp_die( __( 'Sorry, you are not allowed to delete this item.' ) );
-				}
 
-				if ( ! \wp_delete_attachment( $post_id_del ) ) {
-					\wp_die( __( 'Error in deleting the attachment.' ) );
-				}
+			$result = match ( $doaction ) {
+				'trash'   => WP_Bulk_Post_Transaction::trash( $post_ids, false ),
+				'untrash' => WP_Bulk_Post_Transaction::untrash( $post_ids ),
+				'delete'  => WP_Bulk_Post_Transaction::delete( $post_ids, true ),
+			};
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
+				\wp_die( $result->get_error_message() );
 			}
-			$location = \add_query_arg( 'deleted', count( $post_ids ), $location );
+			$location = \add_query_arg( $result, $location );
 			break;
 		default:
 			$screen = \get_current_screen()->id;
