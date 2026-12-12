@@ -3593,7 +3593,9 @@ class WP_Taxonomy_Functions {
 	}
 
 	/** @see register_taxonomy() */
-	public static function register_taxonomy( &$wp_taxonomies, &$_wp_suspend_cache_invalidation, &$wpdb, $taxonomy, $object_type, $args = array() ) {
+	public static function register_taxonomy( &$wp_taxonomies, &$_wp_suspend_cache_invalidation, &$wpdb, $taxonomy, $object_type, $args = array(), ?callable $create_taxonomy = null ) {
+		$create_taxonomy ??= array( WP_Content_Registration_Factory::class, 'create_taxonomy' );
+
 		if ( ! is_array( $wp_taxonomies ) ) {
 			$wp_taxonomies = array();
 		}
@@ -3605,7 +3607,7 @@ class WP_Taxonomy_Functions {
 			return new WP_Error( 'taxonomy_length_invalid', __( 'Taxonomy names must be between 1 and 32 characters in length.' ) );
 		}
 
-		$taxonomy_object = new WP_Taxonomy( $taxonomy, $object_type, $args, _wp_compose_instance_dependencies( array( 'wp' ) ) );
+		$taxonomy_object = $create_taxonomy( $taxonomy, $object_type, $args );
 		$taxonomy_object->add_rewrite_rules();
 
 		$wp_taxonomies[ $taxonomy ] = $taxonomy_object;

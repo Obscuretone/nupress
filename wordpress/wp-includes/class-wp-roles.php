@@ -25,6 +25,9 @@
  */
 #[AllowDynamicProperties]
 class WP_Roles {
+
+	/** @var callable Factory for individual role objects. */
+	private $create_role = array( WP_Role_Factory::class, 'create_role' );
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -90,7 +93,8 @@ class WP_Roles {
 	 *
 	 * @param int $site_id Site ID to initialize roles for. Default is the current site.
 	 */
-	public function __construct( $site_id = null, ?array $instance_dependencies = null ) {
+	public function __construct( $site_id = null, ?array $instance_dependencies = null, ?callable $create_role = null ) {
+		$this->create_role = $create_role ?? $this->create_role;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$wp_user_roles =& ( $this->wp_instance_dependencies()['wp_user_roles'] )( 'wp_user_roles' );
@@ -198,7 +202,7 @@ class WP_Roles {
 		if ( $this->use_db ) {
 			\update_option( $this->role_key, $this->roles, true );
 		}
-		$this->role_objects[ $role ] = new WP_Role( $role, $capabilities );
+		$this->role_objects[ $role ] = ( $this->create_role )( $role, $capabilities );
 		$this->role_names[ $role ]   = $display_name;
 		return $this->role_objects[ $role ];
 	}
@@ -316,7 +320,7 @@ class WP_Roles {
 		$this->role_objects = array();
 		$this->role_names   = array();
 		foreach ( array_keys( $this->roles ) as $role ) {
-			$this->role_objects[ $role ] = new WP_Role( $role, $this->roles[ $role ]['capabilities'] );
+			$this->role_objects[ $role ] = ( $this->create_role )( $role, $this->roles[ $role ]['capabilities'] );
 			$this->role_names[ $role ]   = $this->roles[ $role ]['name'];
 		}
 

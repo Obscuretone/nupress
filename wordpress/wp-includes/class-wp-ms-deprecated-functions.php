@@ -373,7 +373,9 @@ class WP_MS_Deprecated_Functions {
 	}
 
 	/** @see install_blog() */
-	public static function install_blog( &$wpdb, &$wp_roles, $blog_id, $blog_title = '' ) {
+	public static function install_blog( &$wpdb, &$wp_roles, $blog_id, $blog_title = '', ?callable $create_roles = null ) {
+		$create_roles ??= array( WP_Role_Factory::class, 'create_roles' );
+
 		WP_Functions_Functions::_deprecated_function( 'install_blog', '5.1.0' );
 
 		// Cast for security.
@@ -395,7 +397,7 @@ class WP_MS_Deprecated_Functions {
 		WP_Admin_Schema_Functions::populate_roles();
 
 		// populate_roles() clears previous role definitions so we start over.
-		$wp_roles = new WP_Roles( null, _wp_compose_instance_dependencies( array( 'wp_user_roles', 'wpdb' ) ) );
+		$wp_roles = $create_roles();
 
 		$siteurl = $home = WP_Formatting_Functions::untrailingslashit( $url );
 

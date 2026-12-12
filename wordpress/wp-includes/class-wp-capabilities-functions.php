@@ -1078,9 +1078,11 @@ class WP_Capabilities_Functions {
 	}
 
 	/** @see wp_roles() */
-	public static function wp_roles( &$wp_roles ): WP_Roles {
+	public static function wp_roles( &$wp_roles, ?callable $create_roles = null ): WP_Roles {
+		$create_roles ??= array( WP_Role_Factory::class, 'create_roles' );
+
 		if ( ! ( $wp_roles instanceof WP_Roles ) ) {
-			$wp_roles = new WP_Roles( null, _wp_compose_instance_dependencies( array( 'wp_user_roles', 'wpdb' ) ) );
+			$wp_roles = $create_roles();
 		}
 		return $wp_roles;
 	}

@@ -5279,7 +5279,9 @@ class WP_Post_Functions {
 	}
 
 	/** @see register_post_type() */
-	public static function register_post_type( &$wp_post_types, $post_type, $args = array() ) {
+	public static function register_post_type( &$wp_post_types, $post_type, $args = array(), ?callable $create_post_type = null ) {
+		$create_post_type ??= array( WP_Content_Registration_Factory::class, 'create_post_type' );
+
 		if ( ! is_array( $wp_post_types ) ) {
 			$wp_post_types = array();
 		}
@@ -5292,7 +5294,7 @@ class WP_Post_Functions {
 			return new WP_Error( 'post_type_length_invalid', __( 'Post type names must be between 1 and 20 characters in length.' ) );
 		}
 
-		$post_type_object = new WP_Post_Type( $post_type, $args, _wp_compose_instance_dependencies( array( '_wp_post_type_features', 'wp', 'wp_rewrite' ) ) );
+		$post_type_object = $create_post_type( $post_type, $args );
 		$post_type_object->add_supports();
 		$post_type_object->add_rewrite_rules();
 		$post_type_object->register_meta_boxes();

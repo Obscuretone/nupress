@@ -899,7 +899,9 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see wp_initialize_site() */
-	public static function wp_initialize_site( &$wpdb, &$wp_roles, &$_wp_suspend_cache_invalidation, $site_id, array $args = array() ) {
+	public static function wp_initialize_site( &$wpdb, &$wp_roles, &$_wp_suspend_cache_invalidation, $site_id, array $args = array(), ?callable $create_roles = null ) {
+		$create_roles ??= array( WP_Role_Factory::class, 'create_roles' );
+
 		if ( empty( $site_id ) ) {
 			return new WP_Error( 'site_empty_id', __( 'Site ID must not be empty.' ) );
 		}
@@ -988,7 +990,7 @@ class WP_MS_Site_Functions {
 
 		// Populate the site's roles.
 		WP_Admin_Schema_Functions::populate_roles();
-		$wp_roles = new WP_Roles( null, _wp_compose_instance_dependencies( array( 'wp_user_roles', 'wpdb' ) ) );
+		$wp_roles = $create_roles();
 
 		// Populate metadata for the site.
 		\populate_site_meta( $site->id, $args['meta'] );
