@@ -75,7 +75,7 @@ if ( isset( $required_php_extensions ) && is_array( $required_php_extensions ) )
 	}
 }
 
-header( 'Content-Type: ' . \get_option( 'html_type' ) . '; charset=' . \get_option( 'blog_charset' ) );
+WP_Page_Response::for_headers( array( 'Content-Type: ' . \get_option( 'html_type' ) . '; charset=' . \get_option( 'blog_charset' ) ) )->send();
 
 $up_to_date            = (int) \get_option( 'db_version' ) === $wp_db_version || ! \is_blog_installed();
 $compatibility_message = null;

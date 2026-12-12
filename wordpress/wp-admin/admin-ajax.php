@@ -24,8 +24,12 @@ require_once dirname( __DIR__ ) . '/wp-load.php';
 /** Allow for cross-domain requests (from the front end). */
 \send_origin_headers();
 
-header( 'Content-Type: text/html; charset=' . \get_option( 'blog_charset' ) );
-header( 'X-Robots-Tag: noindex' );
+WP_Page_Response::for_headers(
+	array(
+		'Content-Type: text/html; charset=' . \get_option( 'blog_charset' ),
+		'X-Robots-Tag: noindex',
+	)
+)->send();
 
 // Require a valid action parameter.
 if ( empty( $_REQUEST['action'] ) || ! is_scalar( $_REQUEST['action'] ) ) {

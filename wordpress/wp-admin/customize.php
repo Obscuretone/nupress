@@ -101,7 +101,7 @@ if ( ! empty( $autofocus ) ) {
 }
 
 // Let's roll.
-header( 'Content-Type: ' . \get_option( 'html_type' ) . '; charset=' . \get_option( 'blog_charset' ) );
+WP_Page_Response::for_headers( array( 'Content-Type: ' . \get_option( 'html_type' ) . '; charset=' . \get_option( 'blog_charset' ) ) )->send();
 
 \wp_user_settings();
 \_wp_admin_html_begin();
