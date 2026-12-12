@@ -551,7 +551,9 @@ class WP_Admin_Page_Update_Core_Functions {
 	}
 
 	/** @see core_auto_updates_settings() */
-	public static function core_auto_updates_settings( &$request_get ) {
+	public static function core_auto_updates_settings( &$request_get, ?callable $create_automatic_updater = null ) {
+		$create_automatic_updater ??= array( WP_Upgrader_Factory::class, 'create_automatic_updater' );
+
 		if ( isset( $request_get['core-major-auto-updates-saved'] ) ) {
 			if ( 'enabled' === $request_get['core-major-auto-updates-saved'] ) {
 				$notice_text = __( 'Automatic updates for all WordPress versions have been enabled. Thank you!' );
@@ -575,7 +577,7 @@ class WP_Admin_Page_Update_Core_Functions {
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-		$updater = new WP_Automatic_Updater( _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) ) );
+		$updater = $create_automatic_updater();
 
 		// Defaults:
 		$upgrade_dev   = WP_Option_Functions::get_site_option( 'auto_update_core_dev', 'enabled' ) === 'enabled';

@@ -72,6 +72,12 @@
  */
 #[AllowDynamicProperties]
 class WP_Automatic_Updater {
+
+	/** @var callable Factory for automatic skin objects. */
+	private $create_automatic_skin = array( WP_Upgrader_Factory::class, 'create_automatic_skin' );
+
+	/** @var callable Factory for language upgrader objects. */
+	private $create_language_upgrader = array( WP_Upgrader_Factory::class, 'create_language_upgrader' );
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -79,7 +85,9 @@ class WP_Automatic_Updater {
 		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) );
 	}
 
-	public function __construct( ?array $instance_dependencies = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_automatic_skin = null, ?callable $create_language_upgrader = null ) {
+		$this->create_automatic_skin = $create_automatic_skin ?? $this->create_automatic_skin;
+		$this->create_language_upgrader = $create_language_upgrader ?? $this->create_language_upgrader;
 		$this->wp_instance_dependencies = $instance_dependencies;
 	}
 
@@ -283,7 +291,7 @@ class WP_Automatic_Updater {
 	 */
 	public function should_update( $type, $item, $context ) {
 		// Used to see if WP_Filesystem is set up to allow unattended updates.
-		$skin = new Automatic_Upgrader_Skin();
+		$skin = ( $this->create_automatic_skin )();
 
 		if ( $this->is_disabled() ) {
 			return false;
@@ -475,7 +483,7 @@ class WP_Automatic_Updater {
 	 * )
 	 */
 	public function update( $type, $item ) {
-		$skin = new Automatic_Upgrader_Skin();
+		$skin = ( $this->create_automatic_skin )();
 
 		/*
 		 * The inline @phpstan-var tags narrow $item by $type. This should be replaced with a conditional
@@ -503,7 +511,7 @@ class WP_Automatic_Updater {
 				break;
 			case 'translation':
 				/** @phpstan-var Translation_Update_Offer $item */
-				$upgrader = new Language_Pack_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+				$upgrader = ( $this->create_language_upgrader )( $skin );
 				$context  = WP_CONTENT_DIR; // WP_LANG_DIR;
 				break;
 		}

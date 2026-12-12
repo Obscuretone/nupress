@@ -825,12 +825,14 @@ class WP_Admin_Update_Functions {
 	}
 
 	/** @see wp_is_auto_update_enabled_for_type() */
-	public static function wp_is_auto_update_enabled_for_type( $type ) {
+	public static function wp_is_auto_update_enabled_for_type( $type, ?callable $create_automatic_updater = null ) {
+		$create_automatic_updater ??= array( WP_Upgrader_Factory::class, 'create_automatic_updater' );
+
 		if ( ! class_exists( 'WP_Automatic_Updater' ) ) {
 			class_exists( 'WP_Automatic_Updater' );
 		}
 
-		$updater = new WP_Automatic_Updater( _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) ) );
+		$updater = $create_automatic_updater();
 		$enabled = ! $updater->is_disabled();
 
 		switch ( $type ) {
@@ -982,7 +984,9 @@ class WP_Admin_Update_Functions {
 	}
 
 	/** @see find_core_auto_update() */
-	public static function find_core_auto_update() {
+	public static function find_core_auto_update( ?callable $create_automatic_updater = null ) {
+		$create_automatic_updater ??= array( WP_Upgrader_Factory::class, 'create_automatic_updater' );
+
 		$updates = WP_Option_Functions::get_site_transient( 'update_core' );
 
 		if ( ! $updates || empty( $updates->updates ) ) {
@@ -992,7 +996,7 @@ class WP_Admin_Update_Functions {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 
 		$auto_update = false;
-		$upgrader    = new WP_Automatic_Updater( _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) ) );
+		$upgrader    = $create_automatic_updater();
 
 		foreach ( $updates->updates as $update ) {
 			if ( 'autoupdate' !== $update->response ) {
@@ -1067,7 +1071,10 @@ class WP_Admin_Update_Functions {
 	}
 
 	/** @see wp_get_auto_update_message() */
-	public static function wp_get_auto_update_message( $type = '' ) {
+	public static function wp_get_auto_update_message( $type = '', ?callable $create_automatic_updater = null, ?callable $create_automatic_skin = null ) {
+		$create_automatic_updater ??= array( WP_Upgrader_Factory::class, 'create_automatic_updater' );
+		$create_automatic_skin ??= array( WP_Upgrader_Factory::class, 'create_automatic_skin' );
+
 		// Loads Automatic_Upgrader_Skin and WP_Automatic_Updater.
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 
@@ -1090,8 +1097,8 @@ class WP_Admin_Update_Functions {
 		 * These mirror the checks in WP_Automatic_Updater::should_update(), which skips
 		 * the update regardless of the schedule if either one fails.
 		 */
-		$skin    = new Automatic_Upgrader_Skin();
-		$updater = new WP_Automatic_Updater( _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) ) );
+		$skin    = $create_automatic_skin();
+		$updater = $create_automatic_updater();
 
 		$message = '';
 		if ( ! $skin->request_filesystem_credentials( false, $context ) ) {

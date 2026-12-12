@@ -183,7 +183,10 @@ class WP_Admin_Translation_Install_Functions {
 	}
 
 	/** @see wp_download_language_pack() */
-	public static function wp_download_language_pack( $download ) {
+	public static function wp_download_language_pack( $download, ?callable $create_automatic_skin = null, ?callable $create_language_upgrader = null ) {
+		$create_automatic_skin ??= array( WP_Upgrader_Factory::class, 'create_automatic_skin' );
+		$create_language_upgrader ??= array( WP_Upgrader_Factory::class, 'create_language_upgrader' );
+
 		// Check if the translation is already installed.
 		if ( in_array( $download, \get_available_languages(), true ) ) {
 			return $download;
@@ -211,8 +214,8 @@ class WP_Admin_Translation_Install_Functions {
 		$translation = (object) $translation;
 
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-		$skin              = new Automatic_Upgrader_Skin();
-		$upgrader          = new Language_Pack_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$skin              = $create_automatic_skin();
+		$upgrader          = $create_language_upgrader( $skin );
 		$translation->type = 'core';
 		$result            = $upgrader->upgrade( $translation, array( 'clear_update_cache' => false ) );
 
@@ -224,14 +227,17 @@ class WP_Admin_Translation_Install_Functions {
 	}
 
 	/** @see wp_can_install_language_pack() */
-	public static function wp_can_install_language_pack() {
+	public static function wp_can_install_language_pack( ?callable $create_automatic_skin = null, ?callable $create_language_upgrader = null ) {
+		$create_automatic_skin ??= array( WP_Upgrader_Factory::class, 'create_automatic_skin' );
+		$create_language_upgrader ??= array( WP_Upgrader_Factory::class, 'create_language_upgrader' );
+
 		if ( ! WP_Load_Functions::wp_is_file_mod_allowed( 'can_install_language_pack' ) ) {
 			return false;
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-		$skin     = new Automatic_Upgrader_Skin();
-		$upgrader = new Language_Pack_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$skin     = $create_automatic_skin();
+		$upgrader = $create_language_upgrader( $skin );
 		$upgrader->init();
 
 		$check = $upgrader->fs_connect( array( WP_CONTENT_DIR, WP_LANG_DIR ) );

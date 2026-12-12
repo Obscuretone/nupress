@@ -555,11 +555,13 @@ class WP_Update_Functions {
 	}
 
 	/** @see wp_maybe_auto_update() */
-	public static function wp_maybe_auto_update() {
+	public static function wp_maybe_auto_update( ?callable $create_automatic_updater = null ) {
+		$create_automatic_updater ??= array( WP_Upgrader_Factory::class, 'create_automatic_updater' );
+
 		require_once ABSPATH . 'wp-admin/includes/admin.php';
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 
-		$upgrader = new WP_Automatic_Updater( _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) ) );
+		$upgrader = $create_automatic_updater();
 		$upgrader->run();
 	}
 

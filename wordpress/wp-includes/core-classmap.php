@@ -607,6 +607,7 @@ return array(
 	'wp_translations' => 'wp-includes/l10n/class-wp-translations.php',
 	'wp_update_functions' => 'wp-includes/class-wp-update-functions.php',
 	'wp_upgrader' => 'wp-admin/includes/upgrader/class-wp-upgrader.php',
+	'wp_upgrader_factory' => 'wp-admin/includes/class-wp-upgrader-factory.php',
 	'wp_upgrader_skin' => 'wp-admin/includes/class-wp-upgrader-skin.php',
 	'wp_url_pattern_prefixer' => 'wp-includes/class-wp-url-pattern-prefixer.php',
 	'wp_user' => 'wp-includes/class-wp-user.php',

@@ -15,6 +15,9 @@
  * @see WP_REST_Controller
  */
 class WP_REST_Plugins_Controller extends WP_REST_Controller {
+
+	/** @var callable Factory for language upgrader objects. */
+	private $create_language_upgrader = array( WP_Upgrader_Factory::class, 'create_language_upgrader' );
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -30,7 +33,8 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.5.0
 	 */
-	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null, ?callable $create_language_upgrader = null ) {
+		$this->create_language_upgrader = $create_language_upgrader ?? $this->create_language_upgrader;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
@@ -405,7 +409,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 		);
 
 		if ( $language_packs ) {
-			$lp_upgrader = new Language_Pack_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+			$lp_upgrader = ( $this->create_language_upgrader )( $skin );
 
 			// Install all applicable language packs for the plugin.
 			$lp_upgrader->bulk_upgrade( $language_packs );

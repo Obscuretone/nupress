@@ -60,7 +60,11 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 	 *                                    a Language_Pack_Upgrader instance, the method will bail to
 	 *                                    avoid recursion. Otherwise unused. Default false.
 	 */
-	public static function async_upgrade( $upgrader = false ) {
+	public static function async_upgrade( $upgrader = false, ?callable $create_automatic_updater = null, ?callable $create_language_upgrader = null, ?callable $create_language_skin = null ) {
+		$create_automatic_updater ??= array( WP_Upgrader_Factory::class, 'create_automatic_updater' );
+		$create_language_upgrader ??= array( WP_Upgrader_Factory::class, 'create_language_upgrader' );
+		$create_language_skin ??= array( WP_Upgrader_Factory::class, 'create_language_skin' );
+
 		// Avoid recursion.
 		if ( $upgrader && $upgrader instanceof Language_Pack_Upgrader ) {
 			return;
@@ -76,7 +80,7 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 		 * Avoid messing with VCS installations, at least for now.
 		 * Noted: this is not the ideal way to accomplish this.
 		 */
-		$check_vcs = new WP_Automatic_Updater( _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) ) );
+		$check_vcs = $create_automatic_updater();
 		if ( $check_vcs->is_vcs_checkout( WP_CONTENT_DIR ) ) {
 			return;
 		}
@@ -113,14 +117,14 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 		if ( $upgrader && $upgrader->skin instanceof Automatic_Upgrader_Skin ) {
 			$skin = $upgrader->skin;
 		} else {
-			$skin = new Language_Pack_Upgrader_Skin(
+			$skin = $create_language_skin(
 				array(
 					'skip_header_footer' => true,
 				)
 			);
 		}
 
-		$lp_upgrader = new Language_Pack_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
+		$lp_upgrader = $create_language_upgrader( $skin );
 		$lp_upgrader->bulk_upgrade( $language_updates );
 	}
 

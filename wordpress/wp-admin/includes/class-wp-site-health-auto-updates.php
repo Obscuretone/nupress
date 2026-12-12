@@ -9,6 +9,12 @@
 
 #[AllowDynamicProperties]
 class WP_Site_Health_Auto_Updates {
+
+	/** @var callable Factory for automatic skin objects. */
+	private $create_automatic_skin = array( WP_Upgrader_Factory::class, 'create_automatic_skin' );
+
+	/** @var callable Factory for automatic updater objects. */
+	private $create_automatic_updater = array( WP_Upgrader_Factory::class, 'create_automatic_updater' );
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -21,7 +27,9 @@ class WP_Site_Health_Auto_Updates {
 	 *
 	 * @since 5.2.0
 	 */
-	public function __construct( ?array $instance_dependencies = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_automatic_skin = null, ?callable $create_automatic_updater = null ) {
+		$this->create_automatic_skin = $create_automatic_skin ?? $this->create_automatic_skin;
+		$this->create_automatic_updater = $create_automatic_updater ?? $this->create_automatic_updater;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
@@ -157,7 +165,7 @@ class WP_Site_Health_Auto_Updates {
 			class_exists( 'WP_Automatic_Updater' );
 		}
 
-		$auto_updates = new WP_Automatic_Updater( _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) ) );
+		$auto_updates = ( $this->create_automatic_updater )();
 
 		if ( ! $auto_updates->is_disabled() ) {
 			return false;
@@ -243,7 +251,7 @@ class WP_Site_Health_Auto_Updates {
 		}
 
 		$check_dirs = array_unique( $check_dirs );
-		$updater    = new WP_Automatic_Updater( _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) ) );
+		$updater    = ( $this->create_automatic_updater )();
 		$checkout   = false;
 
 		// Search all directories we've found for evidence of version control.
@@ -306,7 +314,7 @@ class WP_Site_Health_Auto_Updates {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 		}
 
-		$skin    = new Automatic_Upgrader_Skin();
+		$skin    = ( $this->create_automatic_skin )();
 		$success = $skin->request_filesystem_credentials( false, ABSPATH );
 
 		if ( ! $success ) {
@@ -341,7 +349,7 @@ class WP_Site_Health_Auto_Updates {
 
 		require ABSPATH . WPINC . '/version.php'; // $wp_version; // x.y.z
 
-		$skin    = new Automatic_Upgrader_Skin();
+		$skin    = ( $this->create_automatic_skin )();
 		$success = $skin->request_filesystem_credentials( false, ABSPATH );
 
 		if ( ! $success ) {
