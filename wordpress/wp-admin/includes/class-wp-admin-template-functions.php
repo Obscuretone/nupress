@@ -22,6 +22,16 @@ class WP_Admin_Template_Functions {
 		$response->send();
 	}
 
+	/** Displays settings notices, including legacy redirect notices. */
+	public static function render_options_header( array $query ): void {
+		if ( isset( $query['updated'] ) && isset( $query['page'] ) ) {
+			// For back-compat with plugins that don't use the Settings API and just set updated=1 in the redirect.
+			\add_settings_error( 'general', 'settings_updated', __( 'Settings saved.' ), 'success' );
+		}
+
+		\settings_errors();
+	}
+
 	/** @see wp_category_checklist() */
 	public static function wp_category_checklist( $post_id = 0, $descendants_and_self = 0, $selected_cats = false, $popular_cats = false, $walker = null, $checked_ontop = true ) {
 		WP_Admin_Template_Functions::wp_terms_checklist(

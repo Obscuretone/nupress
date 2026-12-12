@@ -289,5 +289,6 @@ WP_Page_Response::for_view(
 )->send();
 
 if ( 'options-general.php' === $parent_file ) {
-	require ABSPATH . 'wp-admin/options-head.php';
+	$action = ! empty( $_REQUEST['action'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['action'] ) : '';
+	WP_Admin_Template_Functions::render_options_header( $_GET );
 }
