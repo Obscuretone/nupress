@@ -11,7 +11,11 @@
  * @deprecated 7.2.0 Styles are no longer concatenated.
  */
 
-http_response_code( 410 );
-header( 'Content-Type: text/plain; charset=UTF-8' );
-echo 'Styles are no longer concatenated.';
+require_once dirname( __DIR__ ) . '/wp-includes/class-wp-page-response.php';
+
+$response = WP_Page_Response::for_view(
+	dirname( __DIR__ ) . '/views/wp-admin/asset-concatenation-gone.php',
+	array( 'message' => 'Styles are no longer concatenated.' )
+);
+$response->send();
 exit;

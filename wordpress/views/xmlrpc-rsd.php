@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+header( 'Content-Type: text/xml; charset=' . $charset, true );
+
 echo '<?xml version="1.0" encoding="' . $charset . '"?' . '>';
 	?>
 <rsd version="1.0" xmlns="http://archipelago.phrasewise.com/rsd">

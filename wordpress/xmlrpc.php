@@ -30,7 +30,6 @@ require_once __DIR__ . '/wp-load.php';
 
 if ( isset( $_GET['rsd'] ) ) { // https://cyber.harvard.edu/blogs/gems/tech/rsd.html
 	$charset = \get_option( 'blog_charset' );
-	header( 'Content-Type: text/xml; charset=' . $charset, true );
 	$response = WP_Page_Response::for_view(
 		ABSPATH . 'views/xmlrpc-rsd.php',
 		array( 'charset' => $charset )
