@@ -38,4 +38,36 @@ class Tests_Nav_Menus_Page_Controller extends WP_UnitTestCase {
 		$this->assertSame( $title, wp_get_nav_menu_object( $id )->name );
 		$this->assertSame( admin_url( 'nav-menus.php?menu=' . $id ), $redirect );
 	}
+
+	public function test_moving_an_item_down_and_back_up_preserves_menu_hierarchy() {
+		$nonce_actions = array();
+		$controller = new WP_Admin_Nav_Menus_Page_Controller( static function ( $action ) use ( &$nonce_actions ) {
+			$nonce_actions[] = $action;
+		} );
+		$menu = wp_create_nav_menu( 'Controller Move Menu' );
+		$first = wp_update_nav_menu_item( $menu, 0, array(
+			'menu-item-title'    => 'First',
+			'menu-item-url'      => 'https://example.test/first',
+			'menu-item-type'     => 'custom',
+			'menu-item-status'   => 'publish',
+			'menu-item-position' => 1,
+		) );
+		$second = wp_update_nav_menu_item( $menu, 0, array(
+			'menu-item-title'    => 'Second',
+			'menu-item-url'      => 'https://example.test/second',
+			'menu-item-type'     => 'custom',
+			'menu-item-status'   => 'publish',
+			'menu-item-position' => 2,
+		) );
+		$request = array( 'menu' => $menu, 'menu-item' => $first );
+
+		$controller->move_item_down( $request );
+		$this->assertSame( $second, (int) get_post_meta( $first, '_menu_item_menu_item_parent', true ) );
+		$this->assertSame( 2, (int) get_post( $first )->menu_order );
+
+		$controller->move_item_up( $request );
+		$this->assertSame( 0, (int) get_post_meta( $first, '_menu_item_menu_item_parent', true ) );
+		$this->assertSame( 1, (int) get_post( $first )->menu_order );
+		$this->assertSame( array( 'move-menu_item', 'move-menu_item' ), $nonce_actions );
+	}
 }
