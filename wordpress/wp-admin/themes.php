@@ -17,110 +17,11 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && ! WP_Ca
 	);
 }
 
-if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && isset( $_GET['action'] ) ) {
-	if ( 'activate' === $_GET['action'] ) {
-		check_admin_referer( 'switch-theme_' . $_GET['stylesheet'] );
-		$theme = \wp_get_theme( $_GET['stylesheet'] );
-
-		if ( ! $theme->exists() || ! $theme->is_allowed() ) {
-			\wp_die(
-				'<h1>' . __( 'An error occurred.' ) . '</h1>' .
-				'<p>' . __( 'The requested theme does not exist.' ) . '</p>',
-				403
-			);
-		}
-
-		\switch_theme( $theme->get_stylesheet() );
-		wp_redirect( WP_Link_Template_Functions::admin_url( 'themes.php?activated=true' ) );
-		exit;
-	} elseif ( 'resume' === $_GET['action'] ) {
-		check_admin_referer( 'resume-theme_' . $_GET['stylesheet'] );
-		$theme = \wp_get_theme( $_GET['stylesheet'] );
-
-		if ( ! WP_Capabilities_Functions::current_user_can( 'resume_theme', $_GET['stylesheet'] ) ) {
-			\wp_die(
-				'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
-				'<p>' . __( 'Sorry, you are not allowed to resume this theme.' ) . '</p>',
-				403
-			);
-		}
-
-		$result = \resume_theme( $theme->get_stylesheet(), WP_Link_Template_Functions::self_admin_url( 'themes.php?error=resuming' ) );
-
-		if ( WP_Load_Functions::is_wp_error( $result ) ) {
-			\wp_die( $result );
-		}
-
-		wp_redirect( WP_Link_Template_Functions::admin_url( 'themes.php?resumed=true' ) );
-		exit;
-	} elseif ( 'delete' === $_GET['action'] ) {
-		check_admin_referer( 'delete-theme_' . $_GET['stylesheet'] );
-		$theme = \wp_get_theme( $_GET['stylesheet'] );
-
-		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_themes' ) ) {
-			\wp_die(
-				'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
-				'<p>' . __( 'Sorry, you are not allowed to delete this item.' ) . '</p>',
-				403
-			);
-		}
-
-		if ( ! $theme->exists() ) {
-			\wp_die(
-				'<h1>' . __( 'An error occurred while deleting the theme.' ) . '</h1>' .
-				'<p>' . __( 'The requested theme does not exist.' ) . '</p>',
-				403
-			);
-		}
-
-		$active = \wp_get_theme();
-		if ( $active->get( 'Template' ) === $_GET['stylesheet'] ) {
-			wp_redirect( WP_Link_Template_Functions::admin_url( 'themes.php?delete-active-child=true' ) );
-		} else {
-			\delete_theme( $_GET['stylesheet'] );
-			wp_redirect( WP_Link_Template_Functions::admin_url( 'themes.php?deleted=true' ) );
-		}
-		exit;
-	} elseif ( 'enable-auto-update' === $_GET['action'] ) {
-		if ( ! ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) && WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'theme' ) ) ) {
-			\wp_die( __( 'Sorry, you are not allowed to enable themes automatic updates.' ) );
-		}
-
-		check_admin_referer( 'updates' );
-
-		$all_items    = \wp_get_themes();
-		$auto_updates = (array) WP_Option_Functions::get_site_option( 'auto_update_themes', array() );
-
-		$auto_updates[] = $_GET['stylesheet'];
-		$auto_updates   = array_unique( $auto_updates );
-		// Remove themes that have been deleted since the site option was last updated.
-		$auto_updates = array_intersect( $auto_updates, array_keys( $all_items ) );
-
-		WP_Option_Functions::update_site_option( 'auto_update_themes', $auto_updates );
-
-		wp_redirect( WP_Link_Template_Functions::admin_url( 'themes.php?enabled-auto-update=true' ) );
-
-		exit;
-	} elseif ( 'disable-auto-update' === $_GET['action'] ) {
-		if ( ! ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) && WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'theme' ) ) ) {
-			\wp_die( __( 'Sorry, you are not allowed to disable themes automatic updates.' ) );
-		}
-
-		check_admin_referer( 'updates' );
-
-		$all_items    = \wp_get_themes();
-		$auto_updates = (array) WP_Option_Functions::get_site_option( 'auto_update_themes', array() );
-
-		$auto_updates = array_diff( $auto_updates, array( $_GET['stylesheet'] ) );
-		// Remove themes that have been deleted since the site option was last updated.
-		$auto_updates = array_intersect( $auto_updates, array_keys( $all_items ) );
-
-		WP_Option_Functions::update_site_option( 'auto_update_themes', $auto_updates );
-
-		wp_redirect( WP_Link_Template_Functions::admin_url( 'themes.php?disabled-auto-update=true' ) );
-
-		exit;
-	}
+$controller = new WP_Admin_Themes_Page_Controller( check_admin_referer( ... ) );
+$redirect = $controller->handle( $_GET );
+if ( null !== $redirect ) {
+	wp_redirect( $redirect );
+	exit;
 }
 
 // Used in the HTML title tag.
