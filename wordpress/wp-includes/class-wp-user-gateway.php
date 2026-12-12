@@ -91,4 +91,27 @@ class WP_User_Gateway {
 	public static function delete( $wpdb, $user_id ) {
 		return $wpdb->delete( $wpdb->users, array( 'ID' => $user_id ) );
 	}
+
+	public static function find_legacy_network_admins( $wpdb, $network_id ) {
+		return $wpdb->get_results( $wpdb->prepare( "SELECT u.ID, u.user_login, u.user_pass FROM $wpdb->users AS u, $wpdb->sitemeta AS sm WHERE sm.meta_key = 'admin_user_id' AND u.ID = sm.meta_value AND sm.site_id = %d", $network_id ), ARRAY_A );
+	}
+
+	public static function find_legacy_editable_user_ids( $wpdb, $level_key, $exclude_zeros ) {
+		$query = $wpdb->prepare( "SELECT user_id FROM $wpdb->usermeta WHERE meta_key = %s", $level_key );
+		if ( $exclude_zeros ) {
+			$query .= " AND meta_value != '0'";
+		}
+
+		return $wpdb->get_col( $query );
+	}
+
+	public static function find_legacy_nonauthor_ids( $wpdb, $level_key ) {
+		return $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM $wpdb->usermeta WHERE meta_key = %s AND meta_value = '0'", $level_key ) );
+	}
+
+	public static function find_legacy_editable_authors( $wpdb, $user_ids ) {
+		$ids = implode( ',', array_map( 'intval', $user_ids ) );
+
+		return $wpdb->get_results( "SELECT * FROM $wpdb->users WHERE ID IN ($ids) ORDER BY display_name" );
+	}
 }

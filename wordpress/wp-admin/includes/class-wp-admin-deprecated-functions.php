@@ -108,7 +108,7 @@ class WP_Admin_Deprecated_Functions {
 		else
 			$level_key = $wpdb->get_blog_prefix() . 'capabilities'; // WPMU site admins don't have user_levels.
 
-		return $wpdb->get_col( $wpdb->prepare("SELECT user_id FROM $wpdb->usermeta WHERE meta_key = %s AND meta_value != '0'", $level_key) );
+		return WP_User_Gateway::find_legacy_editable_user_ids( $wpdb, $level_key, true );
 	}
 
 	/** @see get_editable_authors() */
@@ -120,8 +120,7 @@ class WP_Admin_Deprecated_Functions {
 		if ( !$editable ) {
 			return false;
 		} else {
-			$editable = join(',', $editable);
-			$authors = $wpdb->get_results( "SELECT * FROM $wpdb->users WHERE ID IN ($editable) ORDER BY display_name" );
+			$authors = WP_User_Gateway::find_legacy_editable_authors( $wpdb, $editable );
 		}
 
 		return apply_filters('get_editable_authors', $authors);
@@ -147,11 +146,7 @@ class WP_Admin_Deprecated_Functions {
 		else
 			$level_key = $wpdb->get_blog_prefix() . 'capabilities'; // WPMU site admins don't have user_levels.
 
-		$query = $wpdb->prepare("SELECT user_id FROM $wpdb->usermeta WHERE meta_key = %s", $level_key);
-		if ( $exclude_zeros )
-			$query .= " AND meta_value != '0'";
-
-		return $wpdb->get_col( $query );
+		return WP_User_Gateway::find_legacy_editable_user_ids( $wpdb, $level_key, $exclude_zeros );
 	}
 
 	/** @see get_nonauthor_user_ids() */
@@ -163,7 +158,7 @@ class WP_Admin_Deprecated_Functions {
 		else
 			$level_key = $wpdb->get_blog_prefix() . 'capabilities'; // WPMU site admins don't have user_levels.
 
-		return $wpdb->get_col( $wpdb->prepare("SELECT user_id FROM $wpdb->usermeta WHERE meta_key = %s AND meta_value = '0'", $level_key) );
+		return WP_User_Gateway::find_legacy_nonauthor_ids( $wpdb, $level_key );
 	}
 
 	/** @see get_others_unpublished_posts() */
@@ -172,18 +167,10 @@ class WP_Admin_Deprecated_Functions {
 
 		$editable = WP_Admin_Deprecated_Functions::get_editable_user_ids( $wpdb, $user_id );
 
-		if ( in_array($type, array('draft', 'pending')) )
-			$type_sql = " post_status = '$type' ";
-		else
-			$type_sql = " ( post_status = 'draft' OR post_status = 'pending' ) ";
-
-		$dir = ( 'pending' == $type ) ? 'ASC' : 'DESC';
-
 		if ( !$editable ) {
 			$other_unpubs = '';
 		} else {
-			$editable = join(',', $editable);
-			$other_unpubs = $wpdb->get_results( $wpdb->prepare("SELECT ID, post_title, post_author FROM $wpdb->posts WHERE post_type = 'post' AND $type_sql AND post_author IN ($editable) AND post_author != %d ORDER BY post_modified $dir", $user_id) );
+			$other_unpubs = WP_Post_Gateway::find_other_unpublished_posts( $wpdb, $editable, $user_id, $type );
 		}
 
 		return apply_filters('get_others_drafts', $other_unpubs);

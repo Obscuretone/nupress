@@ -489,4 +489,18 @@ class WP_Post_Gateway {
 	public static function count_published_posts( $wpdb ) {
 		return (int) $wpdb->get_var( "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_status = 'publish' and post_type = 'post'" );
 	}
+
+	public static function count_site_published_posts( $wpdb, $site_id ) {
+		return $wpdb->get_var( "SELECT COUNT(ID) FROM " . $wpdb->get_blog_prefix( $site_id ). "posts WHERE post_status='publish' AND post_type='post'" );
+	}
+
+	public static function find_other_unpublished_posts( $wpdb, $user_ids, $user_id, $type ) {
+		$ids = implode( ',', array_map( 'intval', $user_ids ) );
+		$type_sql = in_array( $type, array( 'draft', 'pending' ), true )
+			? $wpdb->prepare( 'post_status = %s', $type )
+			: "( post_status = 'draft' OR post_status = 'pending' )";
+		$direction = 'pending' === $type ? 'ASC' : 'DESC';
+
+		return $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_title, post_author FROM $wpdb->posts WHERE post_type = 'post' AND $type_sql AND post_author IN ($ids) AND post_author != %d ORDER BY post_modified $direction", $user_id ) );
+	}
 }

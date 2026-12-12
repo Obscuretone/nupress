@@ -67,12 +67,12 @@ class WP_MS_Deprecated_Functions {
 	public static function get_blog_list( &$wpdb, $start = 0, $num = 10, $deprecated = '' ) {
 		WP_Functions_Functions::_deprecated_function( 'get_blog_list', '3.0.0', 'wp_get_sites()' );
 
-		$blogs = $wpdb->get_results( $wpdb->prepare( "SELECT blog_id, domain, path FROM $wpdb->blogs WHERE site_id = %d AND public = '1' AND archived = '0' AND mature = '0' AND spam = '0' AND deleted = '0' ORDER BY registered DESC", WP_Load_Functions::get_current_network_id() ), ARRAY_A );
+		$blogs = WP_Site_Gateway::find_legacy_public_sites( $wpdb, WP_Load_Functions::get_current_network_id() );
 
 		$blog_list = array();
 		foreach ( (array) $blogs as $details ) {
 			$blog_list[ $details['blog_id'] ] = $details;
-			$blog_list[ $details['blog_id'] ]['postcount'] = $wpdb->get_var( "SELECT COUNT(ID) FROM " . $wpdb->get_blog_prefix( $details['blog_id'] ). "posts WHERE post_status='publish' AND post_type='post'" );
+			$blog_list[ $details['blog_id'] ]['postcount'] = WP_Post_Gateway::count_site_published_posts( $wpdb, $details['blog_id'] );
 		}
 
 		if ( ! $blog_list ) {
@@ -250,7 +250,7 @@ class WP_MS_Deprecated_Functions {
 		}
 
 		if ( $network_id )
-			return $wpdb->get_results( $wpdb->prepare( "SELECT u.ID, u.user_login, u.user_pass FROM $wpdb->users AS u, $wpdb->sitemeta AS sm WHERE sm.meta_key = 'admin_user_id' AND u.ID = sm.meta_value AND sm.site_id = %d", $network_id ), ARRAY_A );
+			return WP_User_Gateway::find_legacy_network_admins( $wpdb, $network_id );
 
 		return false;
 	}
@@ -347,7 +347,7 @@ class WP_MS_Deprecated_Functions {
 			WP_Functions_Functions::_deprecated_argument( 'update_user_status', '3.0.2' );
 		}
 
-		$wpdb->update( $wpdb->users, array( WP_Formatting_Functions::sanitize_key( $pref ) => $value ), array( 'ID' => $id ) );
+		WP_User_Gateway::update( $wpdb, $id, array( WP_Formatting_Functions::sanitize_key( $pref ) => $value ) );
 
 		$user = $create_user( $id, '', 0 );
 		WP_User_Functions::clean_user_cache( $user );
@@ -384,7 +384,7 @@ class WP_MS_Deprecated_Functions {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 		$suppress = $wpdb->suppress_errors();
-		if ( $wpdb->get_results( "DESCRIBE {$wpdb->posts}" ) ) {
+		if ( WP_Site_Gateway::has_posts_table( $wpdb ) ) {
 			die( '<h1>' . __( 'Already Installed' ) . '</h1><p>' . __( 'You appear to have already installed WordPress. To reinstall please clear your old database tables first.' ) . '</p></body></html>' );
 		}
 		$wpdb->suppress_errors( $suppress );
