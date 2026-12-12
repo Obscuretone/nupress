@@ -20,6 +20,9 @@ declare( strict_types = 1 );
  */
 class WP_Ability {
 
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_ability_error_factory = array( WP_Error_Factory::class, 'create' );
+
 	/**
 	 * The default value for the `show_in_rest` meta.
 	 *
@@ -191,13 +194,14 @@ class WP_Ability {
 	 *     }
 	 * }
 	 */
-	public function __construct( string $name, array $args ) {
+	public function __construct( string $name, array $args, ?callable $create_error = null ) {
+		$this->wp_ability_error_factory = $create_error ?? $this->wp_ability_error_factory;
 		$this->name = $name;
 
 		$properties = $this->prepare_properties( $args );
 
 		foreach ( $properties as $property_name => $property_value ) {
-			if ( ! property_exists( $this, $property_name ) ) {
+			if ( 'wp_ability_error_factory' === $property_name || ! property_exists( $this, $property_name ) ) {
 				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
@@ -588,12 +592,12 @@ class WP_Ability {
 			return $input;
 		}
 
-		$sanitized = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $input, $schema, 'input' );
+		$sanitized = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $input, $schema, 'input', $this->wp_ability_error_factory );
 
 		// Values unique before sanitization can collide after casting, even in nested arrays.
 		$error = self::get_input_error( $sanitized );
 		if ( WP_Load_Functions::is_wp_error( $error ) ) {
-			return new WP_Error(
+			return ( $this->wp_ability_error_factory )(
 				'ability_invalid_input',
 				sprintf(
 					/* translators: %1$s ability name, %2$s error message. */
@@ -648,7 +652,7 @@ class WP_Ability {
 				return true;
 			}
 
-			return new WP_Error(
+			return ( $this->wp_ability_error_factory )(
 				'ability_missing_input_schema',
 				sprintf(
 					/* translators: %s ability name. */
@@ -658,9 +662,9 @@ class WP_Ability {
 			);
 		}
 
-		$valid_input = WP_REST_Api_Functions::rest_validate_value_from_schema( $input, $input_schema, 'input' );
+		$valid_input = WP_REST_Api_Functions::rest_validate_value_from_schema( $input, $input_schema, 'input', $this->wp_ability_error_factory );
 		if ( WP_Load_Functions::is_wp_error( $valid_input ) ) {
-			$is_valid = new WP_Error(
+			$is_valid = ( $this->wp_ability_error_factory )(
 				'ability_invalid_input',
 				sprintf(
 					/* translators: %1$s ability name, %2$s error message. */
@@ -694,7 +698,7 @@ class WP_Ability {
 		 */
 		$validity = apply_filters( 'wp_ability_validate_input', $is_valid, $input, $this->name );
 		if ( false === $validity ) {
-			return new WP_Error( 'ability_invalid_input', __( 'Invalid input.' ) );
+			return ( $this->wp_ability_error_factory )( 'ability_invalid_input', __( 'Invalid input.' ) );
 		}
 		if ( WP_Load_Functions::is_wp_error( $validity ) && $validity->has_errors() ) {
 			return $validity;
@@ -790,7 +794,7 @@ class WP_Ability {
 		try {
 			return $callback( ...$args );
 		} catch ( Throwable $e ) {
-			return new WP_Error(
+			return ( $this->wp_ability_error_factory )(
 				'ability_callback_exception',
 				sprintf(
 					/* translators: 1: Ability name, 2: Exception message. */
@@ -842,7 +846,7 @@ class WP_Ability {
 		$is_missing_check = null === $this->permission_callback && empty( $this->required_capabilities );
 
 		if ( $is_invalid_callback || $is_missing_check ) {
-			return new WP_Error(
+			return ( $this->wp_ability_error_factory )(
 				'ability_invalid_permission_callback',
 				/* translators: %s ability name. */
 				sprintf( __( 'Ability "%s" must provide a valid permission callback, or omit it and declare required capabilities.' ), $this->name )
@@ -904,7 +908,7 @@ class WP_Ability {
 	 */
 	protected function do_execute( $input = null ) {
 		if ( ! is_callable( $this->execute_callback ) ) {
-			$result = new WP_Error(
+			$result = ( $this->wp_ability_error_factory )(
 				'ability_invalid_execute_callback',
 				/* translators: %s ability name. */
 				sprintf( __( 'Ability "%s" does not have a valid execute callback.' ), $this->name )
@@ -949,9 +953,9 @@ class WP_Ability {
 		if ( empty( $output_schema ) ) {
 			$is_valid = true;
 		} else {
-			$valid_output = WP_REST_Api_Functions::rest_validate_value_from_schema( $output, $output_schema, 'output' );
+			$valid_output = WP_REST_Api_Functions::rest_validate_value_from_schema( $output, $output_schema, 'output', $this->wp_ability_error_factory );
 			if ( WP_Load_Functions::is_wp_error( $valid_output ) ) {
-				$is_valid = new WP_Error(
+				$is_valid = ( $this->wp_ability_error_factory )(
 					'ability_invalid_output',
 					sprintf(
 						/* translators: %1$s ability name, %2$s error message. */
@@ -982,7 +986,7 @@ class WP_Ability {
 		 */
 		$validity = apply_filters( 'wp_ability_validate_output', $is_valid, $output, $this->name );
 		if ( false === $validity ) {
-			return new WP_Error( 'ability_invalid_output', __( 'Invalid output.' ) );
+			return ( $this->wp_ability_error_factory )( 'ability_invalid_output', __( 'Invalid output.' ) );
 		}
 		if ( WP_Load_Functions::is_wp_error( $validity ) && $validity->has_errors() ) {
 			return $validity;
@@ -1063,7 +1067,7 @@ class WP_Ability {
 				);
 			}
 
-			return new WP_Error(
+			return ( $this->wp_ability_error_factory )(
 				'ability_invalid_permissions',
 				/* translators: %s ability name. */
 				sprintf( __( 'Ability "%s" does not have necessary permission.' ), $this->name )

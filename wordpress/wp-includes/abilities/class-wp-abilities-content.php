@@ -35,6 +35,9 @@ declare( strict_types = 1 );
  */
 final class WP_Abilities_Content {
 
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_ability_error_factory = array( WP_Error_Factory::class, 'create' );
+
 	/** @var callable Factory for post queries. */
 	private $wp_post_query_factory = array( WP_Query_Factory::class, 'create_post_query' );
 
@@ -98,7 +101,8 @@ final class WP_Abilities_Content {
 	private $loop_state;
 
 	/** @param array<string, callable>|null $loop_state Loop-state operations. */
-	public function __construct( ?array $loop_state = null, ?callable $create_post_query = null ) {
+	public function __construct( ?array $loop_state = null, ?callable $create_post_query = null, ?callable $create_error = null ) {
+		$this->wp_ability_error_factory = $create_error ?? $this->wp_ability_error_factory;
 		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->loop_state = $loop_state ?? _wp_compose_instance_dependencies( array( '@key_exists', '@read', '@set', '@unset', 'wp_actions' ) );
 	}
@@ -438,7 +442,7 @@ final class WP_Abilities_Content {
 		 */
 		$post_type_object = $this->get_exposed_post_type( $where['type'] ?? null );
 		if ( ! $post_type_object ) {
-			return new WP_Error(
+			return ( $this->wp_ability_error_factory )(
 				'content_not_found',
 				__( 'The requested content was not found.' ),
 				array( 'status' => 404 )
@@ -1818,7 +1822,7 @@ final class WP_Abilities_Content {
 	 * @return WP_Error The invalid page number error.
 	 */
 	private function invalid_page_number_error(): WP_Error {
-		return new WP_Error(
+		return ( $this->wp_ability_error_factory )(
 			'content_invalid_page_number',
 			__( 'The page number requested is larger than the number of pages available.' ),
 			array( 'status' => 404 )
@@ -1839,7 +1843,7 @@ final class WP_Abilities_Content {
 	 * @return WP_Error The invalid filter error.
 	 */
 	private function invalid_filter_error( string $param, string $message ): WP_Error {
-		return new WP_Error(
+		return ( $this->wp_ability_error_factory )(
 			'content_invalid_filter',
 			$message,
 			array(

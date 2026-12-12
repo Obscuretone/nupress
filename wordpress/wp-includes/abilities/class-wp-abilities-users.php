@@ -35,10 +35,14 @@ declare( strict_types = 1 );
  */
 final class WP_Abilities_Users {
 
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_ability_error_factory = array( WP_Error_Factory::class, 'create' );
+
 	/** @var callable Factory for user queries. */
 	private $wp_query_factory = array( WP_Query_Factory::class, 'create_user_query' );
 
-	public function __construct( ?callable $create_query = null ) {
+	public function __construct( ?callable $create_query = null, ?callable $create_error = null ) {
+		$this->wp_ability_error_factory = $create_error ?? $this->wp_ability_error_factory;
 		$this->wp_query_factory = $create_query ?? $this->wp_query_factory;
 	}
 
@@ -243,7 +247,7 @@ final class WP_Abilities_Users {
 		 */
 		$can_list_users = WP_Capabilities_Functions::current_user_can( 'list_users' );
 		if ( isset( $where['roles'] ) && ! $can_list_users ) {
-			return new WP_Error(
+			return ( $this->wp_ability_error_factory )(
 				'users_cannot_filter_by_role',
 				__( 'Sorry, you are not allowed to filter users by role.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -251,7 +255,7 @@ final class WP_Abilities_Users {
 		}
 
 		if ( isset( $where['usernames'] ) && ! $can_list_users ) {
-			return new WP_Error(
+			return ( $this->wp_ability_error_factory )(
 				'users_cannot_filter_by_username',
 				__( 'Sorry, you are not allowed to filter users by username.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -1004,7 +1008,7 @@ final class WP_Abilities_Users {
 	 * @return WP_Error The invalid page number error.
 	 */
 	private function invalid_page_number_error(): WP_Error {
-		return new WP_Error(
+		return ( $this->wp_ability_error_factory )(
 			'users_invalid_page_number',
 			__( 'The page number requested is larger than the number of pages available.' ),
 			array( 'status' => 404 )
@@ -1025,7 +1029,7 @@ final class WP_Abilities_Users {
 	 * @return WP_Error The invalid filter error.
 	 */
 	private function invalid_filter_error( string $param, string $message ): WP_Error {
-		return new WP_Error(
+		return ( $this->wp_ability_error_factory )(
 			'users_invalid_filter',
 			$message,
 			array(
