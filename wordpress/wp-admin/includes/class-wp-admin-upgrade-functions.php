@@ -609,7 +609,7 @@ class WP_Admin_Upgrade_Functions {
 		// Convert categories to terms.
 		$tt_ids     = array();
 		$have_tags  = false;
-		$categories = $wpdb->get_results( "SELECT * FROM $wpdb->categories ORDER BY cat_ID" );
+		$categories = WP_Legacy_Upgrade_Gateway::read_legacy_categories( $wpdb );
 		foreach ( $categories as $category ) {
 			$term_id     = (int) $category->cat_ID;
 			$name        = $category->cat_name;
@@ -619,7 +619,7 @@ class WP_Admin_Upgrade_Functions {
 			$term_group  = 0;
 
 			// Associate terms with the same slug in a term group and make slugs unique.
-			$exists = $wpdb->get_results( $wpdb->prepare( "SELECT term_id, term_group FROM $wpdb->terms WHERE slug = %s", $slug ) );
+			$exists = WP_Legacy_Upgrade_Gateway::find_legacy_terms_by_slug( $wpdb, $slug );
 			if ( $exists ) {
 				$term_group = $exists[0]->term_group;
 				$id         = $exists[0]->term_id;
@@ -627,13 +627,13 @@ class WP_Admin_Upgrade_Functions {
 				do {
 					$alt_slug = $slug . "-$num";
 					++$num;
-					$slug_check = $wpdb->get_var( $wpdb->prepare( "SELECT slug FROM $wpdb->terms WHERE slug = %s", $alt_slug ) );
+					$slug_check = WP_Taxonomy_Gateway::find_slug( $wpdb, $alt_slug );
 				} while ( $slug_check );
 
 				$slug = $alt_slug;
 
 				if ( empty( $term_group ) ) {
-					$term_group = $wpdb->get_var( "SELECT MAX(term_group) FROM $wpdb->terms GROUP BY term_group" ) + 1;
+					$term_group = WP_Legacy_Upgrade_Gateway::find_legacy_term_group( $wpdb ) + 1;
 					$wpdb->query( $wpdb->prepare( "UPDATE $wpdb->terms SET term_group = %d WHERE term_id = %d", $term_group, $id ) );
 				}
 			}
@@ -668,24 +668,19 @@ class WP_Admin_Upgrade_Functions {
 				$have_tags = true;
 				$count     = (int) $category->tag_count;
 				$taxonomy  = 'post_tag';
-				$wpdb->insert( $wpdb->term_taxonomy, compact( 'term_id', 'taxonomy', 'description', 'parent', 'count' ) );
+				WP_Taxonomy_Gateway::insert_term_taxonomy( $wpdb, compact( 'term_id', 'taxonomy', 'description', 'parent', 'count' ) );
 				$tt_ids[ $term_id ][ $taxonomy ] = (int) $wpdb->insert_id;
 			}
 
 			if ( empty( $count ) ) {
 				$count    = 0;
 				$taxonomy = 'category';
-				$wpdb->insert( $wpdb->term_taxonomy, compact( 'term_id', 'taxonomy', 'description', 'parent', 'count' ) );
+				WP_Taxonomy_Gateway::insert_term_taxonomy( $wpdb, compact( 'term_id', 'taxonomy', 'description', 'parent', 'count' ) );
 				$tt_ids[ $term_id ][ $taxonomy ] = (int) $wpdb->insert_id;
 			}
 		}
 
-		$select = 'post_id, category_id';
-		if ( $have_tags ) {
-			$select .= ', rel_type';
-		}
-
-		$posts = $wpdb->get_results( "SELECT $select FROM $wpdb->post2cat GROUP BY post_id, category_id" );
+		$posts = WP_Legacy_Upgrade_Gateway::read_legacy_post_relationships( $wpdb, $have_tags );
 		foreach ( $posts as $post ) {
 			$post_id  = (int) $post->post_id;
 			$term_id  = (int) $post->category_id;
@@ -698,13 +693,7 @@ class WP_Admin_Upgrade_Functions {
 				continue;
 			}
 
-			$wpdb->insert(
-				$wpdb->term_relationships,
-				array(
-					'object_id'        => $post_id,
-					'term_taxonomy_id' => $tt_id,
-				)
-			);
+			WP_Taxonomy_Gateway::insert_relationship( $wpdb, $post_id, $tt_id );
 		}
 
 		// < 3570 we used linkcategories. >= 3570 we used categories and link2cat.
@@ -716,7 +705,7 @@ class WP_Admin_Upgrade_Functions {
 			$link_cat_id_map  = array();
 			$default_link_cat = 0;
 			$tt_ids           = array();
-			$link_cats        = $wpdb->get_results( 'SELECT cat_id, cat_name FROM ' . $wpdb->prefix . 'linkcategories' );
+			$link_cats        = WP_Legacy_Upgrade_Gateway::read_legacy_bookmark_categories( $wpdb );
 			foreach ( $link_cats as $category ) {
 				$cat_id     = (int) $category->cat_id;
 				$term_id    = 0;
@@ -725,14 +714,14 @@ class WP_Admin_Upgrade_Functions {
 				$term_group = 0;
 
 				// Associate terms with the same slug in a term group and make slugs unique.
-				$exists = $wpdb->get_results( $wpdb->prepare( "SELECT term_id, term_group FROM $wpdb->terms WHERE slug = %s", $slug ) );
+				$exists = WP_Legacy_Upgrade_Gateway::find_legacy_terms_by_slug( $wpdb, $slug );
 				if ( $exists ) {
 					$term_group = $exists[0]->term_group;
 					$term_id    = $exists[0]->term_id;
 				}
 
 				if ( empty( $term_id ) ) {
-					$wpdb->insert( $wpdb->terms, compact( 'name', 'slug', 'term_group' ) );
+					WP_Taxonomy_Gateway::insert_term( $wpdb, compact( 'name', 'slug', 'term_group' ) );
 					$term_id = (int) $wpdb->insert_id;
 				}
 
@@ -753,7 +742,7 @@ class WP_Admin_Upgrade_Functions {
 			}
 
 			// Associate links to categories.
-			$links = $wpdb->get_results( "SELECT link_id, link_category FROM $wpdb->links" );
+			$links = WP_Legacy_Upgrade_Gateway::read_legacy_bookmark_rows( $wpdb );
 			if ( ! empty( $links ) ) {
 				foreach ( $links as $link ) {
 					if ( 0 === (int) $link->link_category ) {
@@ -768,20 +757,14 @@ class WP_Admin_Upgrade_Functions {
 						continue;
 					}
 
-					$wpdb->insert(
-						$wpdb->term_relationships,
-						array(
-							'object_id'        => $link->link_id,
-							'term_taxonomy_id' => $tt_id,
-						)
-					);
+					WP_Taxonomy_Gateway::insert_relationship( $wpdb, $link->link_id, $tt_id );
 				}
 			}
 
 			// Set default to the last category we grabbed during the upgrade loop.
 			\update_option( 'default_link_category', $default_link_cat );
 		} else {
-			$links = $wpdb->get_results( "SELECT link_id, category_id FROM $wpdb->link2cat GROUP BY link_id, category_id" );
+			$links = WP_Legacy_Upgrade_Gateway::read_legacy_bookmark_relationships( $wpdb );
 			foreach ( $links as $link ) {
 				$link_id  = (int) $link->link_id;
 				$term_id  = (int) $link->category_id;
@@ -790,13 +773,7 @@ class WP_Admin_Upgrade_Functions {
 				if ( empty( $tt_id ) ) {
 					continue;
 				}
-				$wpdb->insert(
-					$wpdb->term_relationships,
-					array(
-						'object_id'        => $link_id,
-						'term_taxonomy_id' => $tt_id,
-					)
-				);
+				WP_Taxonomy_Gateway::insert_relationship( $wpdb, $link_id, $tt_id );
 			}
 		}
 
@@ -806,14 +783,14 @@ class WP_Admin_Upgrade_Functions {
 		}
 
 		// Recalculate all counts.
-		$terms = $wpdb->get_results( "SELECT term_taxonomy_id, taxonomy FROM $wpdb->term_taxonomy" );
+		$terms = WP_Legacy_Upgrade_Gateway::read_taxonomy_rows( $wpdb );
 		foreach ( (array) $terms as $term ) {
 			if ( 'post_tag' === $term->taxonomy || 'category' === $term->taxonomy ) {
 				$count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->term_relationships, $wpdb->posts WHERE $wpdb->posts.ID = $wpdb->term_relationships.object_id AND post_status = 'publish' AND post_type = 'post' AND term_taxonomy_id = %d", $term->term_taxonomy_id ) );
 			} else {
-				$count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->term_relationships WHERE term_taxonomy_id = %d", $term->term_taxonomy_id ) );
+				$count = WP_Taxonomy_Gateway::count_relationships( $wpdb, $term->term_taxonomy_id );
 			}
-			$wpdb->update( $wpdb->term_taxonomy, array( 'count' => $count ), array( 'term_taxonomy_id' => $term->term_taxonomy_id ) );
+			WP_Taxonomy_Gateway::update_term_count( $wpdb, $term->term_taxonomy_id, $count );
 		}
 	}
 

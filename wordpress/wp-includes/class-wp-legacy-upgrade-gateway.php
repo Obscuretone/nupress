@@ -77,4 +77,41 @@ class WP_Legacy_Upgrade_Gateway {
 			)
 		);
 	}
+
+	public static function read_legacy_categories( $wpdb ) {
+		return $wpdb->get_results( "SELECT * FROM $wpdb->categories ORDER BY cat_ID" );
+	}
+
+	public static function read_legacy_bookmark_categories( $wpdb ) {
+		return $wpdb->get_results( 'SELECT cat_id, cat_name FROM ' . $wpdb->prefix . 'linkcategories' );
+	}
+
+	public static function read_legacy_bookmark_rows( $wpdb ) {
+		return $wpdb->get_results( "SELECT link_id, link_category FROM $wpdb->links" );
+	}
+
+	public static function read_legacy_bookmark_relationships( $wpdb ) {
+		return $wpdb->get_results( "SELECT link_id, category_id FROM $wpdb->link2cat GROUP BY link_id, category_id" );
+	}
+
+	public static function read_taxonomy_rows( $wpdb ) {
+		return $wpdb->get_results( "SELECT term_taxonomy_id, taxonomy FROM $wpdb->term_taxonomy" );
+	}
+
+	public static function find_legacy_term_group( $wpdb ) {
+		return $wpdb->get_var( "SELECT MAX(term_group) FROM $wpdb->terms GROUP BY term_group" );
+	}
+
+	public static function find_legacy_terms_by_slug( $wpdb, $slug ) {
+		return $wpdb->get_results( $wpdb->prepare( "SELECT term_id, term_group FROM $wpdb->terms WHERE slug = %s", $slug ) );
+	}
+
+	public static function read_legacy_post_relationships( $wpdb, $have_tags ) {
+		$select = 'post_id, category_id';
+		if ( $have_tags ) {
+			$select .= ', rel_type';
+		}
+
+		return $wpdb->get_results( "SELECT $select FROM $wpdb->post2cat GROUP BY post_id, category_id" );
+	}
 }
