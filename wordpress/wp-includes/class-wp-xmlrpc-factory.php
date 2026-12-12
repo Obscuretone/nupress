@@ -22,4 +22,8 @@ final class WP_XMLRPC_Factory {
 	public static function create_message( $message ): IXR_Message {
 		return new IXR_Message( $message );
 	}
+
+	public static function create_server( $class ): object {
+		return new $class();
+	}
 }

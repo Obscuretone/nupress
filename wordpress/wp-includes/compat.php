@@ -686,6 +686,18 @@ if ( ! function_exists( 'array_last' ) ) {
 }
 
 if ( ! function_exists( 'clamp' ) ) {
+	/** @internal Constructs the clamp polyfill's exception without loading WordPress. */
+	final class WP_Compat_Exception_Factory {
+		public static function create_value_error( string $message ): Throwable {
+			// ValueError was introduced in PHP 8.0.
+			if ( ! class_exists( 'ValueError', false ) ) {
+				return new InvalidArgumentException( $message );
+			}
+
+			return new ValueError( $message );
+		}
+	}
+
 	/**
 	 * Polyfill for `clamp()` function added in PHP 8.6.
 	 *
@@ -713,24 +725,16 @@ if ( ! function_exists( 'clamp' ) ) {
 	 * @phpstan-return TValue|TMin|TMax
 	 */
 	function clamp( $value, $min, $max ) {
-		$throw_value_error = static function ( string $message ) {
-			// The ValueError class was introduced in PHP 8, so in 7.4 throw InvalidArgumentException instead.
-			if ( ! class_exists( 'ValueError', false ) ) {
-				throw new InvalidArgumentException( $message );
-			}
-			throw new ValueError( $message );
-		};
-
 		if ( is_float( $min ) && is_nan( $min ) ) {
-			$throw_value_error( 'clamp(): Argument #2 ($min) must not be NAN' );
+			throw WP_Compat_Exception_Factory::create_value_error( 'clamp(): Argument #2 ($min) must not be NAN' );
 		}
 
 		if ( is_float( $max ) && is_nan( $max ) ) {
-			$throw_value_error( 'clamp(): Argument #3 ($max) must not be NAN' );
+			throw WP_Compat_Exception_Factory::create_value_error( 'clamp(): Argument #3 ($max) must not be NAN' );
 		}
 
 		if ( $max < $min ) {
-			$throw_value_error( 'clamp(): Argument #2 ($min) must be smaller than or equal to argument #3 ($max)' );
+			throw WP_Compat_Exception_Factory::create_value_error( 'clamp(): Argument #2 ($min) must be smaller than or equal to argument #3 ($max)' );
 		}
 
 		/*

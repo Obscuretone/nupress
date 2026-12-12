@@ -56,7 +56,7 @@ $time_difference = (int) ( (float) \get_option( 'gmt_offset' ) * HOUR_IN_SECONDS
 
 $phone_delim = '::';
 
-$pop3 = new POP3();
+$pop3 = WP_Mail_Factory::create_pop3();
 
 if ( ! $pop3->connect( \get_option( 'mailserver_url' ), \get_option( 'mailserver_port' ) ) || ! $pop3->user( \get_option( 'mailserver_login' ) ) ) {
 	\wp_die( WP_Formatting_Functions::esc_html( $pop3->ERROR ) );
@@ -169,7 +169,7 @@ for ( $i = 1; $i <= $count; $i++ ) {
 
 	// Set $post_status based on $author_found and on author's publish_posts capability.
 	if ( $author_found ) {
-		$user        = new WP_User( $post_author, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
+		$user        = WP_User_Factory::create( $post_author );
 		$post_status = ( $user->has_cap( 'publish_posts' ) ) ? 'publish' : 'pending';
 	} else {
 		// Author not found in DB, set status to pending. Author already set to admin.

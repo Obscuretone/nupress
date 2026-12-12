@@ -1912,7 +1912,7 @@ class WP_Pluggable_Functions {
 	}
 
 	/** @see wp_mail() */
-	public static function wp_mail( &$phpmailer, $to, $subject, $message, $headers = '', $attachments = array(), $embeds = array(), ?callable $create_error = null ) {
+	public static function wp_mail( &$phpmailer, $to, $subject, $message, $headers = '', $attachments = array(), $embeds = array(), ?callable $create_error = null, ?callable $create_phpmailer = null ) {
 		$create_error ??= array( WP_Error_Factory::class, 'create' );
 
 		// Compact the input, apply the filters, and extract them back out.
@@ -2006,7 +2006,8 @@ class WP_Pluggable_Functions {
 			require_once ABSPATH . WPINC . '/PHPMailer/SMTP.php';
 			require_once ABSPATH . WPINC . '/PHPMailer/Exception.php';
 			require_once ABSPATH . WPINC . '/class-wp-phpmailer.php';
-			$phpmailer = new WP_PHPMailer( true );
+			$create_phpmailer ??= array( WP_Mail_Factory::class, 'create_phpmailer' );
+			$phpmailer = $create_phpmailer();
 
 			$phpmailer::$validator = static function ( $email ) {
 				return (bool) WP_Formatting_Functions::is_email( $email );
