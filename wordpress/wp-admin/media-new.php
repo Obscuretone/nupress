@@ -12,30 +12,16 @@
 /** Load WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
-	\wp_die( __( 'Sorry, you are not allowed to upload files.' ) );
-}
+$controller = new WP_Admin_Media_New_Page_Controller(
+	$_REQUEST,
+	$_POST,
+	$_FILES,
+	WP_Capabilities_Functions::current_user_can( ... ),
+	\get_post( ... )
+);
+$post_id = $controller();
 
-WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'plupload-handlers' );
-WP_Media_Functions::wp_enqueue_media_new_upload();
-
-$post_id = 0;
-if ( isset( $_REQUEST['post_id'] ) ) {
-	$post_id = WP_Load_Functions::absint( $_REQUEST['post_id'] );
-	if ( ! \get_post( $post_id ) || ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
-		$post_id = 0;
-	}
-}
-
-if ( $_POST ) {
-	if ( isset( $_POST['html-upload'] ) && ! empty( $_FILES ) ) {
-		check_admin_referer( 'media-form' );
-		// Upload File button was clicked.
-		$upload_id = \media_handle_upload( 'async-upload', $post_id );
-		if ( WP_Load_Functions::is_wp_error( $upload_id ) ) {
-			\wp_die( $upload_id );
-		}
-	}
+if ( null === $post_id ) {
 	wp_redirect( WP_Link_Template_Functions::admin_url( 'upload.php' ) );
 	exit;
 }
