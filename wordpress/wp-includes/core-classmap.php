@@ -43,6 +43,7 @@ return array(
 	'wp_ability_categories_registry' => 'wp-includes/abilities-api/class-wp-ability-categories-registry.php',
 	'wp_ability_category' => 'wp-includes/abilities-api/class-wp-ability-category.php',
 	'wp_admin_ajax_actions_functions' => 'wp-admin/includes/class-wp-admin-ajax-actions-functions.php',
+	'wp_admin_async_upload_page_controller' => 'wp-admin/class-wp-admin-async-upload-page-controller.php',
 	'wp_admin_bar' => 'wp-includes/class-wp-admin-bar.php',
 	'wp_admin_bar_functions' => 'wp-includes/class-wp-admin-bar-functions.php',
 	'wp_admin_bookmark_functions' => 'wp-admin/includes/class-wp-admin-bookmark-functions.php',
