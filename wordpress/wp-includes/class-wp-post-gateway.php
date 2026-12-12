@@ -335,4 +335,15 @@ class WP_Post_Gateway {
 			)
 		);
 	}
+
+	public static function has_author_posts( $wpdb, $user_id ) {
+		return (bool) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT ID FROM {$wpdb->posts}
+				WHERE post_author = %d
+				LIMIT 1",
+				$user_id
+			)
+		);
+	}
 }

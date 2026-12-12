@@ -17,4 +17,15 @@ class WP_Bookmark_Gateway {
 	public static function update( $wpdb, $link_id, $fields ) {
 		return $wpdb->update( $wpdb->links, $fields, array( 'link_id' => $link_id ) );
 	}
+
+	public static function has_owner_links( $wpdb, $user_id ) {
+		return (bool) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT link_id FROM {$wpdb->links}
+				WHERE link_owner = %d
+				LIMIT 1",
+				$user_id
+			)
+		);
+	}
 }

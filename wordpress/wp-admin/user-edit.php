@@ -123,8 +123,8 @@ if ( IS_PROFILE_PAGE && isset( $_GET['newuseremail'] ) && $current_user->ID ) {
 		$user             = WP_Object_Factory::create_std_class();
 		$user->ID         = $current_user->ID;
 		$user->user_email = WP_Formatting_Functions::esc_html( trim( $new_email['newemail'] ) );
-		if ( WP_Load_Functions::is_multisite() && $wpdb->get_var( $wpdb->prepare( "SELECT user_login FROM {$wpdb->signups} WHERE user_login = %s", $current_user->user_login ) ) ) {
-			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->signups} SET user_email = %s WHERE user_login = %s", $user->user_email, $current_user->user_login ) );
+		if ( WP_Load_Functions::is_multisite() && WP_Signup_Gateway::find_login( $wpdb, $current_user->user_login ) ) {
+			WP_Signup_Gateway::update_email( $wpdb, $user->user_email, $current_user->user_login );
 		}
 		WP_User_Functions::wp_update_user( $user );
 		WP_User_Functions::delete_user_meta( $current_user->ID, '_new_email' );
@@ -174,8 +174,8 @@ switch ( $action ) {
 		if ( WP_Load_Functions::is_multisite() ) {
 			$user = get_userdata( $user_id );
 
-			if ( $user->user_login && isset( $_POST['email'] ) && WP_Formatting_Functions::is_email( $_POST['email'] ) && $wpdb->get_var( $wpdb->prepare( "SELECT user_login FROM {$wpdb->signups} WHERE user_login = %s", $user->user_login ) ) ) {
-				$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->signups} SET user_email = %s WHERE user_login = %s", $_POST['email'], $user_login ) );
+			if ( $user->user_login && isset( $_POST['email'] ) && WP_Formatting_Functions::is_email( $_POST['email'] ) && WP_Signup_Gateway::find_login( $wpdb, $user->user_login ) ) {
+				WP_Signup_Gateway::update_email( $wpdb, $_POST['email'], $user_login );
 			}
 		}
 

@@ -591,6 +591,7 @@ return array(
 	'wp_session_tokens' => 'wp-includes/class-wp-session-tokens.php',
 	'wp_shortcodes_functions' => 'wp-includes/class-wp-shortcodes-functions.php',
 	'wp_sidebar_block_editor_control' => 'wp-includes/customize/class-wp-sidebar-block-editor-control.php',
+	'wp_signup_gateway' => 'wp-includes/class-wp-signup-gateway.php',
 	'wp_site' => 'wp-includes/class-wp-site.php',
 	'wp_site_gateway' => 'wp-includes/class-wp-site-gateway.php',
 	'wp_site_health' => 'wp-admin/includes/class-wp-site-health.php',

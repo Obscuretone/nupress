@@ -411,25 +411,25 @@ class WP_MS_Functions_Functions {
 		}
 
 		// Has someone already signed up for this username?
-		$signup = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->signups WHERE user_login = %s", $user_name ) );
+		$signup = WP_Signup_Gateway::find_by_login( $wpdb, $user_name );
 		if ( $signup instanceof stdClass ) {
 			$registered_at = WP_Functions_Functions::mysql2date( 'U', $signup->registered );
 			$now           = time();
 			$diff          = $now - $registered_at;
 			// If registered more than two days ago, cancel registration and let this signup go through.
 			if ( $diff > 2 * DAY_IN_SECONDS ) {
-				$wpdb->delete( $wpdb->signups, array( 'user_login' => $user_name ) );
+				WP_Signup_Gateway::delete( $wpdb, array( 'user_login' => $user_name ) );
 			} else {
 				$errors->add( 'user_name', __( 'That username is currently reserved but may be available in a couple of days.' ) );
 			}
 		}
 
-		$signup = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->signups WHERE user_email = %s", $user_email ) );
+		$signup = WP_Signup_Gateway::find_by_email( $wpdb, $user_email );
 		if ( $signup instanceof stdClass ) {
 			$diff = time() - WP_Functions_Functions::mysql2date( 'U', $signup->registered );
 			// If registered more than two days ago, cancel registration and let this signup go through.
 			if ( $diff > 2 * DAY_IN_SECONDS ) {
-				$wpdb->delete( $wpdb->signups, array( 'user_email' => $user_email ) );
+				WP_Signup_Gateway::delete( $wpdb, array( 'user_email' => $user_email ) );
 			} else {
 				$errors->add( 'user_email', __( 'That email address is pending activation and is not available for new registration. If you made a previous attempt with this email address, please check your inbox for an activation email. If left unconfirmed, it will become available in a couple of days.' ) );
 			}
@@ -567,13 +567,13 @@ class WP_MS_Functions_Functions {
 		 * Has someone already signed up for this domain?
 		 * TODO: Check email too?
 		 */
-		$signup = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->signups WHERE domain = %s AND path = %s", $mydomain, $path ) );
+		$signup = WP_Signup_Gateway::find_by_address( $wpdb, $mydomain, $path );
 		if ( $signup instanceof stdClass ) {
 			$diff = time() - WP_Functions_Functions::mysql2date( 'U', $signup->registered );
 			// If registered more than two days ago, cancel registration and let this signup go through.
 			if ( $diff > 2 * DAY_IN_SECONDS ) {
-				$wpdb->delete(
-					$wpdb->signups,
+				WP_Signup_Gateway::delete(
+					$wpdb,
 					array(
 						'domain' => $mydomain,
 						'path'   => $path,
@@ -633,8 +633,8 @@ class WP_MS_Functions_Functions {
 		 */
 		$meta = apply_filters( 'signup_site_meta', $meta, $domain, $path, $title, $user, $user_email, $key );
 
-		$wpdb->insert(
-			$wpdb->signups,
+		WP_Signup_Gateway::insert(
+			$wpdb,
 			array(
 				'domain'         => $domain,
 				'path'           => $path,
@@ -684,8 +684,8 @@ class WP_MS_Functions_Functions {
 		 */
 		$meta = apply_filters( 'signup_user_meta', $meta, $user, $user_email, $key );
 
-		$wpdb->insert(
-			$wpdb->signups,
+		WP_Signup_Gateway::insert(
+			$wpdb,
 			array(
 				'domain'         => '',
 				'path'           => '',
@@ -713,7 +713,7 @@ class WP_MS_Functions_Functions {
 
 	/** @see wp_delete_signup_on_user_delete() */
 	public static function wp_delete_signup_on_user_delete( &$wpdb, $id, $reassign, $user ) {
-		$wpdb->delete( $wpdb->signups, array( 'user_login' => $user->user_login ) );
+		WP_Signup_Gateway::delete( $wpdb, array( 'user_login' => $user->user_login ) );
 	}
 
 	/** @see wpmu_create_blog() */
@@ -1890,7 +1890,7 @@ All at ###SITENAME###
 		$create_error ??= array( WP_Error_Factory::class, 'create' );
 
 		/** @var object{ signup_id: string, domain: string, path: string, title: string, user_login: string, user_email: string, registered: string, activated: string, active: string, activation_key: string, meta: string|null }|null $signup */
-		$signup = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->signups WHERE activation_key = %s", $key ) );
+		$signup = WP_Signup_Gateway::find_by_activation_key( $wpdb, $key );
 
 		if ( empty( $signup ) ) {
 			return $create_error( 'invalid_key', __( 'Invalid activation key.' ) );
@@ -1927,14 +1927,7 @@ All at ###SITENAME###
 		$now = WP_Functions_Functions::current_time( 'mysql', true );
 
 		if ( empty( $signup->domain ) ) {
-			$wpdb->update(
-				(string) $wpdb->signups,
-				array(
-					'active'    => 1,
-					'activated' => $now,
-				),
-				array( 'activation_key' => $key )
-			);
+			WP_Signup_Gateway::mark_active( $wpdb, $key, $now );
 
 			if ( isset( $user_already_exists ) ) {
 				return $create_error( 'user_already_exists', __( 'That username is already activated.' ), $signup );
@@ -1969,26 +1962,12 @@ All at ###SITENAME###
 			 */
 			if ( 'blog_taken' === $blog_id->get_error_code() ) {
 				$blog_id->add_data( $signup );
-				$wpdb->update(
-					(string) $wpdb->signups,
-					array(
-						'active'    => 1,
-						'activated' => $now,
-					),
-					array( 'activation_key' => $key )
-				);
+				WP_Signup_Gateway::mark_active( $wpdb, $key, $now );
 			}
 			return $blog_id;
 		}
 
-		$wpdb->update(
-			(string) $wpdb->signups,
-			array(
-				'active'    => 1,
-				'activated' => $now,
-			),
-			array( 'activation_key' => $key )
-		);
+		WP_Signup_Gateway::mark_active( $wpdb, $key, $now );
 
 		/**
 		 * Fires immediately after a site is activated.

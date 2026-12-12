@@ -388,25 +388,8 @@ switch ( $wp_list_table->current_action() ) {
 				$user_has_content = (bool) apply_filters( 'users_have_additional_content', false, array( $id ) );
 
 				if ( ! $user_has_content ) {
-					if ( $wpdb->get_var(
-						$wpdb->prepare(
-							"SELECT ID FROM {$wpdb->posts}
-							WHERE post_author = %d
-							LIMIT 1",
-							$id
-						)
-					) ) {
-						$user_has_content = true;
-					} elseif ( $wpdb->get_var(
-						$wpdb->prepare(
-							"SELECT link_id FROM {$wpdb->links}
-							WHERE link_owner = %d
-							LIMIT 1",
-							$id
-						)
-					) ) {
-						$user_has_content = true;
-					}
+					$user_has_content = WP_Post_Gateway::has_author_posts( $wpdb, $id )
+						|| WP_Bookmark_Gateway::has_owner_links( $wpdb, $id );
 				}
 
 				if ( ! $user_has_content ) {
