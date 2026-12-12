@@ -18,21 +18,14 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'read' ) ) {
 }
 
 $action = $_POST['action'] ?? 'splash';
+$blogs  = \get_blogs_of_user( $current_user->ID );
 
-$blogs = \get_blogs_of_user( $current_user->ID );
-
-$updated = false;
-if ( 'updateblogsettings' === $action && isset( $_POST['primary_blog'] ) ) {
-	check_admin_referer( 'update-my-sites' );
-
-	$blog = WP_MS_Site_Functions::get_site( (int) $_POST['primary_blog'] );
-	if ( $blog && isset( $blog->domain ) ) {
-		WP_User_Functions::update_user_meta( $current_user->ID, 'primary_blog', (int) $_POST['primary_blog'] );
-		$updated = true;
-	} else {
-		\wp_die( __( 'The primary site you chose does not exist.' ) );
-	}
-}
+$controller = new WP_Admin_My_Sites_Page_Controller(
+	check_admin_referer( ... ),
+	WP_MS_Site_Functions::get_site( ... ),
+	WP_User_Functions::update_user_meta( ... )
+);
+$updated = $controller->update( $action, $_POST, $current_user );
 
 // Used in the HTML title tag.
 $title       = __( 'My Sites' );
