@@ -253,4 +253,8 @@ class WP_Schema_Gateway {
 
 		return ! $wpdb->last_error;
 	}
+
+	public static function drop_table_if_exists( $wpdb, $table ) {
+		return $wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) );
+	}
 }

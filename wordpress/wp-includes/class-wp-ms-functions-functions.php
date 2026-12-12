@@ -221,16 +221,16 @@ class WP_MS_Functions_Functions {
 
 		if ( $reassign ) {
 			$reassign = (int) $reassign;
-			$post_ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_author = %d", $user_id ) );
-			$link_ids = $wpdb->get_col( $wpdb->prepare( "SELECT link_id FROM $wpdb->links WHERE link_owner = %d", $user_id ) );
+			$post_ids = WP_Post_Gateway::find_author_post_ids( $wpdb, $user_id );
+			$link_ids = WP_Bookmark_Gateway::find_owner_link_ids( $wpdb, $user_id );
 
 			if ( ! empty( $post_ids ) ) {
-				$wpdb->query( $wpdb->prepare( "UPDATE $wpdb->posts SET post_author = %d WHERE post_author = %d", $reassign, $user_id ) );
+				WP_Post_Gateway::reassign_author_posts( $wpdb, $user_id, $reassign );
 				array_walk( $post_ids, 'clean_post_cache' );
 			}
 
 			if ( ! empty( $link_ids ) ) {
-				$wpdb->query( $wpdb->prepare( "UPDATE $wpdb->links SET link_owner = %d WHERE link_owner = %d", $reassign, $user_id ) );
+				WP_Bookmark_Gateway::reassign_owner_links( $wpdb, $user_id, $reassign );
 				array_walk( $link_ids, 'clean_bookmark_cache' );
 			}
 		}
@@ -514,7 +514,7 @@ class WP_MS_Functions_Functions {
 		}
 
 		// Do not allow users to create a site that conflicts with a page on the main blog.
-		if ( ! WP_MS_Load_Functions::is_subdomain_install() && $wpdb->get_var( $wpdb->prepare( 'SELECT post_name FROM ' . $wpdb->get_blog_prefix( $current_network->site_id ) . "posts WHERE post_type = 'page' AND post_name = %s", $blogname ) ) ) {
+		if ( ! WP_MS_Load_Functions::is_subdomain_install() && WP_Post_Gateway::find_site_page_slug( $wpdb, $current_network->site_id, $blogname ) ) {
 			$errors->add( 'blogname', __( 'Sorry, you may not use that site name.' ) );
 		}
 
@@ -1014,8 +1014,7 @@ Name: %3$s'
 		 * published by $user_id.
 		 */
 		foreach ( (array) $user_blogs as $blog ) {
-			$prefix      = $wpdb->get_blog_prefix( $blog->userblog_id );
-			$recent_post = $wpdb->get_row( $wpdb->prepare( "SELECT ID, post_date_gmt FROM {$prefix}posts WHERE post_author = %d AND post_type = 'post' AND post_status = 'publish' ORDER BY post_date_gmt DESC LIMIT 1", $user_id ), ARRAY_A );
+			$recent_post = WP_Post_Gateway::find_latest_site_post_by_author( $wpdb, $blog->userblog_id, $user_id );
 
 			// Make sure we found a post.
 			if ( isset( $recent_post['ID'] ) ) {
@@ -1056,7 +1055,7 @@ Name: %3$s'
 
 	/** @see update_posts_count() */
 	public static function update_posts_count( &$wpdb, $deprecated = '' ) {
-		\update_option( 'post_count', (int) $wpdb->get_var( "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_status = 'publish' and post_type = 'post'" ), true );
+		\update_option( 'post_count', WP_Post_Gateway::count_published_posts( $wpdb ), true );
 	}
 
 	/** @see wpmu_log_new_registrations() */
@@ -1071,8 +1070,8 @@ Name: %3$s'
 
 		$user = get_userdata( (int) $user_id );
 		if ( $user ) {
-			$wpdb->insert(
-				$wpdb->registration_log,
+			WP_Site_Gateway::insert_registration_record(
+				$wpdb,
 				array(
 					'email'           => $user->user_email,
 					'IP'              => preg_replace( '/[^0-9., ]/', '', WP_Formatting_Functions::wp_unslash( $request_server['REMOTE_ADDR'] ) ),

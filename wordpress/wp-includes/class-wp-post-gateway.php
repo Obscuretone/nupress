@@ -475,4 +475,18 @@ class WP_Post_Gateway {
 			ARRAY_A
 		);
 	}
+
+	public static function find_site_page_slug( $wpdb, $site_id, $slug ) {
+		return $wpdb->get_var( $wpdb->prepare( 'SELECT post_name FROM ' . $wpdb->get_blog_prefix( $site_id ) . "posts WHERE post_type = 'page' AND post_name = %s", $slug ) );
+	}
+
+	public static function find_latest_site_post_by_author( $wpdb, $site_id, $user_id ) {
+		$prefix = $wpdb->get_blog_prefix( $site_id );
+
+		return $wpdb->get_row( $wpdb->prepare( "SELECT ID, post_date_gmt FROM {$prefix}posts WHERE post_author = %d AND post_type = 'post' AND post_status = 'publish' ORDER BY post_date_gmt DESC LIMIT 1", $user_id ), ARRAY_A );
+	}
+
+	public static function count_published_posts( $wpdb ) {
+		return (int) $wpdb->get_var( "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_status = 'publish' and post_type = 'post'" );
+	}
 }

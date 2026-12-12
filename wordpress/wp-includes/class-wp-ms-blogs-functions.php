@@ -96,9 +96,9 @@ class WP_MS_Blogs_Functions {
 				}
 				if ( str_starts_with( $fields['domain'], 'www.' ) ) {
 					$nowww = substr( $fields['domain'], 4 );
-					$blog  = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->blogs WHERE domain IN (%s,%s) AND path = %s ORDER BY CHAR_LENGTH(domain) DESC", $nowww, $fields['domain'], $fields['path'] ) );
+					$blog  = WP_Site_Gateway::find_by_alternate_domain_and_path( $wpdb, $nowww, $fields['domain'], $fields['path'] );
 				} else {
-					$blog = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->blogs WHERE domain = %s AND path = %s", $fields['domain'], $fields['path'] ) );
+					$blog = WP_Site_Gateway::find_by_domain_and_path( $wpdb, $fields['domain'], $fields['path'] );
 				}
 				if ( $blog ) {
 					wp_cache_set( $blog->blog_id . 'short', $blog, 'blog-details' );
@@ -114,9 +114,9 @@ class WP_MS_Blogs_Functions {
 				}
 				if ( str_starts_with( $fields['domain'], 'www.' ) ) {
 					$nowww = substr( $fields['domain'], 4 );
-					$blog  = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->blogs WHERE domain IN (%s,%s) ORDER BY CHAR_LENGTH(domain) DESC", $nowww, $fields['domain'] ) );
+					$blog  = WP_Site_Gateway::find_by_alternate_domain( $wpdb, $nowww, $fields['domain'] );
 				} else {
-					$blog = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->blogs WHERE domain = %s", $fields['domain'] ) );
+					$blog = WP_Site_Gateway::find_by_domain( $wpdb, $fields['domain'] );
 				}
 				if ( $blog ) {
 					wp_cache_set( $blog->blog_id . 'short', $blog, 'blog-details' );
@@ -529,7 +529,7 @@ class WP_MS_Blogs_Functions {
 			return $details->$pref;
 		}
 
-		return $wpdb->get_var( $wpdb->prepare( "SELECT %s FROM {$wpdb->blogs} WHERE blog_id = %d", $pref, $id ) );
+		return WP_Site_Gateway::find_legacy_status_value( $wpdb, $pref, $id );
 	}
 
 	/** @see _update_blog_date_on_post_publish() */
@@ -674,6 +674,6 @@ class WP_MS_Blogs_Functions {
 			WP_Functions_Functions::_deprecated_argument( 'get_last_updated', 'MU' ); // Never used.
 		}
 
-		return $wpdb->get_results( $wpdb->prepare( "SELECT blog_id, domain, path FROM $wpdb->blogs WHERE site_id = %d AND public = '1' AND archived = '0' AND mature = '0' AND spam = '0' AND deleted = '0' AND last_updated != '0000-00-00 00:00:00' ORDER BY last_updated DESC limit %d, %d", WP_Load_Functions::get_current_network_id(), $start, $quantity ), ARRAY_A );
+		return WP_Site_Gateway::find_recent_public_sites( $wpdb, WP_Load_Functions::get_current_network_id(), $start, $quantity );
 	}
 }

@@ -538,7 +538,7 @@ class WP_MS_Site_Functions {
 		$drop_tables = apply_filters( 'wpmu_drop_tables', $tables, $site->id );
 
 		foreach ( (array) $drop_tables as $table ) {
-			$wpdb->query( "DROP TABLE IF EXISTS `$table`" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			WP_Schema_Gateway::drop_table_if_exists( $wpdb, $table );
 		}
 
 		/**

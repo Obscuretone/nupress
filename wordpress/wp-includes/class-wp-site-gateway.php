@@ -42,4 +42,32 @@ class WP_Site_Gateway {
 			)
 		);
 	}
+
+	public static function find_by_alternate_domain_and_path( $wpdb, $alternate_domain, $domain, $path ) {
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->blogs WHERE domain IN (%s,%s) AND path = %s ORDER BY CHAR_LENGTH(domain) DESC", $alternate_domain, $domain, $path ) );
+	}
+
+	public static function find_by_domain_and_path( $wpdb, $domain, $path ) {
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->blogs WHERE domain = %s AND path = %s", $domain, $path ) );
+	}
+
+	public static function find_by_alternate_domain( $wpdb, $alternate_domain, $domain ) {
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->blogs WHERE domain IN (%s,%s) ORDER BY CHAR_LENGTH(domain) DESC", $alternate_domain, $domain ) );
+	}
+
+	public static function find_by_domain( $wpdb, $domain ) {
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->blogs WHERE domain = %s", $domain ) );
+	}
+
+	public static function find_legacy_status_value( $wpdb, $pref, $id ) {
+		return $wpdb->get_var( $wpdb->prepare( "SELECT %s FROM {$wpdb->blogs} WHERE blog_id = %d", $pref, $id ) );
+	}
+
+	public static function find_recent_public_sites( $wpdb, $network_id, $start, $quantity ) {
+		return $wpdb->get_results( $wpdb->prepare( "SELECT blog_id, domain, path FROM $wpdb->blogs WHERE site_id = %d AND public = '1' AND archived = '0' AND mature = '0' AND spam = '0' AND deleted = '0' AND last_updated != '0000-00-00 00:00:00' ORDER BY last_updated DESC limit %d, %d", $network_id, $start, $quantity ), ARRAY_A );
+	}
+
+	public static function insert_registration_record( $wpdb, $data ) {
+		return $wpdb->insert( $wpdb->registration_log, $data );
+	}
 }
