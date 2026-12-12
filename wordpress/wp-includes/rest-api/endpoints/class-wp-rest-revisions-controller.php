@@ -66,7 +66,9 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	 *
 	 * @param string $parent_post_type Post type of the parent.
 	 */
-	public function __construct( $parent_post_type, ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_response = null, ?callable $create_error = null ) {
+	public function __construct( $parent_post_type, ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_response = null, ?callable $create_error = null, ?callable $create_component = null ) {
+		$create_component ??= array( WP_REST_Bootstrap_Factory::class, 'create' );
+
 		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
@@ -84,7 +86,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 		$this->rest_base         = 'revisions';
 		$this->parent_base       = ! empty( $post_type_object->rest_base ) ? $post_type_object->rest_base : $post_type_object->name;
 		$this->namespace         = ! empty( $post_type_object->rest_namespace ) ? $post_type_object->rest_namespace : 'wp/v2';
-		$this->meta              = new WP_REST_Revision_Meta_Fields( $parent_post_type );
+		$this->meta              = $create_component( WP_REST_Revision_Meta_Fields::class, $parent_post_type );
 	}
 
 	/**

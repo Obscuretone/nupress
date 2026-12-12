@@ -37,7 +37,7 @@ class WP_REST_Revision_Meta_Fields extends WP_REST_Post_Meta_Fields {
 	 */
 	public function get_value( $object_id, $request ) {
 		if ( 'revision' !== WP_Post_Functions::get_post_type( $object_id ) ) {
-			$post_meta = new WP_REST_Post_Meta_Fields( $this->post_type );
+			$post_meta = WP_REST_Bootstrap_Factory::create( WP_REST_Post_Meta_Fields::class, $this->post_type );
 			return $post_meta->get_value( $object_id, $request );
 		}
 

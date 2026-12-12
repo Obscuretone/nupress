@@ -664,7 +664,7 @@ class WP_Entity_Fields_Registry {
 	 * @param array[] $fields The field definitions.
 	 */
 	protected function report_unknown_types( $method, $kind, $name, $fields ) {
-		$type_schema = ( new WP_REST_Entity_Fields_Controller() )->get_item_schema()['properties']['fields']['items']['properties']['type'];
+		$type_schema = WP_REST_Bootstrap_Factory::create( WP_REST_Entity_Fields_Controller::class )->get_item_schema()['properties']['fields']['items']['properties']['type'];
 		$unknown     = array();
 		foreach ( $fields as $field ) {
 			if ( ! isset( $field['type'] ) ) {

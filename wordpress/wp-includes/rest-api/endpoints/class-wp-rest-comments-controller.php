@@ -70,7 +70,9 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 *
 	 * @since 4.7.0
 	 */
-	public function __construct( ?array $instance_dependencies = null, ?callable $create_query = null, ?callable $create_response = null, ?callable $create_user = null, ?callable $create_error = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_query = null, ?callable $create_response = null, ?callable $create_user = null, ?callable $create_error = null, ?callable $create_component = null ) {
+		$create_component ??= array( WP_REST_Bootstrap_Factory::class, 'create' );
+
 		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->create_user = $create_user ?? $this->create_user;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
@@ -80,7 +82,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'comments';
 
-		$this->meta = new WP_REST_Comment_Meta_Fields();
+		$this->meta = $create_component( WP_REST_Comment_Meta_Fields::class );
 	}
 
 	/**

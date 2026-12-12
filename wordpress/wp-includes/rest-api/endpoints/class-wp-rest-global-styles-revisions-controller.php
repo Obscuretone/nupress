@@ -50,7 +50,9 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 	 *
 	 * @param string $parent_post_type Post type of the parent.
 	 */
-	public function __construct( $parent_post_type = 'wp_global_styles', ?callable $create_post_query = null, ?callable $create_response = null, ?callable $create_theme_json = null, ?callable $create_error = null ) {
+	public function __construct( $parent_post_type = 'wp_global_styles', ?callable $create_post_query = null, ?callable $create_response = null, ?callable $create_theme_json = null, ?callable $create_error = null, ?callable $create_component = null ) {
+		$create_component ??= array( WP_REST_Bootstrap_Factory::class, 'create' );
+
 		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->create_theme_json = $create_theme_json ?? $this->create_theme_json;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
@@ -59,7 +61,7 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 		$parent_controller = $post_type_object->get_rest_controller();
 
 		if ( ! $parent_controller ) {
-			$parent_controller = new WP_REST_Global_Styles_Controller( $parent_post_type );
+			$parent_controller = $create_component( WP_REST_Global_Styles_Controller::class, $parent_post_type );
 		}
 
 		$this->parent_controller = $parent_controller;

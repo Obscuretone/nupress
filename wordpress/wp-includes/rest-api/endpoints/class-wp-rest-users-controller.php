@@ -47,7 +47,9 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 *
 	 * @since 4.7.0
 	 */
-	public function __construct( ?array $instance_dependencies = null, ?callable $create_query = null, ?callable $create_response = null, ?callable $create_error = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_query = null, ?callable $create_response = null, ?callable $create_error = null, ?callable $create_component = null ) {
+		$create_component ??= array( WP_REST_Bootstrap_Factory::class, 'create' );
+
 		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_query_factory = $create_query ?? $this->wp_query_factory;
@@ -56,7 +58,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'users';
 
-		$this->meta = new WP_REST_User_Meta_Fields();
+		$this->meta = $create_component( WP_REST_User_Meta_Fields::class );
 	}
 
 	/**

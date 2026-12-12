@@ -63,7 +63,9 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 	 *
 	 * @param string $taxonomy Taxonomy key.
 	 */
-	public function __construct( $taxonomy, ?callable $create_response = null, ?callable $create_error = null ) {
+	public function __construct( $taxonomy, ?callable $create_response = null, ?callable $create_error = null, ?callable $create_component = null ) {
+		$create_component ??= array( WP_REST_Bootstrap_Factory::class, 'create' );
+
 		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->taxonomy  = $taxonomy;
@@ -71,7 +73,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 		$this->rest_base = ! empty( $tax_obj->rest_base ) ? $tax_obj->rest_base : $tax_obj->name;
 		$this->namespace = ! empty( $tax_obj->rest_namespace ) ? $tax_obj->rest_namespace : 'wp/v2';
 
-		$this->meta = new WP_REST_Term_Meta_Fields( $taxonomy );
+		$this->meta = $create_component( WP_REST_Term_Meta_Fields::class, $taxonomy );
 	}
 
 	/**
