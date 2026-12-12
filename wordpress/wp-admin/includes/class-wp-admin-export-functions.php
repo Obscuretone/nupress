@@ -86,7 +86,7 @@ class WP_Admin_Export_Functions {
 
 	/** @see wxr_term_meta() */
 	public static function wxr_term_meta( &$wpdb, $term ) {
-		$termmeta = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $wpdb->termmeta WHERE term_id = %d", $term->term_id ) );
+		$termmeta = WP_Export_Gateway::find_term_meta( $wpdb, $term->term_id );
 
 		foreach ( $termmeta as $meta ) {
 			/**
@@ -119,9 +119,7 @@ class WP_Admin_Export_Functions {
 		$authors = array();
 
 		foreach ( $post_id_chunks as $next_posts ) {
-			$and = ! empty( $next_posts ) ? 'AND ID IN (' . implode( ', ', $next_posts ) . ')' : '';
-
-			$results = $wpdb->get_results( "SELECT DISTINCT post_author FROM $wpdb->posts WHERE post_status != 'auto-draft' $and" );
+			$results = WP_Export_Gateway::find_authors( $wpdb, $next_posts );
 
 			foreach ( (array) $results as $result ) {
 				$authors[] = get_userdata( $result->post_author );
@@ -225,52 +223,23 @@ class WP_Admin_Export_Functions {
 		header( 'Content-Disposition: attachment; filename=' . $filename );
 		header( 'Content-Type: text/xml; charset=' . \get_option( 'blog_charset' ), true );
 
+		$post_types = null;
 		if ( 'all' !== $args['content'] && WP_Post_Functions::post_type_exists( $args['content'] ) ) {
 			$ptype = \get_post_type_object( $args['content'] );
 			if ( ! $ptype->can_export ) {
 				$args['content'] = 'post';
 			}
 
-			$where = $wpdb->prepare( "{$wpdb->posts}.post_type = %s", $args['content'] );
 		} else {
 			$post_types = \get_post_types( array( 'can_export' => true ) );
-			$esses      = array_fill( 0, count( $post_types ), '%s' );
-
-			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-			$where = $wpdb->prepare( "{$wpdb->posts}.post_type IN (" . implode( ',', $esses ) . ')', $post_types );
 		}
 
-		if ( $args['status'] && ( 'post' === $args['content'] || 'page' === $args['content'] ) ) {
-			$where .= $wpdb->prepare( " AND {$wpdb->posts}.post_status = %s", $args['status'] );
-		} else {
-			$where .= " AND {$wpdb->posts}.post_status != 'auto-draft'";
-		}
-
-		$join = '';
+		$category_term = false;
 		if ( $args['category'] && 'post' === $args['content'] ) {
-			$term = \term_exists( $args['category'], 'category' );
-			if ( $term ) {
-				$join   = "INNER JOIN {$wpdb->term_relationships} ON ({$wpdb->posts}.ID = {$wpdb->term_relationships}.object_id)";
-				$where .= $wpdb->prepare( " AND {$wpdb->term_relationships}.term_taxonomy_id = %d", $term['term_taxonomy_id'] );
-			}
+			$category_term = \term_exists( $args['category'], 'category' );
 		}
 
-		if ( in_array( $args['content'], array( 'post', 'page', 'attachment' ), true ) ) {
-			if ( $args['author'] ) {
-				$where .= $wpdb->prepare( " AND {$wpdb->posts}.post_author = %d", $args['author'] );
-			}
-
-			if ( $args['start_date'] ) {
-				$where .= $wpdb->prepare( " AND {$wpdb->posts}.post_date >= %s", gmdate( 'Y-m-d', strtotime( $args['start_date'] ) ) );
-			}
-
-			if ( $args['end_date'] ) {
-				$where .= $wpdb->prepare( " AND {$wpdb->posts}.post_date < %s", gmdate( 'Y-m-d', strtotime( '+1 month', strtotime( $args['end_date'] ) ) ) );
-			}
-		}
-
-		// Grab a snapshot of post IDs, just in case it changes during the export.
-		$post_ids = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} $join WHERE $where" );
+		$post_ids = WP_Export_Gateway::find_post_ids( $wpdb, $args, $post_types, $category_term );
 
 		// Get IDs for the attachments of each post, unless all content is already being exported.
 		if ( ! in_array( $args['content'], array( 'all', 'attachment' ), true ) ) {
@@ -281,40 +250,7 @@ class WP_Admin_Export_Functions {
 			$processing_ids = $post_ids;
 
 			while ( $next_posts = array_splice( $processing_ids, 0, 20 ) ) {
-				$posts_in     = array_map( 'absint', $next_posts );
-				$placeholders = array_fill( 0, count( $posts_in ), '%d' );
-
-				// Create a string for the placeholders.
-				$in_placeholder = implode( ',', $placeholders );
-
-				// Prepare the SQL statement for attachment ids.
-				$attachment_ids = $wpdb->get_col(
-					$wpdb->prepare(
-						"
-				SELECT ID
-				FROM $wpdb->posts
-				WHERE post_parent IN ($in_placeholder) AND post_type = 'attachment'
-					",
-						$posts_in
-					)
-				);
-
-				$thumbnails_ids = $wpdb->get_col(
-					$wpdb->prepare(
-						"
-				SELECT meta_value
-				FROM $wpdb->postmeta
-				WHERE $wpdb->postmeta.post_id IN ($in_placeholder)
-				AND $wpdb->postmeta.meta_key = '_thumbnail_id'
-					",
-						$posts_in
-					)
-				);
-
-				// Cast thumbnail IDs to integers to prevent second-order SQL injection via user-controlled meta values.
-				$thumbnails_ids = array_filter( array_map( 'absint', $thumbnails_ids ) );
-
-				$additional_ids = array_merge( $additional_ids, $attachment_ids, $thumbnails_ids );
+				$additional_ids = array_merge( $additional_ids, WP_Export_Gateway::find_attachment_and_thumbnail_ids( $wpdb, $next_posts ) );
 			}
 
 			// Merge the additional IDs back with the original post IDs after processing all posts.
@@ -617,10 +553,7 @@ class WP_Admin_Export_Functions {
 
 			// Fetch 20 posts at a time rather than loading the entire table into memory.
 			while ( $next_posts = array_splice( $post_ids, 0, 20 ) ) {
-				// Re-sanitize immediately before use, as defense-in-depth against the IDs being interpolated directly into SQL below.
-				$next_posts = array_map( 'absint', $next_posts );
-				$where      = 'WHERE ID IN (' . implode( ',', $next_posts ) . ')';
-				$posts      = $wpdb->get_results( "SELECT * FROM {$wpdb->posts} $where" );
+				$posts = WP_Export_Gateway::find_posts( $wpdb, $next_posts );
 
 				// Begin Loop.
 				foreach ( $posts as $post ) {
@@ -683,7 +616,7 @@ class WP_Admin_Export_Functions {
 	<?php endif; ?>
 				<?php WP_Admin_Export_Functions::wxr_post_taxonomy(); ?>
 				<?php
-					$postmeta = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE post_id = %d", $post->ID ) );
+					$postmeta = WP_Export_Gateway::find_post_meta( $wpdb, $post->ID );
 					foreach ( $postmeta as $meta ) :
 						/**
 						 * Filters whether to selectively skip post meta used for WXR exports.
@@ -708,7 +641,7 @@ class WP_Admin_Export_Functions {
 					<?php
 		endforeach;
 
-					$_comments = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $wpdb->comments WHERE comment_post_ID = %d AND comment_approved <> 'spam'", $post->ID ) );
+					$_comments = WP_Export_Gateway::find_comments( $wpdb, $post->ID );
 					$comments  = array_filter(
 						array_map( 'get_comment', $_comments ),
 						static function ( $comment ) {
@@ -731,7 +664,7 @@ class WP_Admin_Export_Functions {
 			<wp:comment_parent><?php echo (int) $c->comment_parent; ?></wp:comment_parent>
 			<wp:comment_user_id><?php echo (int) $c->user_id; ?></wp:comment_user_id>
 					<?php
-						$c_meta = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $wpdb->commentmeta WHERE comment_id = %d", $c->comment_ID ) );
+						$c_meta = WP_Export_Gateway::find_comment_meta( $wpdb, $c->comment_ID );
 						foreach ( $c_meta as $meta ) :
 							/**
 							 * Filters whether to selectively skip comment meta used for WXR exports.
