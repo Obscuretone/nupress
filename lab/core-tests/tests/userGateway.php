@@ -16,4 +16,28 @@ class Tests_Nupress_UserGateway extends WP_UnitTestCase {
 		$this->assertSame( $id, get_user_by( 'email', $new_email )->ID );
 		$this->assertSame( $new_email, get_userdata( $id )->user_email );
 	}
+
+	public function test_user_query_uses_clauses_modified_before_execution() {
+		global $wpdb;
+
+		$ids   = self::factory()->user->create_many( 2 );
+		$query = new WP_User_Query();
+		$limit = static function ( $current_query ) use ( $query, $wpdb, $ids ) {
+			if ( $query === $current_query ) {
+				$current_query->query_where .= $wpdb->prepare( " AND {$wpdb->users}.ID = %d", $ids[0] );
+			}
+		};
+
+		add_action( 'pre_user_query', $limit );
+		try {
+			$query->prepare_query( array( 'include' => $ids, 'fields' => 'ID', 'number' => 1 ) );
+			$query->query();
+
+			$this->assertSame( array( $ids[0] ), array_map( 'intval', $query->get_results() ) );
+			$this->assertSame( 1, $query->get_total() );
+			$this->assertStringContainsString( "{$wpdb->users}.ID = {$ids[0]}", $query->request );
+		} finally {
+			remove_action( 'pre_user_query', $limit );
+		}
+	}
 }

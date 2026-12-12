@@ -371,46 +371,33 @@ class WP_User_Query {
 				$post_types = (array) $qv['has_published_posts'];
 			}
 
-			foreach ( $post_types as &$post_type ) {
-				$post_type = $wpdb->prepare( '%s', $post_type );
-			}
-
-			$posts_table        = $wpdb->get_blog_prefix( $blog_id ) . 'posts';
-			$this->query_where .= " AND $wpdb->users.ID IN ( SELECT DISTINCT $posts_table.post_author FROM $posts_table WHERE $posts_table.post_status = 'publish' AND $posts_table.post_type IN ( " . implode( ', ', $post_types ) . ' ) )';
+			$this->query_where .= WP_User_Query_Gateway::build_published_posts_where( $wpdb, $blog_id, $post_types );
 		}
 
 		// nicename
 		if ( '' !== $qv['nicename'] ) {
-			$this->query_where .= $wpdb->prepare( ' AND user_nicename = %s', $qv['nicename'] );
+			$this->query_where .= WP_User_Query_Gateway::build_nicename_where( $wpdb, $qv['nicename'] );
 		}
 
 		if ( ! empty( $qv['nicename__in'] ) ) {
-			$sanitized_nicename__in = array_map( 'esc_sql', $qv['nicename__in'] );
-			$nicename__in           = implode( "','", $sanitized_nicename__in );
-			$this->query_where     .= " AND user_nicename IN ( '$nicename__in' )";
+			$this->query_where .= WP_User_Query_Gateway::build_name_list_where( 'user_nicename', $qv['nicename__in'], false );
 		}
 
 		if ( ! empty( $qv['nicename__not_in'] ) ) {
-			$sanitized_nicename__not_in = array_map( 'esc_sql', $qv['nicename__not_in'] );
-			$nicename__not_in           = implode( "','", $sanitized_nicename__not_in );
-			$this->query_where         .= " AND user_nicename NOT IN ( '$nicename__not_in' )";
+			$this->query_where .= WP_User_Query_Gateway::build_name_list_where( 'user_nicename', $qv['nicename__not_in'], true );
 		}
 
 		// login
 		if ( '' !== $qv['login'] ) {
-			$this->query_where .= $wpdb->prepare( ' AND user_login = %s', $qv['login'] );
+			$this->query_where .= WP_User_Query_Gateway::build_login_where( $wpdb, $qv['login'] );
 		}
 
 		if ( ! empty( $qv['login__in'] ) ) {
-			$sanitized_login__in = array_map( 'esc_sql', $qv['login__in'] );
-			$login__in           = implode( "','", $sanitized_login__in );
-			$this->query_where  .= " AND user_login IN ( '$login__in' )";
+			$this->query_where .= WP_User_Query_Gateway::build_name_list_where( 'user_login', $qv['login__in'], false );
 		}
 
 		if ( ! empty( $qv['login__not_in'] ) ) {
-			$sanitized_login__not_in = array_map( 'esc_sql', $qv['login__not_in'] );
-			$login__not_in           = implode( "','", $sanitized_login__not_in );
-			$this->query_where      .= " AND user_login NOT IN ( '$login__not_in' )";
+			$this->query_where .= WP_User_Query_Gateway::build_name_list_where( 'user_login', $qv['login__not_in'], true );
 		}
 
 		// Meta query.
@@ -704,9 +691,9 @@ class WP_User_Query {
 		// Limit.
 		if ( isset( $qv['number'] ) && $qv['number'] > 0 ) {
 			if ( $qv['offset'] ) {
-				$this->query_limit = $wpdb->prepare( 'LIMIT %d, %d', $qv['offset'], $qv['number'] );
+				$this->query_limit = WP_User_Query_Gateway::build_limit( $wpdb, $qv['offset'], $qv['number'] );
 			} else {
-				$this->query_limit = $wpdb->prepare( 'LIMIT %d, %d', $qv['number'] * ( $qv['paged'] - 1 ), $qv['number'] );
+				$this->query_limit = WP_User_Query_Gateway::build_limit( $wpdb, $qv['number'] * ( $qv['paged'] - 1 ), $qv['number'] );
 			}
 		}
 
@@ -766,11 +753,9 @@ class WP_User_Query {
 
 		if ( ! empty( $include ) ) {
 			// Sanitized earlier.
-			$ids                = implode( ',', $include );
-			$this->query_where .= " AND $wpdb->users.ID IN ($ids)";
+			$this->query_where .= WP_User_Query_Gateway::build_id_list_where( $wpdb, $include, false );
 		} elseif ( ! empty( $qv['exclude'] ) ) {
-			$ids                = implode( ',', WP_Functions_Functions::wp_parse_id_list( $qv['exclude'] ) );
-			$this->query_where .= " AND $wpdb->users.ID NOT IN ($ids)";
+			$this->query_where .= WP_User_Query_Gateway::build_id_list_where( $wpdb, WP_Functions_Functions::wp_parse_id_list( $qv['exclude'] ), true );
 		}
 
 		// Date queries are allowed for the user_registered field.
@@ -840,13 +825,13 @@ class WP_User_Query {
 		$this->results = apply_filters_ref_array( 'users_pre_query', array( null, &$this ) );
 
 		if ( null === $this->results ) {
-			// Beginning of the string is on a new line to prevent leading whitespace. See https://core.trac.wordpress.org/ticket/56841.
-			$this->request =
-				"SELECT {$this->query_fields}
-				 {$this->query_from}
-				 {$this->query_where}
-				 {$this->query_orderby}
-				 {$this->query_limit}";
+			$this->request = WP_User_Query_Gateway::build_request(
+				$this->query_fields,
+				$this->query_from,
+				$this->query_where,
+				$this->query_orderby,
+				$this->query_limit
+			);
 			$cache_value   = false;
 			$cache_key     = $this->generate_cache_key( $qv, $this->request );
 			$cache_group   = 'user-queries';
@@ -861,9 +846,9 @@ class WP_User_Query {
 			} else {
 
 				if ( is_array( $qv['fields'] ) ) {
-					$this->results = $wpdb->get_results( $this->request );
+					$this->results = WP_User_Query_Gateway::fetch_rows( $wpdb, $this->request );
 				} else {
-					$this->results = $wpdb->get_col( $this->request );
+					$this->results = WP_User_Query_Gateway::fetch_column( $wpdb, $this->request );
 				}
 
 				if ( isset( $qv['count_total'] ) && $qv['count_total'] ) {
@@ -878,9 +863,9 @@ class WP_User_Query {
 					 * @param string        $sql   The SELECT FOUND_ROWS() query for the current WP_User_Query.
 					 * @param WP_User_Query $query The current WP_User_Query instance.
 					 */
-					$found_users_query = apply_filters( 'found_users_query', 'SELECT FOUND_ROWS()', $this );
+					$found_users_query = apply_filters( 'found_users_query', WP_User_Query_Gateway::FOUND_ROWS_SQL, $this );
 
-					$this->total_users = (int) $wpdb->get_var( $found_users_query );
+					$this->total_users = WP_User_Query_Gateway::fetch_found_count( $wpdb, $found_users_query );
 				}
 
 				if ( $qv['cache_results'] ) {
@@ -959,20 +944,7 @@ class WP_User_Query {
 	protected function get_search_sql( $search, $columns, $wild = false ) {
 		$wpdb =& ( $this->database )();
 
-		$searches      = array();
-		$leading_wild  = ( 'leading' === $wild || 'both' === $wild ) ? '%' : '';
-		$trailing_wild = ( 'trailing' === $wild || 'both' === $wild ) ? '%' : '';
-		$like          = $leading_wild . $wpdb->esc_like( $search ) . $trailing_wild;
-
-		foreach ( $columns as $column ) {
-			if ( 'ID' === $column ) {
-				$searches[] = $wpdb->prepare( "$column = %s", $search );
-			} else {
-				$searches[] = $wpdb->prepare( "$column LIKE %s", $like );
-			}
-		}
-
-		return ' AND (' . implode( ' OR ', $searches ) . ')';
+		return WP_User_Query_Gateway::build_search_where( $wpdb, $search, $columns, $wild );
 	}
 
 	/**
@@ -1009,49 +981,14 @@ class WP_User_Query {
 	protected function parse_orderby( $orderby ) {
 		$wpdb =& ( $this->database )();
 
-		$meta_query_clauses = $this->meta_query->get_clauses();
-
-		$_orderby = '';
-		if ( in_array( $orderby, array( 'login', 'nicename', 'email', 'url', 'registered' ), true ) ) {
-			$_orderby = 'user_' . $orderby;
-		} elseif ( in_array( $orderby, array( 'user_login', 'user_nicename', 'user_email', 'user_url', 'user_registered' ), true ) ) {
-			$_orderby = $orderby;
-		} elseif ( 'name' === $orderby || 'display_name' === $orderby ) {
-			$_orderby = 'display_name';
-		} elseif ( 'post_count' === $orderby ) {
-			// @todo Avoid the JOIN.
-			$where             = \get_posts_by_author_sql( 'post' );
-			$this->query_from .= " LEFT OUTER JOIN (
-				SELECT post_author, COUNT(*) as post_count
-				FROM $wpdb->posts
-				$where
-				GROUP BY post_author
-			) p ON ({$wpdb->users}.ID = p.post_author)";
-			$_orderby          = 'post_count';
-		} elseif ( 'ID' === $orderby || 'id' === $orderby ) {
-			$_orderby = 'ID';
-		} elseif ( 'meta_value' === $orderby || $this->get( 'meta_key' ) === $orderby ) {
-			$_orderby = "$wpdb->usermeta.meta_value";
-		} elseif ( 'meta_value_num' === $orderby ) {
-			$_orderby = "$wpdb->usermeta.meta_value+0";
-		} elseif ( 'include' === $orderby && ! empty( $this->query_vars['include'] ) ) {
-			$include     = WP_Functions_Functions::wp_parse_id_list( $this->query_vars['include'] );
-			$include_sql = implode( ',', $include );
-			$_orderby    = "FIELD( $wpdb->users.ID, $include_sql )";
-		} elseif ( 'nicename__in' === $orderby ) {
-			$sanitized_nicename__in = array_map( 'esc_sql', $this->query_vars['nicename__in'] );
-			$nicename__in           = implode( "','", $sanitized_nicename__in );
-			$_orderby               = "FIELD( user_nicename, '$nicename__in' )";
-		} elseif ( 'login__in' === $orderby ) {
-			$sanitized_login__in = array_map( 'esc_sql', $this->query_vars['login__in'] );
-			$login__in           = implode( "','", $sanitized_login__in );
-			$_orderby            = "FIELD( user_login, '$login__in' )";
-		} elseif ( isset( $meta_query_clauses[ $orderby ] ) ) {
-			$meta_clause = $meta_query_clauses[ $orderby ];
-			$_orderby    = sprintf( 'CAST(%s.meta_value AS %s)', \esc_sql( $meta_clause['alias'] ), \esc_sql( $meta_clause['cast'] ) );
-		}
-
-		return $_orderby;
+		return WP_User_Query_Gateway::build_orderby(
+			$wpdb,
+			$orderby,
+			$this->meta_query,
+			$this->query_from,
+			$this->query_vars,
+			$this->get( ... )
+		);
 	}
 
 	/**
