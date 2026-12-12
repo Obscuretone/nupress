@@ -561,7 +561,7 @@ class WP_Update_Functions {
 		$create_automatic_updater ??= array( WP_Upgrader_Factory::class, 'create_automatic_updater' );
 
 		require_once ABSPATH . 'wp-admin/includes/admin.php';
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		WP_Upgrader_Factory::load_legacy_classes();
 
 		$upgrader = $create_automatic_updater();
 		$upgrader->run();

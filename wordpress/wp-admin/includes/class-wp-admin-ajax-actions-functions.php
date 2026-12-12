@@ -4717,7 +4717,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Functions_Functions::wp_send_json_error( $status );
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		WP_Upgrader_Factory::load_legacy_classes();
 		WP_Admin_Theme_Functions::register_legacy_functions();
 
 		$api = WP_Admin_Theme_Functions::themes_api(
@@ -4844,7 +4844,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			$status['oldVersion'] = $theme->get( 'Version' );
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		WP_Upgrader_Factory::load_legacy_classes();
 
 		$current = WP_Option_Functions::get_site_transient( 'update_themes' );
 		if ( empty( $current ) ) {
@@ -4992,7 +4992,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Functions_Functions::wp_send_json_error( $status );
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		WP_Upgrader_Factory::load_legacy_classes();
 		WP_Admin_Plugin_Install_Functions::register_legacy_functions();
 
 		$api = WP_Admin_Plugin_Install_Functions::plugins_api(
@@ -5109,7 +5109,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			$status['oldVersion'] = sprintf( __( 'Version %s' ), $plugin_data['Version'] );
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		WP_Upgrader_Factory::load_legacy_classes();
 
 		WP_Update_Functions::wp_update_plugins();
 

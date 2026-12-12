@@ -576,7 +576,7 @@ class WP_Admin_Page_Update_Core_Functions {
 			}
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		WP_Upgrader_Factory::load_legacy_classes();
 		$updater = $create_automatic_updater();
 
 		// Defaults:
@@ -881,7 +881,7 @@ class WP_Admin_Page_Update_Core_Functions {
 	public static function do_core_upgrade( &$wp_filesystem, &$request_post, $reinstall = false, ?callable $create_core_upgrader = null ) {
 		$create_core_upgrader ??= array( WP_Upgrader_Factory::class, 'create_core_upgrader' );
 
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		WP_Upgrader_Factory::load_legacy_classes();
 
 		if ( $reinstall ) {
 			$url = 'update-core.php?action=do-core-reinstall';

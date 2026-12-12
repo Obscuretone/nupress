@@ -15,7 +15,7 @@ if ( ! defined( 'IFRAME_REQUEST' )
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+WP_Upgrader_Factory::load_legacy_classes();
 
 WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-a11y' );
 

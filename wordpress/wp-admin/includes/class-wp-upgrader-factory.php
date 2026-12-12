@@ -7,6 +7,28 @@
 
 /** @internal */
 final class WP_Upgrader_Factory {
+	/** Makes all legacy upgrader and skin classes available to update hooks. */
+	public static function load_legacy_classes(): void {
+		class_exists( WP_Upgrader_Skin::class );
+		class_exists( Plugin_Upgrader_Skin::class );
+		class_exists( Theme_Upgrader_Skin::class );
+		class_exists( Bulk_Upgrader_Skin::class );
+		class_exists( Bulk_Plugin_Upgrader_Skin::class );
+		class_exists( Bulk_Theme_Upgrader_Skin::class );
+		class_exists( Plugin_Installer_Skin::class );
+		class_exists( Theme_Installer_Skin::class );
+		class_exists( Language_Pack_Upgrader_Skin::class );
+		class_exists( Automatic_Upgrader_Skin::class );
+		class_exists( WP_Ajax_Upgrader_Skin::class );
+		class_exists( WP_Upgrader::class );
+		class_exists( Plugin_Upgrader::class );
+		class_exists( Theme_Upgrader::class );
+		class_exists( Language_Pack_Upgrader::class );
+		class_exists( Core_Upgrader::class );
+		class_exists( File_Upload_Upgrader::class );
+		class_exists( WP_Automatic_Updater::class );
+	}
+
 	public static function create_default_skin(): WP_Upgrader_Skin {
 		return new WP_Upgrader_Skin();
 	}

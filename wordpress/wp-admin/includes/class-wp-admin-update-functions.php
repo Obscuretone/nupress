@@ -995,7 +995,7 @@ class WP_Admin_Update_Functions {
 			return false;
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		WP_Upgrader_Factory::load_legacy_classes();
 
 		$auto_update = false;
 		$upgrader    = $create_automatic_updater();
@@ -1078,7 +1078,7 @@ class WP_Admin_Update_Functions {
 		$create_automatic_skin ??= array( WP_Upgrader_Factory::class, 'create_automatic_skin' );
 
 		// Loads Automatic_Upgrader_Skin and WP_Automatic_Updater.
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		WP_Upgrader_Factory::load_legacy_classes();
 
 		if ( ! function_exists( 'request_filesystem_credentials' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/file.php';

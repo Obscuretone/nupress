@@ -32,7 +32,7 @@ class WP_Site_Health_Auto_Updates {
 		$this->create_automatic_updater = $create_automatic_updater ?? $this->create_automatic_updater;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		WP_Upgrader_Factory::load_legacy_classes();
 	}
 
 

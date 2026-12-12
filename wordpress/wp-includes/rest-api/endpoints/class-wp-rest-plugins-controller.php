@@ -298,7 +298,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		WP_Admin_Plugin_Functions::register_legacy_functions();
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		WP_Upgrader_Factory::load_legacy_classes();
 		WP_Admin_Plugin_Install_Functions::register_legacy_functions();
 
 		$slug = $request['slug'];

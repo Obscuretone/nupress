@@ -341,7 +341,7 @@ if ( 'upgrade-core' === $action ) {
 	}
 
 	require_once ABSPATH . 'wp-admin/admin-header.php';
-	require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+	WP_Upgrader_Factory::load_legacy_classes();
 
 	$result = $controller->run_translation_upgrade( $selected_translation_updates );
 

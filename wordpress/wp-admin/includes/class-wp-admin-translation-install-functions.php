@@ -215,7 +215,7 @@ class WP_Admin_Translation_Install_Functions {
 		}
 		$translation = (object) $translation;
 
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		WP_Upgrader_Factory::load_legacy_classes();
 		$skin              = $create_automatic_skin();
 		$upgrader          = $create_language_upgrader( $skin );
 		$translation->type = 'core';
@@ -237,7 +237,7 @@ class WP_Admin_Translation_Install_Functions {
 			return false;
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		WP_Upgrader_Factory::load_legacy_classes();
 		$skin     = $create_automatic_skin();
 		$upgrader = $create_language_upgrader( $skin );
 		$upgrader->init();

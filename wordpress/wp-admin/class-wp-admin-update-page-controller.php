@@ -196,7 +196,7 @@ class WP_Admin_Update_Page_Controller {
 		\wp_die( __( 'Sorry, you are not allowed to install themes on this site.' ) );
 	}
 
-	require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php'; // For themes_api().
+	WP_Upgrader_Factory::load_legacy_classes();
 
 	($this->check_referer)( 'install-theme_' . $theme );
 	$api = WP_Admin_Theme_Functions::themes_api(
