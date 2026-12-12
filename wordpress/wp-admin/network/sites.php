@@ -109,41 +109,16 @@ if ( isset( $_GET['action'] ) ) {
 		$submit       = __( 'Confirm' );
 
 		require_once ABSPATH . 'wp-admin/admin-header.php';
-		?>
-			<div class="wrap">
-				<h1><?php _e( 'Confirm your action' ); ?></h1>
-				<form action="sites.php?action=<?php echo WP_Formatting_Functions::esc_attr( $site_action ); ?>" method="post">
-					<input type="hidden" name="action" value="<?php echo WP_Formatting_Functions::esc_attr( $site_action ); ?>" />
-					<input type="hidden" name="id" value="<?php echo WP_Formatting_Functions::esc_attr( $id ); ?>" />
-					<input type="hidden" name="_wp_http_referer" value="<?php echo WP_Formatting_Functions::esc_attr( \wp_get_referer() ); ?>" />
-					<?php WP_Functions_Functions::wp_nonce_field( $site_action . '_' . $id, '_wpnonce', false ); ?>
-					<?php
-					if ( 'deleteblog' === $site_action ) {
-						$submit = __( 'Delete this site permanently' );
-						?>
-						<div class="notice notice-warning inline">
-							<p><?php _e( 'Deleting a site is a permanent action that cannot be undone. This will delete the entire site and its uploads directory.' ); ?>
-						</div>
-						<?php
-					} elseif ( 'archiveblog' === $site_action ) {
-						?>
-						<div class="notice notice-warning inline">
-							<p><?php _e( 'Archiving a site makes the site unavailable to its users and visitors. This is a reversible action.' ); ?>
-						</div>
-						<?php
-					} elseif ( 'deactivateblog' === $site_action ) {
-						?>
-						<div class="notice notice-warning inline">
-							<p><?php _e( 'Flagging a site for deletion makes the site unavailable to its users and visitors. This is a reversible action. A super admin can permanently delete the site at a later date.' ); ?>
-						</div>
-						<?php
-					}
-					?>
-					<p><?php printf( $manage_actions[ $site_action ], "<strong>{$site_address}</strong>" ); ?></p>
-					<?php WP_Admin_Template_Functions::submit_button( $submit, 'primary' ); ?>
-				</form>
-			</div>
-		<?php
+		WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/network/site-confirm.php',
+			array(
+				'site_action'          => $site_action,
+				'id'                   => $id,
+				'site_address'         => $site_address,
+				'submit'               => $submit,
+				'confirmation_message' => $manage_actions[ $site_action ],
+			)
+		)->send();
 		require_once ABSPATH . 'wp-admin/admin-footer.php';
 		exit;
 	} elseif ( array_key_exists( $_GET['action'], $manage_actions ) ) {
@@ -209,35 +184,20 @@ if ( isset( $_GET['action'] ) ) {
 						switch ( $doaction ) {
 							case 'delete':
 								require_once ABSPATH . 'wp-admin/admin-header.php';
-								?>
-								<div class="wrap">
-									<h1><?php _e( 'Confirm your action' ); ?></h1>
-									<form action="sites.php?action=delete_sites" method="post">
-										<input type="hidden" name="action" value="delete_sites" />
-										<input type="hidden" name="_wp_http_referer" value="<?php echo WP_Formatting_Functions::esc_attr( \wp_get_referer() ); ?>" />
-										<?php WP_Functions_Functions::wp_nonce_field( 'ms-delete-sites', '_wpnonce', false ); ?>
-										<div class="notice notice-warning inline">
-											<p><?php _e( 'Deleting a site is a permanent action that cannot be undone. This will delete the entire site and its uploads directory.' ); ?>
-										</div>
-										<p><?php _e( 'You are about to delete the following sites:' ); ?></p>
-										<ul class="ul-disc">
-											<?php
-											foreach ( $_POST['allblogs'] as $site_id ) :
-												$site_id = (int) $site_id;
+								$sites_to_confirm = array();
+								foreach ( $_POST['allblogs'] as $selected_site_id ) {
+									$selected_site_id   = (int) $selected_site_id;
+									$site               = WP_MS_Site_Functions::get_site( $selected_site_id );
+									$sites_to_confirm[] = array(
+										'id'      => $selected_site_id,
+										'address' => WP_Formatting_Functions::untrailingslashit( $site->domain . $site->path ),
+									);
+								}
 
-												$site         = WP_MS_Site_Functions::get_site( $site_id );
-												$site_address = WP_Formatting_Functions::untrailingslashit( $site->domain . $site->path );
-												?>
-												<li>
-													<?php echo $site_address; ?>
-													<input type="hidden" name="site_ids[]" value="<?php echo WP_Formatting_Functions::esc_attr( $site_id ); ?>" />
-												</li>
-											<?php endforeach; ?>
-										</ul>
-										<?php WP_Admin_Template_Functions::submit_button( __( 'Delete these sites permanently' ), 'primary' ); ?>
-									</form>
-								</div>
-								<?php
+								WP_Page_Response::for_view(
+									ABSPATH . 'views/wp-admin/network/sites-confirm-delete.php',
+									array( 'sites_to_confirm' => $sites_to_confirm )
+								)->send();
 								require_once ABSPATH . 'wp-admin/admin-footer.php';
 								exit;
 							// By exiting, there's no longer a switch to break out of.
