@@ -98,6 +98,7 @@ return array(
 	'wp_ai_client_ability_function_resolver' => 'wp-includes/ai-client/class-wp-ai-client-ability-function-resolver.php',
 	'wp_ai_client_builder' => 'wp-includes/ai-client/class-wp-ai-client-builder.php',
 	'wp_ai_client_embedding_builder' => 'wp-includes/ai-client/class-wp-ai-client-embedding-builder.php',
+	'wp_ai_client_factory' => 'wp-includes/ai-client/class-wp-ai-client-factory.php',
 	'wp_ai_client_functions' => 'wp-includes/class-wp-ai-client-functions.php',
 	'wp_ai_client_prompt_builder' => 'wp-includes/ai-client/class-wp-ai-client-prompt-builder.php',
 	'wp_ajax_response' => 'wp-includes/class-wp-ajax-response.php',

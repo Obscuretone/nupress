@@ -192,7 +192,8 @@ class WP_AI_Client_Prompt_Builder extends WP_AI_Client_Builder {
 			$function_name = WP_AI_Client_Ability_Function_Resolver::ability_name_to_function_name( $ability->get_name() );
 			$input_schema  = WP_Json_Schema_Functions::wp_prepare_json_schema_for_client( $ability->get_input_schema() );
 
-			$declarations[] = new FunctionDeclaration(
+			$declarations[] = ( $this->create_sdk_object )(
+				FunctionDeclaration::class,
 				$function_name,
 				$ability->get_description(),
 				! empty( $input_schema ) ? $input_schema : null
@@ -222,7 +223,7 @@ class WP_AI_Client_Prompt_Builder extends WP_AI_Client_Builder {
 	 * @return PromptBuilder The SDK prompt builder instance.
 	 */
 	protected function create_sdk_builder( ProviderRegistry $registry, $prompt ): object {
-		return new PromptBuilder( $registry, $prompt, AiClient::getEventDispatcher() );
+		return ( $this->create_sdk_object )( PromptBuilder::class, $registry, $prompt, AiClient::getEventDispatcher() );
 	}
 
 	/**

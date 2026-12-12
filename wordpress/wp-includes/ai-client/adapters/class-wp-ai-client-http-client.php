@@ -28,6 +28,9 @@ use WordPress\AiClient\Providers\Http\Exception\NetworkException;
  */
 class WP_AI_Client_HTTP_Client implements ClientInterface, ClientWithOptionsInterface {
 
+	/** @var callable */
+	private $create_network_exception = array( WP_AI_Client_Factory::class, 'create_network_exception' );
+
 	/**
 	 * Response factory instance.
 	 *
@@ -50,9 +53,10 @@ class WP_AI_Client_HTTP_Client implements ClientInterface, ClientWithOptionsInte
 	 * @param ResponseFactoryInterface $response_factory PSR-17 Response factory.
 	 * @param StreamFactoryInterface   $stream_factory   PSR-17 Stream factory.
 	 */
-	public function __construct( ResponseFactoryInterface $response_factory, StreamFactoryInterface $stream_factory ) {
-		$this->response_factory = $response_factory;
-		$this->stream_factory   = $stream_factory;
+	public function __construct( ResponseFactoryInterface $response_factory, StreamFactoryInterface $stream_factory, ?callable $create_network_exception = null ) {
+		$this->response_factory          = $response_factory;
+		$this->stream_factory            = $stream_factory;
+		$this->create_network_exception = $create_network_exception ?? $this->create_network_exception;
 	}
 
 	/**
@@ -79,7 +83,7 @@ class WP_AI_Client_HTTP_Client implements ClientInterface, ClientWithOptionsInte
 				$url,
 				$response->get_error_message()
 			);
-			throw new NetworkException( $message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+			throw ( $this->create_network_exception )( $message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 
 		return $this->create_psr_response( $response );
@@ -111,7 +115,7 @@ class WP_AI_Client_HTTP_Client implements ClientInterface, ClientWithOptionsInte
 				$response->get_error_message()
 			);
 
-			throw new NetworkException(
+			throw ( $this->create_network_exception )(
 				$message, // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 				$response->get_error_code() ? (int) $response->get_error_code() : 0
 			);

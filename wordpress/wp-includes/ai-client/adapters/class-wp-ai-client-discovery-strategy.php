@@ -32,6 +32,6 @@ class WP_AI_Client_Discovery_Strategy extends AbstractClientDiscoveryStrategy {
 	 * @return ClientInterface The PSR-18 HTTP client.
 	 */
 	protected static function createClient( Psr17Factory $psr17_factory ): ClientInterface {
-		return new WP_AI_Client_HTTP_Client( $psr17_factory, $psr17_factory );
+		return WP_AI_Client_Factory::create( WP_AI_Client_HTTP_Client::class, $psr17_factory, $psr17_factory );
 	}
 }

@@ -24,6 +24,9 @@ use WordPress\AiClient\Tools\DTO\FunctionResponse;
  */
 class WP_AI_Client_Ability_Function_Resolver {
 
+	/** @var callable */
+	protected $create_sdk_object = array( WP_AI_Client_Factory::class, 'create' );
+
 	/**
 	 * Prefix used to identify ability function calls.
 	 *
@@ -95,7 +98,8 @@ class WP_AI_Client_Ability_Function_Resolver {
 		$function_id   = $call->getId() ?? 'unknown';
 
 		if ( ! $this->is_ability_call( $call ) ) {
-			return new FunctionResponse(
+			return ( $this->create_sdk_object )(
+				FunctionResponse::class,
 				$function_id,
 				$function_name,
 				array(
@@ -108,7 +112,8 @@ class WP_AI_Client_Ability_Function_Resolver {
 		$ability_name = self::function_name_to_ability_name( $function_name );
 
 		if ( ! isset( $this->allowed_abilities[ $ability_name ] ) ) {
-			return new FunctionResponse(
+			return ( $this->create_sdk_object )(
+				FunctionResponse::class,
 				$function_id,
 				$function_name,
 				array(
@@ -122,7 +127,8 @@ class WP_AI_Client_Ability_Function_Resolver {
 		$ability = WP_Abilities_Api_Functions::wp_get_ability( $ability_name );
 
 		if ( ! $ability instanceof WP_Ability ) {
-			return new FunctionResponse(
+			return ( $this->create_sdk_object )(
+				FunctionResponse::class,
 				$function_id,
 				$function_name,
 				array(
@@ -137,7 +143,8 @@ class WP_AI_Client_Ability_Function_Resolver {
 		$result = $ability->execute( ! empty( $args ) ? $args : null );
 
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
-			return new FunctionResponse(
+			return ( $this->create_sdk_object )(
+				FunctionResponse::class,
 				$function_id,
 				$function_name,
 				array(
@@ -150,7 +157,8 @@ class WP_AI_Client_Ability_Function_Resolver {
 
 		$result = WP_Json_Schema_Functions::wp_prepare_json_value_for_client( $result, $ability->get_output_schema() );
 
-		return new FunctionResponse(
+		return ( $this->create_sdk_object )(
+			FunctionResponse::class,
 			$function_id,
 			$function_name,
 			$result
@@ -194,12 +202,12 @@ class WP_AI_Client_Ability_Function_Resolver {
 				$function_call = $part->getFunctionCall();
 				if ( $function_call instanceof FunctionCall && $this->is_ability_call( $function_call ) ) {
 					$function_response = $this->execute_ability( $function_call );
-					$response_parts[]  = new MessagePart( $function_response );
+					$response_parts[]  = ( $this->create_sdk_object )( MessagePart::class, $function_response );
 				}
 			}
 		}
 
-		return new UserMessage( $response_parts );
+		return ( $this->create_sdk_object )( UserMessage::class, $response_parts );
 	}
 
 	/**

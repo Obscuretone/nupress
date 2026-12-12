@@ -502,8 +502,8 @@ $GLOBALS['wp_textdomain_registry']->init();
 
 // WordPress AI Client initialization.
 WP_AI_Client_Discovery_Strategy::init();
-WordPress\AiClient\AiClient::setCache( new WP_AI_Client_Cache() );
-WordPress\AiClient\AiClient::setEventDispatcher( new WP_AI_Client_Event_Dispatcher() );
+WordPress\AiClient\AiClient::setCache( WP_AI_Client_Factory::create( WP_AI_Client_Cache::class ) );
+WordPress\AiClient\AiClient::setEventDispatcher( WP_AI_Client_Factory::create( WP_AI_Client_Event_Dispatcher::class ) );
 
 // Load multisite-specific files.
 if ( WP_Load_Functions::is_multisite() ) {

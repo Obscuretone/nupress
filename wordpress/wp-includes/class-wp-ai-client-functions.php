@@ -32,8 +32,9 @@ class WP_Ai_Client_Functions {
 	}
 
 	/** @see wp_ai_client_prompt() */
-	public static function wp_ai_client_prompt( $prompt = null ): WP_AI_Client_Prompt_Builder {
-		return new WP_AI_Client_Prompt_Builder( AiClient::defaultRegistry(), $prompt );
+	public static function wp_ai_client_prompt( $prompt = null, ?callable $create_builder = null ): WP_AI_Client_Prompt_Builder {
+		$create_builder ??= array( WP_AI_Client_Factory::class, 'create' );
+		return $create_builder( WP_AI_Client_Prompt_Builder::class, AiClient::defaultRegistry(), $prompt );
 	}
 
 	/** @see wp_ai_client_embedding() */
@@ -46,7 +47,7 @@ class WP_Ai_Client_Functions {
 			$input = $input[0];
 		}
 
-		return new WP_AI_Client_Embedding_Builder( AiClient::defaultRegistry(), array() === $input ? null : $input );
+		return WP_AI_Client_Factory::create( WP_AI_Client_Embedding_Builder::class, AiClient::defaultRegistry(), array() === $input ? null : $input );
 	}
 
 	/** Registers the public functions declared by ai-client.php. */

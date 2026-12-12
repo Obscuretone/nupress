@@ -97,7 +97,7 @@ class WP_AI_Client_Embedding_Builder extends WP_AI_Client_Builder {
 	 * @return EmbeddingBuilder The SDK embedding builder instance.
 	 */
 	protected function create_sdk_builder( ProviderRegistry $registry, $input ): object {
-		return new EmbeddingBuilder( $registry, $input, AiClient::getEventDispatcher() );
+		return ( $this->create_sdk_object )( EmbeddingBuilder::class, $registry, $input, AiClient::getEventDispatcher() );
 	}
 
 	/**

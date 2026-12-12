@@ -22,4 +22,8 @@ final class WP_Exception_Factory {
 	public static function create_logic_exception( string $message ): LogicException {
 		return new LogicException( $message );
 	}
+
+	public static function create_bad_method_call( string $message ): BadMethodCallException {
+		return new BadMethodCallException( $message );
+	}
 }

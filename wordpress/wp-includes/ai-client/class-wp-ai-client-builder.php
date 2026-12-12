@@ -38,6 +38,12 @@ use WordPress\AiClient\Providers\ProviderRegistry;
  */
 abstract class WP_AI_Client_Builder {
 
+	/** @var callable */
+	protected $create_sdk_object = array( WP_AI_Client_Factory::class, 'create' );
+
+	/** @var callable */
+	private $create_error = array( WP_Error_Factory::class, 'create' );
+
 	/**
 	 * Wrapped builder instance from the PHP AI Client SDK.
 	 *
@@ -67,7 +73,10 @@ abstract class WP_AI_Client_Builder {
 	 *                                   See the child class for the supported types.
 	 *                                   Default null.
 	 */
-	public function __construct( ProviderRegistry $registry, $input = null ) {
+	public function __construct( ProviderRegistry $registry, $input = null, ?callable $create_sdk_object = null, ?callable $create_error = null ) {
+		$this->create_sdk_object = $create_sdk_object ?? $this->create_sdk_object;
+		$this->create_error      = $create_error ?? $this->create_error;
+
 		try {
 			$this->builder = $this->create_sdk_builder( $registry, $input );
 		} catch ( Throwable $e ) {
@@ -240,7 +249,7 @@ abstract class WP_AI_Client_Builder {
 					: $this->get_prevented_error_message();
 
 				// For generating methods, create a WP_Error.
-				$this->error = new WP_Error(
+				$this->error = ( $this->create_error )(
 					$this->get_error_code_prefix() . '_prevented',
 					$error_message,
 					array(
@@ -316,7 +325,7 @@ abstract class WP_AI_Client_Builder {
 			$status_code = 500;
 		}
 
-		return new WP_Error(
+		return ( $this->create_error )(
 			$error_code,
 			$throwable->getMessage(),
 			array(
@@ -372,7 +381,7 @@ abstract class WP_AI_Client_Builder {
 
 		$method = array( $this->builder, $camel_case_name );
 		if ( ! is_callable( $method ) ) {
-			throw new BadMethodCallException(
+			throw WP_Exception_Factory::create_bad_method_call(
 				sprintf(
 					/* translators: 1: Method name. 2: Class name. */
 					__( 'Method %1$s does not exist on %2$s.' ),
