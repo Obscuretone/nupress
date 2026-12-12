@@ -1980,74 +1980,18 @@ class WP_Admin_Template_Functions {
 
 		header( 'Content-Type: ' . \get_option( 'html_type' ) . '; charset=' . \get_option( 'blog_charset' ) );
 		WP_Admin_Template_Functions::_wp_admin_html_begin( $is_IE );
-		?>
-<title><?php WP_General_Template_Functions::bloginfo( 'name' ); ?> &rsaquo; <?php echo $title; ?> &#8212; <?php _e( 'WordPress' ); ?></title>
-	<?php
-		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'colors' );
 
-		// Print the global admin inline scripts through the script tag API so the
-		// `wp_inline_script_attributes` filter (e.g. a CSP nonce) applies.
-		WP_Script_Loader_Functions::wp_print_inline_script_tag(
-			<<<'JS'
-			function addLoadEvent( func ) {
-			if ( typeof jQuery !== 'undefined' ) {
-				jQuery( function () {
-					func();
-				} );
-			} else if ( typeof wpOnload !== 'function' ) {
-				window.wpOnload = func;
-			} else {
-				const oldOnload = window.wpOnload;
-				window.wpOnload = function () {
-					oldOnload();
-					func();
-				};
-			}
-		}
-
-		function tb_close() {
-			( window.dialogArguments || opener || parent || top ).tb_remove();
-		}
-		JS
-		);
-		WP_Script_Loader_Functions::wp_print_inline_script_tag(
-			sprintf(
-				'Object.assign( window, %s );',
-				WP_Functions_Functions::wp_json_encode(
-					array(
-						'ajaxurl'            => WP_Link_Template_Functions::admin_url( 'admin-ajax.php', 'relative' ),
-						'pagenow'            => $current_screen->id ?? '',
-						'typenow'            => $current_screen->post_type ?? '',
-						'adminpage'          => $admin_body_class,
-						'thousandsSeparator' => $wp_locale->number_format['thousands_sep'],
-						'decimalPoint'       => $wp_locale->number_format['decimal_point'],
-						'isRtl'              => (int) \is_rtl(),
-					),
-					JSON_HEX_TAG | JSON_UNESCAPED_SLASHES
-				)
+		$response = WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/iframe-head.php',
+			array(
+				'title'            => $title,
+				'current_screen'   => $current_screen,
+				'admin_body_class' => &$admin_body_class,
+				'hook_suffix'      => &$hook_suffix,
+				'wp_locale'        => &$wp_locale,
 			)
 		);
-
-		/** This action is documented in wp-admin/admin-header.php */
-		do_action( 'admin_enqueue_scripts', $hook_suffix );
-
-		/** This action is documented in wp-admin/admin-header.php */
-		do_action( "admin_print_styles-{$hook_suffix}" );  // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
-
-		/** This action is documented in wp-admin/admin-header.php */
-		do_action( 'admin_print_styles' );
-
-		/** This action is documented in wp-admin/admin-header.php */
-		do_action( "admin_print_scripts-{$hook_suffix}" ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
-
-		/** This action is documented in wp-admin/admin-header.php */
-		do_action( 'admin_print_scripts' );
-
-		/** This action is documented in wp-admin/admin-header.php */
-		do_action( "admin_head-{$hook_suffix}" ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
-
-		/** This action is documented in wp-admin/admin-header.php */
-		do_action( 'admin_head' );
+		$response->send();
 
 		$admin_body_class .= ' locale-' . WP_Formatting_Functions::sanitize_html_class( strtolower( str_replace( '_', '-', WP_L10n_Functions::get_user_locale() ) ) );
 		$admin_body_class .= ' admin-color-' . WP_Formatting_Functions::sanitize_html_class( \get_user_option( 'admin_color' ), 'modern' );
@@ -2056,22 +2000,14 @@ class WP_Admin_Template_Functions {
 			$admin_body_class .= ' rtl';
 		}
 
-		?>
-</head>
-	<?php
-		$admin_body_id = isset( $body_id ) ? 'id="' . $body_id . '" ' : '';
-
-		/** This filter is documented in wp-admin/admin-header.php */
-		$admin_body_classes = apply_filters( 'admin_body_class', '' );
-		$admin_body_classes = ltrim( $admin_body_classes . ' ' . $admin_body_class );
-		?>
-<body <?php echo $admin_body_id; ?>class="wp-admin wp-core-ui no-js iframe <?php echo WP_Formatting_Functions::esc_attr( $admin_body_classes ); ?>">
-	<?php
-		WP_Script_Loader_Functions::wp_print_inline_script_tag(
-			<<<'JS'
-			document.body.className = document.body.className.replace( 'no-js', 'js' );
-		JS
+		$response = WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/iframe-body.php',
+			array(
+				'body_id'          => &$body_id,
+				'admin_body_class' => &$admin_body_class,
+			)
 		);
+		$response->send();
 	}
 
 	/** @see iframe_footer() */
@@ -2085,31 +2021,11 @@ class WP_Admin_Template_Functions {
 		/**
 		 * @global string $hook_suffix
 		 */
-		?>
-	<div class="hidden">
-	<?php
-		/** This action is documented in wp-admin/admin-footer.php */
-		do_action( 'admin_footer', $hook_suffix );
-
-		/** This action is documented in wp-admin/admin-footer.php */
-		do_action( "admin_print_footer_scripts-{$hook_suffix}" ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
-
-		/** This action is documented in wp-admin/admin-footer.php */
-		do_action( 'admin_print_footer_scripts' );
-		?>
-	</div>
-	<?php
-		WP_Script_Loader_Functions::wp_print_inline_script_tag(
-			<<<'JS'
-			if ( typeof wpOnload === 'function' ) {
-			wpOnload();
-		}
-		JS
+		$response = WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/iframe-footer.php',
+			array( 'hook_suffix' => &$hook_suffix )
 		);
-		?>
-</body>
-</html>
-	<?php
+		$response->send();
 	}
 
 	/** @see _wp_admin_html_begin() */
