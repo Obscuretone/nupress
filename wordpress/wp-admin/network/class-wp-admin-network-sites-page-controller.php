@@ -13,6 +13,68 @@ class WP_Admin_Network_Sites_Page_Controller {
 		private Closure $delete_site
 	) {}
 
+	public function confirmation_messages(): array {
+		// A list of valid actions and their associated messaging for confirmation output.
+		return array(
+			/* translators: %s: Site URL. */
+			'activateblog'   => __( 'You are about to remove the deletion flag from the site %s.' ),
+			/* translators: %s: Site URL. */
+			'deactivateblog' => __( 'You are about to flag the site %s for deletion.' ),
+			/* translators: %s: Site URL. */
+			'unarchiveblog'  => __( 'You are about to unarchive the site %s.' ),
+			/* translators: %s: Site URL. */
+			'archiveblog'    => __( 'You are about to archive the site %s.' ),
+			/* translators: %s: Site URL. */
+			'unspamblog'     => __( 'You are about to unspam the site %s.' ),
+			/* translators: %s: Site URL. */
+			'spamblog'       => __( 'You are about to mark the site %s as spam.' ),
+			/* translators: %s: Site URL. */
+			'deleteblog'     => __( 'You are about to delete the site %s.' ),
+			/* translators: %s: Site URL. */
+			'unmatureblog'   => __( 'You are about to mark the site %s as mature.' ),
+			/* translators: %s: Site URL. */
+			'matureblog'     => __( 'You are about to mark the site %s as not mature.' ),
+		);
+	}
+
+	public function confirmation( int $id, $site_action, array $manage_actions ): WP_Page_Response {
+		if ( ! array_key_exists( $site_action, $manage_actions ) ) {
+			\wp_die( __( 'The requested action is not valid.' ) );
+		}
+
+		// The mature/unmature UI exists only as external code. Check the "confirm" nonce for backward compatibility.
+		if ( 'matureblog' === $site_action || 'unmatureblog' === $site_action ) {
+			($this->check_referer)( 'confirm' );
+		} else {
+			($this->check_referer)( $site_action . '_' . $id );
+		}
+
+		if ( ! headers_sent() ) {
+			WP_Functions_Functions::nocache_headers();
+			WP_Page_Response::for_headers( array( 'Content-Type: text/html; charset=utf-8' ) )->send();
+		}
+
+		if ( WP_Functions_Functions::is_main_site( $id ) ) {
+			\wp_die( __( 'Sorry, you are not allowed to change the current site.' ) );
+		}
+
+		$site_details = WP_MS_Site_Functions::get_site( $id );
+		$site_address = WP_Formatting_Functions::untrailingslashit( $site_details->domain . $site_details->path );
+		$submit       = __( 'Confirm' );
+
+
+		return WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/network/site-confirm.php',
+			array(
+				'site_action'          => $site_action,
+				'id'                   => $id,
+				'site_address'         => $site_address,
+				'submit'               => $submit,
+				'confirmation_message' => $manage_actions[ $site_action ],
+			)
+		);
+	}
+
 	public function update_site( int $id, $action ): string {
 		switch ( $action ) {
 			case 'deleteblog':

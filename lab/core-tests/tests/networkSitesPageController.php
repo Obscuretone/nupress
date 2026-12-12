@@ -55,4 +55,18 @@ class Tests_Nupress_Network_Sites_Page_Controller extends WP_UnitTestCase {
 		$post['action'] = 'delete';
 		$this->assertSame( array( 'confirm' => true ), $controller->bulk_action( 0, $post ) );
 	}
+
+	public function test_confirmation_rejects_unsupported_actions_before_checking_a_nonce() {
+		$controller = new WP_Admin_Network_Sites_Page_Controller(
+			static fn () => null,
+			static function () {
+				throw new LogicException( 'An unsupported action has no nonce.' );
+			},
+			static fn () => null
+		);
+
+		$this->expectException( WPDieException::class );
+		$this->expectExceptionMessage( 'The requested action is not valid.' );
+		$controller->confirmation( 42, 'unsupported', $controller->confirmation_messages() );
+	}
 }

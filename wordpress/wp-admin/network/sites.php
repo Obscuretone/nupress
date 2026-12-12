@@ -58,67 +58,21 @@ if ( isset( $_GET['action'] ) ) {
 	/** This action is documented in wp-admin/network/edit.php */
 	do_action( 'wpmuadminedit' );
 
-	// A list of valid actions and their associated messaging for confirmation output.
-	$manage_actions = array(
-		/* translators: %s: Site URL. */
-		'activateblog'   => __( 'You are about to remove the deletion flag from the site %s.' ),
-		/* translators: %s: Site URL. */
-		'deactivateblog' => __( 'You are about to flag the site %s for deletion.' ),
-		/* translators: %s: Site URL. */
-		'unarchiveblog'  => __( 'You are about to unarchive the site %s.' ),
-		/* translators: %s: Site URL. */
-		'archiveblog'    => __( 'You are about to archive the site %s.' ),
-		/* translators: %s: Site URL. */
-		'unspamblog'     => __( 'You are about to unspam the site %s.' ),
-		/* translators: %s: Site URL. */
-		'spamblog'       => __( 'You are about to mark the site %s as spam.' ),
-		/* translators: %s: Site URL. */
-		'deleteblog'     => __( 'You are about to delete the site %s.' ),
-		/* translators: %s: Site URL. */
-		'unmatureblog'   => __( 'You are about to mark the site %s as mature.' ),
-		/* translators: %s: Site URL. */
-		'matureblog'     => __( 'You are about to mark the site %s as not mature.' ),
+	$controller = new WP_Admin_Network_Sites_Page_Controller(
+		\update_blog_status( ... ),
+		check_admin_referer( ... ),
+		WP_Admin_MS_Functions::wpmu_delete_blog( ... )
 	);
+
+	$manage_actions = $controller->confirmation_messages();
 
 	if ( 'confirm' === $_GET['action'] ) {
 		// The action2 parameter contains the action being taken on the site.
 		$site_action = $_GET['action2'];
 
-		if ( ! array_key_exists( $site_action, $manage_actions ) ) {
-			\wp_die( __( 'The requested action is not valid.' ) );
-		}
-
-		// The mature/unmature UI exists only as external code. Check the "confirm" nonce for backward compatibility.
-		if ( 'matureblog' === $site_action || 'unmatureblog' === $site_action ) {
-			check_admin_referer( 'confirm' );
-		} else {
-			check_admin_referer( $site_action . '_' . $id );
-		}
-
-		if ( ! headers_sent() ) {
-			WP_Functions_Functions::nocache_headers();
-			WP_Page_Response::for_headers( array( 'Content-Type: text/html; charset=utf-8' ) )->send();
-		}
-
-		if ( WP_Functions_Functions::is_main_site( $id ) ) {
-			\wp_die( __( 'Sorry, you are not allowed to change the current site.' ) );
-		}
-
-		$site_details = WP_MS_Site_Functions::get_site( $id );
-		$site_address = WP_Formatting_Functions::untrailingslashit( $site_details->domain . $site_details->path );
-		$submit       = __( 'Confirm' );
-
+		$response = $controller->confirmation( $id, $site_action, $manage_actions );
 		require_once ABSPATH . 'wp-admin/admin-header.php';
-		WP_Page_Response::for_view(
-			ABSPATH . 'views/wp-admin/network/site-confirm.php',
-			array(
-				'site_action'          => $site_action,
-				'id'                   => $id,
-				'site_address'         => $site_address,
-				'submit'               => $submit,
-				'confirmation_message' => $manage_actions[ $site_action ],
-			)
-		)->send();
+		$response->send();
 		require_once ABSPATH . 'wp-admin/admin-footer.php';
 		exit;
 	} elseif ( array_key_exists( $_GET['action'], $manage_actions ) ) {
@@ -127,12 +81,6 @@ if ( isset( $_GET['action'] ) ) {
 	} elseif ( 'allblogs' === $_GET['action'] ) {
 		check_admin_referer( 'bulk-sites' );
 	}
-
-	$controller = new WP_Admin_Network_Sites_Page_Controller(
-		\update_blog_status( ... ),
-		check_admin_referer( ... ),
-		WP_Admin_MS_Functions::wpmu_delete_blog( ... )
-	);
 
 	$updated_action = '';
 
