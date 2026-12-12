@@ -40,15 +40,13 @@ if ( WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
 	$popular_importers = array();
 }
 
-// Detect and redirect invalid importers like 'movabletype', which is registered as 'mt'.
-if ( ! empty( $_GET['invalid'] ) && isset( $popular_importers[ $_GET['invalid'] ] ) ) {
-	$importer_id = $popular_importers[ $_GET['invalid'] ]['importer-id'];
-	if ( $importer_id !== $_GET['invalid'] ) { // Prevent redirect loops.
-		wp_redirect( WP_Link_Template_Functions::admin_url( 'admin.php?import=' . $importer_id ) );
-		exit;
-	}
-	unset( $importer_id );
+$controller = new WP_Admin_Import_Page_Controller( \get_importers( ... ) );
+$importer_id = $controller->redirect_importer( $_GET['invalid'] ?? '', $popular_importers );
+if ( null !== $importer_id ) {
+	wp_redirect( WP_Link_Template_Functions::admin_url( 'admin.php?import=' . $importer_id ) );
+	exit;
 }
+unset( $importer_id );
 
 WP_General_Template_Functions::add_thickbox();
 WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'plugin-install' );
@@ -58,29 +56,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 $parent_file = 'tools.php';
 $invalid_importer = $_GET['invalid'] ?? '';
 
-// Registered (already installed) importers. They're stored in the global $wp_importers.
-$importers = \get_importers();
-
-// If a popular importer is not registered, create a dummy registration that links to the plugin installer.
-foreach ( $popular_importers as $pop_importer => $pop_data ) {
-	if ( isset( $importers[ $pop_importer ] ) ) {
-		continue;
-	}
-	if ( isset( $importers[ $pop_data['importer-id'] ] ) ) {
-		continue;
-	}
-
-	// Fill the array of registered (already installed) importers with data of the popular importers from the WordPress.org API.
-	$importers[ $pop_data['importer-id'] ] = array(
-		$pop_data['name'],
-		$pop_data['description'],
-		'install' => $pop_data['plugin-slug'],
-	);
-}
-
-if ( ! empty( $importers ) ) {
-	uasort( $importers, '_usort_by_first_member' );
-}
+$importers = $controller->list_importers( $popular_importers );
 
 $response = WP_Page_Response::for_view(
 	ABSPATH . 'views/wp-admin/import.php',
