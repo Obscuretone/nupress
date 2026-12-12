@@ -27,8 +27,8 @@
 /wp-admin/link-manager.php wp-admin/link-manager.php wp-admin/admin.php
 /wp-admin/link-parse-opml.php wp-admin/link-parse-opml.php
 /wp-admin/link.php wp-admin/link.php wp-admin/admin.php
-/wp-admin/load-scripts.php wp-admin/load-scripts.php
-/wp-admin/load-styles.php wp-admin/load-styles.php
+/wp-admin/load-scripts.php wp-admin/load-scripts.php - retired-scripts
+/wp-admin/load-styles.php wp-admin/load-styles.php - retired-styles
 /wp-admin/maint/repair.php wp-admin/maint/repair.php
 /wp-admin/media-new.php wp-admin/media-new.php wp-admin/admin.php
 /wp-admin/media-upload.php wp-admin/media-upload.php
@@ -124,7 +124,7 @@
 /wp-comments-post.php wp-comments-post.php
 /wp-cron.php wp-cron.php
 /wp-includes/js/tinymce/wp-tinymce.php wp-includes/js/tinymce/wp-tinymce.php
-/wp-links-opml.php wp-links-opml.php
+/wp-links-opml.php wp-links-opml.php wp-load.php links-opml
 /wp-login.php wp-login.php
 /wp-mail.php wp-mail.php
 /wp-signup.php wp-signup.php

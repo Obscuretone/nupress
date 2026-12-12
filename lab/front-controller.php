@@ -1,9 +1,10 @@
 <?php
 /** Dispatches requests from the lab's public document root. */
 
-require '/lab/public-page-router.php';
+$_lab_services = require '/lab/services.php';
+$_lab_router = $_lab_services->get( 'router' );
 
-$_lab_route = WP_Lab_Page_Router::resolve( $_SERVER['REQUEST_URI'] ?? '/', file( '/lab/public-php-routes.txt', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES ) );
+$_lab_route = $_lab_router->resolve( $_SERVER['REQUEST_URI'] ?? '/', file( '/lab/public-php-routes.txt', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES ) );
 if ( null === $_lab_route ) {
 	http_response_code( 404 );
 	header( 'Content-Type: text/html; charset=UTF-8' );
@@ -22,7 +23,12 @@ define( 'WP_PAGE_RESPONSE_TARGET', realpath( $_SERVER['SCRIPT_FILENAME'] ) );
 if ( '' !== $_lab_route['setup'] ) {
 	require_once '/var/www/html/' . $_lab_route['setup'];
 }
-unset( $_lab_route );
+if ( '' !== $_lab_route['service'] ) {
+	$_lab_controller = $_lab_services->get( $_lab_route['service'] );
+	$_lab_controller()->send();
+	return;
+}
+unset( $_lab_route, $_lab_router, $_lab_services );
 
 $_lab_response = require $_SERVER['SCRIPT_FILENAME'];
 if ( $_lab_response instanceof WP_Page_Response ) {

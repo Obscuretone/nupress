@@ -2,12 +2,12 @@
 /** Resolves lab URLs to the private WordPress page scripts exposed to HTTP. */
 
 final class WP_Lab_Page_Router {
-	/** @return array{page: string, setup: string, path_info: string}|null */
+	/** @return array{page: string, setup: string, service: string, path_info: string}|null */
 	public static function resolve( string $request_uri, array $public_pages ): ?array {
 		$pages = array();
 		foreach ( $public_pages as $route ) {
-			[ $url, $page, $setup ] = array_pad( explode( ' ', $route, 3 ), 3, '' );
-			$pages[ $url ] = array( 'page' => $page, 'setup' => $setup, 'path_info' => '' );
+			[ $url, $page, $setup, $service ] = array_pad( explode( ' ', $route, 4 ), 4, '' );
+			$pages[ $url ] = array( 'page' => $page, 'setup' => '-' === $setup ? '' : $setup, 'service' => $service, 'path_info' => '' );
 		}
 
 		$path = explode( '?', $request_uri, 2 )[0];

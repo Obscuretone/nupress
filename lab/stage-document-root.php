@@ -29,11 +29,12 @@ if ($routes === false) {
 }
 
 foreach ($routes as $route) {
-    [$url, $page, $setup] = array_pad(explode(' ', $route, 3), 3, '');
+    [$url, $page, $setup, $service] = array_pad(explode(' ', $route, 4), 4, '');
 	if (! preg_match('~^/[A-Za-z0-9./-]+$~D', $url)
 		|| ! preg_match('~^(?:[A-Za-z0-9-]+/)*[A-Za-z0-9-]+\.php$~D', $page)
         || ! is_file("$app/$page")
-        || ($setup !== '' && (! preg_match('~^wp-admin/(?:(?:network|user)/)?admin\.php$~D', $setup) || ! is_file("$app/$setup")))
+        || ($setup !== '' && $setup !== '-' && (! preg_match('~^(?:wp-load\.php|wp-admin/(?:(?:network|user)/)?admin\.php)$~D', $setup) || ! is_file("$app/$setup")))
+        || ($service !== '' && ! preg_match('~^[a-z0-9-]+$~D', $service))
 	) {
 		throw new RuntimeException("Invalid public route: $route");
 	}
