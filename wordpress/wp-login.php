@@ -376,8 +376,7 @@ switch ( $action ) {
 			exit;
 		}
 
-		require_once ABSPATH . WPINC . '/class-phpass.php';
-		$hasher = new PasswordHash( 8, true );
+		$hasher = WP_Password_Hash_Factory::create_portable_hasher();
 
 		/**
 		 * Filters the life span of the post password cookie.

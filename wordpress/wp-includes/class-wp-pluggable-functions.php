@@ -2398,7 +2398,8 @@ class WP_Pluggable_Functions {
 		#[\SensitiveParameter]
 		$password,
 		$hash,
-		$user_id = ''
+		$user_id = '',
+		?callable $create_hasher = null
 	) {
 		if ( strlen( $hash ) <= 32 ) {
 			// Check the hash using md5 regardless of the current hashing mechanism.
@@ -2415,8 +2416,8 @@ class WP_Pluggable_Functions {
 			$check              = password_verify( $password_to_verify, substr( $hash, 3 ) );
 		} elseif ( str_starts_with( $hash, '$P$' ) ) {
 			// Check the password using phpass.
-			require_once ABSPATH . WPINC . '/class-phpass.php';
-			$check = ( new PasswordHash( 8, true ) )->CheckPassword( $password, $hash );
+			$create_hasher ??= array( WP_Password_Hash_Factory::class, 'create_portable_hasher' );
+			$check = $create_hasher()->CheckPassword( $password, $hash );
 		} else {
 			// Check the password using compat support for any non-prefixed hash.
 			$check = password_verify( $password, $hash );

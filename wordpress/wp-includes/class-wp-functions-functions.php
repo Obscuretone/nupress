@@ -32,7 +32,7 @@ class WP_Functions_Functions {
 	}
 
 	/** @see current_time() */
-	public static function current_time( $type, $gmt = false ) {
+	public static function current_time( $type, $gmt = false, ?callable $create_timezone = null, ?callable $create_datetime = null ) {
 		// Don't use non-GMT timestamp, unless you know the difference and really need to.
 		if ( 'timestamp' === $type || 'U' === $type ) {
 			return $gmt ? time() : time() + (int) ( (float) \get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
@@ -42,15 +42,18 @@ class WP_Functions_Functions {
 			$type = 'Y-m-d H:i:s';
 		}
 
-		$timezone = $gmt ? new DateTimeZone( 'UTC' ) : WP_Functions_Functions::wp_timezone();
-		$datetime = new DateTime( 'now', $timezone );
+		$create_timezone ??= array( WP_Date_Factory::class, 'create_timezone' );
+		$create_datetime ??= array( WP_Date_Factory::class, 'create_datetime' );
+		$timezone = $gmt ? $create_timezone( 'UTC' ) : WP_Functions_Functions::wp_timezone( $create_timezone );
+		$datetime = $create_datetime( 'now', $timezone );
 
 		return $datetime->format( $type );
 	}
 
 	/** @see current_datetime() */
-	public static function current_datetime() {
-		return new DateTimeImmutable( 'now', WP_Functions_Functions::wp_timezone() );
+	public static function current_datetime( ?callable $create_datetime = null ) {
+		$create_datetime ??= array( WP_Date_Factory::class, 'create_immutable_datetime' );
+		return $create_datetime( 'now', WP_Functions_Functions::wp_timezone() );
 	}
 
 	/** @see wp_timezone_string() */
@@ -74,12 +77,15 @@ class WP_Functions_Functions {
 	}
 
 	/** @see wp_timezone() */
-	public static function wp_timezone() {
-		return new DateTimeZone( WP_Functions_Functions::wp_timezone_string() );
+	public static function wp_timezone( ?callable $create_timezone = null ) {
+		$create_timezone ??= array( WP_Date_Factory::class, 'create_timezone' );
+		return $create_timezone( WP_Functions_Functions::wp_timezone_string() );
 	}
 
 	/** @see date_i18n() */
-	public static function date_i18n( $format, $timestamp_with_offset = false, $gmt = false ) {
+	public static function date_i18n( $format, $timestamp_with_offset = false, $gmt = false, ?callable $create_timezone = null ) {
+		$create_timezone ??= array( WP_Date_Factory::class, 'create_timezone' );
+
 		$timestamp = $timestamp_with_offset;
 
 		// If timestamp is omitted it should be current time (summed with offset, unless `$gmt` is true).
@@ -95,7 +101,7 @@ class WP_Functions_Functions {
 		if ( 'U' === $format ) {
 			$date = $timestamp;
 		} elseif ( $gmt && false === $timestamp_with_offset ) { // Current time in UTC.
-			$date = \wp_date( $format, null, new DateTimeZone( 'UTC' ) );
+			$date = \wp_date( $format, null, $create_timezone( 'UTC' ) );
 		} elseif ( false === $timestamp_with_offset ) { // Current time in site's timezone.
 			$date = \wp_date( $format );
 		} else {
@@ -104,7 +110,7 @@ class WP_Functions_Functions {
 			 * This is the best attempt to reverse that operation into a local time to use.
 			 */
 			$local_time = gmdate( 'Y-m-d H:i:s', $timestamp );
-			$timezone   = WP_Functions_Functions::wp_timezone();
+			$timezone   = WP_Functions_Functions::wp_timezone( $create_timezone );
 			$datetime   = date_create( $local_time, $timezone );
 			$date       = \wp_date( $format, $datetime->getTimestamp(), $timezone );
 		}
@@ -3053,9 +3059,12 @@ EOD;
 	}
 
 	/** @see _wp_json_sanity_check() */
-	public static function _wp_json_sanity_check( $value, $depth ) {
+	public static function _wp_json_sanity_check( $value, $depth, ?callable $create_object = null, ?callable $create_exception = null ) {
+		$create_object    ??= array( WP_Object_Factory::class, 'create_std_class' );
+		$create_exception ??= array( WP_Exception_Factory::class, 'create_exception' );
+
 		if ( $depth < 0 ) {
-			throw new Exception( 'Reached depth limit' );
+			throw $create_exception( 'Reached depth limit' );
 		}
 
 		if ( is_array( $value ) ) {
@@ -3070,7 +3079,7 @@ EOD;
 
 				// Check the element type, so that we're only recursing if we really have to.
 				if ( is_array( $el ) || is_object( $el ) ) {
-					$output[ $clean_id ] = WP_Functions_Functions::_wp_json_sanity_check( $el, $depth - 1 );
+					$output[ $clean_id ] = WP_Functions_Functions::_wp_json_sanity_check( $el, $depth - 1, $create_object, $create_exception );
 				} elseif ( is_string( $el ) ) {
 					$output[ $clean_id ] = WP_Functions_Functions::_wp_json_convert_string( $el );
 				} else {
@@ -3078,7 +3087,7 @@ EOD;
 				}
 			}
 		} elseif ( is_object( $value ) ) {
-			$output = new stdClass();
+			$output = $create_object();
 			foreach ( $value as $id => $el ) {
 				if ( is_string( $id ) ) {
 					$clean_id = WP_Functions_Functions::_wp_json_convert_string( $id );
@@ -3087,7 +3096,7 @@ EOD;
 				}
 
 				if ( is_array( $el ) || is_object( $el ) ) {
-					$output->$clean_id = WP_Functions_Functions::_wp_json_sanity_check( $el, $depth - 1 );
+					$output->$clean_id = WP_Functions_Functions::_wp_json_sanity_check( $el, $depth - 1, $create_object, $create_exception );
 				} elseif ( is_string( $el ) ) {
 					$output->$clean_id = WP_Functions_Functions::_wp_json_convert_string( $el );
 				} else {
@@ -3627,12 +3636,13 @@ EOD;
 	}
 
 	/** @see wp_filter_object_list() */
-	public static function wp_filter_object_list( $input_list, $args = array(), $operator = 'and', $field = false ) {
+	public static function wp_filter_object_list( $input_list, $args = array(), $operator = 'and', $field = false, ?callable $create_list = null ) {
 		if ( ! is_array( $input_list ) ) {
 			return array();
 		}
 
-		$util = new WP_List_Util( $input_list );
+		$create_list ??= array( WP_Object_Factory::class, 'create_list_util' );
+		$util = $create_list( $input_list );
 
 		$util->filter( $args, $operator );
 
@@ -3649,23 +3659,25 @@ EOD;
 	}
 
 	/** @see wp_list_pluck() */
-	public static function wp_list_pluck( $input_list, $field, $index_key = null ) {
+	public static function wp_list_pluck( $input_list, $field, $index_key = null, ?callable $create_list = null ) {
 		if ( ! is_array( $input_list ) ) {
 			return array();
 		}
 
-		$util = new WP_List_Util( $input_list );
+		$create_list ??= array( WP_Object_Factory::class, 'create_list_util' );
+		$util = $create_list( $input_list );
 
 		return $util->pluck( $field, $index_key );
 	}
 
 	/** @see wp_list_sort() */
-	public static function wp_list_sort( $input_list, $orderby = array(), $order = 'ASC', $preserve_keys = false ) {
+	public static function wp_list_sort( $input_list, $orderby = array(), $order = 'ASC', $preserve_keys = false, ?callable $create_list = null ) {
 		if ( ! is_array( $input_list ) ) {
 			return array();
 		}
 
-		$util = new WP_List_Util( $input_list );
+		$create_list ??= array( WP_Object_Factory::class, 'create_list_util' );
+		$util = $create_list( $input_list );
 
 		return $util->sort( $orderby, $order, $preserve_keys );
 	}
@@ -4118,7 +4130,7 @@ EOD;
 	}
 
 	/** @see wp_trigger_error() */
-	public static function wp_trigger_error( $function_name, $message, $error_level = E_USER_NOTICE ) {
+	public static function wp_trigger_error( $function_name, $message, $error_level = E_USER_NOTICE, ?callable $create_exception = null ) {
 		/**
 		 * Always fires when the given function triggers a user-level error/warning/notice/deprecation message.
 		 *
@@ -4181,7 +4193,8 @@ EOD;
 		);
 
 		if ( E_USER_ERROR === $error_level ) {
-			throw new WP_Exception( $message );
+			$create_exception ??= array( WP_Exception_Factory::class, 'create_wp_exception' );
+			throw $create_exception( $message );
 		}
 
 		trigger_error( $message, $error_level );
@@ -6811,12 +6824,13 @@ All at ###SITENAME###
 	public static function wp_verify_fast_hash(
 		#[\SensitiveParameter]
 		string $message,
-		string $hash
+		string $hash,
+		?callable $create_hasher = null
 	): bool {
 		if ( ! str_starts_with( $hash, '$generic$' ) ) {
 			// Back-compat for old phpass hashes.
-			require_once ABSPATH . WPINC . '/class-phpass.php';
-			return ( new PasswordHash( 8, true ) )->CheckPassword( $message, $hash );
+			$create_hasher ??= array( WP_Password_Hash_Factory::class, 'create_portable_hasher' );
+			return $create_hasher()->CheckPassword( $message, $hash );
 		}
 
 		return hash_equals( $hash, WP_Functions_Functions::wp_fast_hash( $message ) );

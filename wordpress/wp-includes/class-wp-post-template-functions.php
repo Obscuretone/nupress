@@ -1561,7 +1561,7 @@ class WP_Post_Template_Functions {
 	}
 
 	/** @see post_password_required() */
-	public static function post_password_required( &$request_cookies, $post = null ) {
+	public static function post_password_required( &$request_cookies, $post = null, ?callable $create_hasher = null ) {
 		$post = \get_post( $post );
 
 		if ( empty( $post->post_password ) ) {
@@ -1574,8 +1574,8 @@ class WP_Post_Template_Functions {
 			return apply_filters( 'post_password_required', true, $post );
 		}
 
-		require_once ABSPATH . WPINC . '/class-phpass.php';
-		$hasher = new PasswordHash( 8, true );
+		$create_hasher ??= array( WP_Password_Hash_Factory::class, 'create_portable_hasher' );
+		$hasher = $create_hasher();
 
 		$hash = WP_Formatting_Functions::wp_unslash( $request_cookies[ 'wp-postpass_' . COOKIEHASH ] );
 		if ( ! str_starts_with( $hash, '$P$B' ) ) {

@@ -7,6 +7,14 @@
 
 /** @internal */
 final class WP_Exception_Factory {
+	public static function create_exception( string $message ): Exception {
+		return new Exception( $message );
+	}
+
+	public static function create_wp_exception( string $message ): WP_Exception {
+		return new WP_Exception( $message );
+	}
+
 	public static function create_invalid_argument( string $message ): InvalidArgumentException {
 		return new InvalidArgumentException( $message );
 	}
