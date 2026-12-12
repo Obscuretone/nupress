@@ -121,15 +121,17 @@ $edit_error     = null;
 $posted_content = null;
 
 if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {
-	$edit_result = \wp_edit_theme_plugin_file( WP_Formatting_Functions::wp_unslash( $_POST ) );
-
-	if ( WP_Load_Functions::is_wp_error( $edit_result ) ) {
-		$edit_error = $edit_result;
-
-		if ( check_ajax_referer( 'edit-theme_' . $stylesheet . '_' . $relative_file, 'nonce', false ) && isset( $_POST['newcontent'] ) ) {
-			$posted_content = WP_Formatting_Functions::wp_unslash( $_POST['newcontent'] );
+	$controller = new WP_Admin_File_Editor_Page_Controller(
+		\wp_edit_theme_plugin_file( ... ),
+		check_ajax_referer( ... )
+	);
+	list( $edit_error, $posted_content ) = $controller->save(
+		$_POST,
+		static function () use ( &$stylesheet, &$relative_file ) {
+			return 'edit-theme_' . $stylesheet . '_' . $relative_file;
 		}
-	} else {
+	);
+	if ( null === $edit_error ) {
 		wp_redirect(
 			\add_query_arg(
 				array(
