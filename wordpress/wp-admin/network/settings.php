@@ -21,29 +21,14 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'manage_network_options' ) )
 $title       = __( 'Network Settings' );
 $parent_file = 'settings.php';
 
-// Handle network admin email change requests.
-if ( ! empty( $_GET['network_admin_hash'] ) ) {
-	$new_admin_details = WP_Option_Functions::get_site_option( 'network_admin_hash' );
-	$redirect          = \add_query_arg( array( 'updated' => 'false' ), 'settings.php' );
-	if ( is_array( $new_admin_details ) && hash_equals( $new_admin_details['hash'], $_GET['network_admin_hash'] ) && ! empty( $new_admin_details['newemail'] ) ) {
-		WP_Option_Functions::update_site_option( 'admin_email', $new_admin_details['newemail'] );
-		WP_Option_Functions::delete_site_option( 'network_admin_hash' );
-		WP_Option_Functions::delete_site_option( 'new_admin_email' );
-		$redirect = \add_query_arg(
-			array(
-				'updated'                     => 'true',
-				'network_admin_email_updated' => 'true',
-			),
-			'settings.php'
-		);
-	}
-	wp_redirect( WP_Link_Template_Functions::network_admin_url( $redirect ) );
-	exit;
-} elseif ( ! empty( $_GET['dismiss'] ) && 'new_network_admin_email' === $_GET['dismiss'] ) {
-	check_admin_referer( 'dismiss_new_network_admin_email' );
-	WP_Option_Functions::delete_site_option( 'network_admin_hash' );
-	WP_Option_Functions::delete_site_option( 'new_admin_email' );
-	wp_redirect( WP_Link_Template_Functions::network_admin_url( 'settings.php' ) );
+$controller = new WP_Admin_Network_Settings_Page_Controller(
+	$_POST,
+	check_admin_referer( ... ),
+	WP_Option_Functions::update_site_option( ... )
+);
+$redirect = $controller->update_admin_email( $_GET );
+if ( null !== $redirect ) {
+	wp_redirect( $redirect );
 	exit;
 }
 
@@ -72,72 +57,7 @@ WP_Plugin_Functions::add_action( 'admin_head', 'network_settings_add_js' );
 );
 
 if ( $_POST ) {
-	/** This action is documented in wp-admin/network/edit.php */
-	do_action( 'wpmuadminedit' );
-
-	check_admin_referer( 'siteoptions' );
-
-	$checked_options = array(
-		'menu_items'                  => array(),
-		'registrationnotification'    => 'no',
-		'upload_space_check_disabled' => 1,
-		'add_new_users'               => 0,
-	);
-	foreach ( $checked_options as $option_name => $option_unchecked_value ) {
-		if ( ! isset( $_POST[ $option_name ] ) ) {
-			$_POST[ $option_name ] = $option_unchecked_value;
-		}
-	}
-
-	$options = array(
-		'registrationnotification',
-		'registration',
-		'add_new_users',
-		'menu_items',
-		'upload_space_check_disabled',
-		'blog_upload_space',
-		'upload_filetypes',
-		'site_name',
-		'first_post',
-		'first_page',
-		'first_comment',
-		'first_comment_url',
-		'first_comment_author',
-		'welcome_email',
-		'welcome_user_email',
-		'fileupload_maxk',
-		'illegal_names',
-		'limited_email_domains',
-		'banned_email_domains',
-		'WPLANG',
-		'new_admin_email',
-		'first_comment_email',
-	);
-
-	// Handle translation installation.
-	if ( ! empty( $_POST['WPLANG'] ) && WP_Capabilities_Functions::current_user_can( 'install_languages' ) && WP_Admin_Translation_Install_Functions::wp_can_install_language_pack() ) {
-		$language = WP_Admin_Translation_Install_Functions::wp_download_language_pack( $_POST['WPLANG'] );
-		if ( $language ) {
-			$_POST['WPLANG'] = $language;
-		}
-	}
-
-	foreach ( $options as $option_name ) {
-		if ( ! isset( $_POST[ $option_name ] ) ) {
-			continue;
-		}
-		$value = WP_Formatting_Functions::wp_unslash( $_POST[ $option_name ] );
-		WP_Option_Functions::update_site_option( $option_name, $value );
-	}
-
-	/**
-	 * Fires after the network options are updated.
-	 *
-	 * @since MU (3.0.0)
-	 */
-	do_action( 'update_wpmu_options' );
-
-	wp_redirect( \add_query_arg( 'updated', 'true', WP_Link_Template_Functions::network_admin_url( 'settings.php' ) ) );
+	wp_redirect( $controller->save() );
 	exit;
 }
 
