@@ -134,7 +134,9 @@ class WP_User_Functions {
 	}
 
 	/** @see wp_authenticate_spam_check() */
-	public static function wp_authenticate_spam_check( $user ) {
+	public static function wp_authenticate_spam_check( $user, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( $user instanceof WP_User && WP_Load_Functions::is_multisite() ) {
 			/**
 			 * Filters whether the user has been marked as a spammer.
@@ -147,7 +149,7 @@ class WP_User_Functions {
 			$spammed = apply_filters( 'check_is_user_spammed', WP_MS_Functions_Functions::is_user_spammy( $user ), $user );
 
 			if ( $spammed ) {
-				return new WP_Error( 'spammer_account', __( '<strong>Error:</strong> Your account has been marked as a spammer.' ) );
+				return $create_error( 'spammer_account', __( '<strong>Error:</strong> Your account has been marked as a spammer.' ) );
 			}
 		}
 		return $user;
@@ -1113,7 +1115,9 @@ class WP_User_Functions {
 	}
 
 	/** @see wp_update_user() */
-	public static function wp_update_user( $userdata ) {
+	public static function wp_update_user( $userdata, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( $userdata instanceof stdClass ) {
 			$userdata = get_object_vars( $userdata );
 		} elseif ( $userdata instanceof WP_User ) {
@@ -1124,13 +1128,13 @@ class WP_User_Functions {
 
 		$user_id = (int) ( $userdata['ID'] ?? 0 );
 		if ( ! $user_id ) {
-			return new WP_Error( 'invalid_user_id', __( 'Invalid user ID.' ) );
+			return $create_error( 'invalid_user_id', __( 'Invalid user ID.' ) );
 		}
 
 		// First, get all of the original fields.
 		$user_obj = get_userdata( $user_id );
 		if ( ! $user_obj ) {
-			return new WP_Error( 'invalid_user_id', __( 'Invalid user ID.' ) );
+			return $create_error( 'invalid_user_id', __( 'Invalid user ID.' ) );
 		}
 
 		$user = $user_obj->to_array();
@@ -1403,9 +1407,11 @@ All at ###SITENAME###
 	}
 
 	/** @see get_password_reset_key() */
-	public static function get_password_reset_key( $user ) {
+	public static function get_password_reset_key( $user, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! ( $user instanceof WP_User ) ) {
-			return new WP_Error( 'invalidcombo', __( '<strong>Error:</strong> There is no account with that username or email address.' ) );
+			return $create_error( 'invalidcombo', __( '<strong>Error:</strong> There is no account with that username or email address.' ) );
 		}
 
 		/**
@@ -1431,7 +1437,7 @@ All at ###SITENAME###
 
 		$password_reset_allowed = WP_User_Functions::wp_is_password_reset_allowed_for_user( $user );
 		if ( ! $password_reset_allowed ) {
-			return new WP_Error( 'no_password_reset', __( 'Password reset is not allowed for this user' ) );
+			return $create_error( 'no_password_reset', __( 'Password reset is not allowed for this user' ) );
 		} elseif ( WP_Load_Functions::is_wp_error( $password_reset_allowed ) ) {
 			return $password_reset_allowed;
 		}
@@ -1455,7 +1461,8 @@ All at ###SITENAME###
 			array(
 				'ID'                  => $user->ID,
 				'user_activation_key' => $hashed,
-			)
+			),
+			$create_error
 		);
 
 		if ( WP_Load_Functions::is_wp_error( $key_saved ) ) {
@@ -1466,8 +1473,10 @@ All at ###SITENAME###
 	}
 
 	/** @see retrieve_password() */
-	public static function retrieve_password( &$wp_request_post, &$request_server, $user_login = '' ) {
-		$errors    = new WP_Error();
+	public static function retrieve_password( &$wp_request_post, &$request_server, $user_login = '', ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
+		$errors    = $create_error();
 		$user_data = false;
 
 		// Use the passed $user_login if available, otherwise use $_POST['user_login'].
@@ -1563,7 +1572,7 @@ All at ###SITENAME###
 		// Redefining user_login ensures we return the right case in the email.
 		$user_login = $user_data->user_login;
 		$user_email = $user_data->user_email;
-		$key        = WP_User_Functions::get_password_reset_key( $user_data );
+		$key        = WP_User_Functions::get_password_reset_key( $user_data, $create_error );
 
 		if ( WP_Load_Functions::is_wp_error( $key ) ) {
 			return $key;
@@ -1708,8 +1717,10 @@ All at ###SITENAME###
 	}
 
 	/** @see register_new_user() */
-	public static function register_new_user( &$request_cookies, $user_login, $user_email ) {
-		$errors = new WP_Error();
+	public static function register_new_user( &$request_cookies, $user_login, $user_email, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
+		$errors = $create_error();
 
 		$sanitized_user_login = WP_Formatting_Functions::sanitize_user( $user_login );
 		/**
@@ -1947,7 +1958,9 @@ All at ###SITENAME###
 	}
 
 	/** @see send_confirmation_on_profile_email() */
-	public static function send_confirmation_on_profile_email( &$errors, &$wp_request_post, $user_id = 0 ) {
+	public static function send_confirmation_on_profile_email( &$errors, &$wp_request_post, $user_id = 0, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		// Maintain backward compatibility for those relying on a check based on $_POST['user_id'].
 		if ( ! $user_id && isset( $wp_request_post['user_id'] ) ) {
 			$user_id = WP_Load_Functions::absint( $wp_request_post['user_id'] );
@@ -1955,7 +1968,7 @@ All at ###SITENAME###
 
 		$current_user = wp_get_current_user();
 		if ( ! is_object( $errors ) ) {
-			$errors = new WP_Error();
+			$errors = $create_error();
 		}
 
 		if ( 0 === $current_user->ID || $current_user->ID !== (int) $user_id ) {
@@ -2614,22 +2627,24 @@ All at ###SITENAME###
 	}
 
 	/** @see wp_create_user_request() */
-	public static function wp_create_user_request( $email_address = '', $action_name = '', $request_data = array(), $status = 'pending', ?callable $create_query = null ) {
+	public static function wp_create_user_request( $email_address = '', $action_name = '', $request_data = array(), $status = 'pending', ?callable $create_query = null, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
 
 		$email_address = WP_Formatting_Functions::sanitize_email( $email_address );
 		$action_name   = WP_Formatting_Functions::sanitize_key( $action_name );
 
 		if ( ! WP_Formatting_Functions::is_email( $email_address ) ) {
-			return new WP_Error( 'invalid_email', __( 'Invalid email address.' ) );
+			return $create_error( 'invalid_email', __( 'Invalid email address.' ) );
 		}
 
 		if ( ! in_array( $action_name, WP_User_Functions::_wp_privacy_action_request_types(), true ) ) {
-			return new WP_Error( 'invalid_action', __( 'Invalid action name.' ) );
+			return $create_error( 'invalid_action', __( 'Invalid action name.' ) );
 		}
 
 		if ( ! in_array( $status, array( 'pending', 'confirmed' ), true ) ) {
-			return new WP_Error( 'invalid_status', __( 'Invalid request status.' ) );
+			return $create_error( 'invalid_status', __( 'Invalid request status.' ) );
 		}
 
 		$user    = get_user_by( 'email', $email_address );
@@ -2650,7 +2665,7 @@ All at ###SITENAME###
 		);
 
 		if ( $requests_query->found_posts ) {
-			return new WP_Error( 'duplicate_request', __( 'An incomplete personal data request for this email address already exists.' ) );
+			return $create_error( 'duplicate_request', __( 'An incomplete personal data request for this email address already exists.' ) );
 		}
 
 		$request_id = \wp_insert_post(
@@ -2697,12 +2712,14 @@ All at ###SITENAME###
 	}
 
 	/** @see wp_send_user_request() */
-	public static function wp_send_user_request( $request_id ) {
+	public static function wp_send_user_request( $request_id, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$request_id = WP_Load_Functions::absint( $request_id );
 		$request    = WP_User_Functions::wp_get_user_request( $request_id );
 
 		if ( ! $request ) {
-			return new WP_Error( 'invalid_request', __( 'Invalid personal data request.' ) );
+			return $create_error( 'invalid_request', __( 'Invalid personal data request.' ) );
 		}
 
 		// Localize message content for user; fallback to site default for visitors.
@@ -2840,7 +2857,7 @@ All at ###SITENAME###
 		}
 
 		if ( ! $email_sent ) {
-			return new WP_Error( 'privacy_email_error', __( 'Unable to send personal data export confirmation email.' ) );
+			return $create_error( 'privacy_email_error', __( 'Unable to send personal data export confirmation email.' ) );
 		}
 
 		return true;
@@ -2988,8 +3005,11 @@ All at ###SITENAME###
 		$user,
 		$username,
 		#[\SensitiveParameter]
-		$password
+		$password,
+		?callable $create_error = null
 	) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( $user instanceof WP_User ) {
 			return $user;
 		}
@@ -2999,7 +3019,7 @@ All at ###SITENAME###
 				return $user;
 			}
 
-			$error = new WP_Error();
+			$error = $create_error();
 
 			if ( empty( $username ) ) {
 				$error->add( 'empty_username', __( '<strong>Error:</strong> The username field is empty.' ) );
@@ -3015,7 +3035,7 @@ All at ###SITENAME###
 		$user = get_user_by( 'login', $username );
 
 		if ( ! $user ) {
-			return new WP_Error(
+			return $create_error(
 				'invalid_username',
 				sprintf(
 					/* translators: %s: User name. */
@@ -3042,7 +3062,7 @@ All at ###SITENAME###
 		$valid = wp_check_password( $password, $user->user_pass, $user->ID );
 
 		if ( ! $valid ) {
-			return new WP_Error(
+			return $create_error(
 				'incorrect_password',
 				sprintf(
 					/* translators: %s: User name. */
@@ -3067,8 +3087,11 @@ All at ###SITENAME###
 		$user,
 		$email,
 		#[\SensitiveParameter]
-		$password
+		$password,
+		?callable $create_error = null
 	) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( $user instanceof WP_User ) {
 			return $user;
 		}
@@ -3078,7 +3101,7 @@ All at ###SITENAME###
 				return $user;
 			}
 
-			$error = new WP_Error();
+			$error = $create_error();
 
 			if ( empty( $email ) ) {
 				// Uses 'empty_username' for back-compat with wp_signon().
@@ -3099,7 +3122,7 @@ All at ###SITENAME###
 		$user = get_user_by( 'email', $email );
 
 		if ( ! $user ) {
-			return new WP_Error(
+			return $create_error(
 				'invalid_email',
 				__( 'Unknown email address. Check again or try your username.' )
 			);
@@ -3115,7 +3138,7 @@ All at ###SITENAME###
 		$valid = wp_check_password( $password, $user->user_pass, $user->ID );
 
 		if ( ! $valid ) {
-			return new WP_Error(
+			return $create_error(
 				'incorrect_password',
 				sprintf(
 					/* translators: %s: Email address. */
@@ -3142,8 +3165,11 @@ All at ###SITENAME###
 		$username,
 		#[\SensitiveParameter]
 		$password,
-		?callable $create_user = null
+		?callable $create_user = null,
+		?callable $create_error = null
 	) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$create_user ??= array( WP_User_Factory::class, 'create' );
 
 		if ( $user instanceof WP_User ) {
@@ -3163,7 +3189,7 @@ All at ###SITENAME###
 			}
 
 			if ( ! empty( $request_cookies[ $auth_cookie ] ) ) {
-				return new WP_Error( 'expired_session', __( 'Please log in again.' ) );
+				return $create_error( 'expired_session', __( 'Please log in again.' ) );
 			}
 
 			// If the cookie is not set, be silent.
@@ -3177,8 +3203,11 @@ All at ###SITENAME###
 		$input_user,
 		$username,
 		#[\SensitiveParameter]
-		$password
+		$password,
+		?callable $create_error = null
 	) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( $input_user instanceof WP_User ) {
 			return $input_user;
 		}
@@ -3215,23 +3244,23 @@ All at ###SITENAME###
 		// If the login name is invalid, short circuit.
 		if ( ! $user ) {
 			if ( WP_Formatting_Functions::is_email( $username ) ) {
-				$error = new WP_Error(
+				$error = $create_error(
 					'invalid_email',
 					__( '<strong>Error:</strong> Unknown email address. Check again or try your username.' )
 				);
 			} else {
-				$error = new WP_Error(
+				$error = $create_error(
 					'invalid_username',
 					__( '<strong>Error:</strong> Unknown username. Check again or try your email address.' )
 				);
 			}
 		} elseif ( ! WP_User_Functions::wp_is_application_passwords_available() ) {
-			$error = new WP_Error(
+			$error = $create_error(
 				'application_passwords_disabled',
 				__( 'Application passwords are not available.' )
 			);
 		} elseif ( ! WP_User_Functions::wp_is_application_passwords_available_for_user( $user ) ) {
-			$error = new WP_Error(
+			$error = $create_error(
 				'application_passwords_disabled_for_user',
 				__( 'Application passwords are not available for your account. Please contact the site administrator for assistance.' )
 			);
@@ -3265,7 +3294,7 @@ All at ###SITENAME###
 				continue;
 			}
 
-			$error = new WP_Error();
+			$error = $create_error();
 
 			/**
 			 * Fires when an application password has been successfully checked as valid.
@@ -3303,7 +3332,7 @@ All at ###SITENAME###
 			return $user;
 		}
 
-		$error = new WP_Error(
+		$error = $create_error(
 			'incorrect_password',
 			__( 'The provided password is an invalid application password.' )
 		);
@@ -3445,7 +3474,9 @@ All at ###SITENAME###
 	}
 
 	/** @see wp_insert_user() */
-	public static function wp_insert_user( &$wpdb, $userdata, ?callable $create_user = null ) {
+	public static function wp_insert_user( &$wpdb, $userdata, ?callable $create_user = null, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$create_user ??= array( WP_User_Factory::class, 'create' );
 
 		if ( $userdata instanceof stdClass ) {
@@ -3500,7 +3531,7 @@ All at ###SITENAME###
 			$old_user_data = get_userdata( $user_id );
 
 			if ( ! $old_user_data ) {
-				return new WP_Error( 'invalid_user_id', __( 'Invalid user ID.' ) );
+				return $create_error( 'invalid_user_id', __( 'Invalid user ID.' ) );
 			}
 
 			// Slash current user email to compare it later with slashed new user email.
@@ -3544,13 +3575,13 @@ All at ###SITENAME###
 
 		// user_login must be between 0 and 60 characters.
 		if ( empty( $user_login ) ) {
-			return new WP_Error( 'empty_user_login', __( 'Cannot create a user with an empty login name.' ) );
+			return $create_error( 'empty_user_login', __( 'Cannot create a user with an empty login name.' ) );
 		} elseif ( mb_strlen( $user_login ) > 60 ) {
-			return new WP_Error( 'user_login_too_long', __( 'Username may not be longer than 60 characters.' ) );
+			return $create_error( 'user_login_too_long', __( 'Username may not be longer than 60 characters.' ) );
 		}
 
 		if ( ! $update && WP_User_Functions::username_exists( $user_login ) ) {
-			return new WP_Error( 'existing_user_login', __( 'Sorry, that username already exists!' ) );
+			return $create_error( 'existing_user_login', __( 'Sorry, that username already exists!' ) );
 		}
 
 		/**
@@ -3563,7 +3594,7 @@ All at ###SITENAME###
 		$illegal_logins = (array) apply_filters( 'illegal_user_logins', array() );
 
 		if ( in_array( strtolower( $user_login ), array_map( 'strtolower', $illegal_logins ), true ) ) {
-			return new WP_Error( 'invalid_username', __( 'Sorry, that username is not allowed.' ) );
+			return $create_error( 'invalid_username', __( 'Sorry, that username is not allowed.' ) );
 		}
 
 		/*
@@ -3589,9 +3620,9 @@ All at ###SITENAME###
 
 		// Check if the sanitized nicename is empty.
 		if ( empty( $user_nicename ) ) {
-			return new WP_Error( 'empty_user_nicename', __( 'Cannot create a user with an empty nicename.' ) );
+			return $create_error( 'empty_user_nicename', __( 'Cannot create a user with an empty nicename.' ) );
 		} elseif ( mb_strlen( $user_nicename ) > 50 ) {
-			return new WP_Error( 'user_nicename_too_long', __( 'Nicename may not be longer than 50 characters.' ) );
+			return $create_error( 'user_nicename_too_long', __( 'Nicename may not be longer than 50 characters.' ) );
 		}
 
 		$user_nicename_check = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->users WHERE user_nicename = %s AND user_login != %s LIMIT 1", $user_nicename, $user_login ) );
@@ -3628,7 +3659,7 @@ All at ###SITENAME###
 			&& ! defined( 'WP_IMPORTING' )
 			&& WP_User_Functions::email_exists( $user_email )
 		) {
-			return new WP_Error( 'existing_user_email', __( 'Sorry, that email address is already used!' ) );
+			return $create_error( 'existing_user_email', __( 'Sorry, that email address is already used!' ) );
 		}
 
 		$raw_user_url = empty( $userdata['user_url'] ) ? '' : $userdata['user_url'];
@@ -3643,7 +3674,7 @@ All at ###SITENAME###
 		$user_url = apply_filters( 'pre_user_url', $raw_user_url );
 
 		if ( mb_strlen( $user_url ) > 100 ) {
-			return new WP_Error( 'user_url_too_long', __( 'User URL may not be longer than 100 characters.' ) );
+			return $create_error( 'user_url_too_long', __( 'User URL may not be longer than 100 characters.' ) );
 		}
 
 		$user_registered = empty( $userdata['user_registered'] ) ? gmdate( 'Y-m-d H:i:s' ) : $userdata['user_registered'];
@@ -3651,7 +3682,7 @@ All at ###SITENAME###
 		$user_activation_key = empty( $userdata['user_activation_key'] ) ? '' : $userdata['user_activation_key'];
 
 		if ( ! empty( $userdata['spam'] ) && ! WP_Load_Functions::is_multisite() ) {
-			return new WP_Error( 'no_spam', __( 'Sorry, marking a user as spam is only supported on Multisite.' ) );
+			return $create_error( 'no_spam', __( 'Sorry, marking a user as spam is only supported on Multisite.' ) );
 		}
 
 		$spam = empty( $userdata['spam'] ) ? 0 : (bool) $userdata['spam'];
@@ -3789,7 +3820,7 @@ All at ###SITENAME###
 		$data = apply_filters( 'wp_pre_insert_user_data', $data, $update, ( $update ? $user_id : null ), $userdata );
 
 		if ( empty( $data ) || ! is_array( $data ) ) {
-			return new WP_Error( 'empty_data', __( 'Not enough data to create this user.' ) );
+			return $create_error( 'empty_data', __( 'Not enough data to create this user.' ) );
 		}
 
 		if ( $update ) {
@@ -3960,22 +3991,25 @@ All at ###SITENAME###
 	public static function check_password_reset_key(
 		#[\SensitiveParameter]
 		$key,
-		$login
+		$login,
+		?callable $create_error = null
 	) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$key = preg_replace( '/[^a-z0-9]/i', '', $key );
 
 		if ( empty( $key ) || ! is_string( $key ) ) {
-			return new WP_Error( 'invalid_key', __( 'Invalid key.' ) );
+			return $create_error( 'invalid_key', __( 'Invalid key.' ) );
 		}
 
 		if ( empty( $login ) || ! is_string( $login ) ) {
-			return new WP_Error( 'invalid_key', __( 'Invalid key.' ) );
+			return $create_error( 'invalid_key', __( 'Invalid key.' ) );
 		}
 
 		$user = get_user_by( 'login', $login );
 
 		if ( ! $user ) {
-			return new WP_Error( 'invalid_key', __( 'Invalid key.' ) );
+			return $create_error( 'invalid_key', __( 'Invalid key.' ) );
 		}
 
 		/**
@@ -3996,7 +4030,7 @@ All at ###SITENAME###
 		}
 
 		if ( ! $pass_key ) {
-			return new WP_Error( 'invalid_key', __( 'Invalid key.' ) );
+			return $create_error( 'invalid_key', __( 'Invalid key.' ) );
 		}
 
 		$hash_is_correct = WP_Functions_Functions::wp_verify_fast_hash( $key, $pass_key );
@@ -4005,11 +4039,11 @@ All at ###SITENAME###
 			return $user;
 		} elseif ( $hash_is_correct && $expiration_time ) {
 			// Key has an expiration time that's passed.
-			return new WP_Error( 'expired_key', __( 'Invalid key.' ) );
+			return $create_error( 'expired_key', __( 'Invalid key.' ) );
 		}
 
 		if ( hash_equals( $user->user_activation_key, $key ) || ( $hash_is_correct && ! $expiration_time ) ) {
-			$return  = new WP_Error( 'expired_key', __( 'Invalid key.' ) );
+			$return  = $create_error( 'expired_key', __( 'Invalid key.' ) );
 			$user_id = $user->ID;
 
 			/**
@@ -4028,7 +4062,7 @@ All at ###SITENAME###
 			return apply_filters( 'password_reset_key_expired', $return, $user_id );
 		}
 
-		return new WP_Error( 'invalid_key', __( 'Invalid key.' ) );
+		return $create_error( 'invalid_key', __( 'Invalid key.' ) );
 	}
 
 	/** @see reset_password() */
@@ -4065,28 +4099,31 @@ All at ###SITENAME###
 	public static function wp_validate_user_request_key(
 		$request_id,
 		#[\SensitiveParameter]
-		$key
+		$key,
+		?callable $create_error = null
 	) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$request_id = WP_Load_Functions::absint( $request_id );
 		$request    = WP_User_Functions::wp_get_user_request( $request_id );
 
 		if ( ! $request ) {
-			return new WP_Error( 'invalid_request', __( 'Invalid personal data request.' ) );
+			return $create_error( 'invalid_request', __( 'Invalid personal data request.' ) );
 		}
 
 		$saved_key        = $request->confirm_key;
 		$key_request_time = $request->modified_timestamp;
 
 		if ( ! $saved_key || ! $key_request_time ) {
-			return new WP_Error( 'invalid_request', __( 'Invalid personal data request.' ) );
+			return $create_error( 'invalid_request', __( 'Invalid personal data request.' ) );
 		}
 
 		if ( ! in_array( $request->status, array( 'request-pending', 'request-failed' ), true ) ) {
-			return new WP_Error( 'expired_request', __( 'This personal data request has expired.' ) );
+			return $create_error( 'expired_request', __( 'This personal data request has expired.' ) );
 		}
 
 		if ( empty( $key ) ) {
-			return new WP_Error( 'missing_key', __( 'The confirmation key is missing from this personal data request.' ) );
+			return $create_error( 'missing_key', __( 'The confirmation key is missing from this personal data request.' ) );
 		}
 
 		/**
@@ -4100,11 +4137,11 @@ All at ###SITENAME###
 		$expiration_time     = $key_request_time + $expiration_duration;
 
 		if ( ! WP_Functions_Functions::wp_verify_fast_hash( $key, $saved_key ) ) {
-			return new WP_Error( 'invalid_key', __( 'The confirmation key is invalid for this personal data request.' ) );
+			return $create_error( 'invalid_key', __( 'The confirmation key is invalid for this personal data request.' ) );
 		}
 
 		if ( ! $expiration_time || time() > $expiration_time ) {
-			return new WP_Error( 'expired_key', __( 'The confirmation key has expired for this personal data request.' ) );
+			return $create_error( 'expired_key', __( 'The confirmation key has expired for this personal data request.' ) );
 		}
 
 		return true;
