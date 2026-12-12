@@ -73,54 +73,11 @@ $controller = new WP_Admin_Post_Page_Controller( check_admin_referer( ... ) );
 
 switch ( $action ) {
 	case 'post-quickdraft-save':
-		// Check nonce and capabilities.
-		$nonce     = $_REQUEST['_wpnonce'];
-		$error_msg = false;
-
-		// For output of the Quick Draft dashboard widget.
-		WP_Admin_Dashboard_Functions::register_legacy_functions();
-
-		if ( ! wp_verify_nonce( $nonce, 'add-post' ) ) {
-			$error_msg = __( 'Unable to submit this form, please refresh and try again.' );
-		}
-
-		if ( ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'post' )->cap->create_posts ) ) {
+		list( $finish_request, $quick_draft_result ) = $controller->save_quick_draft( $_REQUEST, $_POST, $post );
+		if ( $finish_request ) {
 			exit;
 		}
-
-		if ( $error_msg ) {
-			return \wp_dashboard_quick_press( $error_msg );
-		}
-
-		$post = \get_post( $_REQUEST['post_ID'] );
-		check_admin_referer( 'add-' . $post->post_type );
-
-		$_POST['comment_status'] = WP_Comment_Functions::get_default_comment_status( $post->post_type );
-		$_POST['ping_status']    = WP_Comment_Functions::get_default_comment_status( $post->post_type, 'pingback' );
-
-		$quickdraft_post_title   = trim( $_POST['post_title'] );
-		$quickdraft_post_content = trim( $_POST['content'] );
-
-		if ( empty( $quickdraft_post_title ) && empty( $quickdraft_post_content ) ) {
-			return \wp_dashboard_quick_press( __( 'Cannot create a draft post with empty title and content.' ) );
-		}
-
-		// Wrap Quick Draft content in a Paragraph block.
-		if (
-			WP_Post_Functions::use_block_editor_for_post_type( $post->post_type ) &&
-			! empty( $quickdraft_post_content ) &&
-			! str_contains( $quickdraft_post_content, '<!-- wp:paragraph -->' )
-		) {
-			// Note that `edit_post()` reads from the $_POST superglobal by reference.
-			$_POST['content'] = sprintf(
-				'<!-- wp:paragraph -->%s<!-- /wp:paragraph -->',
-				str_replace( array( "\r\n", "\r", "\n" ), '<br />', $quickdraft_post_content )
-			);
-		}
-
-		\edit_post();
-		\wp_dashboard_quick_press( __( 'Draft created successfully.' ), 'success' );
-		exit;
+		return $quick_draft_result;
 
 	case 'postajaxpost':
 	case 'post':

@@ -47,4 +47,17 @@ class Tests_Post_Page_Controller extends WP_UnitTestCase {
 		$this->assertFalse( (bool) get_user_meta( $user_id, 'enable_custom_fields', true ) );
 		$this->assertSame( 2, $nonce_checks );
 	}
+
+	public function test_quick_draft_ends_the_request_when_the_user_cannot_create_posts() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$controller = new WP_Admin_Post_Page_Controller( static function () {
+			self::fail( 'A user without permission should never reach the save nonce check.' );
+		} );
+		$request = array( '_wpnonce' => wp_create_nonce( 'add-post' ) );
+		$post_data = array();
+		$post = null;
+
+		$this->assertSame( array( true, null ), $controller->save_quick_draft( $request, $post_data, $post ) );
+		$this->assertSame( array(), $post_data );
+	}
 }

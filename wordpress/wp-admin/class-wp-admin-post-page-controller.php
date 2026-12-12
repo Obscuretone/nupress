@@ -9,6 +9,57 @@
 class WP_Admin_Post_Page_Controller {
 	public function __construct( private Closure $check_referer ) {}
 
+	public function save_quick_draft( array &$request, array &$post_data, &$post ): array {
+		// Check nonce and capabilities.
+		$nonce     = $request['_wpnonce'];
+		$error_msg = false;
+
+		// For output of the Quick Draft dashboard widget.
+		WP_Admin_Dashboard_Functions::register_legacy_functions();
+
+		if ( ! wp_verify_nonce( $nonce, 'add-post' ) ) {
+			$error_msg = __( 'Unable to submit this form, please refresh and try again.' );
+		}
+
+		if ( ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'post' )->cap->create_posts ) ) {
+			return array( true, null );
+		}
+
+		if ( $error_msg ) {
+			return array( false, \wp_dashboard_quick_press( $error_msg ) );
+		}
+
+		$post = \get_post( $request['post_ID'] );
+		($this->check_referer)( 'add-' . $post->post_type );
+
+		$post_data['comment_status'] = WP_Comment_Functions::get_default_comment_status( $post->post_type );
+		$post_data['ping_status']    = WP_Comment_Functions::get_default_comment_status( $post->post_type, 'pingback' );
+
+		$quickdraft_post_title   = trim( $post_data['post_title'] );
+		$quickdraft_post_content = trim( $post_data['content'] );
+
+		if ( empty( $quickdraft_post_title ) && empty( $quickdraft_post_content ) ) {
+			return array( false, \wp_dashboard_quick_press( __( 'Cannot create a draft post with empty title and content.' ) ) );
+		}
+
+		// Wrap Quick Draft content in a Paragraph block.
+		if (
+			WP_Post_Functions::use_block_editor_for_post_type( $post->post_type ) &&
+			! empty( $quickdraft_post_content ) &&
+			! str_contains( $quickdraft_post_content, '<!-- wp:paragraph -->' )
+		) {
+			// Note that `edit_post()` reads from the $_POST superglobal by reference.
+			$post_data['content'] = sprintf(
+				'<!-- wp:paragraph -->%s<!-- /wp:paragraph -->',
+				str_replace( array( "\r\n", "\r", "\n" ), '<br />', $quickdraft_post_content )
+			);
+		}
+
+		\edit_post();
+		\wp_dashboard_quick_press( __( 'Draft created successfully.' ), 'success' );
+		return array( true, null );
+	}
+
 	public function create( &$action, &$post_type ) {
 		($this->check_referer)( 'add-' . $post_type );
 		return 'postajaxpost' === $action ? \edit_post() : WP_Admin_Post_Functions::write_post();
