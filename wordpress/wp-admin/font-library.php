@@ -32,7 +32,10 @@ $title = _x( 'Fonts', 'Font Library admin page title' );
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
-// Render the Font Library page
-WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions::wp_font_library_wp_admin_render_page();
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/font-library.php',
+	array( 'page_title' => \get_admin_page_title() )
+);
+$response->send();
 
 require_once ABSPATH . 'wp-admin/admin-footer.php';
