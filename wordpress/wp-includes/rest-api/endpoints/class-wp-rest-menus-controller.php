@@ -104,7 +104,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 			}
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_cannot_view',
 			__( 'Sorry, you are not allowed to view menus.' ),
 			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -204,13 +204,13 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 	public function create_item( $request ) {
 		if ( isset( $request['parent'] ) ) {
 			if ( ! WP_Taxonomy_Functions::is_taxonomy_hierarchical( $this->taxonomy ) ) {
-				return new WP_Error( 'rest_taxonomy_not_hierarchical', __( 'Cannot set parent term, taxonomy is not hierarchical.' ), array( 'status' => 400 ) );
+				return ( $this->wp_rest_error_factory )( 'rest_taxonomy_not_hierarchical', __( 'Cannot set parent term, taxonomy is not hierarchical.' ), array( 'status' => 400 ) );
 			}
 
 			$parent = WP_Nav_Menu_Functions::wp_get_nav_menu_object( (int) $request['parent'] );
 
 			if ( ! $parent ) {
-				return new WP_Error( 'rest_term_invalid', __( 'Parent term does not exist.' ), array( 'status' => 400 ) );
+				return ( $this->wp_rest_error_factory )( 'rest_term_invalid', __( 'Parent term does not exist.' ), array( 'status' => 400 ) );
 			}
 		}
 
@@ -298,13 +298,13 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 
 		if ( isset( $request['parent'] ) ) {
 			if ( ! WP_Taxonomy_Functions::is_taxonomy_hierarchical( $this->taxonomy ) ) {
-				return new WP_Error( 'rest_taxonomy_not_hierarchical', __( 'Cannot set parent term, taxonomy is not hierarchical.' ), array( 'status' => 400 ) );
+				return ( $this->wp_rest_error_factory )( 'rest_taxonomy_not_hierarchical', __( 'Cannot set parent term, taxonomy is not hierarchical.' ), array( 'status' => 400 ) );
 			}
 
 			$parent = WP_Taxonomy_Functions::get_term( (int) $request['parent'], $this->taxonomy );
 
 			if ( ! $parent ) {
-				return new WP_Error( 'rest_term_invalid', __( 'Parent term does not exist.' ), array( 'status' => 400 ) );
+				return ( $this->wp_rest_error_factory )( 'rest_term_invalid', __( 'Parent term does not exist.' ), array( 'status' => 400 ) );
 			}
 		}
 
@@ -379,7 +379,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 		// We don't support trashing for terms.
 		if ( ! $request['force'] ) {
 			/* translators: %s: force=true */
-			return new WP_Error( 'rest_trash_not_supported', sprintf( __( "Menus do not support trashing. Set '%s' to delete." ), 'force=true' ), array( 'status' => 501 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_trash_not_supported', sprintf( __( "Menus do not support trashing. Set '%s' to delete." ), 'force=true' ), array( 'status' => 501 ) );
 		}
 
 		$request->set_param( 'context', 'view' );
@@ -389,7 +389,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 		$result = WP_Nav_Menu_Functions::wp_delete_nav_menu( $term );
 
 		if ( ! $result || WP_Load_Functions::is_wp_error( $result ) ) {
-			return new WP_Error( 'rest_cannot_delete', __( 'The menu cannot be deleted.' ), array( 'status' => 500 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_cannot_delete', __( 'The menu cannot be deleted.' ), array( 'status' => 500 ) );
 		}
 
 		$response = ( $this->wp_rest_response_factory )();
@@ -496,7 +496,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 		$new_locations  = array();
 		foreach ( $request['locations'] as $location ) {
 			if ( ! in_array( $location, $menu_locations, true ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_invalid_menu_location',
 					__( 'Invalid menu location.' ),
 					array(
@@ -542,7 +542,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 			),
 			'context'     => array( 'view', 'edit' ),
 			'arg_options' => array(
-				'validate_callback' => static function ( $locations, $request, $param ) {
+				'validate_callback' => function ( $locations, $request, $param ) {
 					$valid = WP_REST_Api_Functions::rest_validate_request_arg( $locations, $request, $param );
 
 					if ( true !== $valid ) {
@@ -553,7 +553,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 
 					foreach ( $locations as $location ) {
 						if ( ! array_key_exists( $location, \get_registered_nav_menus() ) ) {
-							return new WP_Error(
+							return ( $this->wp_rest_error_factory )(
 								'rest_invalid_menu_location',
 								__( 'Invalid menu location.' ),
 								array(

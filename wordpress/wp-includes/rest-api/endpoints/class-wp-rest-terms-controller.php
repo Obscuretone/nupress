@@ -16,6 +16,9 @@
  */
 class WP_REST_Terms_Controller extends WP_REST_Controller {
 
+	/** @var callable Factory for WordPress error objects. */
+	protected $wp_rest_error_factory = array( WP_Error_Factory::class, 'create' );
+
 	/**
 	 * Taxonomy key.
 	 *
@@ -63,7 +66,8 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 	 *
 	 * @param string $taxonomy Taxonomy key.
 	 */
-	public function __construct( $taxonomy, ?callable $create_response = null ) {
+	public function __construct( $taxonomy, ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->taxonomy  = $taxonomy;
 		$tax_obj         = \get_taxonomy( $taxonomy );
@@ -190,7 +194,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 		}
 
 		if ( 'edit' === $request['context'] && ! WP_Capabilities_Functions::current_user_can( $tax_obj->cap->edit_terms ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit terms in this taxonomy.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -201,7 +205,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 			$post = \get_post( $request['post'] );
 
 			if ( ! $post ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_post_invalid_id',
 					__( 'Invalid post ID.' ),
 					array(
@@ -211,7 +215,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 			}
 
 			if ( ! $this->check_read_terms_permission_for_post( $post, $request ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_forbidden_context',
 					__( 'Sorry, you are not allowed to view terms for this post.' ),
 					array(
@@ -420,7 +424,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 	 * @return WP_Term|WP_Error Term object if ID is valid, WP_Error otherwise.
 	 */
 	protected function get_term( $id ) {
-		$error = new WP_Error(
+		$error = ( $this->wp_rest_error_factory )(
 			'rest_term_invalid',
 			__( 'Term does not exist.' ),
 			array( 'status' => 404 )
@@ -458,7 +462,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 		}
 
 		if ( 'edit' === $request['context'] && ! WP_Capabilities_Functions::current_user_can( 'edit_term', $term->term_id ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit this term.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -507,7 +511,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 				&& ! WP_Capabilities_Functions::current_user_can( $taxonomy_obj->cap->edit_terms ) )
 			|| ( ! WP_Taxonomy_Functions::is_taxonomy_hierarchical( $this->taxonomy )
 				&& ! WP_Capabilities_Functions::current_user_can( $taxonomy_obj->cap->assign_terms ) ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_create',
 				__( 'Sorry, you are not allowed to create terms in this taxonomy.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -528,7 +532,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 	public function create_item( $request ) {
 		if ( isset( $request['parent'] ) ) {
 			if ( ! WP_Taxonomy_Functions::is_taxonomy_hierarchical( $this->taxonomy ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_taxonomy_not_hierarchical',
 					__( 'Cannot set parent term, taxonomy is not hierarchical.' ),
 					array( 'status' => 400 )
@@ -538,7 +542,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 			$parent = WP_Taxonomy_Functions::get_term( (int) $request['parent'], $this->taxonomy );
 
 			if ( ! $parent ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_term_invalid',
 					__( 'Parent term does not exist.' ),
 					array( 'status' => 400 )
@@ -649,7 +653,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_term', $term->term_id ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_update',
 				__( 'Sorry, you are not allowed to edit this term.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -675,7 +679,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 
 		if ( isset( $request['parent'] ) ) {
 			if ( ! WP_Taxonomy_Functions::is_taxonomy_hierarchical( $this->taxonomy ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_taxonomy_not_hierarchical',
 					__( 'Cannot set parent term, taxonomy is not hierarchical.' ),
 					array( 'status' => 400 )
@@ -685,7 +689,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 			$parent = WP_Taxonomy_Functions::get_term( (int) $request['parent'], $this->taxonomy );
 
 			if ( ! $parent ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_term_invalid',
 					__( 'Parent term does not exist.' ),
 					array( 'status' => 400 )
@@ -750,7 +754,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_term', $term->term_id ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_delete',
 				__( 'Sorry, you are not allowed to delete this term.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -778,7 +782,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 
 		// We don't support trashing for terms.
 		if ( ! $force ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_trash_not_supported',
 				/* translators: %s: force=true */
 				sprintf( __( "Terms do not support trashing. Set '%s' to delete." ), 'force=true' ),
@@ -793,7 +797,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 		$retval = \wp_delete_term( $term->term_id, $term->taxonomy );
 
 		if ( ! $retval ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_delete',
 				__( 'The term cannot be deleted.' ),
 				array( 'status' => 500 )

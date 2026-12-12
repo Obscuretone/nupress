@@ -16,12 +16,16 @@
  */
 class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_rest_error_factory = array( WP_Error_Factory::class, 'create' );
+
 	/**
 	 * Application Passwords controller constructor.
 	 *
 	 * @since 5.6.0
 	 */
-	public function __construct( ?callable $create_response = null ) {
+	public function __construct( ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'users/(?P<user_id>(?:[\d]+|me))/application-passwords';
@@ -118,7 +122,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'list_app_passwords', $user->ID ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_list_application_passwords',
 				__( 'Sorry, you are not allowed to list application passwords for this user.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -171,7 +175,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'read_app_password', $user->ID, $request['uuid'] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_read_application_password',
 				__( 'Sorry, you are not allowed to read this application password.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -215,7 +219,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'create_app_password', $user->ID ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_create_application_passwords',
 				__( 'Sorry, you are not allowed to create application passwords for this user.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -298,7 +302,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_app_password', $user->ID, $request['uuid'] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_edit_application_password',
 				__( 'Sorry, you are not allowed to edit this application password.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -372,7 +376,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_app_passwords', $user->ID ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_delete_application_passwords',
 				__( 'Sorry, you are not allowed to delete application passwords for this user.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -427,7 +431,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_app_password', $user->ID, $request['uuid'] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_delete_application_password',
 				__( 'Sorry, you are not allowed to delete this application password.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -490,7 +494,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 		}
 
 		if ( WP_User_Functions::get_current_user_id() !== $user->ID ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_introspect_app_password_for_non_authenticated_user',
 				__( 'The authenticated application password can only be introspected for the current user.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -518,7 +522,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 		$uuid = \rest_get_authenticated_app_password();
 
 		if ( ! $uuid ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_no_authenticated_app_password',
 				__( 'Cannot introspect application password.' ),
 				array( 'status' => 404 )
@@ -528,7 +532,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 		$password = WP_Application_Passwords::get_user_application_password( $user->ID, $uuid );
 
 		if ( ! $password ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_application_password_not_found',
 				__( 'Application password not found.' ),
 				array( 'status' => 500 )
@@ -557,7 +561,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_manage_application_passwords',
 				__( 'Sorry, you are not allowed to manage application passwords for this user.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -681,14 +685,14 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	 */
 	protected function get_user( $request ) {
 		if ( ! WP_User_Functions::wp_is_application_passwords_available() ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'application_passwords_disabled',
 				__( 'Application passwords are not available.' ),
 				array( 'status' => 501 )
 			);
 		}
 
-		$error = new WP_Error(
+		$error = ( $this->wp_rest_error_factory )(
 			'rest_user_invalid_id',
 			__( 'Invalid user ID.' ),
 			array( 'status' => 404 )
@@ -698,7 +702,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 
 		if ( 'me' === $id ) {
 			if ( ! is_user_logged_in() ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_not_logged_in',
 					__( 'You are not currently logged in.' ),
 					array( 'status' => 401 )
@@ -725,7 +729,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_User_Functions::wp_is_application_passwords_available_for_user( $user ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'application_passwords_disabled_for_user',
 				__( 'Application passwords are not available for your account. Please contact the site administrator for assistance.' ),
 				array( 'status' => 501 )
@@ -753,7 +757,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 		$password = WP_Application_Passwords::get_user_application_password( $user->ID, $request['uuid'] );
 
 		if ( ! $password ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_application_password_not_found',
 				__( 'Application password not found.' ),
 				array( 'status' => 404 )

@@ -16,6 +16,9 @@
  */
 class WP_REST_Plugins_Controller extends WP_REST_Controller {
 
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_rest_error_factory = array( WP_Error_Factory::class, 'create' );
+
 	/** @var callable Factory for language upgrader objects. */
 	private $create_language_upgrader = array( WP_Upgrader_Factory::class, 'create_language_upgrader' );
 	/** @var array<string, callable>|null The configured dependencies. */
@@ -39,7 +42,8 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.5.0
 	 */
-	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null, ?callable $create_language_upgrader = null, ?callable $create_ajax_skin = null, ?callable $create_plugin_upgrader = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null, ?callable $create_language_upgrader = null, ?callable $create_ajax_skin = null, ?callable $create_plugin_upgrader = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->create_ajax_skin = $create_ajax_skin ?? $this->create_ajax_skin;
 		$this->create_plugin_upgrader = $create_plugin_upgrader ?? $this->create_plugin_upgrader;
 		$this->create_language_upgrader = $create_language_upgrader ?? $this->create_language_upgrader;
@@ -133,7 +137,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 	 */
 	public function get_items_permissions_check( $request ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_view_plugins',
 				__( 'Sorry, you are not allowed to manage plugins for this site.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -183,7 +187,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 	 */
 	public function get_item_permissions_check( $request ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_view_plugin',
 				__( 'Sorry, you are not allowed to manage plugins for this site.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -234,7 +238,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 		WP_Admin_Plugin_Functions::register_legacy_functions();
 
 		if ( ! $this->is_plugin_installed( $plugin ) ) {
-			return new WP_Error( 'rest_plugin_not_found', __( 'Plugin not found.' ), array( 'status' => 404 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_plugin_not_found', __( 'Plugin not found.' ), array( 'status' => 404 ) );
 		}
 
 		if ( ! WP_Load_Functions::is_multisite() ) {
@@ -245,7 +249,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 			return true;
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_cannot_view_plugin',
 			__( 'Sorry, you are not allowed to manage this plugin.' ),
 			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -262,7 +266,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 	 */
 	public function create_item_permissions_check( $request ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_install_plugin',
 				__( 'Sorry, you are not allowed to install plugins on this site.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -270,7 +274,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 		}
 
 		if ( 'inactive' !== $request['status'] && ! WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_activate_plugin',
 				__( 'Sorry, you are not allowed to activate plugins.' ),
 				array(
@@ -359,14 +363,14 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 			if ( $wp_filesystem instanceof WP_Filesystem_Base
 				&& WP_Load_Functions::is_wp_error( $wp_filesystem->errors ) && $wp_filesystem->errors->has_errors()
 			) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'unable_to_connect_to_filesystem',
 					$wp_filesystem->errors->get_error_message(),
 					array( 'status' => 500 )
 				);
 			}
 
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'unable_to_connect_to_filesystem',
 				__( 'Unable to connect to the filesystem. Please confirm your credentials.' ),
 				array( 'status' => 500 )
@@ -376,7 +380,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 		$file = $upgrader->plugin_info();
 
 		if ( ! $file ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'unable_to_determine_installed_plugin',
 				__( 'Unable to determine what plugin was installed.' ),
 				array( 'status' => 500 )
@@ -446,7 +450,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 		WP_Admin_Plugin_Functions::register_legacy_functions();
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_manage_plugins',
 				__( 'Sorry, you are not allowed to manage plugins for this site.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -516,7 +520,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 	 */
 	public function delete_item_permissions_check( $request ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_manage_plugins',
 				__( 'Sorry, you are not allowed to manage plugins for this site.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -524,7 +528,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_plugins' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_manage_plugins',
 				__( 'Sorry, you are not allowed to delete plugins for this site.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -559,7 +563,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 		}
 
 		if ( WP_Admin_Plugin_Functions::is_plugin_active( $request['plugin'] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_delete_active_plugin',
 				__( 'Cannot delete an active plugin. Please deactivate it first.' ),
 				array( 'status' => 400 )
@@ -676,7 +680,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 		$plugins = WP_Admin_Plugin_Functions::get_plugins();
 
 		if ( ! isset( $plugins[ $plugin ] ) ) {
-			return new WP_Error( 'rest_plugin_not_found', __( 'Plugin not found.' ), array( 'status' => 404 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_plugin_not_found', __( 'Plugin not found.' ), array( 'status' => 404 ) );
 		}
 
 		$data          = $plugins[ $plugin ];
@@ -717,7 +721,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 	 */
 	protected function plugin_status_permission_check( $plugin, $new_status, $current_status ) {
 		if ( WP_Load_Functions::is_multisite() && ( 'network-active' === $current_status || 'network-active' === $new_status ) && ! WP_Capabilities_Functions::current_user_can( 'manage_network_plugins' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_manage_network_plugins',
 				__( 'Sorry, you are not allowed to manage network plugins.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -725,7 +729,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 		}
 
 		if ( ( 'active' === $new_status || 'network-active' === $new_status ) && ! WP_Capabilities_Functions::current_user_can( 'activate_plugin', $plugin ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_activate_plugin',
 				__( 'Sorry, you are not allowed to activate this plugin.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -733,7 +737,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 		}
 
 		if ( 'inactive' === $new_status && ! WP_Capabilities_Functions::current_user_can( 'deactivate_plugin', $plugin ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_deactivate_plugin',
 				__( 'Sorry, you are not allowed to deactivate this plugin.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -767,7 +771,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 		$network_activate = 'network-active' === $new_status;
 
 		if ( WP_Load_Functions::is_multisite() && ! $network_activate && WP_Admin_Plugin_Functions::is_network_only_plugin( $plugin ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_network_only_plugin',
 				__( 'Network only plugin must be network activated.' ),
 				array( 'status' => 400 )
@@ -887,7 +891,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 			return true;
 		}
 
-		return new WP_Error( 'fs_unavailable', __( 'The filesystem is currently unavailable for managing plugins.' ), array( 'status' => 500 ) );
+		return ( $this->wp_rest_error_factory )( 'fs_unavailable', __( 'The filesystem is currently unavailable for managing plugins.' ), array( 'status' => 500 ) );
 	}
 
 	/**
