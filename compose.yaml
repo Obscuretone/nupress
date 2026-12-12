@@ -30,6 +30,9 @@ services:
       WORDPRESS_DB_PASSWORD: ${WPCMS_DB_PASSWORD:?run lab/bootstrap.sh first}
     ports:
       - '127.0.0.1:8789:80'
+    entrypoint: ['/bin/sh', '/lab/start-wordpress.sh']
+    tmpfs:
+      - /var/www/public:mode=0755
     volumes:
       - ./wordpress:/var/www/html:ro
       - ./lab:/lab:ro

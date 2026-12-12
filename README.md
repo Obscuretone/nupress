@@ -55,3 +55,7 @@ sudo -n docker-compose exec -T wordpress php /lab/check-core-autoload.php
 ```
 
 The isolated check loads each mapped symbol and verifies its class file. The HTTP and sitemap checks exercise the normal boot sequence.
+
+## Chapter 13 — Public document root
+
+Apache serves `/var/www/public`. At container startup the lab builds this directory from `lab/public-php-routes.txt` and recognized static assets. WordPress still loads its configuration and implementation from `/var/www/html`, outside the document root. The existing uploads volume is served at `/wp-content/uploads/` with PHP disabled.
