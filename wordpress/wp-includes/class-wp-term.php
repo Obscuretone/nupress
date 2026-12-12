@@ -192,7 +192,7 @@ final class WP_Term {
 			}
 		}
 
-		$term_obj = new WP_Term( $_term );
+		$term_obj = WP_Term_Factory::create( $_term );
 		$term_obj->filter( $term_obj->filter );
 
 		return $term_obj;

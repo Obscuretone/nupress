@@ -503,7 +503,9 @@ class WP_Taxonomy_Functions {
 	}
 
 	/** @see get_term() */
-	public static function get_term( $term, $taxonomy = '', $output = OBJECT, $filter = 'raw' ) {
+	public static function get_term( $term, $taxonomy = '', $output = OBJECT, $filter = 'raw', ?callable $create_term = null ) {
+		$create_term ??= array( WP_Term_Factory::class, 'create' );
+
 		if ( empty( $term ) ) {
 			return new WP_Error( 'invalid_term', __( 'Empty Term.' ) );
 		}
@@ -517,7 +519,7 @@ class WP_Taxonomy_Functions {
 		} elseif ( is_object( $term ) ) {
 			if ( empty( $term->filter ) || 'raw' === $term->filter ) {
 				$_term = WP_Taxonomy_Functions::sanitize_term( $term, $taxonomy, 'raw' );
-				$_term = new WP_Term( $_term );
+				$_term = $create_term( $_term );
 			} else {
 				$_term = WP_Term::get_instance( $term->term_id, null, _wp_current_database() );
 			}

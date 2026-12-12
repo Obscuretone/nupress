@@ -187,7 +187,9 @@ class WP_Comment_Functions {
 	}
 
 	/** @see get_comment() */
-	public static function get_comment( &$wp_dependency_comment, $comment = null, $output = OBJECT ) {
+	public static function get_comment( &$wp_dependency_comment, $comment = null, $output = OBJECT, ?callable $create_comment = null ) {
+		$create_comment ??= array( WP_Comment_Factory::class, 'create' );
+
 		if ( empty( $comment ) && isset( $wp_dependency_comment ) ) {
 			$comment = $wp_dependency_comment;
 		}
@@ -195,7 +197,7 @@ class WP_Comment_Functions {
 		if ( $comment instanceof WP_Comment ) {
 			$_comment = $comment;
 		} elseif ( is_object( $comment ) ) {
-			$_comment = new WP_Comment( $comment );
+			$_comment = $create_comment( $comment );
 		} elseif ( is_numeric( $comment ) ) {
 			$_comment = WP_Comment::get_instance( (int) $comment );
 		} else {

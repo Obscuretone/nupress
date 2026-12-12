@@ -281,7 +281,7 @@ final class WP_Comment {
 			wp_cache_set( $_comment->comment_ID, $_comment, 'comment' );
 		}
 
-		return new WP_Comment( $_comment );
+		return WP_Comment_Factory::create( $_comment );
 	}
 
 	/**
