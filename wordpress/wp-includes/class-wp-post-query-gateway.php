@@ -326,4 +326,111 @@ class WP_Post_Query_Gateway {
 	public static function build_post_id_where( $wpdb, $post_id ) {
 		return $wpdb->prepare( " AND {$wpdb->posts}.ID = %d", array( $post_id ) );
 	}
+
+	public static function build_password_where( $wpdb, $password ) {
+		return $wpdb->prepare( " AND {$wpdb->posts}.post_password = %s", $password );
+	}
+
+	public static function build_has_password_where( $wpdb, $has_password ) {
+		return sprintf( " AND {$wpdb->posts}.post_password %s ''", $has_password ? '!=' : '=' );
+	}
+
+	public static function build_comment_status_where( $wpdb, $status ) {
+		return $wpdb->prepare( " AND {$wpdb->posts}.comment_status = %s ", $status );
+	}
+
+	public static function build_ping_status_where( $wpdb, $status ) {
+		return $wpdb->prepare( " AND {$wpdb->posts}.ping_status = %s ", $status );
+	}
+
+	public static function build_post_type_where( $wpdb, $type ) {
+		return $wpdb->prepare( " AND {$wpdb->posts}.post_type = %s", $type );
+	}
+
+	public static function build_attachment_filename_join( $wpdb ) {
+		return " LEFT JOIN {$wpdb->postmeta} AS sq1 ON ( {$wpdb->posts}.ID = sq1.post_id AND sq1.meta_key = '_wp_attached_file' )";
+	}
+
+	public static function build_parent_status_join( $wpdb ) {
+		return " LEFT JOIN {$wpdb->posts} AS p2 ON ({$wpdb->posts}.post_parent = p2.ID) ";
+	}
+
+	public static function begin_type_status_clause( $wpdb, $type ) {
+		return '(' . $wpdb->prepare( "{$wpdb->posts}.post_type = %s AND (", $type );
+	}
+
+	public static function append_admin_status( $wpdb, $status ) {
+		return $wpdb->prepare( " OR {$wpdb->posts}.post_status = %s", $status );
+	}
+
+	public static function build_comment_count_where( $wpdb, $comparison, $count ) {
+		if ( ! in_array( $comparison, array( '=', '!=', '>', '>=', '<', '<=' ), true ) ) {
+			$comparison = '=';
+		}
+
+		return $wpdb->prepare( " AND {$wpdb->posts}.comment_count {$comparison} %d", $count );
+	}
+
+	public static function build_post_types_where( $wpdb, $types, $escape_individually = false ) {
+		$types = $escape_individually ? array_map( 'esc_sql', $types ) : \esc_sql( $types );
+
+		return " AND {$wpdb->posts}.post_type IN ('" . implode( "', '", $types ) . "')";
+	}
+
+	public static function build_status_predicate( $wpdb, $status, $exclude = false ) {
+		$operator = $exclude ? '<>' : '=';
+
+		return $wpdb->prepare( "{$wpdb->posts}.post_status $operator %s", $status );
+	}
+
+	public static function build_author_status_clause( $wpdb, $user_id, $predicates ) {
+		return $wpdb->prepare( "({$wpdb->posts}.post_author = %d ", $user_id ) . 'AND (' . implode( ' OR ', $predicates ) . '))';
+	}
+
+	public static function append_private_status( $wpdb, $status, $author ) {
+		if ( null === $author ) {
+			return $wpdb->prepare( " \nOR {$wpdb->posts}.post_status = %s", $status );
+		}
+
+		return $wpdb->prepare( " \nOR ({$wpdb->posts}.post_author = %d AND {$wpdb->posts}.post_status = %s)", $author, $status );
+	}
+
+	public static function include_inherited_statuses( $wpdb, $statuswheres ) {
+		foreach ( $statuswheres as $index => $statuswhere ) {
+			$statuswheres[ $index ] = "($statuswhere OR ({$wpdb->posts}.post_status = 'inherit' AND " . str_replace( $wpdb->posts, 'p2', $statuswhere ) . '))';
+		}
+
+		return $statuswheres;
+	}
+
+	public static function build_post_name_where( $wpdb, $name ) {
+		return $wpdb->prepare( " AND {$wpdb->posts}.post_name = %s", $name );
+	}
+
+	public static function build_post_names_where( $wpdb, $names ) {
+		$names = "'" . implode( "','", \esc_sql( $names ) ) . "'";
+
+		return " AND {$wpdb->posts}.post_name IN ($names)";
+	}
+
+	public static function build_author_list_where( $wpdb, $author_ids, $exclude = false ) {
+		$operator = $exclude ? 'NOT IN' : 'IN';
+		$ids      = implode( ',', array_map( 'intval', $author_ids ) );
+
+		return " AND {$wpdb->posts}.post_author $operator ($ids) ";
+	}
+
+	public static function build_author_where( $wpdb, $author_id ) {
+		return " AND ({$wpdb->posts}.post_author = " . (int) $author_id . ')';
+	}
+
+	public static function build_feed_post_ids_where( $wpdb, $post_ids ) {
+		$ids = implode( ',', array_map( 'intval', $post_ids ) );
+
+		return $ids ? "AND {$wpdb->posts}.ID IN ($ids) " : 'AND 0';
+	}
+
+	public static function build_default_orderby( $wpdb, $order ) {
+		return "{$wpdb->posts}.post_date " . $order;
+	}
 }

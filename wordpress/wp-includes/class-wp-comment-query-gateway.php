@@ -528,4 +528,26 @@ class WP_Comment_Query_Gateway {
 	public static function fetch_feed_ids( $wpdb, $request ) {
 		return $wpdb->get_col( $request );
 	}
+
+	public static function build_feed_limit( $wpdb, $limit ) {
+		return $wpdb->prepare( 'LIMIT %d', array( $limit ) );
+	}
+
+	public static function build_post_feed_where( $wpdb, $post_id ) {
+		return $wpdb->prepare( "WHERE comment_post_ID = '%d' AND comment_approved = '1' AND {$wpdb->comments}.comment_type NOT IN ( 'note', 'reaction' )", $post_id ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.QuotedSimplePlaceholder -- Quoted to keep the SQL unchanged for filters.
+	}
+
+	public static function build_archive_feed_where( $wpdb, $where ) {
+		return "WHERE comment_approved = '1' AND {$wpdb->comments}.comment_type NOT IN ( 'note', 'reaction' ) $where";
+	}
+
+	public static function build_site_feed_where( $wpdb ) {
+		return "WHERE ( post_status = 'publish' OR ( post_status = 'inherit' AND post_type = 'attachment' ) ) AND comment_approved = '1' AND {$wpdb->comments}.comment_type NOT IN ( 'note', 'reaction' )";
+	}
+
+	public static function build_feed_join( $wpdb, $post_join = null ) {
+		$join = "JOIN {$wpdb->posts} ON ( {$wpdb->comments}.comment_post_ID = {$wpdb->posts}.ID )";
+
+		return null === $post_join ? $join : "$join $post_join ";
+	}
 }

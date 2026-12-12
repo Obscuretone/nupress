@@ -87,4 +87,28 @@ class Tests_Nupress_PostGateway extends WP_UnitTestCase {
 
 		$this->assertSame( array( $match ), $query->posts );
 	}
+
+	public function test_readable_query_only_returns_the_authors_own_private_posts() {
+		$previous = get_current_user_id();
+		$author   = self::factory()->user->create( array( 'role' => 'author' ) );
+		$other    = self::factory()->user->create( array( 'role' => 'author' ) );
+		$own_id   = self::factory()->post->create( array( 'post_status' => 'private', 'post_author' => $author ) );
+		$other_id = self::factory()->post->create( array( 'post_status' => 'private', 'post_author' => $other ) );
+
+		wp_set_current_user( $author );
+		try {
+			$query = new WP_Query(
+				array(
+					'post_status' => 'private',
+					'post__in'    => array( $own_id, $other_id ),
+					'perm'        => 'readable',
+					'fields'      => 'ids',
+				)
+			);
+
+			$this->assertSame( array( $own_id ), $query->posts );
+		} finally {
+			wp_set_current_user( $previous );
+		}
+	}
 }

@@ -1999,7 +1999,7 @@ class WP_Query {
 		// Parameters related to 'post_name'.
 		if ( '' !== $query_vars['name'] ) {
 			$query_vars['name'] = WP_Formatting_Functions::sanitize_title_for_query( $query_vars['name'] );
-			$where             .= " AND {$wpdb->posts}.post_name = '" . $query_vars['name'] . "'";
+			$where             .= WP_Post_Query_Gateway::build_post_name_where( $wpdb, $query_vars['name'] );
 		} elseif ( '' !== $query_vars['pagename'] ) {
 			if ( isset( $this->queried_object_id ) ) {
 				$reqpage = $this->queried_object_id;
@@ -2045,14 +2045,13 @@ class WP_Query {
 		} elseif ( '' !== $query_vars['attachment'] ) {
 			$query_vars['attachment'] = WP_Formatting_Functions::sanitize_title_for_query( WP_Formatting_Functions::wp_basename( $query_vars['attachment'] ) );
 			$query_vars['name']       = $query_vars['attachment'];
-			$where                   .= " AND {$wpdb->posts}.post_name = '" . $query_vars['attachment'] . "'";
+			$where                   .= WP_Post_Query_Gateway::build_post_name_where( $wpdb, $query_vars['attachment'] );
 		} elseif ( is_array( $query_vars['post_name__in'] ) && ! empty( $query_vars['post_name__in'] ) ) {
 			$query_vars['post_name__in'] = array_map( 'sanitize_title_for_query', $query_vars['post_name__in'] );
 			// Duplicate array before sorting to allow for the orderby clause.
 			$post_name__in_for_where = array_unique( $query_vars['post_name__in'] );
 			sort( $post_name__in_for_where );
-			$post_name__in = "'" . implode( "','", $post_name__in_for_where ) . "'";
-			$where        .= " AND {$wpdb->posts}.post_name IN ($post_name__in)";
+			$where .= WP_Post_Query_Gateway::build_post_names_where( $wpdb, $post_name__in_for_where );
 		}
 
 		// If an attachment is requested by number, let it supersede any post number.
@@ -2200,10 +2199,7 @@ class WP_Query {
 			$author__not_in_id_list = WP_Functions_Functions::wp_parse_id_list( $query_vars['author__not_in'] );
 			if ( count( $author__not_in_id_list ) > 0 ) {
 				sort( $author__not_in_id_list );
-				$where .= sprintf(
-					" AND {$wpdb->posts}.post_author NOT IN (%s) ",
-					implode( ',', $author__not_in_id_list )
-				);
+				$where .= WP_Post_Query_Gateway::build_author_list_where( $wpdb, $author__not_in_id_list, true );
 				/** Update the query var for stable cache key generation in {@see self::generate_cache_key()}. */
 				$query_vars['author__not_in'] = $author__not_in_id_list;
 			}
@@ -2212,8 +2208,8 @@ class WP_Query {
 				$query_vars['author__in'] = array_unique( array_map( 'absint', $query_vars['author__in'] ) );
 				sort( $query_vars['author__in'] );
 			}
-			$author__in = implode( ',', array_map( 'absint', array_unique( (array) $query_vars['author__in'] ) ) );
-			$where     .= " AND {$wpdb->posts}.post_author IN ($author__in) ";
+			$author_ids = array_map( 'absint', array_unique( (array) $query_vars['author__in'] ) );
+			$where     .= WP_Post_Query_Gateway::build_author_list_where( $wpdb, $author_ids );
 		}
 
 		// Author stuff for nice URLs.
@@ -2234,7 +2230,7 @@ class WP_Query {
 			if ( $query_vars['author'] ) {
 				$query_vars['author'] = $query_vars['author']->ID;
 			}
-			$whichauthor .= " AND ({$wpdb->posts}.post_author = " . WP_Load_Functions::absint( $query_vars['author'] ) . ')';
+			$whichauthor .= WP_Post_Query_Gateway::build_author_where( $wpdb, WP_Load_Functions::absint( $query_vars['author'] ) );
 		}
 
 		// Matching by comment count.
@@ -2260,7 +2256,7 @@ class WP_Query {
 					$query_vars['comment_count']['compare'] = '=';
 				}
 
-				$where .= $wpdb->prepare( " AND {$wpdb->posts}.comment_count {$query_vars['comment_count']['compare']} %d", $query_vars['comment_count']['value'] );
+				$where .= WP_Post_Query_Gateway::build_comment_count_where( $wpdb, $query_vars['comment_count']['compare'], $query_vars['comment_count']['value'] );
 			}
 		}
 
@@ -2272,7 +2268,7 @@ class WP_Query {
 		$where .= $search . $whichauthor . $whichmimetype;
 
 		if ( ! empty( $this->allow_query_attachment_by_filename ) ) {
-			$join .= " LEFT JOIN {$wpdb->postmeta} AS sq1 ON ( {$wpdb->posts}.ID = sq1.post_id AND sq1.meta_key = '_wp_attached_file' )";
+			$join .= WP_Post_Query_Gateway::build_attachment_filename_join( $wpdb );
 		}
 
 		if ( ! empty( $this->meta_query->queries ) ) {
@@ -2303,7 +2299,7 @@ class WP_Query {
 			if ( isset( $query_vars['orderby'] ) && ( is_array( $query_vars['orderby'] ) || false === $query_vars['orderby'] ) ) {
 				$orderby = '';
 			} else {
-				$orderby = "{$wpdb->posts}.post_date " . $query_vars['order'];
+				$orderby = WP_Post_Query_Gateway::build_default_orderby( $wpdb, $query_vars['order'] );
 			}
 		} elseif ( 'none' === $query_vars['orderby'] ) {
 			$orderby = '';
@@ -2338,7 +2334,7 @@ class WP_Query {
 				$orderby = implode( ' ' . $query_vars['order'] . ', ', $orderby_array );
 
 				if ( empty( $orderby ) ) {
-					$orderby = "{$wpdb->posts}.post_date " . $query_vars['order'];
+					$orderby = WP_Post_Query_Gateway::build_default_orderby( $wpdb, $query_vars['order'] );
 				} elseif ( ! empty( $query_vars['order'] ) ) {
 					$orderby .= " {$query_vars['order']}";
 				}
@@ -2382,20 +2378,20 @@ class WP_Query {
 		}
 
 		if ( isset( $query_vars['post_password'] ) ) {
-			$where .= $wpdb->prepare( " AND {$wpdb->posts}.post_password = %s", $query_vars['post_password'] );
+			$where .= WP_Post_Query_Gateway::build_password_where( $wpdb, $query_vars['post_password'] );
 			if ( empty( $query_vars['perm'] ) ) {
 				$query_vars['perm'] = 'readable';
 			}
 		} elseif ( isset( $query_vars['has_password'] ) ) {
-			$where .= sprintf( " AND {$wpdb->posts}.post_password %s ''", $query_vars['has_password'] ? '!=' : '=' );
+			$where .= WP_Post_Query_Gateway::build_has_password_where( $wpdb, $query_vars['has_password'] );
 		}
 
 		if ( ! empty( $query_vars['comment_status'] ) ) {
-			$where .= $wpdb->prepare( " AND {$wpdb->posts}.comment_status = %s ", $query_vars['comment_status'] );
+			$where .= WP_Post_Query_Gateway::build_comment_status_where( $wpdb, $query_vars['comment_status'] );
 		}
 
 		if ( ! empty( $query_vars['ping_status'] ) ) {
-			$where .= $wpdb->prepare( " AND {$wpdb->posts}.ping_status = %s ", $query_vars['ping_status'] );
+			$where .= WP_Post_Query_Gateway::build_ping_status_where( $wpdb, $query_vars['ping_status'] );
 		}
 
 		$skip_post_status = false;
@@ -2405,23 +2401,23 @@ class WP_Query {
 				$post_type_where  = ' AND 1=0 ';
 				$skip_post_status = true;
 			} else {
-				$post_type_where = " AND {$wpdb->posts}.post_type IN ('" . implode( "', '", array_map( 'esc_sql', $in_search_post_types ) ) . "')";
+				$post_type_where = WP_Post_Query_Gateway::build_post_types_where( $wpdb, $in_search_post_types, true );
 			}
 		} elseif ( ! empty( $post_type ) && is_array( $post_type ) ) {
 			// Sort post types to ensure same cache key generation.
 			sort( $post_type );
-			$post_type_where = " AND {$wpdb->posts}.post_type IN ('" . implode( "', '", \esc_sql( $post_type ) ) . "')";
+			$post_type_where = WP_Post_Query_Gateway::build_post_types_where( $wpdb, $post_type );
 		} elseif ( ! empty( $post_type ) ) {
-			$post_type_where  = $wpdb->prepare( " AND {$wpdb->posts}.post_type = %s", $post_type );
+			$post_type_where  = WP_Post_Query_Gateway::build_post_type_where( $wpdb, $post_type );
 			$post_type_object = \get_post_type_object( $post_type );
 		} elseif ( $this->is_attachment ) {
-			$post_type_where  = " AND {$wpdb->posts}.post_type = 'attachment'";
+			$post_type_where  = WP_Post_Query_Gateway::build_post_type_where( $wpdb, 'attachment' );
 			$post_type_object = \get_post_type_object( 'attachment' );
 		} elseif ( $this->is_page ) {
-			$post_type_where  = " AND {$wpdb->posts}.post_type = 'page'";
+			$post_type_where  = WP_Post_Query_Gateway::build_post_type_where( $wpdb, 'page' );
 			$post_type_object = \get_post_type_object( 'page' );
 		} else {
-			$post_type_where  = " AND {$wpdb->posts}.post_type = 'post'";
+			$post_type_where  = WP_Post_Query_Gateway::build_post_type_where( $wpdb, 'post' );
 			$post_type_object = \get_post_type_object( 'post' );
 		}
 
@@ -2457,16 +2453,16 @@ class WP_Query {
 			if ( in_array( 'any', $q_status, true ) ) {
 				foreach ( \get_post_stati( array( 'exclude_from_search' => true ) ) as $status ) {
 					if ( ! in_array( $status, $q_status, true ) ) {
-						$e_status[] = $wpdb->prepare( "{$wpdb->posts}.post_status <> %s", $status );
+						$e_status[] = WP_Post_Query_Gateway::build_status_predicate( $wpdb, $status, true );
 					}
 				}
 			} else {
 				foreach ( \get_post_stati() as $status ) {
 					if ( in_array( $status, $q_status, true ) ) {
 						if ( 'private' === $status ) {
-							$p_status[] = $wpdb->prepare( "{$wpdb->posts}.post_status = %s", $status );
+							$p_status[] = WP_Post_Query_Gateway::build_status_predicate( $wpdb, $status );
 						} else {
-							$r_status[] = $wpdb->prepare( "{$wpdb->posts}.post_status = %s", $status );
+							$r_status[] = WP_Post_Query_Gateway::build_status_predicate( $wpdb, $status );
 						}
 					}
 				}
@@ -2482,23 +2478,21 @@ class WP_Query {
 			}
 			if ( ! empty( $r_status ) ) {
 				if ( ! empty( $query_vars['perm'] ) && 'editable' === $query_vars['perm'] && ! WP_Capabilities_Functions::current_user_can( $edit_others_cap ) ) {
-					$statuswheres[] = $wpdb->prepare( "({$wpdb->posts}.post_author = %d ", $user_id ) . 'AND (' . implode( ' OR ', $r_status ) . '))';
+					$statuswheres[] = WP_Post_Query_Gateway::build_author_status_clause( $wpdb, $user_id, $r_status );
 				} else {
 					$statuswheres[] = '(' . implode( ' OR ', $r_status ) . ')';
 				}
 			}
 			if ( ! empty( $p_status ) ) {
 				if ( ! empty( $query_vars['perm'] ) && 'readable' === $query_vars['perm'] && ! WP_Capabilities_Functions::current_user_can( $read_private_cap ) ) {
-					$statuswheres[] = $wpdb->prepare( "({$wpdb->posts}.post_author = %d ", $user_id ) . 'AND (' . implode( ' OR ', $p_status ) . '))';
+					$statuswheres[] = WP_Post_Query_Gateway::build_author_status_clause( $wpdb, $user_id, $p_status );
 				} else {
 					$statuswheres[] = '(' . implode( ' OR ', $p_status ) . ')';
 				}
 			}
 			if ( $post_status_join ) {
-				$join .= " LEFT JOIN {$wpdb->posts} AS p2 ON ({$wpdb->posts}.post_parent = p2.ID) ";
-				foreach ( $statuswheres as $index => $statuswhere ) {
-					$statuswheres[ $index ] = "($statuswhere OR ({$wpdb->posts}.post_status = 'inherit' AND " . str_replace( $wpdb->posts, 'p2', $statuswhere ) . '))';
-				}
+				$join .= WP_Post_Query_Gateway::build_parent_status_join( $wpdb );
+				$statuswheres = WP_Post_Query_Gateway::include_inherited_statuses( $wpdb, $statuswheres );
 			}
 			$where_status = implode( ' OR ', $statuswheres );
 			if ( ! empty( $where_status ) ) {
@@ -2523,13 +2517,13 @@ class WP_Query {
 
 					$queried_post_type_object = \get_post_type_object( $queried_post_type );
 
-					$type_where = '(' . $wpdb->prepare( "{$wpdb->posts}.post_type = %s AND (", $queried_post_type );
+					$type_where = WP_Post_Query_Gateway::begin_type_status_clause( $wpdb, $queried_post_type );
 
 					// Public statuses.
 					$public_statuses = \get_post_stati( array( 'public' => true ) );
 					$status_clauses  = array();
 					foreach ( $public_statuses as $public_status ) {
-						$status_clauses[] = $wpdb->prepare( "{$wpdb->posts}.post_status = %s", $public_status );
+						$status_clauses[] = WP_Post_Query_Gateway::build_status_predicate( $wpdb, $public_status );
 					}
 					$type_where .= implode( ' OR ', $status_clauses );
 
@@ -2542,7 +2536,7 @@ class WP_Query {
 							)
 						);
 						foreach ( $admin_all_statuses as $admin_all_status ) {
-							$type_where .= $wpdb->prepare( " OR {$wpdb->posts}.post_status = %s", $admin_all_status );
+							$type_where .= WP_Post_Query_Gateway::append_admin_status( $wpdb, $admin_all_status );
 						}
 					}
 
@@ -2551,7 +2545,7 @@ class WP_Query {
 						$read_private_cap = $queried_post_type_object->cap->read_private_posts;
 						$private_statuses = \get_post_stati( array( 'private' => true ) );
 						foreach ( $private_statuses as $private_status ) {
-							$type_where .= WP_Capabilities_Functions::current_user_can( $read_private_cap ) ? $wpdb->prepare( " \nOR {$wpdb->posts}.post_status = %s", $private_status ) : $wpdb->prepare( " \nOR ({$wpdb->posts}.post_author = %d AND {$wpdb->posts}.post_status = %s)", $user_id, $private_status );
+							$type_where .= WP_Post_Query_Gateway::append_private_status( $wpdb, $private_status, WP_Capabilities_Functions::current_user_can( $read_private_cap ) ? null : $user_id );
 						}
 					}
 
@@ -2616,12 +2610,12 @@ class WP_Query {
 		// Comments feeds.
 		if ( $this->is_comment_feed && ! $this->is_singular ) {
 			if ( $this->is_archive || $this->is_search ) {
-				$cjoin    = "JOIN {$wpdb->posts} ON ( {$wpdb->comments}.comment_post_ID = {$wpdb->posts}.ID ) $join ";
-				$cwhere   = "WHERE comment_approved = '1' AND {$wpdb->comments}.comment_type NOT IN ( 'note', 'reaction' ) $where";
+				$cjoin    = WP_Comment_Query_Gateway::build_feed_join( $wpdb, $join );
+				$cwhere   = WP_Comment_Query_Gateway::build_archive_feed_where( $wpdb, $where );
 				$cgroupby = "{$wpdb->comments}.comment_id";
 			} else { // Other non-singular, e.g. front.
-				$cjoin    = "JOIN {$wpdb->posts} ON ( {$wpdb->comments}.comment_post_ID = {$wpdb->posts}.ID )";
-				$cwhere   = "WHERE ( post_status = 'publish' OR ( post_status = 'inherit' AND post_type = 'attachment' ) ) AND comment_approved = '1' AND {$wpdb->comments}.comment_type NOT IN ( 'note', 'reaction' )";
+				$cjoin    = WP_Comment_Query_Gateway::build_feed_join( $wpdb );
+				$cwhere   = WP_Comment_Query_Gateway::build_site_feed_where( $wpdb );
 				$cgroupby = '';
 			}
 
@@ -2667,7 +2661,7 @@ class WP_Query {
 				$corderby = apply_filters_ref_array( 'comment_feed_orderby', array( 'comment_date_gmt DESC', &$this ) );
 
 				// The value is wrapped in an array so that an array value is queried as 0 instead of dropping the condition.
-				$climits = $wpdb->prepare( 'LIMIT %d', array( \get_option( 'posts_per_rss' ) ) );
+				$climits = WP_Comment_Query_Gateway::build_feed_limit( $wpdb, \get_option( 'posts_per_rss' ) );
 
 				/**
 				 * Filters the LIMIT clause of the comments feed query before sending.
@@ -2711,13 +2705,8 @@ class WP_Query {
 				$post_ids[] = (int) $comment->comment_post_ID;
 			}
 
-			$post_ids = implode( ',', $post_ids );
-			$join     = '';
-			if ( $post_ids ) {
-				$where = "AND {$wpdb->posts}.ID IN ($post_ids) ";
-			} else {
-				$where = 'AND 0';
-			}
+			$join  = '';
+			$where = WP_Post_Query_Gateway::build_feed_post_ids_where( $wpdb, $post_ids );
 		}
 
 		$pieces = array( 'where', 'groupby', 'join', 'orderby', 'distinct', 'fields', 'limits' );
@@ -3337,7 +3326,7 @@ class WP_Query {
 			$cjoin = apply_filters_ref_array( 'comment_feed_join', array( '', &$this ) );
 
 			/** This filter is documented in wp-includes/class-wp-query.php */
-			$cwhere = apply_filters_ref_array( 'comment_feed_where', array( $wpdb->prepare( "WHERE comment_post_ID = '%d' AND comment_approved = '1' AND {$wpdb->comments}.comment_type NOT IN ( 'note', 'reaction' )", $this->posts[0]->ID ), &$this ) ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.QuotedSimplePlaceholder -- Quoted to keep the SQL unchanged for filters.
+			$cwhere = apply_filters_ref_array( 'comment_feed_where', array( WP_Comment_Query_Gateway::build_post_feed_where( $wpdb, $this->posts[0]->ID ), &$this ) );
 
 			/** This filter is documented in wp-includes/class-wp-query.php */
 			$cgroupby = apply_filters_ref_array( 'comment_feed_groupby', array( '', &$this ) );
@@ -3348,7 +3337,7 @@ class WP_Query {
 			$corderby = ( ! empty( $corderby ) ) ? 'ORDER BY ' . $corderby : '';
 
 			// The value is wrapped in an array so that an array value is queried as 0 instead of dropping the condition.
-			$climits = $wpdb->prepare( 'LIMIT %d', array( \get_option( 'posts_per_rss' ) ) );
+			$climits = WP_Comment_Query_Gateway::build_feed_limit( $wpdb, \get_option( 'posts_per_rss' ) );
 
 			/** This filter is documented in wp-includes/class-wp-query.php */
 			$climits = apply_filters_ref_array( 'comment_feed_limits', array( $climits, &$this ) );
