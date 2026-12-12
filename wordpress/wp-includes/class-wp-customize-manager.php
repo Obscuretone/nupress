@@ -323,44 +323,47 @@ final class WP_Customize_Manager {
 			}
 		}
 
-		require_once ABSPATH . WPINC . '/class-wp-customize-setting.php';
-		require_once ABSPATH . WPINC . '/class-wp-customize-panel.php';
-		require_once ABSPATH . WPINC . '/class-wp-customize-section.php';
-		require_once ABSPATH . WPINC . '/class-wp-customize-control.php';
+		class_exists( WP_Customize_Setting::class );
+		class_exists( WP_Customize_Filter_Setting::class );
+		class_exists( WP_Customize_Header_Image_Setting::class );
+		class_exists( WP_Customize_Background_Image_Setting::class );
+		class_exists( WP_Customize_Nav_Menu_Item_Setting::class );
+		class_exists( WP_Customize_Nav_Menu_Setting::class );
 
-		class_exists( 'WP_Customize_Color_Control' );
-		class_exists( 'WP_Customize_Media_Control' );
-		class_exists( 'WP_Customize_Upload_Control' );
-		class_exists( 'WP_Customize_Image_Control' );
-		class_exists( 'WP_Customize_Background_Image_Control' );
-		class_exists( 'WP_Customize_Background_Position_Control' );
-		class_exists( 'WP_Customize_Cropped_Image_Control' );
-		class_exists( 'WP_Customize_Site_Icon_Control' );
-		class_exists( 'WP_Customize_Header_Image_Control' );
-		class_exists( 'WP_Customize_Theme_Control' );
+		class_exists( WP_Customize_Panel::class );
+		class_exists( WP_Customize_Nav_Menus_Panel::class );
+
+		class_exists( WP_Customize_Section::class );
+		class_exists( WP_Customize_Themes_Section::class );
+		class_exists( WP_Customize_Sidebar_Section::class );
+		class_exists( WP_Customize_Nav_Menu_Section::class );
+
+		class_exists( WP_Customize_Control::class );
+		class_exists( WP_Customize_Color_Control::class );
+		class_exists( WP_Customize_Media_Control::class );
+		class_exists( WP_Customize_Upload_Control::class );
+		class_exists( WP_Customize_Image_Control::class );
+		class_exists( WP_Customize_Background_Image_Control::class );
+		class_exists( WP_Customize_Background_Position_Control::class );
+		class_exists( WP_Customize_Cropped_Image_Control::class );
+		class_exists( WP_Customize_Site_Icon_Control::class );
+		class_exists( WP_Customize_Header_Image_Control::class );
+		class_exists( WP_Customize_Theme_Control::class );
+		class_exists( WP_Widget_Area_Customize_Control::class );
+		class_exists( WP_Widget_Form_Customize_Control::class );
+		class_exists( WP_Customize_Nav_Menu_Control::class );
+		class_exists( WP_Customize_Nav_Menu_Item_Control::class );
+		class_exists( WP_Customize_Nav_Menu_Location_Control::class );
+		class_exists( WP_Customize_Nav_Menu_Name_Control::class );
+		class_exists( WP_Customize_Nav_Menu_Locations_Control::class );
+		class_exists( WP_Customize_Nav_Menu_Auto_Add_Control::class );
+		class_exists( WP_Customize_Date_Time_Control::class );
+		class_exists( WP_Sidebar_Block_Editor_Control::class );
+
 		class_exists( 'WP_Customize_Code_Editor_Control' );
-		class_exists( 'WP_Widget_Area_Customize_Control' );
-		class_exists( 'WP_Widget_Form_Customize_Control' );
-		class_exists( 'WP_Customize_Nav_Menu_Control' );
-		class_exists( 'WP_Customize_Nav_Menu_Item_Control' );
-		class_exists( 'WP_Customize_Nav_Menu_Location_Control' );
-		class_exists( 'WP_Customize_Nav_Menu_Name_Control' );
-		class_exists( 'WP_Customize_Nav_Menu_Locations_Control' );
-		class_exists( 'WP_Customize_Nav_Menu_Auto_Add_Control' );
-
-		class_exists( 'WP_Customize_Nav_Menus_Panel' );
-
 		class_exists( 'WP_Customize_Themes_Panel' );
-		class_exists( 'WP_Customize_Themes_Section' );
-		class_exists( 'WP_Customize_Sidebar_Section' );
-		class_exists( 'WP_Customize_Nav_Menu_Section' );
 
 		class_exists( 'WP_Customize_Custom_CSS_Setting' );
-		class_exists( 'WP_Customize_Filter_Setting' );
-		class_exists( 'WP_Customize_Header_Image_Setting' );
-		class_exists( 'WP_Customize_Background_Image_Setting' );
-		class_exists( 'WP_Customize_Nav_Menu_Item_Setting' );
-		class_exists( 'WP_Customize_Nav_Menu_Setting' );
 
 		/**
 		 * Filters the core Customizer components to load.
