@@ -251,10 +251,10 @@ class WP_Navigation_Block_Renderer {
 	 * @param array $attributes The block attributes.
 	 * @return WP_Block_List Returns the inner blocks for the navigation block.
 	 */
-	private static function get_inner_blocks_from_navigation_post( $attributes ) {
+	private static function get_inner_blocks_from_navigation_post( $attributes, callable $create_list ) {
 		$navigation_post = \get_post( $attributes['ref'] );
 		if ( ! isset( $navigation_post ) ) {
-			return new WP_Block_List( array(), $attributes );
+			return $create_list( array(), $attributes );
 		}
 
 		// Only published posts are valid. If this is changed then a corresponding change
@@ -275,7 +275,7 @@ class WP_Navigation_Block_Renderer {
 
 			// TODO - this uses the full navigation block attributes for the
 			// context which could be refined.
-			return new WP_Block_List( $blocks, $attributes );
+			return $create_list( $blocks, $attributes );
 		}
 	}
 
@@ -287,15 +287,15 @@ class WP_Navigation_Block_Renderer {
 	 * @param array $attributes The block attributes.
 	 * @return WP_Block_List Returns the inner blocks for the navigation block.
 	 */
-	private static function get_inner_blocks_from_fallback( $attributes ) {
+	private static function get_inner_blocks_from_fallback( $attributes, callable $create_list ) {
 		$fallback_blocks = WP_Blocks_Navigation_Functions::block_core_navigation_get_fallback_blocks();
 
 		// Fallback my have been filtered so do basic test for validity.
 		if ( empty( $fallback_blocks ) || ! is_array( $fallback_blocks ) ) {
-			return new WP_Block_List( array(), $attributes );
+			return $create_list( array(), $attributes );
 		}
 
-		return new WP_Block_List( $fallback_blocks, $attributes );
+		return $create_list( $fallback_blocks, $attributes );
 	}
 
 	/**
@@ -346,9 +346,9 @@ class WP_Navigation_Block_Renderer {
 	 * @param array  $attributes               The block attributes.
 	 * @return WP_Block_List Returns the inner blocks for the overlay template part.
 	 */
-	private static function get_overlay_blocks_from_template_part( $overlay_template_part_id, $attributes, callable $create_query ) {
+	private static function get_overlay_blocks_from_template_part( $overlay_template_part_id, $attributes, callable $create_query, callable $create_list ) {
 		if ( empty( $overlay_template_part_id ) || ! is_string( $overlay_template_part_id ) ) {
-			return new WP_Block_List( array(), $attributes );
+			return $create_list( array(), $attributes );
 		}
 
 		// Parse the template part ID (format: "theme//slug").
@@ -366,7 +366,7 @@ class WP_Navigation_Block_Renderer {
 
 		// Only query for template parts from the active theme.
 		if ( WP_Theme_Functions::get_stylesheet() !== $theme ) {
-			return new WP_Block_List( array(), $attributes );
+			return $create_list( array(), $attributes );
 		}
 
 		// Query for the template part post.
@@ -404,15 +404,15 @@ class WP_Navigation_Block_Renderer {
 				$blocks        = WP_Blocks_Navigation_Functions::block_core_navigation_filter_out_empty_blocks( $parsed_blocks );
 				// Disable overlay menu for any navigation blocks within the overlay to prevent nested overlays.
 				$blocks = static::disable_overlay_menu_for_nested_navigation_blocks( $blocks );
-				return new WP_Block_List( $blocks, $attributes );
+				return $create_list( $blocks, $attributes );
 			}
-			return new WP_Block_List( array(), $attributes );
+			return $create_list( array(), $attributes );
 		}
 
 		// Get the template part content.
 		$block_template = WP_Block_Template_Utils_Functions::_build_block_template_result_from_post( $template_part_post );
 		if ( ! isset( $block_template->content ) ) {
-			return new WP_Block_List( array(), $attributes );
+			return $create_list( array(), $attributes );
 		}
 
 		$parsed_blocks = WP_Blocks_Functions::parse_blocks( $block_template->content );
@@ -435,7 +435,7 @@ class WP_Navigation_Block_Renderer {
 		// Disable overlay menu for any navigation blocks within the overlay to prevent nested overlays.
 		$blocks = static::disable_overlay_menu_for_nested_navigation_blocks( $blocks );
 
-		return new WP_Block_List( $blocks, $attributes );
+		return $create_list( $blocks, $attributes );
 	}
 
 	/**
@@ -447,7 +447,7 @@ class WP_Navigation_Block_Renderer {
 	 * @param WP_Block $block      The parsed block.
 	 * @return WP_Block_List Returns the inner blocks for the navigation block.
 	 */
-	private static function get_inner_blocks( $attributes, $block ) {
+	private static function get_inner_blocks( $attributes, $block, callable $create_list ) {
 		$inner_blocks = $block->inner_blocks;
 
 		// Ensure that blocks saved with the legacy ref attribute name (navigationMenuId) continue to render.
@@ -467,17 +467,17 @@ class WP_Navigation_Block_Renderer {
 			! array_key_exists( 'ref', $attributes ) &&
 			! empty( WP_Blocks_Navigation_Functions::block_core_navigation_get_menu_items_at_location( $attributes['__unstableLocation'] ) )
 		) {
-			$inner_blocks = WP_Blocks_Navigation_Functions::block_core_navigation_get_inner_blocks_from_unstable_location( $attributes );
+			$inner_blocks = WP_Blocks_Navigation_Functions::block_core_navigation_get_inner_blocks_from_unstable_location( $attributes, $create_list );
 		}
 
 		// Load inner blocks from the navigation post.
 		if ( array_key_exists( 'ref', $attributes ) ) {
-			$inner_blocks = static::get_inner_blocks_from_navigation_post( $attributes );
+			$inner_blocks = static::get_inner_blocks_from_navigation_post( $attributes, $create_list );
 		}
 
 		// If there are no inner blocks then fallback to rendering an appropriate fallback.
 		if ( empty( $inner_blocks ) ) {
-			$inner_blocks = static::get_inner_blocks_from_fallback( $attributes );
+			$inner_blocks = static::get_inner_blocks_from_fallback( $attributes, $create_list );
 		}
 
 		/**
@@ -671,7 +671,7 @@ class WP_Navigation_Block_Renderer {
 	 * @param string        $inner_blocks_html The markup for the inner blocks.
 	 * @return string Returns the container markup.
 	 */
-	private static function get_responsive_container_markup( $attributes, $inner_blocks, $inner_blocks_html, callable $create_processor, callable $create_query ) {
+	private static function get_responsive_container_markup( $attributes, $inner_blocks, $inner_blocks_html, callable $create_processor, callable $create_query, callable $create_list ) {
 		$is_interactive  = static::is_interactive( $attributes, $inner_blocks );
 		$colors          = WP_Blocks_Navigation_Functions::block_core_navigation_build_css_colors( $attributes );
 		$modal_unique_id = WP_Functions_Functions::wp_unique_id( 'modal-' );
@@ -689,7 +689,7 @@ class WP_Navigation_Block_Renderer {
 		// This needs to happen before building classes so we know if overlay blocks actually exist.
 		if ( ! empty( $attributes['overlay'] ) ) {
 			// Get blocks from the overlay template part.
-			$overlay_blocks = static::get_overlay_blocks_from_template_part( $attributes['overlay'], $attributes, $create_query );
+			$overlay_blocks = static::get_overlay_blocks_from_template_part( $attributes['overlay'], $attributes, $create_query, $create_list );
 			// Render template part blocks directly without navigation container wrapper.
 			$overlay_blocks_html = static::get_template_part_blocks_html( $overlay_blocks );
 			// Check if overlay contains a navigation-overlay-close block (detect in rendered HTML so it works with patterns).
@@ -917,10 +917,10 @@ class WP_Navigation_Block_Renderer {
 	 * @param WP_Block_List $inner_blocks The list of inner blocks.
 	 * @return string Returns the navigation wrapper markup.
 	 */
-	private static function get_inner_block_markup( $attributes, $inner_blocks, callable $create_processor, callable $create_query ) {
+	private static function get_inner_block_markup( $attributes, $inner_blocks, callable $create_processor, callable $create_query, callable $create_list ) {
 		$inner_blocks_html = static::get_inner_blocks_html( $attributes, $inner_blocks, $create_processor );
 		if ( static::is_responsive( $attributes ) ) {
-			return static::get_responsive_container_markup( $attributes, $inner_blocks, $inner_blocks_html, $create_processor, $create_query );
+			return static::get_responsive_container_markup( $attributes, $inner_blocks, $inner_blocks_html, $create_processor, $create_query, $create_list );
 		}
 		return $inner_blocks_html;
 	}
@@ -964,7 +964,8 @@ class WP_Navigation_Block_Renderer {
 	 * @param WP_Block $block      The parsed block.
 	 * @return string Returns the navigation block markup.
 	 */
-	public static function render( $attributes, $content, $block, ?callable $create_processor = null, ?callable $create_query = null ) {
+	public static function render( $attributes, $content, $block, ?callable $create_processor = null, ?callable $create_query = null, ?callable $create_list = null ) {
+		$create_list ??= array( WP_Block_Factory::class, 'create_list' );
 		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
 		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
@@ -989,7 +990,7 @@ class WP_Navigation_Block_Renderer {
 		// the result of a previously rendered navigation block is not reused for this one.
 		static::$has_submenus = false;
 
-		$inner_blocks = static::get_inner_blocks( $attributes, $block );
+		$inner_blocks = static::get_inner_blocks( $attributes, $block, $create_list );
 		// Prevent navigation blocks referencing themselves from rendering.
 		if ( WP_Blocks_Navigation_Functions::block_core_navigation_block_tree_has_block_type(
 			$inner_blocks,
@@ -1008,7 +1009,7 @@ class WP_Navigation_Block_Renderer {
 			'<%1$s %2$s>%3$s</%1$s>',
 			$tag_name,
 			static::get_nav_attributes( $attributes, $inner_blocks ),
-			static::get_inner_block_markup( $attributes, $inner_blocks, $create_processor, $create_query )
+			static::get_inner_block_markup( $attributes, $inner_blocks, $create_processor, $create_query, $create_list )
 		);
 	}
 }

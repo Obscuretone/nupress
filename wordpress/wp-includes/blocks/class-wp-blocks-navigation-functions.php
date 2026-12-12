@@ -755,14 +755,16 @@ class WP_Blocks_Navigation_Functions {
 	}
 
 	/** @see block_core_navigation_get_inner_blocks_from_unstable_location() */
-	public static function block_core_navigation_get_inner_blocks_from_unstable_location( $attributes ) {
+	public static function block_core_navigation_get_inner_blocks_from_unstable_location( $attributes, ?callable $create_list = null ) {
+		$create_list ??= array( WP_Block_Factory::class, 'create_list' );
+
 		$menu_items = WP_Blocks_Navigation_Functions::block_core_navigation_get_menu_items_at_location( $attributes['__unstableLocation'] );
 		if ( empty( $menu_items ) ) {
-			return new WP_Block_List( array(), $attributes );
+			return $create_list( array(), $attributes );
 		}
 
 		$menu_items_by_parent_id = WP_Blocks_Navigation_Functions::block_core_navigation_sort_menu_items_by_parent_id( $menu_items );
 		$parsed_blocks           = WP_Blocks_Navigation_Functions::block_core_navigation_parse_blocks_from_menu_items( $menu_items_by_parent_id[0], $menu_items_by_parent_id );
-		return new WP_Block_List( $parsed_blocks, $attributes );
+		return $create_list( $parsed_blocks, $attributes );
 	}
 }

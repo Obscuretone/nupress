@@ -16,7 +16,7 @@ final class WP_Block_Factory {
 		);
 	}
 
-	public static function create_list( $blocks, $context, WP_Block_Type_Registry $registry ): WP_Block_List {
+	public static function create_list( $blocks, $context, ?WP_Block_Type_Registry $registry = null ): WP_Block_List {
 		return new WP_Block_List( $blocks, $context, $registry );
 	}
 
