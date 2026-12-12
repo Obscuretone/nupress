@@ -18,26 +18,8 @@ $wp_list_table = \_get_list_table( 'WP_Links_List_Table' );
 $doaction = $wp_list_table->current_action();
 
 if ( $doaction && isset( $_REQUEST['linkcheck'] ) ) {
-	check_admin_referer( 'bulk-bookmarks' );
-
-	$redirect_to = WP_Link_Template_Functions::admin_url( 'link-manager.php' );
-	$bulklinks   = (array) $_REQUEST['linkcheck'];
-
-	if ( 'delete' === $doaction ) {
-		foreach ( $bulklinks as $link_id ) {
-			$link_id = (int) $link_id;
-
-			\wp_delete_link( $link_id );
-		}
-
-		$redirect_to = \add_query_arg( 'deleted', count( $bulklinks ), $redirect_to );
-	} else {
-		$screen = \get_current_screen()->id;
-
-		/** This action is documented in wp-admin/edit.php */
-		$redirect_to = apply_filters( "handle_bulk_actions-{$screen}", $redirect_to, $doaction, $bulklinks ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
-	}
-	wp_redirect( $redirect_to );
+	$controller = new WP_Admin_Links_List_Page_Controller( check_admin_referer( ... ) );
+	wp_redirect( $controller->bulk_action( $doaction, $_REQUEST ) );
 	exit;
 } elseif ( ! empty( $_GET['_wp_http_referer'] ) ) {
 	wp_redirect( WP_Functions_Functions::remove_query_arg( array( '_wp_http_referer', '_wpnonce' ), WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) );
