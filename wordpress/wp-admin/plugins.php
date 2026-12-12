@@ -63,15 +63,7 @@ if ( $action ) {
 			exit;
 
 		case 'update-selected':
-			check_admin_referer( 'bulk-plugins' );
-
-			if ( isset( $_GET['plugins'] ) ) {
-				$plugins = explode( ',', WP_Formatting_Functions::wp_unslash( $_GET['plugins'] ) );
-			} elseif ( isset( $_POST['checked'] ) ) {
-				$plugins = (array) WP_Formatting_Functions::wp_unslash( $_POST['checked'] );
-			} else {
-				$plugins = array();
-			}
+			$plugins = $controller->update_selection( $_GET, $_POST );
 
 			// Used in the HTML title tag.
 			$title       = __( 'Update Plugins' );
@@ -80,14 +72,7 @@ if ( $action ) {
 			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 			require_once ABSPATH . 'wp-admin/admin-header.php';
 
-			echo '<div class="wrap">';
-			echo '<h1>' . WP_Formatting_Functions::esc_html( $title ) . '</h1>';
-
-			$url = WP_Link_Template_Functions::self_admin_url( 'update.php?action=update-selected&amp;plugins=' . urlencode( implode( ',', $plugins ) ) );
-			$url = WP_Functions_Functions::wp_nonce_url( $url, 'bulk-update-plugins' );
-
-			echo "<iframe src='$url' style='width: 100%; height:100%; min-height:850px;'></iframe>";
-			echo '</div>';
+			$controller->update_response( $title, $plugins )->send();
 			require_once ABSPATH . 'wp-admin/admin-footer.php';
 			exit;
 
@@ -123,30 +108,7 @@ if ( $action ) {
 			exit;
 
 		case 'delete-selected':
-			if ( ! WP_Capabilities_Functions::current_user_can( 'delete_plugins' ) ) {
-				\wp_die( __( 'Sorry, you are not allowed to delete plugins for this site.' ) );
-			}
-
-			check_admin_referer( 'bulk-plugins' );
-
-			// $_POST = from the plugin form; $_GET = from the FTP details screen.
-			$plugins = isset( $_REQUEST['checked'] ) ? (array) WP_Formatting_Functions::wp_unslash( $_REQUEST['checked'] ) : array();
-			if ( empty( $plugins ) ) {
-				wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
-				exit;
-			}
-
-			$plugins = array_filter( $plugins, 'is_plugin_inactive' ); // Do not allow to delete activated plugins.
-			if ( empty( $plugins ) ) {
-				wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?error=true&main=true&plugin_status=$status&paged=$page&s=$s" ) );
-				exit;
-			}
-
-			// Bail on all if any paths are invalid.
-			// validate_file() returns truthy for invalid files.
-			$invalid_plugin_files = array_filter( $plugins, 'validate_file' );
-			if ( $invalid_plugin_files ) {
-				wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
+			if ( ! $controller->select_for_deletion( $_REQUEST, $plugins, $status, $page, $s ) ) {
 				exit;
 			}
 
@@ -283,12 +245,7 @@ if ( $action ) {
 				$plugins_to_delete = count( $plugins );
 			} // End if verify-delete.
 
-			$delete_result = \delete_plugins( $plugins );
-
-			// Store the result in an option rather than a URL param due to object type & length.
-			// Cannot use transient/cache, as that could get flushed if any plugin flushes data on uninstall/delete.
-			\update_option( 'plugins_delete_result_' . $user_ID, $delete_result, false );
-			wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?deleted=$plugins_to_delete&plugin_status=$status&paged=$page&s=$s" ) );
+			$controller->delete_selected( $plugins, $plugins_to_delete, $user_ID, $status, $page, $s );
 			exit;
 		case 'clear-recent-list':
 			if ( ! \is_network_admin() ) {

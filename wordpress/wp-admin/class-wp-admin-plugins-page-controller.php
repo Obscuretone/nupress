@@ -247,4 +247,64 @@ class WP_Admin_Plugins_Page_Controller {
 
 		wp_redirect( $redirect );
 	}
+
+	public function update_selection( array &$query, array &$post ): array {
+		($this->check_referer)( 'bulk-plugins' );
+
+		if ( isset( $query['plugins'] ) ) {
+			return explode( ',', WP_Formatting_Functions::wp_unslash( $query['plugins'] ) );
+		}
+
+		return isset( $post['checked'] ) ? (array) WP_Formatting_Functions::wp_unslash( $post['checked'] ) : array();
+	}
+
+	public function update_response( $title, array $plugins ): WP_Page_Response {
+		$url = WP_Link_Template_Functions::self_admin_url( 'update.php?action=update-selected&amp;plugins=' . urlencode( implode( ',', $plugins ) ) );
+		$url = WP_Functions_Functions::wp_nonce_url( $url, 'bulk-update-plugins' );
+
+		return WP_Page_Response::for_view(
+			ABSPATH . 'views/wp-admin/plugins-update-progress.php',
+			array( 'title' => $title, 'url' => $url )
+		);
+	}
+
+	public function select_for_deletion( array &$request, &$plugins, &$status, &$page, &$s ): bool {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_plugins' ) ) {
+			\wp_die( __( 'Sorry, you are not allowed to delete plugins for this site.' ) );
+		}
+
+		($this->check_referer)( 'bulk-plugins' );
+
+		// $_POST = from the plugin form; $_GET = from the FTP details screen.
+		$plugins = isset( $request['checked'] ) ? (array) WP_Formatting_Functions::wp_unslash( $request['checked'] ) : array();
+		if ( empty( $plugins ) ) {
+			wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
+			return false;
+		}
+
+		$plugins = array_filter( $plugins, 'is_plugin_inactive' ); // Do not allow to delete activated plugins.
+		if ( empty( $plugins ) ) {
+			wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?error=true&main=true&plugin_status=$status&paged=$page&s=$s" ) );
+			return false;
+		}
+
+		// Bail on all if any paths are invalid.
+		// validate_file() returns truthy for invalid files.
+		$invalid_plugin_files = array_filter( $plugins, 'validate_file' );
+		if ( $invalid_plugin_files ) {
+			wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
+			return false;
+		}
+
+		return true;
+	}
+
+	public function delete_selected( &$plugins, &$plugins_to_delete, &$user_ID, &$status, &$page, &$s ): void {
+		$delete_result = \delete_plugins( $plugins );
+
+		// Store the result in an option rather than a URL param due to object type & length.
+		// Cannot use transient/cache, as that could get flushed if any plugin flushes data on uninstall/delete.
+		\update_option( 'plugins_delete_result_' . $user_ID, $delete_result, false );
+		wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?deleted=$plugins_to_delete&plugin_status=$status&paged=$page&s=$s" ) );
+	}
 }

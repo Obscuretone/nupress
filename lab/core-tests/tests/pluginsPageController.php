@@ -65,4 +65,16 @@ class Tests_Plugins_Page_Controller extends WP_UnitTestCase {
 			}
 		}
 	}
+
+	public function test_update_selection_checks_nonce_and_prefers_query_list() {
+		$controller = new WP_Admin_Plugins_Page_Controller( static function ( $action ) {
+			self::assertSame( 'bulk-plugins', $action );
+		} );
+		$query = array( 'plugins' => 'hello.php,example/example.php' );
+		$post = array( 'checked' => array( 'other.php' ) );
+
+		$this->assertSame( array( 'hello.php', 'example/example.php' ), $controller->update_selection( $query, $post ) );
+		$query = array();
+		$this->assertSame( array( 'other.php' ), $controller->update_selection( $query, $post ) );
+	}
 }
