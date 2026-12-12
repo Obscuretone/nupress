@@ -197,4 +197,47 @@ class WP_Legacy_Upgrade_Gateway {
 			)
 		);
 	}
+
+	public static function drop_legacy_option_tables( $wpdb ) {
+		// Obsolete tables.
+		$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'optionvalues' );
+		$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'optiontypes' );
+		$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'optiongroups' );
+		$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'optiongroup_options' );
+	}
+
+	public static function convert_legacy_comment_types( $wpdb ) {
+		// Update comments table to use comment_type.
+		$wpdb->query( "UPDATE $wpdb->comments SET comment_type='trackback', comment_content = REPLACE(comment_content, '<trackback />', '') WHERE comment_content LIKE '<trackback />%'" );
+		$wpdb->query( "UPDATE $wpdb->comments SET comment_type='pingback', comment_content = REPLACE(comment_content, '<pingback />', '') WHERE comment_content LIKE '<pingback />%'" );
+	}
+
+	public static function remove_duplicate_legacy_options( $wpdb ) {
+		// Some versions have multiple duplicate option_name rows with the same values.
+		$options = $wpdb->get_results( "SELECT option_name, COUNT(option_name) AS dupes FROM `$wpdb->options` GROUP BY option_name" );
+		foreach ( $options as $option ) {
+			if ( $option->dupes > 1 ) { // Could this be done in the query?
+				$limit    = $option->dupes - 1;
+				$dupe_ids = $wpdb->get_col( $wpdb->prepare( "SELECT option_id FROM $wpdb->options WHERE option_name = %s LIMIT %d", $option->option_name, $limit ) );
+				if ( $dupe_ids ) {
+					$dupe_ids = implode( ',', $dupe_ids );
+					$wpdb->query( "DELETE FROM $wpdb->options WHERE option_id IN ($dupe_ids)" );
+				}
+			}
+		}
+	}
+
+	public static function drop_legacy_category_tables( $wpdb ) {
+		$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'categories' );
+		$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'link2cat' );
+		$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'post2cat' );
+	}
+
+	public static function drop_legacy_bookmark_categories( $wpdb ) {
+		return $wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'linkcategories' );
+	}
+
+	public static function read_legacy_user_rows( $wpdb ) {
+		return $wpdb->get_results( "SELECT * FROM $wpdb->users" );
+	}
 }
