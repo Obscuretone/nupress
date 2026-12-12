@@ -380,7 +380,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 			return null;
 		}
 
-		$processor                             = new static( $html, self::CONSTRUCTOR_UNLOCK_CODE );
+		$processor                             = WP_HTML_Factory::create_html_processor( static::class, $html );
 		$processor->state->encoding            = $known_definite_encoding;
 		$processor->state->encoding_confidence = 'certain';
 
@@ -555,7 +555,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 			return null;
 		}
 
-		$fragment_processor = new static( $html, self::CONSTRUCTOR_UNLOCK_CODE );
+		$fragment_processor = WP_HTML_Factory::create_html_processor( static::class, $html );
 
 		$fragment_processor->wp_create_span             = $this->wp_create_span;
 		$fragment_processor->wp_create_text_replacement = $this->wp_create_text_replacement;

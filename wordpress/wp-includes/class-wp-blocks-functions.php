@@ -861,27 +861,13 @@ class WP_Blocks_Functions {
 	}
 
 	/** @see excerpt_remove_footnotes() */
-	public static function excerpt_remove_footnotes( $content ) {
+	public static function excerpt_remove_footnotes( $content, ?callable $create_processor = null ) {
 		if ( ! str_contains( $content, 'data-fn' ) ) {
 			return $content;
 		}
 
-		$processor = new class( $content ) extends WP_HTML_Tag_Processor {
-			public function is_whitespace_text_node(): bool {
-				if ( self::STATE_TEXT_NODE !== $this->parser_state ) {
-					return false;
-				}
-
-				$this->subdivide_text_appropriately();
-				return self::TEXT_IS_WHITESPACE === $this->text_node_classification;
-			}
-
-			public function get_span(): WP_HTML_Span {
-				$this->set_bookmark( 'here' );
-
-				return $this->bookmarks['here'];
-			}
-		};
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_footnote_processor' );
+		$processor = $create_processor( $content );
 
 		$output          = '';
 		$at              = 0;

@@ -46,4 +46,25 @@ final class WP_HTML_Factory {
 	public static function create_token_editor( $html ): WP_HTML_Token_Editor {
 		return new WP_HTML_Token_Editor( $html );
 	}
+
+	/** @param class-string<WP_HTML_Processor> $processor_class Parser class to instantiate. */
+	public static function create_html_processor( string $processor_class, string $html ): WP_HTML_Processor {
+		static $instantiate;
+		// Preserve constructor access for subclasses with protected constructors.
+		$instantiate ??= Closure::bind(
+			static fn ( $class, $source ) => new $class( $source, WP_HTML_Processor::CONSTRUCTOR_UNLOCK_CODE ),
+			null,
+			WP_HTML_Processor::class
+		);
+
+		return $instantiate( $processor_class, $html );
+	}
+
+	public static function create_image_caption_processor( $html ): WP_HTML_Image_Caption_Processor {
+		return new WP_HTML_Image_Caption_Processor( $html );
+	}
+
+	public static function create_footnote_processor( $html ): WP_HTML_Footnote_Processor {
+		return new WP_HTML_Footnote_Processor( $html );
+	}
 }

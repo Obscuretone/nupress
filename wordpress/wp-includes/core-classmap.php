@@ -356,6 +356,8 @@ return array(
 	'wp_html_decoder' => 'wp-includes/html-api/class-wp-html-decoder.php',
 	'wp_html_doctype_info' => 'wp-includes/html-api/class-wp-html-doctype-info.php',
 	'wp_html_factory' => 'wp-includes/html-api/class-wp-html-factory.php',
+	'wp_html_footnote_processor' => 'wp-includes/html-api/class-wp-html-footnote-processor.php',
+	'wp_html_image_caption_processor' => 'wp-includes/html-api/class-wp-html-image-caption-processor.php',
 	'wp_html_open_elements' => 'wp-includes/html-api/class-wp-html-open-elements.php',
 	'wp_html_processor' => 'wp-includes/html-api/class-wp-html-processor.php',
 	'wp_html_processor_state' => 'wp-includes/html-api/class-wp-html-processor-state.php',
