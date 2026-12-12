@@ -162,13 +162,11 @@ $revisions_sidebar .= '<p>' . __( '<a href="https://wordpress.org/support/forums
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
-?>
-
-<div class="wrap">
-	<h1 class="long-header"><?php echo $h1; ?></h1>
-	<?php echo $return_to_post; ?>
-</div>
-<?php
-\wp_print_revision_templates();
-
-require_once ABSPATH . 'wp-admin/admin-footer.php';
+$response = WP_Page_Response::for_view(
+	ABSPATH . 'views/wp-admin/revision.php',
+	array(
+		'h1'             => $h1,
+		'return_to_post' => $return_to_post,
+	)
+);
+$response->send();
