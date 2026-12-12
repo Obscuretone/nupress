@@ -111,4 +111,4 @@ $response = WP_Page_Response::for_view(
 		'order'          => isset( $_REQUEST['order'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['order'] ) : '',
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

@@ -383,4 +383,4 @@ $response = WP_Page_Response::for_view(
 		'edit_markup'                 => $edit_markup ?? null,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

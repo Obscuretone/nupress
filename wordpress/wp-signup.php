@@ -297,4 +297,4 @@ $stage = $_POST['stage'] ?? 'default';
 
 $controller = new WP_Signup_Page_Controller( $_POST );
 $response = $controller( $active_signup, $newblogname, $stage, $show_network_notice, $signup_needs_login );
-$response->send();
+return $response->finish( __FILE__ );

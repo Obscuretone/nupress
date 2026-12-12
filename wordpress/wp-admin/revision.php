@@ -95,4 +95,4 @@ $response = WP_Page_Response::for_view(
 		'return_to_post' => $return_to_post,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

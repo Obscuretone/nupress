@@ -149,4 +149,4 @@ $response = WP_Page_Response::for_view(
 		'upgrade_output'        => $upgrade_output,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

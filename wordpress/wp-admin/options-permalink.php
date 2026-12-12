@@ -180,4 +180,4 @@ $response = WP_Page_Response::for_view(
 		'writable'                 => $writable,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

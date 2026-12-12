@@ -112,4 +112,4 @@ $response = WP_Page_Response::for_view(
 		'privacy_policy_page_id'     => $privacy_policy_page_id,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

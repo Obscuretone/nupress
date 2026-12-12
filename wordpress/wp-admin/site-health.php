@@ -93,4 +93,4 @@ $response = WP_Page_Response::for_view(
 		'wrapper_classes' => $wrapper_classes,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

@@ -89,4 +89,4 @@ $response = WP_Page_Response::for_view(
 		'clear_deleted_notice' => $clear_deleted_notice,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

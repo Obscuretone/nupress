@@ -238,4 +238,4 @@ $response = WP_Page_Response::for_view(
 		'wp_list_table'      => $wp_list_table,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

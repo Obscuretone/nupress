@@ -81,4 +81,4 @@ $response = WP_Page_Response::for_view(
 		'pending_new_admin_email' => $pending_new_admin_email,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

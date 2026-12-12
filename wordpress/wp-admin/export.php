@@ -78,4 +78,4 @@ $response = WP_Page_Response::for_view(
 		'post_statuses' => \get_post_stati( array( 'internal' => false ), 'objects' ),
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

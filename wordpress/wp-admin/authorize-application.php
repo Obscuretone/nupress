@@ -54,4 +54,4 @@ $response = WP_Page_Response::for_view(
 		'request'      => $request,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

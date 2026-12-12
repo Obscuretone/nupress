@@ -20,4 +20,8 @@ if ( '' !== $_lab_route['path_info'] ) {
 }
 unset( $_lab_route );
 
-require $_SERVER['SCRIPT_FILENAME'];
+define( 'WP_PAGE_RESPONSE_TARGET', realpath( $_SERVER['SCRIPT_FILENAME'] ) );
+$_lab_response = require $_SERVER['SCRIPT_FILENAME'];
+if ( $_lab_response instanceof WP_Page_Response ) {
+	$_lab_response->send();
+}

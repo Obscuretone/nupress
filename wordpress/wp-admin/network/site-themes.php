@@ -93,4 +93,4 @@ $response = WP_Page_Response::for_view(
 		'no_selection'   => 'none' === ( $_GET['error'] ?? null ),
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

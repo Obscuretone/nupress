@@ -60,4 +60,4 @@ $response = WP_Page_Response::for_view(
 	ABSPATH . 'views/wp-admin/options-writing.php',
 	array( 'title' => &$title )
 );
-$response->send();
+return $response->finish( __FILE__ );

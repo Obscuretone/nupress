@@ -228,4 +228,4 @@ $response = WP_Page_Response::for_view(
 		'return_url'            => $return_url,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

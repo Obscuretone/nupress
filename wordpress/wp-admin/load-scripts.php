@@ -17,5 +17,4 @@ $response = WP_Page_Response::for_view(
 	dirname( __DIR__ ) . '/views/wp-admin/asset-concatenation-gone.php',
 	array( 'message' => 'Scripts are no longer concatenated.' )
 );
-$response->send();
-exit;
+return $response->finish( __FILE__, true );

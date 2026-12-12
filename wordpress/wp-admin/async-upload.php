@@ -40,4 +40,4 @@ $controller = new WP_Admin_Async_Upload_Page_Controller(
 	\media_handle_upload( ... )
 );
 $response = $controller( $post );
-$response->send();
+return $response->finish( __FILE__ );

@@ -172,4 +172,4 @@ $response = WP_Page_Response::for_view(
 		'load_favorites' => ( new WP_Admin_Theme_Install_Page_Controller() )->load_favorites( ... ),
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

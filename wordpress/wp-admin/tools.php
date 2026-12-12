@@ -73,4 +73,4 @@ $response = WP_Page_Response::for_view(
 		'show_converter' => $show_converter,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

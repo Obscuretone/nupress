@@ -71,4 +71,4 @@ $response = WP_Page_Response::for_view(
 		'email_updated'    => isset( $_GET['network_admin_email_updated'] ),
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

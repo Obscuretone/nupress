@@ -74,4 +74,4 @@ $response = WP_Page_Response::for_view(
 		'add_user_errors' => $add_user_errors ?? null,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

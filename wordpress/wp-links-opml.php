@@ -22,4 +22,4 @@ $controller = new WP_Links_Opml_Page_Controller(
 	get_bookmarks( ... )
 );
 $response = $controller();
-$response->send();
+return $response->finish( __FILE__ );

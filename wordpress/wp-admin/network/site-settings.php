@@ -43,4 +43,4 @@ $submenu_file = 'sites.php';
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
 $response = $controller->form( $wpdb, $id, $is_main_site, $title, $messages );
-$response->send();
+return $response->finish( __FILE__ );

@@ -222,4 +222,4 @@ $response = WP_Page_Response::for_view(
 		'clear_term_notice_args' => $clear_term_notice_args,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

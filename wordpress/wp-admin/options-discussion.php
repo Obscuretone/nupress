@@ -42,4 +42,4 @@ $response = WP_Page_Response::for_view(
 		'user_email' => &$user_email,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

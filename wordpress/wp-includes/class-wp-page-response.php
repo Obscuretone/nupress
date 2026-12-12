@@ -29,6 +29,20 @@ class WP_Page_Response {
 		return new self( null, array(), $headers, $cookies );
 	}
 
+	/** Returns terminal responses to the dispatcher, or sends them on direct entry. */
+	public function finish( string $page_file, bool $exit_after_send = false ): self|int {
+		if ( defined( 'WP_PAGE_RESPONSE_TARGET' ) && WP_PAGE_RESPONSE_TARGET === $page_file ) {
+			return $this;
+		}
+
+		$this->send();
+		if ( $exit_after_send ) {
+			exit;
+		}
+
+		return 1;
+	}
+
 	public function send(): void {
 		foreach ( $this->headers as $header ) {
 			header( $header );

@@ -55,4 +55,4 @@ $response = WP_Page_Response::for_view(
 		'show_updates_link'     => $show_updates_link,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

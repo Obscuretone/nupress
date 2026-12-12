@@ -112,4 +112,4 @@ $response = WP_Page_Response::for_view(
 		'login_url'         => $login_url,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

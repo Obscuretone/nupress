@@ -51,4 +51,4 @@ $response = WP_Page_Response::for_view(
 		'wp_settings' => &$wp_settings,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

@@ -65,4 +65,4 @@ $response = WP_Page_Response::for_view(
 		'post_id'    => $post_id,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

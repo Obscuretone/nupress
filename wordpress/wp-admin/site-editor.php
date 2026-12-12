@@ -247,4 +247,4 @@ $response = WP_Page_Response::for_view(
 	ABSPATH . 'views/wp-admin/site-editor.php',
 	array( 'post' => &$post )
 );
-$response->send();
+return $response->finish( __FILE__ );

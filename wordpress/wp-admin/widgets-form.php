@@ -220,4 +220,4 @@ $response = WP_Page_Response::for_view(
 		'sidebars_widgets'       => &$sidebars_widgets,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

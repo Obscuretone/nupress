@@ -15,4 +15,4 @@ $title = __( 'Privacy' );
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
 $response = WP_Page_Response::for_view( ABSPATH . 'views/wp-admin/privacy.php', array() );
-$response->send();
+return $response->finish( __FILE__ );

@@ -165,4 +165,4 @@ $response = WP_Page_Response::for_view(
 		'reminder_message' => $reminder_message,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

@@ -100,4 +100,4 @@ $response = WP_Page_Response::for_view(
 		'update_notice' => $_GET['update'] ?? null,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

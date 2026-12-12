@@ -283,4 +283,4 @@ $response = WP_Page_Response::for_view(
 		'options_to_update' => $options_to_update,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

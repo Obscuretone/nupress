@@ -79,4 +79,4 @@ $response = WP_Page_Response::for_view(
 		'has_action_blog_privacy_selector' => $has_action_blog_privacy_selector,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

@@ -35,4 +35,4 @@ $response = WP_Page_Response::for_view(
 	ABSPATH . 'views/wp-admin/privacy-policy-guide.php',
 	array()
 );
-$response->send();
+return $response->finish( __FILE__ );

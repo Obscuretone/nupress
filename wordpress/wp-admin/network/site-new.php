@@ -62,4 +62,4 @@ $response = WP_Page_Response::for_view(
 	ABSPATH . 'views/wp-admin/network/site-new.php',
 	array( 'messages' => $messages )
 );
-$response->send();
+return $response->finish( __FILE__ );

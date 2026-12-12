@@ -129,4 +129,4 @@ $response = WP_Page_Response::for_view(
 		'list_request'   => $list_request,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );

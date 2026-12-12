@@ -23,4 +23,4 @@ $response = WP_Page_Response::for_view(
 		'credits' => $credits,
 	)
 );
-$response->send();
+return $response->finish( __FILE__ );
