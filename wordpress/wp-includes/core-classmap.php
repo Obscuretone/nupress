@@ -328,6 +328,7 @@ return array(
 	'wp_database_factory' => 'wp-includes/class-wp-database-factory.php',
 	'wp_date_factory' => 'wp-includes/class-wp-date-factory.php',
 	'wp_date_query' => 'wp-includes/class-wp-date-query.php',
+	'wp_date_query_gateway' => 'wp-includes/class-wp-date-query-gateway.php',
 	'wp_debug_data' => 'wp-admin/includes/class-wp-debug-data.php',
 	'wp_default_constants_functions' => 'wp-includes/class-wp-default-constants-functions.php',
 	'wp_dependencies' => 'wp-includes/class-wp-dependencies.php',

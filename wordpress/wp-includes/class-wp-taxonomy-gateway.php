@@ -218,4 +218,47 @@ class WP_Taxonomy_Gateway {
 	public static function find_published_relationships( $wpdb, $tt_ids, $object_types ) {
 		return $wpdb->get_results( "SELECT object_id, term_taxonomy_id FROM $wpdb->term_relationships INNER JOIN $wpdb->posts ON object_id = ID WHERE term_taxonomy_id IN (" . implode( ',', array_map( 'intval', $tt_ids ) ) . ") AND post_type IN ('" . implode( "', '", $object_types ) . "') AND post_status = 'publish'" );
 	}
+
+	public static function build_relationship_join( $wpdb, $table, $id_column, $alias, $use_alias ) {
+		$join  = " LEFT JOIN $wpdb->term_relationships";
+		$join .= $use_alias ? " AS $alias" : '';
+		$join .= " ON ($table.$id_column = $alias.object_id)";
+
+		return $join;
+	}
+
+	public static function build_terms_in_clause( $alias, $terms ) {
+		return "$alias.term_taxonomy_id IN ($terms)";
+	}
+
+	public static function build_terms_not_in_clause( $wpdb, $table, $id_column, $terms ) {
+		return "$table.$id_column NOT IN (
+			SELECT object_id
+			FROM $wpdb->term_relationships
+			WHERE term_taxonomy_id IN ($terms)
+		)";
+	}
+
+	public static function build_all_terms_clause( $wpdb, $table, $id_column, $terms, $num_terms ) {
+		return "(
+			SELECT COUNT(1)
+			FROM $wpdb->term_relationships
+			WHERE term_taxonomy_id IN ($terms)
+			AND object_id = $table.$id_column
+		) = $num_terms";
+	}
+
+	public static function build_terms_exists_clause( $wpdb, $table, $id_column, $operator, $taxonomy ) {
+		return $wpdb->prepare(
+			"$operator (
+				SELECT 1
+				FROM $wpdb->term_relationships
+				INNER JOIN $wpdb->term_taxonomy
+				ON $wpdb->term_taxonomy.term_taxonomy_id = $wpdb->term_relationships.term_taxonomy_id
+				WHERE $wpdb->term_taxonomy.taxonomy = %s
+				AND $wpdb->term_relationships.object_id = $table.$id_column
+			)",
+			$taxonomy
+		);
+	}
 }

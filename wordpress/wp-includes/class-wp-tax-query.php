@@ -429,12 +429,10 @@ class WP_Tax_Query {
 				// Store the alias with this clause, so later siblings can use it.
 				$clause['alias'] = $alias;
 
-				$join .= " LEFT JOIN $wpdb->term_relationships";
-				$join .= $i ? " AS $alias" : '';
-				$join .= " ON ($this->primary_table.$this->primary_id_column = $alias.object_id)";
+				$join .= WP_Taxonomy_Gateway::build_relationship_join( $wpdb, $this->primary_table, $this->primary_id_column, $alias, $i );
 			}
 
-			$where = "$alias.term_taxonomy_id $operator ($terms)";
+			$where = WP_Taxonomy_Gateway::build_terms_in_clause( $alias, $terms );
 
 		} elseif ( 'NOT IN' === $operator ) {
 
@@ -444,11 +442,7 @@ class WP_Tax_Query {
 
 			$terms = implode( ',', $terms );
 
-			$where = "$this->primary_table.$this->primary_id_column NOT IN (
-				SELECT object_id
-				FROM $wpdb->term_relationships
-				WHERE term_taxonomy_id IN ($terms)
-			)";
+			$where = WP_Taxonomy_Gateway::build_terms_not_in_clause( $wpdb, $this->primary_table, $this->primary_id_column, $terms );
 
 		} elseif ( 'AND' === $operator ) {
 
@@ -460,26 +454,11 @@ class WP_Tax_Query {
 
 			$terms = implode( ',', $terms );
 
-			$where = "(
-				SELECT COUNT(1)
-				FROM $wpdb->term_relationships
-				WHERE term_taxonomy_id IN ($terms)
-				AND object_id = $this->primary_table.$this->primary_id_column
-			) = $num_terms";
+			$where = WP_Taxonomy_Gateway::build_all_terms_clause( $wpdb, $this->primary_table, $this->primary_id_column, $terms, $num_terms );
 
 		} elseif ( 'NOT EXISTS' === $operator || 'EXISTS' === $operator ) {
 
-			$where = $wpdb->prepare(
-				"$operator (
-					SELECT 1
-					FROM $wpdb->term_relationships
-					INNER JOIN $wpdb->term_taxonomy
-					ON $wpdb->term_taxonomy.term_taxonomy_id = $wpdb->term_relationships.term_taxonomy_id
-					WHERE $wpdb->term_taxonomy.taxonomy = %s
-					AND $wpdb->term_relationships.object_id = $this->primary_table.$this->primary_id_column
-				)",
-				$clause['taxonomy']
-			);
+			$where = WP_Taxonomy_Gateway::build_terms_exists_clause( $wpdb, $this->primary_table, $this->primary_id_column, $operator, $clause['taxonomy'] );
 
 		}
 

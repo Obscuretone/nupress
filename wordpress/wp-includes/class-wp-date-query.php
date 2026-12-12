@@ -748,10 +748,10 @@ class WP_Date_Query {
 
 		// Range queries.
 		if ( ! empty( $query['after'] ) ) {
-			$where_parts[] = $wpdb->prepare( "$column $gt %s", $this->build_mysql_datetime( $query['after'], ! $inclusive ) );
+			$where_parts[] = WP_Date_Query_Gateway::build_bound( $wpdb, $column, $gt, $this->build_mysql_datetime( $query['after'], ! $inclusive ) );
 		}
 		if ( ! empty( $query['before'] ) ) {
-			$where_parts[] = $wpdb->prepare( "$column $lt %s", $this->build_mysql_datetime( $query['before'], $inclusive ) );
+			$where_parts[] = WP_Date_Query_Gateway::build_bound( $wpdb, $column, $lt, $this->build_mysql_datetime( $query['before'], $inclusive ) );
 		}
 		// Specific value queries.
 
@@ -771,16 +771,7 @@ class WP_Date_Query {
 				if ( isset( $query[ $query_part ] ) ) {
 					$value = $this->build_value( $compare, $query[ $query_part ] );
 					if ( $value ) {
-						switch ( $sql_part ) {
-							case '_wp_mysql_week':
-								$where_parts[] = WP_Functions_Functions::_wp_mysql_week( $column ) . " $compare $value";
-								break;
-							case 'WEEKDAY':
-								$where_parts[] = "$sql_part( $column ) + 1 $compare $value";
-								break;
-							default:
-								$where_parts[] = "$sql_part( $column ) $compare $value";
-						}
+						$where_parts[] = WP_Date_Query_Gateway::build_unit_comparison( $sql_part, $column, $compare, $value );
 
 						break;
 					}
@@ -1053,7 +1044,7 @@ class WP_Date_Query {
 			$time   .= sprintf( '%02d', $second );
 		}
 
-		return $wpdb->prepare( "DATE_FORMAT( $column, %s ) $compare %f", $format, $time );
+		return WP_Date_Query_Gateway::build_time_comparison( $wpdb, $column, $compare, $format, $time );
 	}
 
 	/**
