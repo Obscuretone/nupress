@@ -157,7 +157,7 @@ class WP_Fatal_Error_Handler {
 			// Load custom PHP error template, if present.
 			$php_error_pluggable = WP_CONTENT_DIR . '/php-error.php';
 			if ( is_readable( $php_error_pluggable ) ) {
-				require_once $php_error_pluggable;
+				_wp_render_error_dropin( $php_error_pluggable, get_defined_vars(), $this, self::class );
 
 				return;
 			}

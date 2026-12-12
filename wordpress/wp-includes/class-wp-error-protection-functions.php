@@ -117,10 +117,7 @@ class WP_Error_Protection_Functions {
 			return;
 		}
 
-		$handler = null;
-		if ( defined( 'WP_CONTENT_DIR' ) && is_readable( WP_CONTENT_DIR . '/fatal-error-handler.php' ) ) {
-			$handler = include WP_CONTENT_DIR . '/fatal-error-handler.php';
-		}
+		$handler = _wp_load_fatal_error_handler_dropin();
 
 		if ( ! is_object( $handler ) || ! is_callable( array( $handler, 'handle' ) ) ) {
 			$handler = WP_Recovery_Mode_Factory::create_fatal_error_handler();

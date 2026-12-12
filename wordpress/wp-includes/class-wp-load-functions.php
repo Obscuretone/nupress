@@ -1174,7 +1174,7 @@ class WP_Load_Functions {
 			WP_Functions_Functions::status_header( 503 );
 			WP_Functions_Functions::nocache_headers();
 			header( 'Retry-After: 600' );
-			require_once WP_CONTENT_DIR . '/maintenance.php';
+			_wp_render_error_dropin( WP_CONTENT_DIR . '/maintenance.php', get_defined_vars() );
 			die();
 		}
 
@@ -1236,9 +1236,7 @@ class WP_Load_Functions {
 	public static function require_wp_db( &$wpdb, ?callable $create_database = null ) {
 		WP_Database_Factory::load_legacy_bindings();
 
-		if ( file_exists( WP_CONTENT_DIR . '/db.php' ) ) {
-			require_once WP_CONTENT_DIR . '/db.php';
-		}
+		_wp_load_database_dropin( $wpdb );
 
 		if ( isset( $wpdb ) ) {
 			return;

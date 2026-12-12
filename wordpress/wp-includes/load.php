@@ -181,6 +181,36 @@ function _wp_render_search_form( $search_form_template, &$args, &$format, &$defa
 	return ob_get_clean();
 }
 
+/** @internal Loads the optional site database implementation. */
+function _wp_load_database_dropin( &$wpdb ): void {
+	if ( file_exists( WP_CONTENT_DIR . '/db.php' ) ) {
+		require_once WP_CONTENT_DIR . '/db.php';
+	}
+}
+
+/** @internal Reads the site's fatal error handler, when provided. */
+function _wp_load_fatal_error_handler_dropin() {
+	if ( defined( 'WP_CONTENT_DIR' ) && is_readable( WP_CONTENT_DIR . '/fatal-error-handler.php' ) ) {
+		return include WP_CONTENT_DIR . '/fatal-error-handler.php';
+	}
+
+	return null;
+}
+
+/** @internal Renders an error drop-in with the variables and object available to it. */
+function _wp_render_error_dropin( string $path, array $variables, ?object $object = null, ?string $scope = null ): void {
+	$render = function ( string $_path, array $_variables ) {
+		extract( $_variables, EXTR_SKIP | EXTR_REFS );
+		require_once $_path;
+	};
+
+	if ( null !== $object ) {
+		$render = $render->bindTo( $object, $scope );
+	}
+
+	$render( $path, $variables );
+}
+
 /** @internal Supplies the active database connection to core composition code. */
 function &_wp_current_database() {
 	global $wpdb;

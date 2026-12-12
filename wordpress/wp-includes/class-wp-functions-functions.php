@@ -6634,7 +6634,7 @@ All at ###SITENAME###
 		if ( file_exists( WP_CONTENT_DIR . '/db-error.php' ) ) {
 			WP_Functions_Functions::status_header( 500 );
 			WP_Functions_Functions::nocache_headers();
-			require_once WP_CONTENT_DIR . '/db-error.php';
+			_wp_render_error_dropin( WP_CONTENT_DIR . '/db-error.php', get_defined_vars() );
 			die();
 		}
 
