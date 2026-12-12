@@ -125,4 +125,83 @@ class WP_Export_Transaction {
 
 		return array_filter( $months, static fn( $date ) => 0 !== (int) $date->year );
 	}
+
+	public static function term_metadata( $wpdb, $term ) {
+		$termmeta = WP_Export_Gateway::find_term_meta( $wpdb, $term->term_id );
+
+		foreach ( $termmeta as $meta ) {
+			/**
+			 * Filters whether to selectively skip term meta used for WXR exports.
+			 *
+			 * Returning a truthy value from the filter will skip the current meta
+			 * object from being exported.
+			 *
+			 * @since 4.6.0
+			 *
+			 * @param bool   $skip     Whether to skip the current piece of term meta. Default false.
+			 * @param string $meta_key Current meta key.
+			 * @param object $meta     Current meta object.
+			 */
+			if ( ! apply_filters( 'wxr_export_skip_termmeta', false, $meta->meta_key, $meta ) ) {
+				yield $meta;
+			}
+		}
+	}
+
+	public static function post_metadata( $wpdb, $post_id ) {
+		foreach ( WP_Export_Gateway::find_post_meta( $wpdb, $post_id ) as $meta ) {
+			/**
+			 * Filters whether to selectively skip post meta used for WXR exports.
+			 *
+			 * Returning a truthy value from the filter will skip the current meta
+			 * object from being exported.
+			 *
+			 * @since 3.3.0
+			 *
+			 * @param bool   $skip     Whether to skip the current post meta. Default false.
+			 * @param string $meta_key Current meta key.
+			 * @param object $meta     Current meta object.
+			 */
+			if ( ! apply_filters( 'wxr_export_skip_postmeta', false, $meta->meta_key, $meta ) ) {
+				yield $meta;
+			}
+		}
+	}
+
+	public static function comment_metadata( $wpdb, $comment_id ) {
+		foreach ( WP_Export_Gateway::find_comment_meta( $wpdb, $comment_id ) as $meta ) {
+			/**
+			 * Filters whether to selectively skip comment meta used for WXR exports.
+			 *
+			 * Returning a truthy value from the filter will skip the current meta
+			 * object from being exported.
+			 *
+			 * @since 4.0.0
+			 *
+			 * @param bool   $skip     Whether to skip the current comment meta. Default false.
+			 * @param string $meta_key Current meta key.
+			 * @param object $meta     Current meta object.
+			 */
+			if ( ! apply_filters( 'wxr_export_skip_commentmeta', false, $meta->meta_key, $meta ) ) {
+				yield $meta;
+			}
+		}
+	}
+
+	public static function comments( $wpdb, $post_id ) {
+		$_comments = WP_Export_Gateway::find_comments( $wpdb, $post_id );
+		return array_filter(
+			array_map( 'get_comment', $_comments ),
+			static function ( $comment ) {
+				return $comment instanceof WP_Comment;
+			}
+		);
+	}
+
+	public static function post_batches( $wpdb, $post_ids ) {
+		// Fetch 20 posts at a time rather than loading the entire table into memory.
+		while ( $next_posts = array_splice( $post_ids, 0, 20 ) ) {
+			yield WP_Export_Gateway::find_posts( $wpdb, $next_posts );
+		}
+	}
 }

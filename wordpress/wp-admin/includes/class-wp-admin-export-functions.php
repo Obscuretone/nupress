@@ -86,24 +86,8 @@ class WP_Admin_Export_Functions {
 
 	/** @see wxr_term_meta() */
 	public static function wxr_term_meta( &$wpdb, $term ) {
-		$termmeta = WP_Export_Gateway::find_term_meta( $wpdb, $term->term_id );
-
-		foreach ( $termmeta as $meta ) {
-			/**
-			 * Filters whether to selectively skip term meta used for WXR exports.
-			 *
-			 * Returning a truthy value from the filter will skip the current meta
-			 * object from being exported.
-			 *
-			 * @since 4.6.0
-			 *
-			 * @param bool   $skip     Whether to skip the current piece of term meta. Default false.
-			 * @param string $meta_key Current meta key.
-			 * @param object $meta     Current meta object.
-			 */
-			if ( ! apply_filters( 'wxr_export_skip_termmeta', false, $meta->meta_key, $meta ) ) {
-				printf( "\t\t<wp:termmeta>\n\t\t\t<wp:meta_key>%s</wp:meta_key>\n\t\t\t<wp:meta_value>%s</wp:meta_value>\n\t\t</wp:termmeta>\n", WP_Admin_Export_Functions::wxr_cdata( $meta->meta_key ), WP_Admin_Export_Functions::wxr_cdata( $meta->meta_value ) );
-			}
+		foreach ( WP_Export_Transaction::term_metadata( $wpdb, $term ) as $meta ) {
+			printf( "\t\t<wp:termmeta>\n\t\t\t<wp:meta_key>%s</wp:meta_key>\n\t\t\t<wp:meta_value>%s</wp:meta_value>\n\t\t</wp:termmeta>\n", WP_Admin_Export_Functions::wxr_cdata( $meta->meta_key ), WP_Admin_Export_Functions::wxr_cdata( $meta->meta_value ) );
 		}
 	}
 
@@ -456,11 +440,7 @@ class WP_Admin_Export_Functions {
 			// Fake being in the loop.
 			$wp_query->in_the_loop = true;
 
-			// Fetch 20 posts at a time rather than loading the entire table into memory.
-			while ( $next_posts = array_splice( $post_ids, 0, 20 ) ) {
-				$posts = WP_Export_Gateway::find_posts( $wpdb, $next_posts );
-
-				// Begin Loop.
+			foreach ( WP_Export_Transaction::post_batches( $wpdb, $post_ids ) as $posts ) {
 				foreach ( $posts as $post ) {
 					\setup_postdata( $post );
 
@@ -521,23 +501,7 @@ class WP_Admin_Export_Functions {
 	<?php endif; ?>
 				<?php WP_Admin_Export_Functions::wxr_post_taxonomy(); ?>
 				<?php
-					$postmeta = WP_Export_Gateway::find_post_meta( $wpdb, $post->ID );
-					foreach ( $postmeta as $meta ) :
-						/**
-						 * Filters whether to selectively skip post meta used for WXR exports.
-						 *
-						 * Returning a truthy value from the filter will skip the current meta
-						 * object from being exported.
-						 *
-						 * @since 3.3.0
-						 *
-						 * @param bool   $skip     Whether to skip the current post meta. Default false.
-						 * @param string $meta_key Current meta key.
-						 * @param object $meta     Current meta object.
-						 */
-						if ( apply_filters( 'wxr_export_skip_postmeta', false, $meta->meta_key, $meta ) ) {
-							continue;
-						}
+					foreach ( WP_Export_Transaction::post_metadata( $wpdb, $post->ID ) as $meta ) :
 						?>
 		<wp:postmeta>
 		<wp:meta_key><?php echo WP_Admin_Export_Functions::wxr_cdata( $meta->meta_key ); ?></wp:meta_key>
@@ -546,13 +510,7 @@ class WP_Admin_Export_Functions {
 					<?php
 		endforeach;
 
-					$_comments = WP_Export_Gateway::find_comments( $wpdb, $post->ID );
-					$comments  = array_filter(
-						array_map( 'get_comment', $_comments ),
-						static function ( $comment ) {
-							return $comment instanceof WP_Comment;
-						}
-					);
+					$comments = WP_Export_Transaction::comments( $wpdb, $post->ID );
 					foreach ( $comments as $c ) :
 						?>
 		<wp:comment>
@@ -569,23 +527,7 @@ class WP_Admin_Export_Functions {
 			<wp:comment_parent><?php echo (int) $c->comment_parent; ?></wp:comment_parent>
 			<wp:comment_user_id><?php echo (int) $c->user_id; ?></wp:comment_user_id>
 					<?php
-						$c_meta = WP_Export_Gateway::find_comment_meta( $wpdb, $c->comment_ID );
-						foreach ( $c_meta as $meta ) :
-							/**
-							 * Filters whether to selectively skip comment meta used for WXR exports.
-							 *
-							 * Returning a truthy value from the filter will skip the current meta
-							 * object from being exported.
-							 *
-							 * @since 4.0.0
-							 *
-							 * @param bool   $skip     Whether to skip the current comment meta. Default false.
-							 * @param string $meta_key Current meta key.
-							 * @param object $meta     Current meta object.
-							 */
-							if ( apply_filters( 'wxr_export_skip_commentmeta', false, $meta->meta_key, $meta ) ) {
-								continue;
-							}
+						foreach ( WP_Export_Transaction::comment_metadata( $wpdb, $c->comment_ID ) as $meta ) :
 							?>
 	<wp:commentmeta>
 	<wp:meta_key><?php echo WP_Admin_Export_Functions::wxr_cdata( $meta->meta_key ); ?></wp:meta_key>
