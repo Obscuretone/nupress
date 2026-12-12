@@ -186,36 +186,12 @@ if ( isset( $_GET['action'] ) ) {
 			exit;
 
 		case 'dodelete':
-			check_admin_referer( 'ms-users-delete' );
-			if ( ! ( WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) && WP_Capabilities_Functions::current_user_can( 'delete_users' ) ) ) {
-				\wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
-			}
-
-			$result = WP_User_Deletion_Transaction::delete_network_users(
-				$_POST['user'] ?? array(),
-				$_POST['blog'] ?? array(),
-				$_POST['delete'] ?? array()
+			$controller = new WP_Admin_Network_Users_Page_Controller(
+				check_admin_referer( ... ),
+				WP_Capabilities_Functions::current_user_can( ... ),
+				WP_User_Deletion_Transaction::delete_network_users( ... )
 			);
-			if ( WP_Load_Functions::is_wp_error( $result ) ) {
-				wp_redirect( \add_query_arg( 'error', $result->get_error_code(), WP_Link_Template_Functions::network_admin_url( 'users.php' ) ) );
-				exit;
-			}
-
-			if ( 1 === $result ) {
-				$deletefunction = 'delete';
-			} else {
-				$deletefunction = 'all_delete';
-			}
-
-			wp_redirect(
-				\add_query_arg(
-					array(
-						'updated' => 'true',
-						'action'  => $deletefunction,
-					),
-					WP_Link_Template_Functions::network_admin_url( 'users.php' )
-				)
-			);
+			wp_redirect( $controller->delete( $_POST ) );
 			exit;
 	}
 }
