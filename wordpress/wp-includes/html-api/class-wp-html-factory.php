@@ -96,4 +96,8 @@ final class WP_HTML_Factory {
 	public static function create_token_map(): WP_Token_Map {
 		return new WP_Token_Map();
 	}
+
+	public static function create_kses_processor( $html, $specified_allowed_html, $allowed_html, $allowed_protocols, $uri_attributes ): WP_Kses_Processor {
+		return new WP_Kses_Processor( $html, $specified_allowed_html, $allowed_html, $allowed_protocols, $uri_attributes );
+	}
 }

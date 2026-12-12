@@ -411,6 +411,7 @@ return array(
 	'wp_js_tinymce_wp_tinymce_functions' => 'wp-includes/js/tinymce/class-wp-js-tinymce-wp-tinymce-functions.php',
 	'wp_json_schema_functions' => 'wp-includes/class-wp-json-schema-functions.php',
 	'wp_kses_functions' => 'wp-includes/class-wp-kses-functions.php',
+	'wp_kses_processor' => 'wp-includes/html-api/class-wp-kses-processor.php',
 	'wp_l10n_functions' => 'wp-includes/class-wp-l10n-functions.php',
 	'wp_link_template_functions' => 'wp-includes/class-wp-link-template-functions.php',
 	'wp_links_list_table' => 'wp-admin/includes/class-wp-links-list-table.php',
