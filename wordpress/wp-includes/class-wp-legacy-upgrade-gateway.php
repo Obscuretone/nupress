@@ -154,4 +154,47 @@ class WP_Legacy_Upgrade_Gateway {
 		$wpdb->query( "UPDATE $wpdb->comments SET comment_date_gmt = DATE_ADD(comment_date, INTERVAL '$add_hours:$add_minutes' HOUR_MINUTE)" );
 		$wpdb->query( "UPDATE $wpdb->users SET user_registered = DATE_ADD(user_registered, INTERVAL '$add_hours:$add_minutes' HOUR_MINUTE)" );
 	}
+
+	public static function write_post_slug( $wpdb, $post_id, $slug ) {
+		return $wpdb->query( $wpdb->prepare( "UPDATE $wpdb->posts SET post_name = %s WHERE ID = %d", $slug, $post_id ) );
+	}
+
+	public static function write_category_slug( $wpdb, $category_id, $slug ) {
+		return $wpdb->update( $wpdb->categories, array( 'category_nicename' => $slug ), array( 'cat_ID' => $category_id ) );
+	}
+
+	public static function find_old_post_category( $wpdb, $post_id, $category_id ) {
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->post2cat WHERE post_id = %d AND category_id = %d", $post_id, $category_id ) );
+	}
+
+	public static function relocate_link_rating_images( $wpdb ) {
+		$sql = "UPDATE $wpdb->options
+		SET option_value = REPLACE(option_value, 'wp-links/links-images/', 'wp-images/links/')
+		WHERE option_name LIKE %s
+		AND option_value LIKE %s";
+		$wpdb->query( $wpdb->prepare( $sql, $wpdb->esc_like( 'links_rating_image' ) . '%', $wpdb->esc_like( 'wp-links/links-images/' ) . '%' ) );
+	}
+
+	public static function read_posts_pending_category_migration( $wpdb, $done_ids ) {
+		$catwhere = '';
+		if ( $done_ids ) {
+			$done_posts = array();
+			foreach ( $done_ids as $done_id ) {
+				$done_posts[] = (int) $done_id->post_id;
+			}
+			$catwhere = ' AND ID NOT IN (' . implode( ',', $done_posts ) . ')';
+		}
+
+		return $wpdb->get_results( "SELECT ID, post_category FROM $wpdb->posts WHERE post_category != '0' $catwhere" );
+	}
+
+	public static function insert_old_post_category( $wpdb, $post_id, $category_id ) {
+		return $wpdb->insert(
+			$wpdb->post2cat,
+			array(
+				'post_id'     => $post_id,
+				'category_id' => $category_id,
+			)
+		);
+	}
 }

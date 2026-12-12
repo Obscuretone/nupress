@@ -262,7 +262,7 @@ class WP_Admin_Upgrade_Functions {
 			foreach ( $posts as $post ) {
 				if ( '' === $post->post_name ) {
 					$newtitle = WP_Formatting_Functions::sanitize_title( $post->post_title );
-					$wpdb->query( $wpdb->prepare( "UPDATE $wpdb->posts SET post_name = %s WHERE ID = %d", $newtitle, $post->ID ) );
+					WP_Legacy_Upgrade_Gateway::write_post_slug( $wpdb, $post->ID, $newtitle );
 				}
 			}
 		}
@@ -271,40 +271,20 @@ class WP_Admin_Upgrade_Functions {
 		foreach ( $categories as $category ) {
 			if ( '' === $category->category_nicename ) {
 				$newtitle = WP_Formatting_Functions::sanitize_title( $category->cat_name );
-				$wpdb->update( $wpdb->categories, array( 'category_nicename' => $newtitle ), array( 'cat_ID' => $category->cat_ID ) );
+				WP_Legacy_Upgrade_Gateway::write_category_slug( $wpdb, $category->cat_ID, $newtitle );
 			}
 		}
 
-		$sql = "UPDATE $wpdb->options
-		SET option_value = REPLACE(option_value, 'wp-links/links-images/', 'wp-images/links/')
-		WHERE option_name LIKE %s
-		AND option_value LIKE %s";
-		$wpdb->query( $wpdb->prepare( $sql, $wpdb->esc_like( 'links_rating_image' ) . '%', $wpdb->esc_like( 'wp-links/links-images/' ) . '%' ) );
+		WP_Legacy_Upgrade_Gateway::relocate_link_rating_images( $wpdb );
 
 		$done_ids = WP_Legacy_Upgrade_Gateway::read_migrated_post_ids( $wpdb );
-		if ( $done_ids ) :
-			$done_posts = array();
-			foreach ( $done_ids as $done_id ) :
-				$done_posts[] = $done_id->post_id;
-			endforeach;
-			$catwhere = ' AND ID NOT IN (' . implode( ',', $done_posts ) . ')';
-		else :
-			$catwhere = '';
-		endif;
-
-		$allposts = $wpdb->get_results( "SELECT ID, post_category FROM $wpdb->posts WHERE post_category != '0' $catwhere" );
+		$allposts = WP_Legacy_Upgrade_Gateway::read_posts_pending_category_migration( $wpdb, $done_ids );
 		if ( $allposts ) :
 			foreach ( $allposts as $post ) {
 				// Check to see if it's already been imported.
-				$cat = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->post2cat WHERE post_id = %d AND category_id = %d", $post->ID, $post->post_category ) );
+				$cat = WP_Legacy_Upgrade_Gateway::find_old_post_category( $wpdb, $post->ID, $post->post_category );
 				if ( ! $cat && 0 !== (int) $post->post_category ) { // If there's no result.
-					$wpdb->insert(
-						$wpdb->post2cat,
-						array(
-							'post_id'     => $post->ID,
-							'category_id' => $post->post_category,
-						)
-					);
+					WP_Legacy_Upgrade_Gateway::insert_old_post_category( $wpdb, $post->ID, $post->post_category );
 				}
 			}
 		endif;
