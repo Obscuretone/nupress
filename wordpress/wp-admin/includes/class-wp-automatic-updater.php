@@ -73,6 +73,9 @@
 #[AllowDynamicProperties]
 class WP_Automatic_Updater {
 
+	/** @var callable Factory for WordPress error objects. */
+	private $wp_updater_error_factory = array( WP_Error_Factory::class, 'create' );
+
 	/** @var callable Factory for automatic skin objects. */
 	private $create_automatic_skin = array( WP_Upgrader_Factory::class, 'create_automatic_skin' );
 
@@ -94,7 +97,8 @@ class WP_Automatic_Updater {
 	/** @var callable Factory for theme upgrader objects. */
 	private $create_theme_upgrader = array( WP_Upgrader_Factory::class, 'create_theme_upgrader' );
 
-	public function __construct( ?array $instance_dependencies = null, ?callable $create_automatic_skin = null, ?callable $create_language_upgrader = null, ?callable $create_core_upgrader = null, ?callable $create_plugin_upgrader = null, ?callable $create_theme_upgrader = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_automatic_skin = null, ?callable $create_language_upgrader = null, ?callable $create_core_upgrader = null, ?callable $create_plugin_upgrader = null, ?callable $create_theme_upgrader = null, ?callable $create_error = null ) {
+		$this->wp_updater_error_factory = $create_error ?? $this->wp_updater_error_factory;
 		$this->create_core_upgrader = $create_core_upgrader ?? $this->create_core_upgrader;
 		$this->create_plugin_upgrader = $create_plugin_upgrader ?? $this->create_plugin_upgrader;
 		$this->create_theme_upgrader = $create_theme_upgrader ?? $this->create_theme_upgrader;
@@ -658,7 +662,7 @@ class WP_Automatic_Updater {
 
 		// If the filesystem is unavailable, false is returned.
 		if ( false === $upgrade_result ) {
-			$upgrade_result = new WP_Error( 'fs_unavailable', __( 'Could not access filesystem.' ) );
+			$upgrade_result = ( $this->wp_updater_error_factory )( 'fs_unavailable', __( 'Could not access filesystem.' ) );
 		}
 
 		if ( 'core' === $type ) {
@@ -720,7 +724,7 @@ class WP_Automatic_Updater {
 				sleep( 2 );
 
 				if ( $this->has_fatal_error() ) {
-					$upgrade_result = new WP_Error();
+					$upgrade_result = ( $this->wp_updater_error_factory )();
 					$temp_backup    = array(
 						array(
 							'dir'  => 'plugins',

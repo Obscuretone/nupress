@@ -110,7 +110,9 @@ class WP_Admin_Update_Core_Functions {
 	}
 
 	/** @see update_core() */
-	public static function update_core( &$wp_filesystem, &$_old_files, &$_old_requests_files, &$_new_bundled_files, &$wpdb, &$wp_dependency_wp_version, &$wp_theme_directories, $from, $to ) {
+	public static function update_core( &$wp_filesystem, &$_old_files, &$_old_requests_files, &$_new_bundled_files, &$wpdb, &$wp_dependency_wp_version, &$wp_theme_directories, $from, $to, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		/*
 		 * Give core update script an additional 300 seconds (5 minutes)
 		 * to finish updating large files when running on slower servers.
@@ -162,7 +164,7 @@ class WP_Admin_Update_Core_Functions {
 		if ( ! $distro ) {
 			$wp_filesystem->delete( $from, true );
 
-			return new WP_Error( 'insane_distro', __( 'The update could not be unpacked' ) );
+			return $create_error( 'insane_distro', __( 'The update could not be unpacked' ) );
 		}
 
 		/*
@@ -176,7 +178,7 @@ class WP_Admin_Update_Core_Functions {
 		if ( ! $wp_filesystem->copy( $from . $distro . 'wp-includes/version.php', $versions_file ) ) {
 			$wp_filesystem->delete( $from, true );
 
-			return new WP_Error(
+			return $create_error(
 				'copy_failed_for_version_file',
 				__( 'The update cannot be installed because some files could not be copied. This is usually due to inconsistent file permissions.' ),
 				'wp-includes/version.php'
@@ -236,7 +238,7 @@ class WP_Admin_Update_Core_Functions {
 		}
 
 		if ( ! $mysql_compat && ! $php_compat ) {
-			return new WP_Error(
+			return $create_error(
 				'php_mysql_not_compatible',
 				sprintf(
 					/* translators: 1: WordPress version number, 2: Minimum required PHP version number, 3: Minimum required MySQL version number, 4: Current PHP version number, 5: Current MySQL version number. */
@@ -249,7 +251,7 @@ class WP_Admin_Update_Core_Functions {
 				) . $php_update_message
 			);
 		} elseif ( ! $php_compat ) {
-			return new WP_Error(
+			return $create_error(
 				'php_not_compatible',
 				sprintf(
 					/* translators: 1: WordPress version number, 2: Minimum required PHP version number, 3: Current PHP version number. */
@@ -260,7 +262,7 @@ class WP_Admin_Update_Core_Functions {
 				) . $php_update_message
 			);
 		} elseif ( ! $mysql_compat ) {
-			return new WP_Error(
+			return $create_error(
 				'mysql_not_compatible',
 				sprintf(
 					/* translators: 1: WordPress version number, 2: Minimum required MySQL version number, 3: Current MySQL version number. */
@@ -273,7 +275,7 @@ class WP_Admin_Update_Core_Functions {
 		}
 
 		if ( isset( $required_php_extensions ) && is_array( $required_php_extensions ) ) {
-			$missing_extensions = new WP_Error();
+			$missing_extensions = $create_error();
 
 			foreach ( $required_php_extensions as $extension ) {
 				if ( extension_loaded( $extension ) ) {
@@ -373,7 +375,7 @@ class WP_Admin_Update_Core_Functions {
 				$error_data = version_compare( $old_wp_version, '3.7-beta2', '>' ) ? array_keys( $files_not_writable ) : '';
 
 				if ( $files_not_writable ) {
-					return new WP_Error(
+					return $create_error(
 						'files_not_writable',
 						__( 'The update cannot be installed because your site is unable to copy some files. This is usually due to inconsistent file permissions.' ),
 						implode( ', ', $error_data )
@@ -398,7 +400,7 @@ class WP_Admin_Update_Core_Functions {
 		$result = \copy_dir( $from . $distro, $to, $skip );
 
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
-			$result = new WP_Error(
+			$result = $create_error(
 				$result->get_error_code(),
 				$result->get_error_message(),
 				substr( $result->get_error_data(), strlen( $to ) )
@@ -409,7 +411,7 @@ class WP_Admin_Update_Core_Functions {
 		if ( ! WP_Load_Functions::is_wp_error( $result ) ) {
 			if ( ! $wp_filesystem->copy( $from . $distro . 'wp-includes/version.php', $to . 'wp-includes/version.php', true /* overwrite */ ) ) {
 				$wp_filesystem->delete( $from, true );
-				$result = new WP_Error(
+				$result = $create_error(
 					'copy_failed_for_version_file',
 					__( 'The update cannot be installed because your site is unable to copy some files. This is usually due to inconsistent file permissions.' ),
 					'wp-includes/version.php'
@@ -478,12 +480,12 @@ class WP_Admin_Update_Core_Functions {
 			$available_space = function_exists( 'disk_free_space' ) ? @disk_free_space( ABSPATH ) : false;
 
 			if ( $available_space && $total_size >= $available_space ) {
-				$result = new WP_Error( 'disk_full', __( 'There is not enough free disk space to complete the update.' ) );
+				$result = $create_error( 'disk_full', __( 'There is not enough free disk space to complete the update.' ) );
 			} else {
 				$result = \copy_dir( $from . $distro, $to, $skip );
 
 				if ( WP_Load_Functions::is_wp_error( $result ) ) {
-					$result = new WP_Error(
+					$result = $create_error(
 						$result->get_error_code() . '_retry',
 						$result->get_error_message(),
 						substr( $result->get_error_data(), strlen( $to ) )
@@ -521,7 +523,7 @@ class WP_Admin_Update_Core_Functions {
 					$result = \copy_dir( $from . $distro . 'wp-content/languages/', $wp_lang_dir );
 
 					if ( WP_Load_Functions::is_wp_error( $result ) ) {
-						$result = new WP_Error(
+						$result = $create_error(
 							$result->get_error_code() . '_languages',
 							$result->get_error_message(),
 							substr( $result->get_error_data(), strlen( $wp_lang_dir ) )
@@ -585,7 +587,7 @@ class WP_Admin_Update_Core_Functions {
 						}
 
 						if ( ! $wp_filesystem->copy( $from . $distro . 'wp-content/' . $file, $dest . $filename, FS_CHMOD_FILE ) ) {
-							$result = new WP_Error( "copy_failed_for_new_bundled_$type", __( 'Could not copy file.' ), $dest . $filename );
+							$result = $create_error( "copy_failed_for_new_bundled_$type", __( 'Could not copy file.' ), $dest . $filename );
 						}
 					} else {
 						if ( ! $development_build && $wp_filesystem->is_dir( $dest . $filename ) ) {
@@ -601,7 +603,7 @@ class WP_Admin_Update_Core_Functions {
 						 */
 						if ( WP_Load_Functions::is_wp_error( $_result ) ) {
 							if ( ! WP_Load_Functions::is_wp_error( $result ) ) {
-								$result = new WP_Error();
+								$result = $create_error();
 							}
 
 							$result->add(
