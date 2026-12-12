@@ -38,7 +38,8 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.8.0
 	 */
-	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
@@ -202,7 +203,7 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 
 		$sidebar = $this->get_sidebar( $request['id'] );
 		if ( ! $sidebar ) {
-			return new WP_Error( 'rest_sidebar_not_found', __( 'No sidebar exists with that id.' ), array( 'status' => 404 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_sidebar_not_found', __( 'No sidebar exists with that id.' ), array( 'status' => 404 ) );
 		}
 
 		return $this->prepare_item_for_response( $sidebar, $request );
@@ -281,7 +282,7 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 		 * This capability is required to access the widgets screen.
 		 */
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_manage_widgets',
 				__( 'Sorry, you are not allowed to manage widgets on this site.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )

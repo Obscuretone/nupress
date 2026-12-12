@@ -162,7 +162,7 @@ class WP_REST_Abilities_V1_List_Controller extends WP_REST_Controller {
 	public function get_item( $request ) {
 		$ability = WP_Abilities_Api_Functions::wp_has_ability( $request['name'] ) ? WP_Abilities_Api_Functions::wp_get_ability( $request['name'] ) : null;
 		if ( ! $ability || ! $ability->get_meta_item( 'show_in_rest' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_ability_not_found',
 				__( 'Ability not found.' ),
 				array( 'status' => 404 )

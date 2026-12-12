@@ -74,7 +74,8 @@ class WP_REST_Search_Controller extends WP_REST_Controller {
 	 * @param array $search_handlers List of search handlers to use in the controller. Each search
 	 *                               handler instance must extend the `WP_REST_Search_Handler` class.
 	 */
-	public function __construct( array $search_handlers, ?callable $create_response = null ) {
+	public function __construct( array $search_handlers, ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'search';
@@ -146,7 +147,7 @@ class WP_REST_Search_Controller extends WP_REST_Controller {
 		$result = $handler->search_items( $request );
 
 		if ( ! isset( $result[ WP_REST_Search_Handler::RESULT_IDS ] ) || ! is_array( $result[ WP_REST_Search_Handler::RESULT_IDS ] ) || ! isset( $result[ WP_REST_Search_Handler::RESULT_TOTAL ] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_search_handler_error',
 				__( 'Internal search handler error.' ),
 				array( 'status' => 500 )
@@ -171,7 +172,7 @@ class WP_REST_Search_Controller extends WP_REST_Controller {
 		$max_pages = (int) ceil( $total / $per_page );
 
 		if ( $page > $max_pages && $total > 0 ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_search_invalid_page_number',
 				__( 'The page number requested is larger than the number of pages available.' ),
 				array( 'status' => 400 )
@@ -412,7 +413,7 @@ class WP_REST_Search_Controller extends WP_REST_Controller {
 		$type = $request->get_param( self::PROP_TYPE );
 
 		if ( ! $type || ! is_string( $type ) || ! isset( $this->search_handlers[ $type ] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_search_invalid_type',
 				__( 'Invalid type parameter.' ),
 				array( 'status' => 400 )

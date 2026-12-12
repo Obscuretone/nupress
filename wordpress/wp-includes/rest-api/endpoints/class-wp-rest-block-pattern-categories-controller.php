@@ -21,7 +21,8 @@ class WP_REST_Block_Pattern_Categories_Controller extends WP_REST_Controller {
 	 *
 	 * @since 6.0.0
 	 */
-	public function __construct( ?callable $create_response = null ) {
+	public function __construct( ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'block-patterns/categories';
@@ -66,7 +67,7 @@ class WP_REST_Block_Pattern_Categories_Controller extends WP_REST_Controller {
 			}
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_cannot_view',
 			__( 'Sorry, you are not allowed to view the registered block pattern categories.' ),
 			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )

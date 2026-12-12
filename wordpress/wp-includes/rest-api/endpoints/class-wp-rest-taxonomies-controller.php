@@ -21,7 +21,8 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 	 *
 	 * @since 4.7.0
 	 */
-	public function __construct( ?callable $create_response = null ) {
+	public function __construct( ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'taxonomies';
@@ -95,7 +96,7 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 				}
 			}
 
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_view',
 				__( 'Sorry, you are not allowed to manage terms in this taxonomy.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -166,7 +167,7 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 			}
 
 			if ( 'edit' === $request['context'] && ! WP_Capabilities_Functions::current_user_can( $tax_obj->cap->assign_terms ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_forbidden_context',
 					__( 'Sorry, you are not allowed to manage terms in this taxonomy.' ),
 					array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -189,7 +190,7 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 		$tax_obj = \get_taxonomy( $request['taxonomy'] );
 
 		if ( empty( $tax_obj ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_taxonomy_invalid',
 				__( 'Invalid taxonomy.' ),
 				array( 'status' => 404 )

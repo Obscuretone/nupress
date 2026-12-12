@@ -21,7 +21,8 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.5.0
 	 */
-	public function __construct( ?callable $create_response = null ) {
+	public function __construct( ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'block-directory';
@@ -58,7 +59,7 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 	 */
 	public function get_items_permissions_check( $request ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'install_plugins' ) || ! WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_block_directory_cannot_view',
 				__( 'Sorry, you are not allowed to browse the block directory.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )

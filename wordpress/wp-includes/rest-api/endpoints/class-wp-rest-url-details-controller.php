@@ -22,7 +22,8 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.9.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->namespace = 'wp-block-editor/v1';
 		$this->rest_base = 'url-details';
 	}
@@ -135,7 +136,7 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 		$url = WP_Formatting_Functions::untrailingslashit( $request['url'] );
 
 		if ( empty( $url ) ) {
-			return new WP_Error( 'rest_invalid_url', __( 'Invalid URL' ), array( 'status' => 404 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_invalid_url', __( 'Invalid URL' ), array( 'status' => 404 ) );
 		}
 
 		// Transient per URL.
@@ -205,7 +206,7 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 			}
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_cannot_view_url_details',
 			__( 'Sorry, you are not allowed to process remote URLs.' ),
 			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -255,7 +256,7 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 
 		if ( WP_Http::OK !== WP_HTTP_Functions::wp_remote_retrieve_response_code( $response ) ) {
 			// Not saving the error response to cache since the error might be temporary.
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'no_response',
 				__( 'URL not found. Response returned a non-200 status code for this URL.' ),
 				array( 'status' => WP_Http::NOT_FOUND )
@@ -265,7 +266,7 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 		$remote_body = WP_HTTP_Functions::wp_remote_retrieve_body( $response );
 
 		if ( empty( $remote_body ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'no_content',
 				__( 'Unable to retrieve body from response at this URL.' ),
 				array( 'status' => WP_Http::NOT_FOUND )

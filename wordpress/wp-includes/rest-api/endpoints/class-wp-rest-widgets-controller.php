@@ -44,7 +44,8 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.8.0
 	 */
-	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
@@ -227,7 +228,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		$sidebar_id = WP_Widgets_Functions::wp_find_widgets_sidebar( $widget_id );
 
 		if ( is_null( $sidebar_id ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_widget_not_found',
 				__( 'No widget was found with that id.' ),
 				array( 'status' => 404 )
@@ -326,7 +327,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		$parsed_id     = WP_Widgets_Functions::wp_parse_widget_id( $widget_id );
 		$widget_object = $wp_widget_factory->get_widget_object( $parsed_id['id_base'] );
 		if ( is_null( $sidebar_id ) && $widget_object ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_widget_not_found',
 				__( 'No widget was found with that id.' ),
 				array( 'status' => 404 )
@@ -402,7 +403,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		$sidebar_id = WP_Widgets_Functions::wp_find_widgets_sidebar( $widget_id );
 
 		if ( is_null( $sidebar_id ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_widget_not_found',
 				__( 'No widget was found with that id.' ),
 				array( 'status' => 404 )
@@ -499,7 +500,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 	 */
 	protected function permissions_check( $request ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_manage_widgets',
 				__( 'Sorry, you are not allowed to manage widgets on this site.' ),
 				array(
@@ -562,7 +563,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 			$id            = $widget_object ? $id_base . '-' . $number : $id_base;
 			$creating      = true;
 		} else {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_invalid_widget',
 				__( 'Widget type (id_base) is required.' ),
 				array( 'status' => 400 )
@@ -570,7 +571,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! isset( $wp_registered_widget_updates[ $id_base ] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_invalid_widget',
 				__( 'The provided widget type (id_base) cannot be updated.' ),
 				array( 'status' => 400 )
@@ -579,7 +580,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 
 		if ( isset( $request['instance'] ) ) {
 			if ( ! $widget_object ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_invalid_widget',
 					__( 'Cannot set instance on a widget that does not extend WP_Widget.' ),
 					array( 'status' => 400 )
@@ -588,7 +589,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 
 			if ( isset( $request['instance']['raw'] ) ) {
 				if ( empty( $widget_object->widget_options['show_instance_in_rest'] ) ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_invalid_widget',
 						__( 'Widget type does not support raw instances.' ),
 						array( 'status' => 400 )
@@ -598,7 +599,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 			} elseif ( isset( $request['instance']['encoded'], $request['instance']['hash'] ) ) {
 				$serialized_instance = base64_decode( $request['instance']['encoded'] );
 				if ( ! hash_equals( wp_hash( $serialized_instance ), $request['instance']['hash'] ) ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_invalid_widget',
 						__( 'The provided instance is malformed.' ),
 						array( 'status' => 400 )
@@ -606,7 +607,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 				}
 				$instance = unserialize( $serialized_instance );
 			} else {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_invalid_widget',
 					__( 'The provided instance is invalid. Must contain raw OR encoded and hash.' ),
 					array( 'status' => 400 )
@@ -694,7 +695,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		$sidebar_id = $item['sidebar_id'];
 
 		if ( ! isset( $wp_registered_widgets[ $widget_id ] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_invalid_widget',
 				__( 'The requested widget is invalid.' ),
 				array( 'status' => 500 )

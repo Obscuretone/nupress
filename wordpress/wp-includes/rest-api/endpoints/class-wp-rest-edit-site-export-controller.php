@@ -21,7 +21,8 @@ class WP_REST_Edit_Site_Export_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.9.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->namespace = 'wp-block-editor/v1';
 		$this->rest_base = 'export';
 	}
@@ -57,7 +58,7 @@ class WP_REST_Edit_Site_Export_Controller extends WP_REST_Controller {
 			return true;
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_cannot_export_templates',
 			__( 'Sorry, you are not allowed to export templates and template parts.' ),
 			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )

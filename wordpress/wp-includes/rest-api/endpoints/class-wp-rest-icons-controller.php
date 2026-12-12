@@ -23,7 +23,8 @@ class WP_REST_Icons_Controller extends WP_REST_Controller {
 	 *
 	 * @since 7.0.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'icons';
 	}
@@ -114,7 +115,7 @@ class WP_REST_Icons_Controller extends WP_REST_Controller {
 			}
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_cannot_view',
 			__( 'Sorry, you are not allowed to view the registered icons.' ),
 			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -154,7 +155,7 @@ class WP_REST_Icons_Controller extends WP_REST_Controller {
 		$registered_collection = null !== $collection ? $collections_registry->get_registered( $collection ) : null;
 
 		if ( null !== $collection && ( null === $registered_collection || ! $registered_collection['public'] ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_icon_collection_not_found',
 				sprintf(
 					/* translators: %s: Icon collection slug. */
@@ -219,7 +220,7 @@ class WP_REST_Icons_Controller extends WP_REST_Controller {
 			: null;
 
 		if ( null === $icon || null === $collection || ! $collection['public'] ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_icon_not_found',
 				sprintf(
 					// translators: %s is the name of any user-provided name

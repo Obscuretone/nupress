@@ -28,7 +28,8 @@ class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.0.0
 	 */
-	public function __construct( ?array $instance_dependencies = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$this->namespace = 'wp/v2';
@@ -126,7 +127,7 @@ class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
 			$post = \get_post( $post_id );
 
 			if ( ! $post || ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'block_cannot_read',
 					__( 'Sorry, you are not allowed to read blocks of this post.' ),
 					array(
@@ -136,7 +137,7 @@ class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
 			}
 		} else {
 			if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'block_cannot_read',
 					__( 'Sorry, you are not allowed to read blocks as this user.' ),
 					array(
@@ -175,7 +176,7 @@ class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
 		$registered = $registry->get_registered( $request['name'] );
 
 		if ( null === $registered || ! $registered->is_dynamic() ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'block_invalid',
 				__( 'Invalid block.' ),
 				array(

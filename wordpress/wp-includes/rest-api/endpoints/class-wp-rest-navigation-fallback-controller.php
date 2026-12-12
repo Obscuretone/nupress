@@ -30,7 +30,8 @@ class WP_REST_Navigation_Fallback_Controller extends WP_REST_Controller {
 	 *
 	 * @since 6.3.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->namespace = 'wp-block-editor/v1';
 		$this->rest_base = 'navigation-fallback';
 		$this->post_type = 'wp_navigation';
@@ -73,7 +74,7 @@ class WP_REST_Navigation_Fallback_Controller extends WP_REST_Controller {
 
 		// Getting fallbacks requires creating and reading `wp_navigation` posts.
 		if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->create_posts ) || ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) || ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_create',
 				__( 'Sorry, you are not allowed to create Navigation Menus as this user.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -81,7 +82,7 @@ class WP_REST_Navigation_Fallback_Controller extends WP_REST_Controller {
 		}
 
 		if ( 'edit' === $request['context'] && ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit Navigation Menus as this user.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -103,7 +104,7 @@ class WP_REST_Navigation_Fallback_Controller extends WP_REST_Controller {
 		$post = WP_Navigation_Fallback::get_fallback();
 
 		if ( empty( $post ) ) {
-			return WP_REST_Api_Functions::rest_ensure_response( new WP_Error( 'no_fallback_menu', __( 'No fallback menu found.' ), array( 'status' => 404 ) ) );
+			return WP_REST_Api_Functions::rest_ensure_response( ( $this->wp_rest_error_factory )( 'no_fallback_menu', __( 'No fallback menu found.' ), array( 'status' => 404 ) ) );
 		}
 
 		$response = $this->prepare_item_for_response( $post, $request );

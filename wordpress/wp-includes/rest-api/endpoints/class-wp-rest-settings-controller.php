@@ -21,7 +21,8 @@ class WP_REST_Settings_Controller extends WP_REST_Controller {
 	 *
 	 * @since 4.7.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'settings';
 	}
@@ -190,7 +191,7 @@ class WP_REST_Settings_Controller extends WP_REST_Controller {
 				 * database.
 				 */
 				if ( WP_Load_Functions::is_wp_error( WP_REST_Api_Functions::rest_validate_value_from_schema( \get_option( $args['option_name'], false ), $args['schema'] ) ) ) {
-					return new WP_Error(
+					return ( $this->wp_rest_error_factory )(
 						'rest_invalid_stored_value',
 						/* translators: %s: Property name. */
 						sprintf( __( 'The %s property has an invalid stored value, and cannot be updated to null.' ), $name ),

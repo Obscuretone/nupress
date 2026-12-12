@@ -28,7 +28,8 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.8.0
 	 */
-	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
@@ -200,7 +201,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 	 */
 	protected function check_read_permission() {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_manage_widgets',
 				__( 'Sorry, you are not allowed to manage widgets on this site.' ),
 				array(
@@ -227,7 +228,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 			}
 		}
 
-		return new WP_Error( 'rest_widget_type_invalid', __( 'Invalid widget type.' ), array( 'status' => 404 ) );
+		return ( $this->wp_rest_error_factory )( 'rest_widget_type_invalid', __( 'Invalid widget type.' ), array( 'status' => 404 ) );
 	}
 
 	/**
@@ -480,7 +481,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 		$widget_object = $wp_widget_factory->get_widget_object( $id );
 
 		if ( ! $widget_object ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_invalid_widget',
 				__( 'Cannot preview a widget that does not extend WP_Widget.' ),
 				array( 'status' => 400 )
@@ -500,7 +501,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 		if ( isset( $request['instance']['encoded'], $request['instance']['hash'] ) ) {
 			$serialized_instance = base64_decode( $request['instance']['encoded'] );
 			if ( ! hash_equals( wp_hash( $serialized_instance ), $request['instance']['hash'] ) ) {
-				return new WP_Error(
+				return ( $this->wp_rest_error_factory )(
 					'rest_invalid_widget',
 					__( 'The provided instance is malformed.' ),
 					array( 'status' => 400 )

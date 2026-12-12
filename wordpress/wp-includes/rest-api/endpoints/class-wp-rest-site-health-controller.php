@@ -32,7 +32,8 @@ class WP_REST_Site_Health_Controller extends WP_REST_Controller {
 	 *
 	 * @param WP_Site_Health $site_health An instance of the site health class.
 	 */
-	public function __construct( $site_health ) {
+	public function __construct( $site_health, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->namespace = 'wp-site-health/v1';
 		$this->rest_base = 'tests';
 
@@ -318,7 +319,7 @@ class WP_REST_Site_Health_Controller extends WP_REST_Controller {
 		}
 
 		if ( isset( $all_sizes['total_size']['debug'] ) && 'not available' === $all_sizes['total_size']['debug'] ) {
-			return new WP_Error( 'not_available', __( 'Directory sizes could not be returned.' ), array( 'status' => 500 ) );
+			return ( $this->wp_rest_error_factory )( 'not_available', __( 'Directory sizes could not be returned.' ), array( 'status' => 500 ) );
 		}
 
 		return $all_sizes;

@@ -29,7 +29,8 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.0.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'themes';
 	}
@@ -107,7 +108,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 			return $this->check_read_active_theme_permission();
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_cannot_view_themes',
 			__( 'Sorry, you are not allowed to view themes.' ),
 			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -134,7 +135,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 			return $this->check_read_active_theme_permission();
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_cannot_view_themes',
 			__( 'Sorry, you are not allowed to view themes.' ),
 			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -159,7 +160,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 			}
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_cannot_view_active_theme',
 			__( 'Sorry, you are not allowed to view the active theme.' ),
 			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -177,7 +178,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 	public function get_item( $request ) {
 		$wp_theme = \wp_get_theme( $request['stylesheet'] );
 		if ( ! $wp_theme->exists() ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_theme_not_found',
 				__( 'Theme not found.' ),
 				array( 'status' => 404 )

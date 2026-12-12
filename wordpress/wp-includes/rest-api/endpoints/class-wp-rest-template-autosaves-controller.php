@@ -47,7 +47,8 @@ class WP_REST_Template_Autosaves_Controller extends WP_REST_Autosaves_Controller
 	 *
 	 * @param string $parent_post_type Post type of the parent.
 	 */
-	public function __construct( $parent_post_type, ?callable $create_response = null ) {
+	public function __construct( $parent_post_type, ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		parent::__construct( $parent_post_type );
 		$post_type_object       = \get_post_type_object( $parent_post_type );
@@ -211,7 +212,7 @@ class WP_REST_Template_Autosaves_Controller extends WP_REST_Autosaves_Controller
 		$autosave = WP_Revision_Functions::wp_get_post_autosave( $parent->ID );
 
 		if ( ! $autosave ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_post_no_autosave',
 				__( 'There is no autosave revision for this template.' ),
 				array( 'status' => 404 )

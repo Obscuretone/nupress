@@ -144,7 +144,7 @@ class WP_REST_Abilities_V1_Categories_Controller extends WP_REST_Controller {
 	public function get_item( $request ) {
 		$category = WP_Abilities_Api_Functions::wp_has_ability_category( $request['slug'] ) ? WP_Abilities_Api_Functions::wp_get_ability_category( $request['slug'] ) : null;
 		if ( ! $category ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_ability_category_not_found',
 				__( 'Ability category not found.' ),
 				array( 'status' => 404 )

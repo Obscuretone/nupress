@@ -21,7 +21,8 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 	 *
 	 * @since 4.7.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'statuses';
 	}
@@ -90,7 +91,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 				}
 			}
 
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_view',
 				__( 'Sorry, you are not allowed to manage post statuses.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -139,7 +140,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 		$status = \get_post_status_object( $request['status'] );
 
 		if ( empty( $status ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_status_invalid',
 				__( 'Invalid status.' ),
 				array( 'status' => 404 )
@@ -149,7 +150,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 		$check = $this->check_read_permission( $status );
 
 		if ( ! $check ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_read_status',
 				__( 'Cannot view status.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -197,7 +198,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 		$obj = \get_post_status_object( $request['status'] );
 
 		if ( empty( $obj ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_status_invalid',
 				__( 'Invalid status.' ),
 				array( 'status' => 404 )

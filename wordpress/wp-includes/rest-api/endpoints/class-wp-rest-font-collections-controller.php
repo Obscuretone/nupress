@@ -21,7 +21,8 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 	 *
 	 * @since 6.5.0
 	 */
-	public function __construct( ?callable $create_response = null ) {
+	public function __construct( ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->rest_base = 'font-collections';
 		$this->namespace = 'wp/v2';
@@ -82,7 +83,7 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 		$max_pages   = (int) ceil( $total_items / $per_page );
 
 		if ( $page > $max_pages && $total_items > 0 ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_post_invalid_page_number',
 				__( 'The page number requested is larger than the number of pages available.' ),
 				array( 'status' => 400 )
@@ -157,7 +158,7 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 		$collection = WP_Font_Library::get_instance()->get_font_collection( $slug );
 
 		if ( ! $collection ) {
-			return new WP_Error( 'rest_font_collection_not_found', __( 'Font collection not found.' ), array( 'status' => 404 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_font_collection_not_found', __( 'Font collection not found.' ), array( 'status' => 404 ) );
 		}
 
 		return $this->prepare_item_for_response( $collection, $request );
@@ -344,7 +345,7 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 			return true;
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_cannot_read',
 			__( 'Sorry, you are not allowed to access font collections.' ),
 			array(

@@ -41,7 +41,8 @@ class WP_REST_Block_Patterns_Controller extends WP_REST_Controller {
 	 *
 	 * @since 6.0.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'block-patterns/patterns';
 	}
@@ -85,7 +86,7 @@ class WP_REST_Block_Patterns_Controller extends WP_REST_Controller {
 			}
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_cannot_view',
 			__( 'Sorry, you are not allowed to view the registered block patterns.' ),
 			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )

@@ -89,7 +89,7 @@ class WP_REST_Abilities_V1_Run_Controller extends WP_REST_Controller {
 	public function execute_ability( $request ) {
 		$ability = WP_Abilities_Api_Functions::wp_has_ability( $request['name'] ) ? WP_Abilities_Api_Functions::wp_get_ability( $request['name'] ) : null;
 		if ( ! $ability ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_ability_not_found',
 				__( 'Ability not found.' ),
 				array( 'status' => 404 )
@@ -138,7 +138,7 @@ class WP_REST_Abilities_V1_Run_Controller extends WP_REST_Controller {
 		} elseif ( 'DELETE' === $expected_method ) {
 			$error_message = __( 'Abilities that perform destructive actions require DELETE method.' );
 		}
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_ability_invalid_method',
 			$error_message,
 			array( 'status' => 405 )
@@ -157,7 +157,7 @@ class WP_REST_Abilities_V1_Run_Controller extends WP_REST_Controller {
 	public function check_ability_permissions( $request ) {
 		$ability = WP_Abilities_Api_Functions::wp_has_ability( $request['name'] ) ? WP_Abilities_Api_Functions::wp_get_ability( $request['name'] ) : null;
 		if ( ! $ability || ! $ability->get_meta_item( 'show_in_rest' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_ability_not_found',
 				__( 'Ability not found.' ),
 				array( 'status' => 404 )
@@ -183,7 +183,7 @@ class WP_REST_Abilities_V1_Run_Controller extends WP_REST_Controller {
 			return $result;
 		}
 		if ( ! $result ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_ability_cannot_execute',
 				__( 'Sorry, you are not allowed to execute this ability.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )

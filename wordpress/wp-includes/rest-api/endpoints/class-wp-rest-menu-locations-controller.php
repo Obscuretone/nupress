@@ -21,7 +21,8 @@ class WP_REST_Menu_Locations_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.9.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'menu-locations';
 	}
@@ -129,7 +130,7 @@ class WP_REST_Menu_Locations_Controller extends WP_REST_Controller {
 	public function get_item( $request ) {
 		$registered_menus = \get_registered_nav_menus();
 		if ( ! array_key_exists( $request['location'], $registered_menus ) ) {
-			return new WP_Error( 'rest_menu_location_invalid', __( 'Invalid menu location.' ), array( 'status' => 404 ) );
+			return ( $this->wp_rest_error_factory )( 'rest_menu_location_invalid', __( 'Invalid menu location.' ), array( 'status' => 404 ) );
 		}
 
 		$location              = new stdClass();
@@ -157,7 +158,7 @@ class WP_REST_Menu_Locations_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_view',
 				__( 'Sorry, you are not allowed to view menu locations.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )

@@ -22,7 +22,8 @@ class WP_REST_Icon_Collections_Controller extends WP_REST_Controller {
 	 *
 	 * @since 7.1.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'icon-collections';
 	}
@@ -92,7 +93,7 @@ class WP_REST_Icon_Collections_Controller extends WP_REST_Controller {
 			}
 		}
 
-		return new WP_Error(
+		return ( $this->wp_rest_error_factory )(
 			'rest_cannot_view',
 			__( 'Sorry, you are not allowed to view the registered icon collections.' ),
 			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -170,7 +171,7 @@ class WP_REST_Icon_Collections_Controller extends WP_REST_Controller {
 		$collection = $registry->get_registered( $slug );
 
 		if ( null === $collection || ! $collection['public'] ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_icon_collection_not_found',
 				sprintf(
 					/* translators: %s: Icon collection slug. */

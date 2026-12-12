@@ -21,7 +21,8 @@ class WP_REST_Post_Types_Controller extends WP_REST_Controller {
 	 *
 	 * @since 4.7.0
 	 */
-	public function __construct( ?callable $create_response = null ) {
+	public function __construct( ?callable $create_response = null, ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'types';
@@ -91,7 +92,7 @@ class WP_REST_Post_Types_Controller extends WP_REST_Controller {
 				}
 			}
 
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_view',
 				__( 'Sorry, you are not allowed to edit posts in this post type.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -142,7 +143,7 @@ class WP_REST_Post_Types_Controller extends WP_REST_Controller {
 		$obj = \get_post_type_object( $request['type'] );
 
 		if ( empty( $obj ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_type_invalid',
 				__( 'Invalid post type.' ),
 				array( 'status' => 404 )
@@ -150,7 +151,7 @@ class WP_REST_Post_Types_Controller extends WP_REST_Controller {
 		}
 
 		if ( empty( $obj->show_in_rest ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_read_type',
 				__( 'Cannot view post type.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
@@ -158,7 +159,7 @@ class WP_REST_Post_Types_Controller extends WP_REST_Controller {
 		}
 
 		if ( 'edit' === $request['context'] && ! WP_Capabilities_Functions::current_user_can( $obj->cap->edit_posts ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit posts in this post type.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )

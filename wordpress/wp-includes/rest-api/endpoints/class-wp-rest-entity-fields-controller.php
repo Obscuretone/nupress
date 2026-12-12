@@ -28,7 +28,8 @@ class WP_REST_Entity_Fields_Controller extends WP_REST_Controller {
 	 *
 	 * @since 7.2.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_error = null ) {
+		$this->wp_rest_error_factory = $create_error ?? $this->wp_rest_error_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'entity-fields';
 	}
@@ -82,7 +83,7 @@ class WP_REST_Entity_Fields_Controller extends WP_REST_Controller {
 		$capability = $this->get_required_capability( $kind, $name );
 
 		if ( null === $capability ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_entity_fields_invalid_entity',
 				__( 'Invalid entity kind or name.' ),
 				array( 'status' => 404 )
@@ -90,7 +91,7 @@ class WP_REST_Entity_Fields_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $capability ) ) {
-			return new WP_Error(
+			return ( $this->wp_rest_error_factory )(
 				'rest_cannot_read',
 				__( 'Sorry, you are not allowed to read the fields of this entity.' ),
 				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
