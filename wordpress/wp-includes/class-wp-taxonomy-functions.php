@@ -2625,10 +2625,8 @@ class WP_Taxonomy_Functions {
 		$taxonomies = array();
 		// If no taxonomy, assume tt_ids.
 		if ( empty( $taxonomy ) ) {
-			$tt_ids = array_map( 'intval', $ids );
-			$tt_ids = implode( ', ', $tt_ids );
-			$terms  = $wpdb->get_results( "SELECT term_id, taxonomy FROM $wpdb->term_taxonomy WHERE term_taxonomy_id IN ($tt_ids)" );
-			$ids    = array();
+			$terms = WP_Taxonomy_Gateway::find_terms_for_taxonomy_ids( $wpdb, $ids );
+			$ids   = array();
 
 			foreach ( (array) $terms as $term ) {
 				$taxonomies[] = $term->taxonomy;
@@ -2939,7 +2937,7 @@ class WP_Taxonomy_Functions {
 		}
 
 		// If there are no shared term_taxonomy rows, there's nothing to do here.
-		$shared_tt_count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->term_taxonomy tt WHERE tt.term_id = %d AND tt.term_taxonomy_id != %d", $term_id, $term_taxonomy_id ) );
+		$shared_tt_count = WP_Taxonomy_Gateway::count_other_taxonomies( $wpdb, $term_id, $term_taxonomy_id );
 
 		if ( ! $shared_tt_count ) {
 			return $term_id;
@@ -2949,14 +2947,14 @@ class WP_Taxonomy_Functions {
 		 * Verify that the term_taxonomy_id passed to the function is actually associated with the term_id.
 		 * If there's a mismatch, it may mean that the term is already split. Return the actual term_id from the db.
 		 */
-		$check_term_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT term_id FROM $wpdb->term_taxonomy WHERE term_taxonomy_id = %d", $term_taxonomy_id ) );
+		$check_term_id = WP_Taxonomy_Gateway::find_term_id_for_taxonomy( $wpdb, $term_taxonomy_id );
 		if ( $check_term_id !== $term_id ) {
 			return $check_term_id;
 		}
 
 		// Pull up data about the currently shared slug, which we'll use to populate the new one.
 		if ( empty( $shared_term ) ) {
-			$shared_term = $wpdb->get_row( $wpdb->prepare( "SELECT t.* FROM $wpdb->terms t WHERE t.term_id = %d", $term_id ) );
+			$shared_term = WP_Taxonomy_Gateway::find_shared_term_row( $wpdb, $term_id );
 		}
 
 		$new_term_data = array(
@@ -2972,25 +2970,17 @@ class WP_Taxonomy_Functions {
 		$new_term_id = (int) $wpdb->insert_id;
 
 		// Update the existing term_taxonomy to point to the newly created term.
-		$wpdb->update(
-			$wpdb->term_taxonomy,
-			array( 'term_id' => $new_term_id ),
-			array( 'term_taxonomy_id' => $term_taxonomy_id )
-		);
+		WP_Taxonomy_Gateway::update_term_taxonomy( $wpdb, $term_taxonomy_id, array( 'term_id' => $new_term_id ) );
 
 		// Reassign child terms to the new parent.
 		if ( empty( $term_taxonomy ) ) {
-			$term_taxonomy = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->term_taxonomy WHERE term_taxonomy_id = %d", $term_taxonomy_id ) );
+			$term_taxonomy = WP_Taxonomy_Gateway::find_taxonomy_row( $wpdb, $term_taxonomy_id );
 		}
 
-		$children_tt_ids = $wpdb->get_col( $wpdb->prepare( "SELECT term_taxonomy_id FROM $wpdb->term_taxonomy WHERE parent = %d AND taxonomy = %s", $term_id, $term_taxonomy->taxonomy ) );
+		$children_tt_ids = WP_Taxonomy_Gateway::find_child_taxonomy_ids( $wpdb, $term_id, $term_taxonomy->taxonomy );
 		if ( ! empty( $children_tt_ids ) ) {
 			foreach ( $children_tt_ids as $child_tt_id ) {
-				$wpdb->update(
-					$wpdb->term_taxonomy,
-					array( 'parent' => $new_term_id ),
-					array( 'term_taxonomy_id' => $child_tt_id )
-				);
+				WP_Taxonomy_Gateway::update_term_taxonomy( $wpdb, $child_tt_id, array( 'parent' => $new_term_id ) );
 				WP_Taxonomy_Functions::clean_term_cache( $wpdb, $_wp_suspend_cache_invalidation, (int) $child_tt_id, '', false );
 			}
 		} else {
@@ -3007,7 +2997,7 @@ class WP_Taxonomy_Functions {
 		$taxonomies_to_clean = array( $term_taxonomy->taxonomy );
 
 		// Clean the cache for term taxonomies formerly shared with the current term.
-		$shared_term_taxonomies = $wpdb->get_col( $wpdb->prepare( "SELECT taxonomy FROM $wpdb->term_taxonomy WHERE term_id = %d", $term_id ) );
+		$shared_term_taxonomies = WP_Taxonomy_Gateway::find_term_taxonomy_names( $wpdb, $term_id );
 		$taxonomies_to_clean    = array_merge( $taxonomies_to_clean, $shared_term_taxonomies );
 
 		foreach ( $taxonomies_to_clean as $taxonomy_to_clean ) {
@@ -3024,13 +3014,7 @@ class WP_Taxonomy_Functions {
 		}
 
 		// If we've just split the final shared term, set the "finished" flag.
-		$shared_terms_exist = $wpdb->get_results(
-			"SELECT tt.term_id, t.*, count(*) as term_tt_count FROM {$wpdb->term_taxonomy} tt
-		 LEFT JOIN {$wpdb->terms} t ON t.term_id = tt.term_id
-		 GROUP BY t.term_id
-		 HAVING term_tt_count > 1
-		 LIMIT 1"
-		);
+		$shared_terms_exist = WP_Taxonomy_Gateway::find_shared_terms( $wpdb, 1 );
 		if ( ! $shared_terms_exist ) {
 			\update_option( 'finished_splitting_shared_terms', true );
 		}
@@ -3055,7 +3039,7 @@ class WP_Taxonomy_Functions {
 		$lock_name = 'term_split.lock';
 
 		// Try to lock.
-		$lock_result = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO `$wpdb->options` ( `option_name`, `option_value`, `autoload` ) VALUES (%s, %s, 'off') /* LOCK */", $lock_name, time() ) );
+		$lock_result = WP_Option_Gateway::insert_lock( $wpdb, $lock_name, time(), 'off' );
 
 		if ( ! $lock_result ) {
 			$lock_result = \get_option( $lock_name );
@@ -3071,13 +3055,7 @@ class WP_Taxonomy_Functions {
 		\update_option( $lock_name, time() );
 
 		// Get a list of shared terms (those with more than one associated row in term_taxonomy).
-		$shared_terms = $wpdb->get_results(
-			"SELECT tt.term_id, t.*, count(*) as term_tt_count FROM {$wpdb->term_taxonomy} tt
-		 LEFT JOIN {$wpdb->terms} t ON t.term_id = tt.term_id
-		 GROUP BY t.term_id
-		 HAVING term_tt_count > 1
-		 LIMIT 10"
-		);
+		$shared_terms = WP_Taxonomy_Gateway::find_shared_terms( $wpdb, 10 );
 
 		// No more terms, we're done here.
 		if ( ! $shared_terms ) {
@@ -3098,8 +3076,7 @@ class WP_Taxonomy_Functions {
 		$shared_terms = $_shared_terms;
 
 		// Get term taxonomy data for all shared terms.
-		$shared_term_ids = implode( ',', array_keys( $shared_terms ) );
-		$shared_tts      = $wpdb->get_results( "SELECT * FROM {$wpdb->term_taxonomy} WHERE `term_id` IN ({$shared_term_ids})" );
+		$shared_tts = WP_Taxonomy_Gateway::find_taxonomy_rows_for_terms( $wpdb, array_keys( $shared_terms ) );
 
 		// Split term data recording is slow, so we do it just once, outside the loop.
 		$split_term_data    = \get_option( '_split_terms', array() );
@@ -3158,19 +3135,7 @@ class WP_Taxonomy_Functions {
 
 	/** @see _wp_check_split_terms_in_menus() */
 	public static function _wp_check_split_terms_in_menus( &$wpdb, $term_id, $new_term_id, $term_taxonomy_id, $taxonomy ) {
-		$post_ids = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT m1.post_id
-		FROM {$wpdb->postmeta} AS m1
-			INNER JOIN {$wpdb->postmeta} AS m2 ON ( m2.post_id = m1.post_id )
-			INNER JOIN {$wpdb->postmeta} AS m3 ON ( m3.post_id = m1.post_id )
-		WHERE ( m1.meta_key = '_menu_item_type' AND m1.meta_value = 'taxonomy' )
-			AND ( m2.meta_key = '_menu_item_object' AND m2.meta_value = %s )
-			AND ( m3.meta_key = '_menu_item_object_id' AND m3.meta_value = %d )",
-				$taxonomy,
-				$term_id
-			)
-		);
+		$post_ids = WP_Taxonomy_Gateway::find_menu_items_for_term( $wpdb, $taxonomy, $term_id );
 
 		if ( $post_ids ) {
 			foreach ( $post_ids as $post_id ) {
@@ -3762,7 +3727,7 @@ class WP_Taxonomy_Functions {
 		// Get the object and term IDs and stick them in a lookup table.
 		$tax_obj      = WP_Taxonomy_Functions::get_taxonomy( $wp_taxonomies, $taxonomy );
 		$object_types = \esc_sql( $tax_obj->object_type );
-		$results      = $wpdb->get_results( "SELECT object_id, term_taxonomy_id FROM $wpdb->term_relationships INNER JOIN $wpdb->posts ON object_id = ID WHERE term_taxonomy_id IN (" . implode( ',', array_keys( $term_ids ) ) . ") AND post_type IN ('" . implode( "', '", $object_types ) . "') AND post_status = 'publish'" );
+		$results      = WP_Taxonomy_Gateway::find_published_relationships( $wpdb, array_keys( $term_ids ), $object_types );
 
 		foreach ( $results as $row ) {
 			$id = $term_ids[ $row->term_taxonomy_id ];

@@ -150,4 +150,72 @@ class WP_Taxonomy_Gateway {
 	public static function find_term_rows_by_id( $wpdb, $term_id ) {
 		return $wpdb->get_results( $wpdb->prepare( "SELECT t.*, tt.* FROM $wpdb->terms AS t INNER JOIN $wpdb->term_taxonomy AS tt ON t.term_id = tt.term_id WHERE t.term_id = %d", $term_id ) );
 	}
+
+	public static function count_other_taxonomies( $wpdb, $term_id, $term_taxonomy_id ) {
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->term_taxonomy tt WHERE tt.term_id = %d AND tt.term_taxonomy_id != %d", $term_id, $term_taxonomy_id ) );
+	}
+
+	public static function find_term_id_for_taxonomy( $wpdb, $term_taxonomy_id ) {
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT term_id FROM $wpdb->term_taxonomy WHERE term_taxonomy_id = %d", $term_taxonomy_id ) );
+	}
+
+	public static function find_shared_term_row( $wpdb, $term_id ) {
+		return $wpdb->get_row( $wpdb->prepare( "SELECT t.* FROM $wpdb->terms t WHERE t.term_id = %d", $term_id ) );
+	}
+
+	public static function find_taxonomy_row( $wpdb, $term_taxonomy_id ) {
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->term_taxonomy WHERE term_taxonomy_id = %d", $term_taxonomy_id ) );
+	}
+
+	public static function find_child_taxonomy_ids( $wpdb, $term_id, $taxonomy ) {
+		return $wpdb->get_col( $wpdb->prepare( "SELECT term_taxonomy_id FROM $wpdb->term_taxonomy WHERE parent = %d AND taxonomy = %s", $term_id, $taxonomy ) );
+	}
+
+	public static function find_term_taxonomy_names( $wpdb, $term_id ) {
+		return $wpdb->get_col( $wpdb->prepare( "SELECT taxonomy FROM $wpdb->term_taxonomy WHERE term_id = %d", $term_id ) );
+	}
+
+	public static function find_menu_items_for_term( $wpdb, $taxonomy, $term_id ) {
+		return $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT m1.post_id
+		FROM {$wpdb->postmeta} AS m1
+			INNER JOIN {$wpdb->postmeta} AS m2 ON ( m2.post_id = m1.post_id )
+			INNER JOIN {$wpdb->postmeta} AS m3 ON ( m3.post_id = m1.post_id )
+		WHERE ( m1.meta_key = '_menu_item_type' AND m1.meta_value = 'taxonomy' )
+			AND ( m2.meta_key = '_menu_item_object' AND m2.meta_value = %s )
+			AND ( m3.meta_key = '_menu_item_object_id' AND m3.meta_value = %d )",
+				$taxonomy,
+				$term_id
+			)
+		);
+	}
+
+	public static function find_shared_terms( $wpdb, $limit ) {
+		$limit = (int) $limit;
+
+		return $wpdb->get_results(
+			"SELECT tt.term_id, t.*, count(*) as term_tt_count FROM {$wpdb->term_taxonomy} tt
+		 LEFT JOIN {$wpdb->terms} t ON t.term_id = tt.term_id
+		 GROUP BY t.term_id
+		 HAVING term_tt_count > 1
+		 LIMIT $limit"
+		);
+	}
+
+	public static function find_taxonomy_rows_for_terms( $wpdb, $term_ids ) {
+		$shared_term_ids = implode( ',', array_map( 'intval', $term_ids ) );
+
+		return $wpdb->get_results( "SELECT * FROM {$wpdb->term_taxonomy} WHERE `term_id` IN ({$shared_term_ids})" );
+	}
+
+	public static function find_terms_for_taxonomy_ids( $wpdb, $ids ) {
+		$tt_ids = implode( ', ', array_map( 'intval', $ids ) );
+
+		return $wpdb->get_results( "SELECT term_id, taxonomy FROM $wpdb->term_taxonomy WHERE term_taxonomy_id IN ($tt_ids)" );
+	}
+
+	public static function find_published_relationships( $wpdb, $tt_ids, $object_types ) {
+		return $wpdb->get_results( "SELECT object_id, term_taxonomy_id FROM $wpdb->term_relationships INNER JOIN $wpdb->posts ON object_id = ID WHERE term_taxonomy_id IN (" . implode( ',', array_map( 'intval', $tt_ids ) ) . ") AND post_type IN ('" . implode( "', '", $object_types ) . "') AND post_status = 'publish'" );
+	}
 }

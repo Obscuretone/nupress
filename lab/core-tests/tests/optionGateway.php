@@ -56,4 +56,15 @@ class Tests_Nupress_OptionGateway extends WP_UnitTestCase {
 		$this->assertSame( 'fixture', WP_Option_Gateway::find_value_row( $wpdb, '_transient_nupress_current' )->option_value );
 		$this->assertSame( (string) $cutoff, WP_Option_Gateway::find_value_row( $wpdb, '_transient_timeout_nupress_current' )->option_value );
 	}
+
+	public function test_lock_insert_leaves_an_existing_lock_in_place() {
+		global $wpdb;
+
+		$option = 'nupress_migration_fixture.lock';
+
+		$this->assertSame( 1, WP_Option_Gateway::insert_lock( $wpdb, $option, 100, 'off' ) );
+		$this->assertSame( 0, WP_Option_Gateway::insert_lock( $wpdb, $option, 200, 'off' ) );
+		$this->assertSame( '100', WP_Option_Gateway::find_value_row( $wpdb, $option )->option_value );
+		$this->assertSame( 'off', WP_Option_Gateway::get_autoload( $wpdb, $option ) );
+	}
 }
