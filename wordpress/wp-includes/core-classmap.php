@@ -660,6 +660,7 @@ return array(
 	'wp_theme_json_resolver' => 'wp-includes/class-wp-theme-json-resolver.php',
 	'wp_theme_json_schema' => 'wp-includes/class-wp-theme-json-schema.php',
 	'wp_theme_previews_functions' => 'wp-includes/class-wp-theme-previews-functions.php',
+	'wp_theme_switch_transaction' => 'wp-includes/class-wp-theme-switch-transaction.php',
 	'wp_theme_templates_functions' => 'wp-includes/class-wp-theme-templates-functions.php',
 	'wp_themes_list_table' => 'wp-admin/includes/class-wp-themes-list-table.php',
 	'wp_token_map' => 'wp-includes/class-wp-token-map.php',
