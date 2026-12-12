@@ -24,4 +24,32 @@ class Tests_Update_Page_Controller extends WP_UnitTestCase {
 			}
 		}
 	}
+
+	public function test_plugin_upload_rejects_a_non_archive_after_checking_its_nonce() {
+		$user_id = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $user_id );
+		if ( is_multisite() ) {
+			grant_super_admin( $user_id );
+		}
+		add_filter( 'file_mod_allowed', '__return_true' );
+		$checked = null;
+		$controller = new WP_Admin_Update_Page_Controller( static function ( $action ) use ( &$checked ) {
+			$checked = $action;
+		} );
+		$files = array( 'pluginzip' => array( 'name' => 'fixture.txt' ) );
+
+		try {
+			try {
+				$controller->prepare_plugin_upload( $files );
+				$this->fail( 'A non-archive upload must be rejected.' );
+			} catch ( WPDieException $error ) {
+				$this->assertStringContainsString( 'Only .zip archives may be uploaded.', $error->getMessage() );
+			}
+			$this->assertSame( 'plugin-upload', $checked );
+		} finally {
+			if ( is_multisite() ) {
+				revoke_super_admin( $user_id );
+			}
+		}
+	}
 }
