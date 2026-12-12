@@ -174,21 +174,14 @@ class WP_Query_Functions {
 
 	/** @see _find_post_by_old_slug() */
 	public static function _find_post_by_old_slug( &$wpdb, &$wp_query, $post_type ) {
-		$query = $wpdb->prepare( "SELECT post_id FROM $wpdb->postmeta, $wpdb->posts WHERE ID = post_id AND post_type = %s AND meta_key = '_wp_old_slug' AND meta_value = %s", $post_type, WP_Query_Functions::get_query_var( $wp_query, 'name' ) );
-
-		/*
-		 * If year, monthnum, or day have been specified, make our query more precise
-		 * just in case there are multiple identical _wp_old_slug values.
-		 */
-		if ( WP_Query_Functions::get_query_var( $wp_query, 'year' ) ) {
-			$query .= $wpdb->prepare( ' AND YEAR(post_date) = %d', WP_Query_Functions::get_query_var( $wp_query, 'year' ) );
-		}
-		if ( WP_Query_Functions::get_query_var( $wp_query, 'monthnum' ) ) {
-			$query .= $wpdb->prepare( ' AND MONTH(post_date) = %d', WP_Query_Functions::get_query_var( $wp_query, 'monthnum' ) );
-		}
-		if ( WP_Query_Functions::get_query_var( $wp_query, 'day' ) ) {
-			$query .= $wpdb->prepare( ' AND DAYOFMONTH(post_date) = %d', WP_Query_Functions::get_query_var( $wp_query, 'day' ) );
-		}
+		$query = WP_Post_Gateway::build_old_slug_request(
+			$wpdb,
+			$post_type,
+			WP_Query_Functions::get_query_var( $wp_query, 'name' ),
+			WP_Query_Functions::get_query_var( $wp_query, 'year' ),
+			WP_Query_Functions::get_query_var( $wp_query, 'monthnum' ),
+			WP_Query_Functions::get_query_var( $wp_query, 'day' )
+		);
 
 		$key          = md5( $query );
 		$last_changed = WP_Functions_Functions::wp_cache_get_last_changed( 'posts' );
@@ -197,7 +190,7 @@ class WP_Query_Functions {
 		if ( false !== $cache ) {
 			$id = $cache;
 		} else {
-			$id = (int) $wpdb->get_var( $query );
+			$id = WP_Post_Gateway::fetch_redirect_id( $wpdb, $query );
 			wp_cache_set_salted( $cache_key, $id, 'post-queries', $last_changed );
 		}
 
@@ -206,20 +199,16 @@ class WP_Query_Functions {
 
 	/** @see _find_post_by_old_date() */
 	public static function _find_post_by_old_date( &$wpdb, &$wp_query, $post_type ) {
-		$date_query = '';
-		if ( WP_Query_Functions::get_query_var( $wp_query, 'year' ) ) {
-			$date_query .= $wpdb->prepare( ' AND YEAR(pm_date.meta_value) = %d', WP_Query_Functions::get_query_var( $wp_query, 'year' ) );
-		}
-		if ( WP_Query_Functions::get_query_var( $wp_query, 'monthnum' ) ) {
-			$date_query .= $wpdb->prepare( ' AND MONTH(pm_date.meta_value) = %d', WP_Query_Functions::get_query_var( $wp_query, 'monthnum' ) );
-		}
-		if ( WP_Query_Functions::get_query_var( $wp_query, 'day' ) ) {
-			$date_query .= $wpdb->prepare( ' AND DAYOFMONTH(pm_date.meta_value) = %d', WP_Query_Functions::get_query_var( $wp_query, 'day' ) );
-		}
+		$date_query = WP_Post_Gateway::build_old_date_clause(
+			$wpdb,
+			WP_Query_Functions::get_query_var( $wp_query, 'year' ),
+			WP_Query_Functions::get_query_var( $wp_query, 'monthnum' ),
+			WP_Query_Functions::get_query_var( $wp_query, 'day' )
+		);
 
 		$id = 0;
 		if ( $date_query ) {
-			$query        = $wpdb->prepare( "SELECT post_id FROM $wpdb->postmeta AS pm_date, $wpdb->posts WHERE ID = post_id AND post_type = %s AND meta_key = '_wp_old_date' AND post_name = %s" . $date_query, $post_type, WP_Query_Functions::get_query_var( $wp_query, 'name' ) );
+			$query        = WP_Post_Gateway::build_old_date_request( $wpdb, $post_type, WP_Query_Functions::get_query_var( $wp_query, 'name' ), $date_query );
 			$key          = md5( $query );
 			$last_changed = WP_Functions_Functions::wp_cache_get_last_changed( 'posts' );
 			$cache_key    = "find_post_by_old_date:$key";
@@ -227,10 +216,10 @@ class WP_Query_Functions {
 			if ( false !== $cache ) {
 				$id = $cache;
 			} else {
-				$id = (int) $wpdb->get_var( $query );
+				$id = WP_Post_Gateway::fetch_redirect_id( $wpdb, $query );
 				if ( ! $id ) {
 					// Check to see if an old slug matches the old date.
-					$id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts, $wpdb->postmeta AS pm_slug, $wpdb->postmeta AS pm_date WHERE ID = pm_slug.post_id AND ID = pm_date.post_id AND post_type = %s AND pm_slug.meta_key = '_wp_old_slug' AND pm_slug.meta_value = %s AND pm_date.meta_key = '_wp_old_date'" . $date_query, $post_type, WP_Query_Functions::get_query_var( $wp_query, 'name' ) ) );
+					$id = WP_Post_Gateway::find_id_by_old_slug_and_date( $wpdb, $post_type, WP_Query_Functions::get_query_var( $wp_query, 'name' ), $date_query );
 				}
 				wp_cache_set_salted( $cache_key, $id, 'post-queries', $last_changed );
 			}
@@ -681,7 +670,7 @@ class WP_Query_Functions {
 
 		// Some object cache drop-ins return integers as numeric strings, so is_int() cannot be used.
 		if ( ! is_numeric( $max_id ) || $max_id < 0 ) {
-			$max_id = (int) $wpdb->get_var( "SELECT MAX(ID) FROM {$wpdb->posts}" );
+			$max_id = WP_Post_Gateway::find_max_id( $wpdb );
 			wp_cache_set( 'max_post_id', $max_id, 'random-content', 10 * MINUTE_IN_SECONDS );
 		}
 
@@ -821,8 +810,7 @@ class WP_Query_Functions {
 				);
 			}
 
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The request is prepared by WP_Query::get_posts().
-			$post = $select_post( $wpdb->get_col( $request ) );
+			$post = $select_post( WP_Post_Gateway::fetch_sampled_post_ids( $wpdb, $request ) );
 
 			if ( null !== $post ) {
 				return array( $post );
@@ -869,8 +857,7 @@ class WP_Query_Functions {
 			$request = str_replace( $password_clause, '', $request );
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The request is prepared by WP_Query::get_posts().
-		$pool = array_map( 'intval', $wpdb->get_col( $request . ' ORDER BY RAND() LIMIT 1000' ) );
+		$pool = WP_Post_Gateway::fetch_random_post_pool( $wpdb, $request );
 		$post = $select_post( $pool );
 
 		/*

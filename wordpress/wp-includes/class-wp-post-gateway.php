@@ -630,4 +630,63 @@ class WP_Post_Gateway {
 
 		return $wpdb->get_var( $sql );
 	}
+
+	public static function build_old_slug_request( $wpdb, $post_type, $slug, $year, $month, $day ) {
+		$query = $wpdb->prepare( "SELECT post_id FROM $wpdb->postmeta, $wpdb->posts WHERE ID = post_id AND post_type = %s AND meta_key = '_wp_old_slug' AND meta_value = %s", $post_type, $slug );
+
+		/*
+		 * If year, monthnum, or day have been specified, make our query more precise
+		 * just in case there are multiple identical _wp_old_slug values.
+		 */
+		if ( $year ) {
+			$query .= $wpdb->prepare( ' AND YEAR(post_date) = %d', $year );
+		}
+		if ( $month ) {
+			$query .= $wpdb->prepare( ' AND MONTH(post_date) = %d', $month );
+		}
+		if ( $day ) {
+			$query .= $wpdb->prepare( ' AND DAYOFMONTH(post_date) = %d', $day );
+		}
+
+		return $query;
+	}
+
+	public static function build_old_date_clause( $wpdb, $year, $month, $day ) {
+		$date_query = '';
+		if ( $year ) {
+			$date_query .= $wpdb->prepare( ' AND YEAR(pm_date.meta_value) = %d', $year );
+		}
+		if ( $month ) {
+			$date_query .= $wpdb->prepare( ' AND MONTH(pm_date.meta_value) = %d', $month );
+		}
+		if ( $day ) {
+			$date_query .= $wpdb->prepare( ' AND DAYOFMONTH(pm_date.meta_value) = %d', $day );
+		}
+
+		return $date_query;
+	}
+
+	public static function build_old_date_request( $wpdb, $post_type, $slug, $date_query ) {
+		return $wpdb->prepare( "SELECT post_id FROM $wpdb->postmeta AS pm_date, $wpdb->posts WHERE ID = post_id AND post_type = %s AND meta_key = '_wp_old_date' AND post_name = %s" . $date_query, $post_type, $slug );
+	}
+
+	public static function find_id_by_old_slug_and_date( $wpdb, $post_type, $slug, $date_query ) {
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts, $wpdb->postmeta AS pm_slug, $wpdb->postmeta AS pm_date WHERE ID = pm_slug.post_id AND ID = pm_date.post_id AND post_type = %s AND pm_slug.meta_key = '_wp_old_slug' AND pm_slug.meta_value = %s AND pm_date.meta_key = '_wp_old_date'" . $date_query, $post_type, $slug ) );
+	}
+
+	public static function fetch_redirect_id( $wpdb, $request ) {
+		return (int) $wpdb->get_var( $request );
+	}
+
+	public static function find_max_id( $wpdb ) {
+		return (int) $wpdb->get_var( "SELECT MAX(ID) FROM {$wpdb->posts}" );
+	}
+
+	public static function fetch_sampled_post_ids( $wpdb, $request ) {
+		return $wpdb->get_col( $request );
+	}
+
+	public static function fetch_random_post_pool( $wpdb, $request ) {
+		return array_map( 'intval', $wpdb->get_col( $request . ' ORDER BY RAND() LIMIT 1000' ) );
+	}
 }
