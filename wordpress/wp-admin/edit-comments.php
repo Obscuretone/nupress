@@ -22,66 +22,8 @@ $pagenum       = $wp_list_table->get_pagenum();
 $doaction = $wp_list_table->current_action();
 
 if ( $doaction ) {
-	check_admin_referer( 'bulk-comments' );
-
-	if ( 'delete_all' === $doaction && ! empty( $_REQUEST['pagegen_timestamp'] ) ) {
-		/**
-		 * @global wpdb $wpdb WordPress database abstraction object.
-		 */
-		global $wpdb;
-
-		$comment_status = WP_Formatting_Functions::wp_unslash( $_REQUEST['comment_status'] );
-		$delete_time    = WP_Formatting_Functions::wp_unslash( $_REQUEST['pagegen_timestamp'] );
-		$comment_ids    = WP_Comment_Moderation_Transaction::find_bulk_delete_ids( $wpdb, $comment_status, $delete_time );
-		$doaction       = 'delete';
-	} elseif ( isset( $_REQUEST['delete_comments'] ) ) {
-		$comment_ids = $_REQUEST['delete_comments'];
-		$doaction    = $_REQUEST['action'];
-	} elseif ( isset( $_REQUEST['ids'] ) ) {
-		$comment_ids = array_map( 'absint', explode( ',', $_REQUEST['ids'] ) );
-	} elseif ( \wp_get_referer() ) {
-		wp_safe_redirect( \wp_get_referer() );
-		exit;
-	}
-
-	$redirect_to = WP_Functions_Functions::remove_query_arg(
-		array(
-			'trashed',
-			'untrashed',
-			'deleted',
-			'spammed',
-			'unspammed',
-			'approved',
-			'unapproved',
-			'ids',
-		),
-		\wp_get_referer()
-	);
-	$redirect_to = \add_query_arg( 'paged', $pagenum, $redirect_to );
-
-	WP_Comment_Functions::wp_defer_comment_counting( true );
-
-	$counts = WP_Comment_Moderation_Transaction::apply( $doaction, $comment_ids );
-
-	if ( ! in_array( $doaction, array( 'approve', 'unapprove', 'spam', 'unspam', 'trash', 'delete' ), true ) ) {
-		$screen = \get_current_screen()->id;
-
-		/** This action is documented in wp-admin/edit.php */
-		$redirect_to = apply_filters( "handle_bulk_actions-{$screen}", $redirect_to, $doaction, $comment_ids ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
-	}
-
-	WP_Comment_Functions::wp_defer_comment_counting( false );
-
-	foreach ( $counts as $status => $count ) {
-		if ( $count ) {
-			$redirect_to = \add_query_arg( $status, $count, $redirect_to );
-		}
-	}
-	if ( $counts['trashed'] || $counts['spammed'] ) {
-		$redirect_to = \add_query_arg( 'ids', implode( ',', $comment_ids ), $redirect_to );
-	}
-
-	wp_safe_redirect( $redirect_to );
+	$controller = new WP_Admin_Comments_List_Page_Controller( check_admin_referer( ... ) );
+	wp_safe_redirect( $controller->bulk_action( $doaction, $_REQUEST, $comment_ids, $pagenum ) );
 	exit;
 } elseif ( ! empty( $_GET['_wp_http_referer'] ) ) {
 	wp_redirect( WP_Functions_Functions::remove_query_arg( array( '_wp_http_referer', '_wpnonce' ), WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) );
