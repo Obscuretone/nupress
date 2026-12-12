@@ -246,21 +246,23 @@ class WP_Admin_File_Functions {
 	}
 
 	/** @see wp_edit_theme_plugin_file() */
-	public static function wp_edit_theme_plugin_file( &$request_cookies, &$request_server, $args ) {
+	public static function wp_edit_theme_plugin_file( &$request_cookies, &$request_server, $args, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( empty( $args['file'] ) ) {
-			return new WP_Error( 'missing_file' );
+			return $create_error( 'missing_file' );
 		}
 
 		if ( 0 !== WP_Functions_Functions::validate_file( $args['file'] ) ) {
-			return new WP_Error( 'bad_file' );
+			return $create_error( 'bad_file' );
 		}
 
 		if ( ! isset( $args['newcontent'] ) ) {
-			return new WP_Error( 'missing_content' );
+			return $create_error( 'missing_content' );
 		}
 
 		if ( ! isset( $args['nonce'] ) ) {
-			return new WP_Error( 'missing_nonce' );
+			return $create_error( 'missing_nonce' );
 		}
 
 		$file    = $args['file'];
@@ -275,19 +277,19 @@ class WP_Admin_File_Functions {
 			$plugin = $args['plugin'];
 
 			if ( ! WP_Capabilities_Functions::current_user_can( 'edit_plugins' ) ) {
-				return new WP_Error( 'unauthorized', __( 'Sorry, you are not allowed to edit plugins for this site.' ) );
+				return $create_error( 'unauthorized', __( 'Sorry, you are not allowed to edit plugins for this site.' ) );
 			}
 
 			if ( ! wp_verify_nonce( $args['nonce'], 'edit-plugin_' . $file ) ) {
-				return new WP_Error( 'nonce_failure' );
+				return $create_error( 'nonce_failure' );
 			}
 
 			if ( ! array_key_exists( $plugin, WP_Admin_Plugin_Functions::get_plugins() ) ) {
-				return new WP_Error( 'invalid_plugin' );
+				return $create_error( 'invalid_plugin' );
 			}
 
 			if ( 0 !== WP_Functions_Functions::validate_file( $file, WP_Admin_Plugin_Functions::get_plugin_files( $plugin ) ) ) {
-				return new WP_Error( 'bad_plugin_file_path', __( 'Sorry, that file cannot be edited.' ) );
+				return $create_error( 'bad_plugin_file_path', __( 'Sorry, that file cannot be edited.' ) );
 			}
 
 			$editable_extensions = WP_Admin_File_Functions::wp_get_plugin_file_editable_extensions( $plugin );
@@ -300,24 +302,24 @@ class WP_Admin_File_Functions {
 			$stylesheet = $args['theme'];
 
 			if ( 0 !== WP_Functions_Functions::validate_file( $stylesheet ) ) {
-				return new WP_Error( 'bad_theme_path' );
+				return $create_error( 'bad_theme_path' );
 			}
 
 			if ( ! WP_Capabilities_Functions::current_user_can( 'edit_themes' ) ) {
-				return new WP_Error( 'unauthorized', __( 'Sorry, you are not allowed to edit templates for this site.' ) );
+				return $create_error( 'unauthorized', __( 'Sorry, you are not allowed to edit templates for this site.' ) );
 			}
 
 			$theme = \wp_get_theme( $stylesheet );
 			if ( ! $theme->exists() ) {
-				return new WP_Error( 'non_existent_theme', __( 'The requested theme does not exist.' ) );
+				return $create_error( 'non_existent_theme', __( 'The requested theme does not exist.' ) );
 			}
 
 			if ( ! wp_verify_nonce( $args['nonce'], 'edit-theme_' . $stylesheet . '_' . $file ) ) {
-				return new WP_Error( 'nonce_failure' );
+				return $create_error( 'nonce_failure' );
 			}
 
 			if ( $theme->errors() && 'theme_no_stylesheet' === $theme->errors()->get_error_code() ) {
-				return new WP_Error(
+				return $create_error(
 					'theme_no_stylesheet',
 					__( 'The requested theme does not exist.' ) . ' ' . $theme->errors()->get_error_message()
 				);
@@ -344,7 +346,7 @@ class WP_Admin_File_Functions {
 
 			// Compare based on relative paths.
 			if ( 0 !== WP_Functions_Functions::validate_file( $file, array_keys( $allowed_files ) ) ) {
-				return new WP_Error( 'disallowed_theme_file', __( 'Sorry, that file cannot be edited.' ) );
+				return $create_error( 'disallowed_theme_file', __( 'Sorry, that file cannot be edited.' ) );
 			}
 
 			$real_file = $theme->get_stylesheet_directory() . '/' . $file;
@@ -352,12 +354,12 @@ class WP_Admin_File_Functions {
 			$is_active = ( WP_Theme_Functions::get_stylesheet() === $stylesheet || WP_Theme_Functions::get_template() === $stylesheet );
 
 		} else {
-			return new WP_Error( 'missing_theme_or_plugin' );
+			return $create_error( 'missing_theme_or_plugin' );
 		}
 
 		// Ensure file is real.
 		if ( ! is_file( $real_file ) ) {
-			return new WP_Error( 'file_does_not_exist', __( 'File does not exist! Please double check the name and try again.' ) );
+			return $create_error( 'file_does_not_exist', __( 'File does not exist! Please double check the name and try again.' ) );
 		}
 
 		// Ensure file extension is allowed.
@@ -365,27 +367,27 @@ class WP_Admin_File_Functions {
 		if ( preg_match( '/\.([^.]+)$/', $real_file, $matches ) ) {
 			$extension = strtolower( $matches[1] );
 			if ( ! in_array( $extension, $editable_extensions, true ) ) {
-				return new WP_Error( 'illegal_file_type', __( 'Files of this type are not editable.' ) );
+				return $create_error( 'illegal_file_type', __( 'Files of this type are not editable.' ) );
 			}
 		}
 
 		$previous_content = file_get_contents( $real_file );
 
 		if ( ! is_writable( $real_file ) ) {
-			return new WP_Error( 'file_not_writable' );
+			return $create_error( 'file_not_writable' );
 		}
 
 		$f = fopen( $real_file, 'w+' );
 
 		if ( false === $f ) {
-			return new WP_Error( 'file_not_writable' );
+			return $create_error( 'file_not_writable' );
 		}
 
 		$written = fwrite( $f, $content );
 		fclose( $f );
 
 		if ( false === $written ) {
-			return new WP_Error( 'unable_to_write', __( 'Unable to write to file.' ) );
+			return $create_error( 'unable_to_write', __( 'Unable to write to file.' ) );
 		}
 
 		WP_Admin_File_Functions::wp_opcache_invalidate( $request_server, $real_file, true );
@@ -510,7 +512,7 @@ class WP_Admin_File_Functions {
 					unset( $result['message'] );
 				}
 
-				return new WP_Error( 'php_error', $message, $result );
+				return $create_error( 'php_error', $message, $result );
 			}
 		}
 
@@ -618,10 +620,12 @@ class WP_Admin_File_Functions {
 	}
 
 	/** @see download_url() */
-	public static function download_url( $url, $timeout = 300, $signature_verification = false ) {
+	public static function download_url( $url, $timeout = 300, $signature_verification = false, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		// WARNING: The file is not automatically deleted, the script must delete or move the file.
 		if ( ! $url ) {
-			return new WP_Error( 'http_no_url', __( 'No URL Provided.' ) );
+			return $create_error( 'http_no_url', __( 'No URL Provided.' ) );
 		}
 
 		$url_path     = parse_url( $url, PHP_URL_PATH );
@@ -632,7 +636,7 @@ class WP_Admin_File_Functions {
 
 		$tmpfname = WP_Admin_File_Functions::wp_tempnam( $url_filename );
 		if ( ! $tmpfname ) {
-			return new WP_Error( 'http_no_file', __( 'Could not create temporary file.' ) );
+			return $create_error( 'http_no_file', __( 'Could not create temporary file.' ) );
 		}
 
 		$response = WP_HTTP_Functions::wp_safe_remote_get(
@@ -677,7 +681,7 @@ class WP_Admin_File_Functions {
 
 			unlink( $tmpfname );
 
-			return new WP_Error( 'http_404', trim( WP_HTTP_Functions::wp_remote_retrieve_response_message( $response ) ), $data );
+			return $create_error( 'http_404', trim( WP_HTTP_Functions::wp_remote_retrieve_response_message( $response ) ), $data );
 		}
 
 		$content_disposition = WP_HTTP_Functions::wp_remote_retrieve_header( $response, 'Content-Disposition' );
@@ -728,7 +732,7 @@ class WP_Admin_File_Functions {
 		$content_md5 = WP_HTTP_Functions::wp_remote_retrieve_header( $response, 'Content-MD5' );
 
 		if ( $content_md5 ) {
-			$md5_check = WP_Admin_File_Functions::verify_file_md5( $tmpfname, $content_md5 );
+			$md5_check = WP_Admin_File_Functions::verify_file_md5( $tmpfname, $content_md5, $create_error );
 
 			if ( WP_Load_Functions::is_wp_error( $md5_check ) ) {
 				unlink( $tmpfname );
@@ -791,7 +795,7 @@ class WP_Admin_File_Functions {
 			}
 
 			// Perform the checks.
-			$signature_verification = WP_Admin_File_Functions::verify_file_signature( $tmpfname, $signature, $url_filename );
+			$signature_verification = WP_Admin_File_Functions::verify_file_signature( $tmpfname, $signature, $url_filename, $create_error );
 		}
 
 		if ( WP_Load_Functions::is_wp_error( $signature_verification ) ) {
@@ -821,7 +825,9 @@ class WP_Admin_File_Functions {
 	}
 
 	/** @see verify_file_md5() */
-	public static function verify_file_md5( $filename, $expected_md5 ) {
+	public static function verify_file_md5( $filename, $expected_md5, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( 32 === strlen( $expected_md5 ) ) {
 			$expected_raw_md5 = pack( 'H*', $expected_md5 );
 		} elseif ( 24 === strlen( $expected_md5 ) ) {
@@ -836,7 +842,7 @@ class WP_Admin_File_Functions {
 			return true;
 		}
 
-		return new WP_Error(
+		return $create_error(
 			'md5_mismatch',
 			sprintf(
 				/* translators: 1: File checksum, 2: Expected checksum value. */
@@ -848,14 +854,16 @@ class WP_Admin_File_Functions {
 	}
 
 	/** @see verify_file_signature() */
-	public static function verify_file_signature( $filename, $signatures, $filename_for_errors = false ) {
+	public static function verify_file_signature( $filename, $signatures, $filename_for_errors = false, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! $filename_for_errors ) {
 			$filename_for_errors = WP_Formatting_Functions::wp_basename( $filename );
 		}
 
 		// Check we can process signatures.
 		if ( ! function_exists( 'sodium_crypto_sign_verify_detached' ) || ! in_array( 'sha384', array_map( 'strtolower', hash_algos() ), true ) ) {
-			return new WP_Error(
+			return $create_error(
 				'signature_verification_unsupported',
 				sprintf(
 					/* translators: %s: The filename of the package. */
@@ -889,7 +897,7 @@ class WP_Admin_File_Functions {
 			 * https://github.com/paragonie/sodium_compat#help-sodium_compat-is-slow-how-can-i-make-it-fast
 			 */
 			if ( ! $sodium_compat_is_fast ) {
-				return new WP_Error(
+				return $create_error(
 					'signature_verification_unsupported',
 					sprintf(
 						/* translators: %s: The filename of the package. */
@@ -907,7 +915,7 @@ class WP_Admin_File_Functions {
 		}
 
 		if ( ! $signatures ) {
-			return new WP_Error(
+			return $create_error(
 				'signature_verification_no_signature',
 				sprintf(
 					/* translators: %s: The filename of the package. */
@@ -955,7 +963,7 @@ class WP_Admin_File_Functions {
 
 		WP_Functions_Functions::reset_mbstring_encoding();
 
-		return new WP_Error(
+		return $create_error(
 			'signature_verification_failed',
 			sprintf(
 				/* translators: %s: The filename of the package. */
@@ -998,9 +1006,11 @@ class WP_Admin_File_Functions {
 	}
 
 	/** @see unzip_file() */
-	public static function unzip_file( &$wp_filesystem, $file, $to ) {
+	public static function unzip_file( &$wp_filesystem, $file, $to, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( ! $wp_filesystem || ! is_object( $wp_filesystem ) ) {
-			return new WP_Error( 'fs_unavailable', __( 'Could not access filesystem.' ) );
+			return $create_error( 'fs_unavailable', __( 'Could not access filesystem.' ) );
 		}
 
 		// Unzip can use a lot of memory, but not this much hopefully.
@@ -1038,7 +1048,7 @@ class WP_Admin_File_Functions {
 		 * @param bool $ziparchive Whether to use ZipArchive. Default true.
 		 */
 		if ( class_exists( 'ZipArchive', false ) && apply_filters( 'unzip_file_use_ziparchive', true ) ) {
-			$result = WP_Admin_File_Functions::_unzip_file_ziparchive( $wp_filesystem, $file, $to, $needed_dirs );
+			$result = WP_Admin_File_Functions::_unzip_file_ziparchive( $wp_filesystem, $file, $to, $needed_dirs, $create_error );
 			if ( true === $result ) {
 				return $result;
 			} elseif ( WP_Load_Functions::is_wp_error( $result ) ) {
@@ -1048,17 +1058,19 @@ class WP_Admin_File_Functions {
 			}
 		}
 		// Fall through to PclZip if ZipArchive is not available, or encountered an error opening the file.
-		return WP_Admin_File_Functions::_unzip_file_pclzip( $wp_filesystem, $file, $to, $needed_dirs );
+		return WP_Admin_File_Functions::_unzip_file_pclzip( $wp_filesystem, $file, $to, $needed_dirs, $create_error );
 	}
 
 	/** @see _unzip_file_ziparchive() */
-	public static function _unzip_file_ziparchive( &$wp_filesystem, $file, $to, $needed_dirs = array() ) {
+	public static function _unzip_file_ziparchive( &$wp_filesystem, $file, $to, $needed_dirs = array(), ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$z = new ZipArchive();
 
 		$zopen = $z->open( $file, ZIPARCHIVE::CHECKCONS );
 
 		if ( true !== $zopen ) {
-			return new WP_Error( 'incompatible_archive', __( 'Incompatible Archive.' ), array( 'ziparchive_error' => $zopen ) );
+			return $create_error( 'incompatible_archive', __( 'Incompatible Archive.' ), array( 'ziparchive_error' => $zopen ) );
 		}
 
 		$uncompressed_size = 0;
@@ -1068,7 +1080,7 @@ class WP_Admin_File_Functions {
 
 			if ( ! $info ) {
 				$z->close();
-				return new WP_Error( 'stat_failed_ziparchive', __( 'Could not retrieve file from archive.' ) );
+				return $create_error( 'stat_failed_ziparchive', __( 'Could not retrieve file from archive.' ) );
 			}
 
 			if ( str_starts_with( $info['name'], '__MACOSX/' ) ) { // Skip the OS X-created __MACOSX directory.
@@ -1106,7 +1118,7 @@ class WP_Admin_File_Functions {
 
 			if ( $available_space && ( $required_space > $available_space ) ) {
 				$z->close();
-				return new WP_Error(
+				return $create_error(
 					'disk_full_unzip_file',
 					__( 'Could not copy files. You may have run out of disk space.' ),
 					compact( 'uncompressed_size', 'available_space' )
@@ -1144,7 +1156,7 @@ class WP_Admin_File_Functions {
 			// Only check to see if the Dir exists upon creation failure. Less I/O this way.
 			if ( ! $wp_filesystem->mkdir( $_dir, FS_CHMOD_DIR ) && ! $wp_filesystem->is_dir( $_dir ) ) {
 				$z->close();
-				return new WP_Error( 'mkdir_failed_ziparchive', __( 'Could not create directory.' ), $_dir );
+				return $create_error( 'mkdir_failed_ziparchive', __( 'Could not create directory.' ), $_dir );
 			}
 		}
 
@@ -1173,7 +1185,7 @@ class WP_Admin_File_Functions {
 
 			if ( ! $info ) {
 				$z->close();
-				return new WP_Error( 'stat_failed_ziparchive', __( 'Could not retrieve file from archive.' ) );
+				return $create_error( 'stat_failed_ziparchive', __( 'Could not retrieve file from archive.' ) );
 			}
 
 			if ( str_ends_with( $info['name'], '/' ) ) { // Directory.
@@ -1193,12 +1205,12 @@ class WP_Admin_File_Functions {
 
 			if ( false === $contents ) {
 				$z->close();
-				return new WP_Error( 'extract_failed_ziparchive', __( 'Could not extract file from archive.' ), $info['name'] );
+				return $create_error( 'extract_failed_ziparchive', __( 'Could not extract file from archive.' ), $info['name'] );
 			}
 
 			if ( ! $wp_filesystem->put_contents( $to . $info['name'], $contents, FS_CHMOD_FILE ) ) {
 				$z->close();
-				return new WP_Error( 'copy_failed_ziparchive', __( 'Could not copy file.' ), $info['name'] );
+				return $create_error( 'copy_failed_ziparchive', __( 'Could not copy file.' ), $info['name'] );
 			}
 		}
 
@@ -1223,18 +1235,20 @@ class WP_Admin_File_Functions {
 	}
 
 	/** @see copy_dir() */
-	public static function copy_dir( &$wp_filesystem, &$request_server, $from, $to, $skip_list = array() ) {
+	public static function copy_dir( &$wp_filesystem, &$request_server, $from, $to, $skip_list = array(), ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		$dirlist = $wp_filesystem->dirlist( $from );
 
 		if ( false === $dirlist ) {
-			return new WP_Error( 'dirlist_failed_copy_dir', __( 'Directory listing failed.' ), basename( $from ) );
+			return $create_error( 'dirlist_failed_copy_dir', __( 'Directory listing failed.' ), basename( $from ) );
 		}
 
 		$from = WP_Formatting_Functions::trailingslashit( $from );
 		$to   = WP_Formatting_Functions::trailingslashit( $to );
 
 		if ( ! $wp_filesystem->exists( $to ) && ! $wp_filesystem->mkdir( $to ) ) {
-			return new WP_Error(
+			return $create_error(
 				'mkdir_destination_failed_copy_dir',
 				__( 'Could not create the destination directory.' ),
 				basename( $to )
@@ -1252,7 +1266,7 @@ class WP_Admin_File_Functions {
 					$wp_filesystem->chmod( $to . $filename, FS_CHMOD_FILE );
 
 					if ( ! $wp_filesystem->copy( $from . $filename, $to . $filename, true, FS_CHMOD_FILE ) ) {
-						return new WP_Error( 'copy_failed_copy_dir', __( 'Could not copy file.' ), $to . $filename );
+						return $create_error( 'copy_failed_copy_dir', __( 'Could not copy file.' ), $to . $filename );
 					}
 				}
 
@@ -1260,7 +1274,7 @@ class WP_Admin_File_Functions {
 			} elseif ( 'd' === $fileinfo['type'] ) {
 				if ( ! $wp_filesystem->is_dir( $to . $filename ) ) {
 					if ( ! $wp_filesystem->mkdir( $to . $filename, FS_CHMOD_DIR ) ) {
-						return new WP_Error( 'mkdir_failed_copy_dir', __( 'Could not create directory.' ), $to . $filename );
+						return $create_error( 'mkdir_failed_copy_dir', __( 'Could not create directory.' ), $to . $filename );
 					}
 				}
 
@@ -1273,7 +1287,7 @@ class WP_Admin_File_Functions {
 					}
 				}
 
-				$result = WP_Admin_File_Functions::copy_dir( $wp_filesystem, $request_server, $from . $filename, $to . $filename, $sub_skip_list );
+				$result = WP_Admin_File_Functions::copy_dir( $wp_filesystem, $request_server, $from . $filename, $to . $filename, $sub_skip_list, $create_error );
 
 				if ( WP_Load_Functions::is_wp_error( $result ) ) {
 					return $result;
@@ -1285,17 +1299,19 @@ class WP_Admin_File_Functions {
 	}
 
 	/** @see move_dir() */
-	public static function move_dir( &$wp_filesystem, &$request_server, $from, $to, $overwrite = false ) {
+	public static function move_dir( &$wp_filesystem, &$request_server, $from, $to, $overwrite = false, ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		if ( WP_Formatting_Functions::trailingslashit( strtolower( $from ) ) === WP_Formatting_Functions::trailingslashit( strtolower( $to ) ) ) {
-			return new WP_Error( 'source_destination_same_move_dir', __( 'The source and destination are the same.' ) );
+			return $create_error( 'source_destination_same_move_dir', __( 'The source and destination are the same.' ) );
 		}
 
 		if ( $wp_filesystem->exists( $to ) ) {
 			if ( ! $overwrite ) {
-				return new WP_Error( 'destination_already_exists_move_dir', __( 'The destination folder already exists.' ), $to );
+				return $create_error( 'destination_already_exists_move_dir', __( 'The destination folder already exists.' ), $to );
 			} elseif ( ! $wp_filesystem->delete( $to, true ) ) {
 				// Can't overwrite if the destination couldn't be deleted.
-				return new WP_Error( 'destination_not_deleted_move_dir', __( 'The destination directory already exists and could not be removed.' ) );
+				return $create_error( 'destination_not_deleted_move_dir', __( 'The destination directory already exists and could not be removed.' ) );
 			}
 		}
 
@@ -1321,11 +1337,11 @@ class WP_Admin_File_Functions {
 		// Fall back to a recursive copy.
 		if ( ! $wp_filesystem->is_dir( $to ) ) {
 			if ( ! $wp_filesystem->mkdir( $to, FS_CHMOD_DIR ) ) {
-				return new WP_Error( 'mkdir_failed_move_dir', __( 'Could not create directory.' ), $to );
+				return $create_error( 'mkdir_failed_move_dir', __( 'Could not create directory.' ), $to );
 			}
 		}
 
-		$result = WP_Admin_File_Functions::copy_dir( $wp_filesystem, $request_server, $from, $to, array( basename( $to ) ) );
+		$result = WP_Admin_File_Functions::copy_dir( $wp_filesystem, $request_server, $from, $to, array( basename( $to ) ), $create_error );
 
 		// Clear the source directory.
 		if ( true === $result ) {
@@ -1560,7 +1576,9 @@ class WP_Admin_File_Functions {
 	}
 
 	/** @see _unzip_file_pclzip() */
-	public static function _unzip_file_pclzip( &$wp_filesystem, $file, $to, $needed_dirs = array() ) {
+	public static function _unzip_file_pclzip( &$wp_filesystem, $file, $to, $needed_dirs = array(), ?callable $create_error = null ) {
+		$create_error ??= array( WP_Error_Factory::class, 'create' );
+
 		WP_Functions_Functions::mbstring_binary_safe_encoding();
 
 		require_once ABSPATH . 'wp-admin/includes/class-pclzip.php';
@@ -1573,11 +1591,11 @@ class WP_Admin_File_Functions {
 
 		// Is the archive valid?
 		if ( ! is_array( $archive_files ) ) {
-			return new WP_Error( 'incompatible_archive', __( 'Incompatible Archive.' ), $archive->errorInfo( true ) );
+			return $create_error( 'incompatible_archive', __( 'Incompatible Archive.' ), $archive->errorInfo( true ) );
 		}
 
 		if ( 0 === count( $archive_files ) ) {
-			return new WP_Error( 'empty_archive_pclzip', __( 'Empty archive.' ) );
+			return $create_error( 'empty_archive_pclzip', __( 'Empty archive.' ) );
 		}
 
 		$uncompressed_size = 0;
@@ -1610,7 +1628,7 @@ class WP_Admin_File_Functions {
 			$available_space = function_exists( 'disk_free_space' ) ? @disk_free_space( WP_CONTENT_DIR ) : false;
 
 			if ( $available_space && ( $required_space > $available_space ) ) {
-				return new WP_Error(
+				return $create_error(
 					'disk_full_unzip_file',
 					__( 'Could not copy files. You may have run out of disk space.' ),
 					compact( 'uncompressed_size', 'available_space' )
@@ -1647,7 +1665,7 @@ class WP_Admin_File_Functions {
 		foreach ( $needed_dirs as $_dir ) {
 			// Only check to see if the dir exists upon creation failure. Less I/O this way.
 			if ( ! $wp_filesystem->mkdir( $_dir, FS_CHMOD_DIR ) && ! $wp_filesystem->is_dir( $_dir ) ) {
-				return new WP_Error( 'mkdir_failed_pclzip', __( 'Could not create directory.' ), $_dir );
+				return $create_error( 'mkdir_failed_pclzip', __( 'Could not create directory.' ), $_dir );
 			}
 		}
 
@@ -1674,7 +1692,7 @@ class WP_Admin_File_Functions {
 			}
 
 			if ( ! $wp_filesystem->put_contents( $to . $archive_file['filename'], $archive_file['content'], FS_CHMOD_FILE ) ) {
-				return new WP_Error( 'copy_failed_pclzip', __( 'Could not copy file.' ), $archive_file['filename'] );
+				return $create_error( 'copy_failed_pclzip', __( 'Could not copy file.' ), $archive_file['filename'] );
 			}
 		}
 
