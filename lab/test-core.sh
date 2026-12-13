@@ -113,7 +113,7 @@ fi
 
 # The URL validation tests need example.com to resolve without giving the suite Internet access.
 wp_lab_docker run --rm --network "$run" --user "$(id -u):$(id -g)" --cpus 2 \
-    -e WP_TEST_FIXTURE="$fixture" -e XDG_CACHE_HOME=/tmp/nupress-test-cache \
+    -e WP_TEST_FIXTURE="$fixture" -e XDG_CACHE_HOME=/tmp/nupress-test-cache -e XDEBUG_MODE=coverage \
     --add-host example.com:172.66.147.243 --add-host example.org:104.20.26.136 \
     --tmpfs /tmp:exec,size=1g --entrypoint /bin/sh \
     -v "$fixtures:/fixtures:ro" -v "$PWD/wordpress:/candidate:ro" \
