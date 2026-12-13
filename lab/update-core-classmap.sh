@@ -1,12 +1,13 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+. ./lab/docker.sh
 
 draft=$(mktemp .lab-tests/classmap.XXXXXX)
 trap 'rm -f "$draft"' EXIT
-image=$(sudo -n docker-compose images -q wordpress)
+image=$(wp_lab_compose images -q wordpress)
 test -n "$image"
-sudo -n docker run --rm --network none --entrypoint php \
+wp_lab_docker run --rm --network none --entrypoint php \
     -v "$PWD/wordpress:/core:ro" -v "$PWD/lab:/lab:ro" \
     -v "$PWD/.lab-tests/vendor:/deps:ro" "$image" \
     /lab/build-core-classmap.php /core /deps/autoload.php "${1:-}" > "$draft"

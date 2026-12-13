@@ -1,9 +1,10 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+. ./lab/docker.sh
 
-image=$(sudo -n docker-compose images -q wordpress)
-sudo -n docker run --rm -i --network none -v "$PWD/wordpress:/core:ro" --entrypoint sh "$image" <<'SH'
+image=$(wp_lab_compose images -q wordpress)
+wp_lab_docker run --rm -i --network none -v "$PWD/wordpress:/core:ro" --entrypoint sh "$image" <<'SH'
 set -eu
 root=$(mktemp -d)
 ln -s /core/wp-includes "$root/wp-includes"

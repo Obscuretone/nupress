@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+. ./lab/docker.sh
 umask 077
 
 if [ ! -f .env ]; then
@@ -24,7 +25,7 @@ if [ ! -f .lab-secrets/admin-password ]; then
     openssl rand -hex 32 > .lab-secrets/admin-password
 fi
 
-sudo -n docker-compose config --quiet
-sudo -n docker-compose up -d --wait --wait-timeout 120
-sudo -n docker-compose exec -T wordpress chown www-data:www-data /var/www/html/wp-content/uploads
-sudo -n docker-compose exec -T wordpress php /lab/install.php < .lab-secrets/admin-password
+wp_lab_compose config --quiet
+wp_lab_compose up -d --wait --wait-timeout 120
+wp_lab_compose exec -T wordpress chown www-data:www-data /var/www/html/wp-content/uploads
+wp_lab_compose exec -T wordpress php /lab/install.php < .lab-secrets/admin-password

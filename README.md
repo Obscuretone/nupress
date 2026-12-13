@@ -10,21 +10,21 @@ nupress is a private CMS fork based on the upstream WordPress 7.2 release. Each 
 
 ## Run the lab
 
-On Defiant, run `./lab/bootstrap.sh` from the checkout, then `./lab/check.py`. The bootstrap requires Docker Compose, OpenSSL, and the host’s existing Docker sudo access. The checks use Python 3.
+Run `./lab/bootstrap.sh` from the checkout, then `./lab/check.py`. On the Mac, the scripts use Docker Desktop and `docker compose`. On Defiant, they use the lab’s existing Docker sudo access. The lab also requires OpenSSL and Python 3.
 
-Open an SSH tunnel to Defiant with local port `8789` forwarded to `127.0.0.1:8789` on the server. The site is at `http://127.0.0.1:8789/`. The synthetic admin username is `lab-admin`. Its password is in `.lab-secrets/admin-password` on Defiant.
+Open `http://127.0.0.1:8789/` on the host running the lab. To use the Defiant lab remotely, forward that port over SSH. The synthetic admin username is `lab-admin`, with its password in `.lab-secrets/admin-password` in the lab checkout.
 
-MySQL and uploaded files use named Docker volumes. The container reads core and the bundled themes and plugins from the Git checkout. Run the checks from Defiant after switching chapters.
+MySQL and uploaded files use named Docker volumes. The container reads core and the bundled themes and plugins from the Git checkout. Recreate the WordPress container when changing the staged document root, then run the checks.
 
 ## Chapter 2 — Prerequisites and test commands
 
 Git records the upstream release, the tested baseline, and a separate branch for each chapter. The Compose image pins the PHP version used by both the site and the test runner. Follow [WordPress PHP Coding Standards](https://developer.wordpress.org/coding-standards/wordpress-coding-standards/php/) for changed core code, and use Git search or an editor’s project search to check all callers.
 
-Run these checks from the Defiant checkout at the baseline and after each chapter:
+Run these checks from the lab checkout at the baseline and after each chapter. On Defiant, use `sudo -n docker-compose` for the direct Compose command.
 
 ```sh
 ./lab/check.py
-sudo -n docker-compose exec -T wordpress php /lab/check-sitemaps.php
+docker compose exec -T wordpress php /lab/check-sitemaps.php
 ./lab/test-core.sh
 ./lab/test-core.sh -c tests/phpunit/multisite.xml
 ```
@@ -45,13 +45,13 @@ WP_TEST_IMAGE=wpcms-core-test:xsl ./lab/test-core.sh -c tests/phpunit/multisite.
 
 WordPress registers the class-map autoloader before its initialization class includes. The map holds 295 eligible WordPress-owned symbols at their existing paths. Executable or conditional files, duplicate declarations, bundled code, and classes whose parents require existing loaders retain their load paths. The report accounts for those definitions before the Chapter 4 consolidation.
 
-After preparing the test dependencies in Chapter 2, regenerate or verify the map on Defiant:
+After preparing the test dependencies in Chapter 2, regenerate or verify the map:
 
 ```sh
 ./lab/update-core-classmap.sh
 ./lab/update-core-classmap.sh --check
 ./lab/update-core-classmap.sh --report
-sudo -n docker-compose exec -T wordpress php /lab/check-core-autoload.php
+docker compose exec -T wordpress php /lab/check-core-autoload.php
 ```
 
 The isolated check loads each mapped symbol and verifies its class file. The HTTP and sitemap checks exercise the normal boot sequence.
