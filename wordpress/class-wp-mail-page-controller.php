@@ -11,6 +11,34 @@ class WP_Mail_Page_Controller {
 		private Closure $create_pop3
 	) {}
 
+	/** Runs the Post by Email entry point after WordPress has loaded. */
+	public static function dispatch( Closure $create_controller, &$mailserver_url, &$controller ): void {
+		/** This filter is documented in wp-admin/options.php */
+		if ( ! apply_filters( 'enable_post_by_email_configuration', true ) ) {
+			\wp_die( __( 'This action has been disabled by the administrator.' ), 403 );
+		}
+
+		$mailserver_url = \get_option( 'mailserver_url' );
+		if ( empty( $mailserver_url ) || 'mail.example.com' === $mailserver_url ) {
+			\wp_die( __( 'This action has been disabled by the administrator.' ), 403 );
+		}
+
+		/**
+		 * Fires to allow a plugin to do a complete takeover of Post by Email.
+		 *
+		 * @since 2.9.0
+		 */
+		do_action( 'wp-mail.php' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+
+		require_once ABSPATH . WPINC . '/class-pop3.php';
+		if ( ! defined( 'WP_MAIL_INTERVAL' ) ) {
+			define( 'WP_MAIL_INTERVAL', 5 * MINUTE_IN_SECONDS );
+		}
+
+		$controller = $create_controller( WP_MAIL_INTERVAL );
+		$controller();
+	}
+
 	public function __invoke(): void {
 		$last_checked = WP_Option_Functions::get_transient( 'mailserver_last_checked' );
 

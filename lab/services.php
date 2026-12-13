@@ -41,6 +41,15 @@ require_once '/var/www/html/wp-includes/class-wp-page-response.php';
 return new WP_Lab_Service_Container(
 	array(
 		'router' => static fn () => new WP_Lab_Page_Router(),
+		'post-by-email' => static fn () => static function (): void {
+			global $mailserver_url, $controller;
+
+			WP_Mail_Page_Controller::dispatch(
+				static fn ( $interval ) => new WP_Mail_Page_Controller( $interval, WP_Mail_Factory::create_pop3( ... ) ),
+				$mailserver_url,
+				$controller
+			);
+		},
 		'links-opml' => static fn () => new WP_Lab_Opml_Controller(
 			new WP_Links_Opml_Page_Controller( $_GET, WP_Category_Functions::get_categories( ... ), get_bookmarks( ... ) ),
 			static fn () => WP_Page_Response::for_headers( array( 'Content-Type: text/xml; charset=' . get_option( 'blog_charset' ) ) )

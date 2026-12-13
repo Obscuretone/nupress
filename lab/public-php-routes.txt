@@ -126,7 +126,7 @@
 /wp-includes/js/tinymce/wp-tinymce.php wp-includes/js/tinymce/wp-tinymce.php
 /wp-links-opml.php wp-links-opml.php wp-load.php links-opml
 /wp-login.php wp-login.php
-/wp-mail.php wp-mail.php
+/wp-mail.php wp-mail.php wp-load.php post-by-email
 /wp-signup.php wp-signup.php
 /wp-trackback.php wp-trackback.php
 /xmlrpc.php xmlrpc.php

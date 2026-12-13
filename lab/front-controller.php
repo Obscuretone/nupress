@@ -25,7 +25,7 @@ if ( '' !== $_lab_route['setup'] ) {
 }
 if ( '' !== $_lab_route['service'] ) {
 	$_lab_controller = $_lab_services->get( $_lab_route['service'] );
-	$_lab_controller()->send();
+	$_lab_controller()?->send();
 	return;
 }
 unset( $_lab_route, $_lab_router, $_lab_services );
