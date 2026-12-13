@@ -59,9 +59,15 @@ Development started in a Docker lab on a Linux server. During Chapter 16 we move
 
 We chose to keep WordPress as the foundation for NuPress. Existing sites depend on its plugin and theme APIs, database schema, stored objects and public URLs. Keeping those contracts lets us change internal components one at a time and compare behavior against stock WordPress.
 
-We [moved application classes out of the WordPress root](https://github.com/Obscuretone/nupress/commit/9b539aa2ad), [adopted PHP-FIG interfaces in the lab runtime](https://github.com/Obscuretone/nupress/commit/38616996b8), and [fixed the compatibility problems found in review](https://github.com/Obscuretone/nupress/commit/1e1159aaab). The rebrand also kept historical WordPress attribution and identifiers that integrations rely on.
+| Decision | What shipped |
+| --- | --- |
+| Put extracted classes with WordPress core | Moved 13 class files from the application root into `wordpress/wp-includes/`, regenerated the class map, and checked the early cron bootstrap. [Root layout commit](https://github.com/Obscuretone/nupress/commit/9b539aa2ad) |
+| Use standard interfaces in the lab runtime | Applied PHP-FIG contracts to the container and lab-owned HTTP responses after the root layout cleanup. [PHP-FIG commit](https://github.com/Obscuretone/nupress/commit/38616996b8) |
+| Qualify compatibility before release | Added reproducible fixtures and fixed regressions involving plugin subclasses, object-cache drop-ins, serialized objects and legacy URLs. The NuPress rebrand retained historical attribution and identifiers that integrations use. [Fixture commit](https://github.com/Obscuretone/nupress/commit/d152312bc5) · [Compatibility commit](https://github.com/Obscuretone/nupress/commit/1e1159aaab) |
 
-The [published revision](https://github.com/Obscuretone/nupress/commit/c37ba83249f6d1e12a5a4953e1f8368c21b592dc) passed 32,933 single-site tests and 33,818 multisite tests with zero failures. Both suites reported 86 warnings, with 78 skips in single-site and 81 in multisite. The strict matrix ran 968 tests with zero skips or failures. The lab covers stock WordPress and the documented fixtures. Before migrating an existing site, rehearse the upgrade with a copy of its database, plugins, theme and uploads.
+The [first published revision](https://github.com/Obscuretone/nupress/commit/c37ba83249f6d1e12a5a4953e1f8368c21b592dc) passed 32,933 single-site tests and 33,818 multisite tests with zero failures. Both suites reported 86 warnings, with 78 skips in single-site and 81 in multisite. The strict matrix ran 968 tests with zero skips or failures.
+
+Two WordPress follow-ups remain open. The HTML parser fixtures still include unsupported markup cases. The multisite subdomain fixture needed a test-only correction for the expected site ID type, and submission of that correction upstream was deferred. The lab covers stock WordPress and the documented fixtures. Before migrating an existing site, rehearse the upgrade with a copy of its database, plugins, theme and uploads.
 
 ## PHP-FIG standards
 
@@ -74,4 +80,23 @@ The adopted [PHP-FIG standards](https://www.php-fig.org/psr/) are scoped to NuPr
 | PSR-11 | The [request container](../lab/src/Container.php) resolves named services and uses the standard exceptions for missing services and factory failures. |
 | PSR-7, PSR-15 and PSR-17 | The lab represents requests and responses with PSR-7 messages. [PSR-15 handlers](../lab/src/Http/FixedResponseHandler.php) use PSR-17 factories to build the lab's 404 and retired asset responses. |
 
-The [PHP-FIG contract check](../lab/check-psr.php) exercises autoloading, container lookup and exceptions, request creation, and handler output. Run it in the active lab with `docker compose exec -T wordpress php /lab/check-psr.php`. Run `phpcs --standard=PSR12 lab/src lab/services.php` with PHP_CodeSniffer to check the coding conventions. After changing the dependencies locked in [`lab/composer.lock`](../lab/composer.lock), rebuild the runtime with `docker compose up -d --build wordpress`.
+The [front controller](../lab/front-controller.php) uses the standard HTTP handler for unrecognized PHP routes and retired script and stylesheet concatenation endpoints. Other routes still call WordPress page handlers, which retain their bootstrap order, header handling and streaming behavior. The lab has no separate logger (PSR-3), cache (PSR-6 or PSR-16), link provider (PSR-13), event dispatcher (PSR-14), outgoing HTTP client (PSR-18) or clock (PSR-20). Those concerns stay with the existing WordPress or PHP APIs.
+
+### Runtime versions
+
+At the [PHP-FIG implementation checkpoint](https://github.com/Obscuretone/nupress/commit/38616996b8), [`lab/composer.lock`](../lab/composer.lock) pinned `psr/container` 1.1.2, `psr/http-message` 2.0, `psr/http-server-handler` 1.0.2 and `psr/http-factory` 1.1.0. The runtime uses `nyholm/psr7` 1.8.3 and `nyholm/psr7-server` 1.1.0 for the HTTP objects and request creation. The [Dockerfile](../lab/Dockerfile) installs the locked dependencies into the runtime image. Rebuild it with `docker compose up -d --build wordpress` after changing the lockfile.
+
+### How we verified it
+
+Run the [contract check](../lab/check-psr.php) against the active lab and the style check from the repository root with PHP_CodeSniffer 4.0.4 on your `PATH`. The contract check verifies class loading, cached service instances, missing entries and factory errors, query parameters, and the status, content type and body of the three lab responses.
+
+```sh
+docker compose exec -T wordpress php /lab/check-psr.php
+phpcs --standard=PSR12 lab/src lab/services.php
+bash lab/test-http-parity.sh
+```
+
+| Checkpoint | Verification |
+| --- | --- |
+| [PHP-FIG implementation](https://github.com/Obscuretone/nupress/commit/38616996b8) | 32,924 single-site and 33,809 multisite tests, plus 398 single-site and 410 multisite AJAX tests, with zero failures. The main suites each reported 86 warnings and had 95 and 97 skips respectively. Each AJAX suite had one skip. The installed site, public endpoints and multisite HTTP checks passed. |
+| [Public closeout](https://github.com/Obscuretone/nupress/commit/de22493858) | Rechecked the PHP-FIG contracts, style with zero warnings, HTTP parity with stock WordPress in both permalink modes, and upgraded multisite through Apache. The router edit changed only whitespace. |
