@@ -27,22 +27,22 @@ Run these checks from the lab checkout at the baseline and after each chapter. O
 ```sh
 ./lab/check.py
 docker compose exec -T wordpress php /lab/check-sitemaps.php
-./lab/test-core.sh
-./lab/test-core.sh -c tests/phpunit/multisite.xml
+./lab/test-core.sh --verbose
+./lab/test-core.sh --verbose -c tests/phpunit/multisite.xml
+./lab/test-fixtures.sh
 docker compose exec -T wordpress php /lab/check-psr.php
 ```
 
-The core runner stages the current checkout in a temporary container and uses the upstream WordPress 7.2.0 tests. It starts a fresh MySQL database on a temporary private Docker network for each run. First use fetches the pinned test source and PHPUnit into the Git-ignored `.lab-tests/` directory. Extra PHPUnit arguments, such as `--group sitemaps`, can narrow an iteration while working on a chapter. Record the complete configured suites and any upstream skips before advancing the chapter branch.
+The core runner stages the current checkout in a temporary container and uses the upstream WordPress 7.2.0 tests. It starts a fresh database on an internal Docker network for each run. First use fetches the pinned test source and PHPUnit into the Git-ignored `.lab-tests/` directory and builds the test image. That image has XSL for sitemap tests, Xdebug for header assertions, and `de_DE.UTF-8` for decimal-comma tests. Extra PHPUnit arguments, such as `--group sitemaps`, can narrow an iteration while working on a chapter.
 
-To include the sitemap renderer's XSL tests, build a test image from the installed Compose image:
+`test-fixtures.sh` runs both AJAX suites and checks fixture-dependent cases with `--fail-on-skipped`. It runs focused checks against real Memcached, MariaDB, and MariaDB with `utf8mb3` post columns. It also covers subdomain routing, legacy multisite file rewriting, debug logging, and unlimited PHP memory. Each check starts its own temporary database. Use the same selection to rerun an individual fixture, for example:
 
 ```sh
-sudo -n docker tag "$(sudo -n docker-compose images -q wordpress)" wpcms-core-test:base
-sudo -n env DOCKER_BUILDKIT=0 docker build --build-arg WORDPRESS_IMAGE=wpcms-core-test:base \
-    -t wpcms-core-test:xsl -f lab/core-tests/Dockerfile lab/core-tests
-WP_TEST_IMAGE=wpcms-core-test:xsl ./lab/test-core.sh
-WP_TEST_IMAGE=wpcms-core-test:xsl ./lab/test-core.sh -c tests/phpunit/multisite.xml
+WP_TEST_FIXTURE=legacy-charset ./lab/test-core.sh --fail-on-skipped \
+    --filter test_saving_post_emoji_uses_the_storage_charset
 ```
+
+The full core runs report the upstream skip reasons. The regular suite still includes cases gated on unsupported HTML parser behavior, specific PHP or ImageMagick versions, and historical database behavior. Run `./lab/test-core.sh --verbose --group html-api-web-platform-tests` to audit the upstream HTML parser fixtures separately. The live `external-http` group needs Internet access and is excluded by the upstream configuration used in this offline lab. Record the full results and the strict fixture results before advancing a chapter branch.
 
 ## Chapter 3 — Core autoloading
 

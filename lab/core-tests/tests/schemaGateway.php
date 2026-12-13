@@ -4,6 +4,31 @@
  * @group upgrade
  */
 class Tests_Nupress_SchemaGateway extends WP_UnitTestCase {
+	public function test_schema_update_preserves_an_existing_191_character_index_prefix() {
+		global $wpdb;
+
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		$table   = $wpdb->prefix . 'nupress_index_prefix';
+		$columns = 'slug varchar(255) COLLATE utf8mb4_unicode_ci';
+		$create  = "CREATE TABLE $table ($columns, KEY slug_key (slug(191))) ENGINE=InnoDB";
+		$desired = "CREATE TABLE $table (\n$columns,\nKEY slug_key (slug)\n) ENGINE=InnoDB";
+
+		remove_filter( 'query', array( $this, '_create_temporary_tables' ) );
+		remove_filter( 'query', array( $this, '_drop_temporary_tables' ) );
+		try {
+			$this->assertTrue( $wpdb->query( $create ) );
+			$index = $wpdb->get_row( "SHOW INDEX FROM $table WHERE Key_name = 'slug_key'" );
+			$this->assertNotNull( $index );
+			$this->assertSame( 191, (int) $index->Sub_part );
+			$this->assertSame( array(), dbDelta( $desired, false ) );
+		} finally {
+			$wpdb->query( "DROP TABLE IF EXISTS $table" );
+			add_filter( 'query', array( $this, '_create_temporary_tables' ) );
+			add_filter( 'query', array( $this, '_drop_temporary_tables' ) );
+		}
+	}
+
 	public function test_legacy_options_migration_deduplicates_before_changing_keys() {
 		$database = new class() {
 			public $options = 'fixture_options';

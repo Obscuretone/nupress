@@ -5,11 +5,21 @@ define( 'WP_DEFAULT_THEME', 'default' );
 define( 'WP_DEBUG', true );
 define( 'SCRIPT_DEBUG', true );
 
+$fixture = getenv( 'WP_TEST_FIXTURE' );
+if ( 'debug-log' === $fixture ) {
+	define( 'WP_DEBUG_DISPLAY', true );
+	define( 'WP_DEBUG_LOG', true );
+} elseif ( 'unlimited-memory' === $fixture ) {
+	define( 'WP_MAX_MEMORY_LIMIT', -1 );
+} elseif ( 'subdomains' === $fixture && ! defined( 'WP_INSTALLING' ) ) {
+	define( 'SUBDOMAIN_INSTALL', true );
+}
+
 define( 'DB_NAME', 'wordpress_test' );
 define( 'DB_USER', 'wordpress_test' );
 define( 'DB_PASSWORD', 'disposable-test-fixture' );
 define( 'DB_HOST', 'mysql-test' );
-define( 'DB_CHARSET', 'utf8mb4' );
+define( 'DB_CHARSET', 'legacy-charset' === $fixture ? 'utf8mb3' : 'utf8mb4' );
 define( 'DB_COLLATE', '' );
 $table_prefix = 'wptests_';
 

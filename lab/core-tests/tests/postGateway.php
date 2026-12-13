@@ -4,6 +4,26 @@
  * @group post
  */
 class Tests_Nupress_PostGateway extends WP_UnitTestCase {
+	public function test_saving_post_emoji_uses_the_storage_charset() {
+		global $wpdb;
+
+		$legacy = 'legacy-charset' === getenv( 'WP_TEST_FIXTURE' );
+		$emoji  = 'Text ' . "\u{1F680}";
+		$stored = $legacy ? 'Text &#x1f680;' : $emoji;
+		$id     = self::factory()->post->create();
+		$fields = array( 'post_title', 'post_content', 'post_excerpt' );
+
+		foreach ( $fields as $field ) {
+			$this->assertSame( $legacy ? 'utf8mb3' : 'utf8mb4', $wpdb->get_col_charset( $wpdb->posts, $field ) );
+		}
+
+		$this->assertSame( $id, wp_update_post( array( 'ID' => $id ) + array_fill_keys( $fields, $emoji ), true ) );
+		$post = get_post( $id );
+		foreach ( $fields as $field ) {
+			$this->assertSame( $stored, $post->$field, $field );
+		}
+	}
+
 	public function test_deleting_a_page_moves_children_and_attachments_to_its_parent() {
 		$root_id    = self::factory()->post->create( array( 'post_type' => 'page' ) );
 		$parent_id  = self::factory()->post->create( array( 'post_type' => 'page', 'post_parent' => $root_id ) );

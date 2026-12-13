@@ -20,6 +20,7 @@ services:
   wordpress:
     build:
       context: ./lab
+      target: runtime
     env_file: .lab-secrets/wordpress.env
     depends_on:
       mysql:
