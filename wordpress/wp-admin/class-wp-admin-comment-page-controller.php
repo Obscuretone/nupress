@@ -13,7 +13,8 @@ class WP_Admin_Comment_Page_Controller {
 		private Closure $check_referer,
 		private Closure $get_comment,
 		private Closure $current_user_can,
-		private Closure $edit_comment
+		private Closure $edit_comment,
+		private ?Closure $read_post = null
 	) {}
 
 	public function edit_form( int $comment_id, &$comment ): WP_Page_Response {
@@ -157,7 +158,8 @@ class WP_Admin_Comment_Page_Controller {
 			\wp_die( $updated->get_error_message() );
 		}
 
-		$location = ( empty( $this->post['referredby'] ) ? "edit-comments.php?p=$comment_post_id" : $this->post['referredby'] ) . '#comment-' . $comment_id;
+		$post     = $this->read_post ? ($this->read_post)() : $this->post;
+		$location = ( empty( $post['referredby'] ) ? "edit-comments.php?p=$comment_post_id" : $post['referredby'] ) . '#comment-' . $comment_id;
 
 		/**
 		 * Filters the URI the user is redirected to after editing a comment in the admin.

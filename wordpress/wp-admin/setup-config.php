@@ -51,7 +51,7 @@ if ( $existing_config_location ) {
 	} else {
 		$message = sprintf(
 			/* translators: 1: wp-config.php, 2: install.php */
-			__( 'The file %1$s already exists one level above your WordPress installation. If you need to reset any of the configuration items in this file, please delete it first. You may try <a href="%2$s">installing now</a>.' ),
+			__( 'The file %1$s already exists one level above your NuPress installation. If you need to reset any of the configuration items in this file, please delete it first. You may try <a href="%2$s">installing now</a>.' ),
 			'<code>wp-config.php</code>',
 			'install.php'
 		);
@@ -91,7 +91,7 @@ if ( file_exists( ABSPATH . 'wp-config-sample.php' ) ) {
 	\wp_die(
 		sprintf(
 			/* translators: %s: wp-config-sample.php */
-			__( 'Sorry, I need a %s file to work from. Please re-upload this file to your WordPress installation.' ),
+			__( 'Sorry, I need a %s file to work from. Please re-upload this file to your NuPress installation.' ),
 			'<code>wp-config-sample.php</code>'
 		)
 	);
@@ -128,7 +128,7 @@ switch ( $step ) {
 			$languages = WP_Admin_Translation_Install_Functions::wp_get_available_translations();
 			if ( $languages ) {
 				WP_Admin_Page_Setup_Config_Functions::setup_config_display_header( 'language-chooser' );
-				echo '<h1 class="screen-reader-text">Welcome to WordPress</h1>';
+				echo '<h1 class="screen-reader-text">Welcome to NuPress</h1>';
 				echo '<form id="setup" method="post" action="?step=0">';
 				\wp_install_language_form( $languages );
 				echo '</form>';

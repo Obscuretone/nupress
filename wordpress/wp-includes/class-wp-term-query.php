@@ -22,7 +22,7 @@ class WP_Term_Query {
 	private $create_meta_query = array( WP_Query_Factory::class, 'create_meta_query' );
 
 	/** @var callable Provides the active database connection by reference. */
-	private $database;
+	private $database = '_wp_current_database';
 
 	/**
 	 * SQL string used to perform database query.

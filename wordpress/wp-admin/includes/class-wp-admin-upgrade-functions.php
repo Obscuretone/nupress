@@ -2588,7 +2588,7 @@ class WP_Admin_Upgrade_Functions {
 		} else {
 			$first_post = "<!-- wp:paragraph -->\n<p>" .
 			/* translators: First post content. %s: Site link. */
-			__( 'Welcome to WordPress. This is your first post. Edit or delete it, then start writing!' ) .
+			__( 'Welcome to NuPress. This is your first post. Edit or delete it, then start writing!' ) .
 			"</p>\n<!-- /wp:paragraph -->";
 		}
 
@@ -2627,7 +2627,7 @@ class WP_Admin_Upgrade_Functions {
 			$first_comment        = WP_Option_Functions::get_site_option( 'first_comment' );
 		}
 
-		$first_comment_author = ! empty( $first_comment_author ) ? $first_comment_author : __( 'A WordPress Commenter' );
+		$first_comment_author = ! empty( $first_comment_author ) ? $first_comment_author : __( 'A NuPress Commenter' );
 		$first_comment_email  = ! empty( $first_comment_email ) ? $first_comment_email : 'wapuu@wordpress.example';
 		$first_comment_url    = ! empty( $first_comment_url ) ? $first_comment_url : WP_Formatting_Functions::esc_url( __( 'https://wordpress.org/' ) );
 		$first_comment        = ! empty( $first_comment ) ? $first_comment : sprintf(
@@ -2683,7 +2683,7 @@ Commenter avatars come from <a href="%s">Gravatar</a>.'
 			$first_page .= "<!-- wp:paragraph -->\n<p>";
 			$first_page .= sprintf(
 				/* translators: First page content. %s: Site admin URL. */
-				__( 'As a new WordPress user, you should go to <a href="%s">your dashboard</a> to delete this page and create new pages for your content. Have fun!' ),
+				__( 'As a new NuPress user, you should go to <a href="%s">your dashboard</a> to delete this page and create new pages for your content. Have fun!' ),
 				WP_Link_Template_Functions::admin_url()
 			);
 			$first_page .= "</p>\n<!-- /wp:paragraph -->";
@@ -2854,7 +2854,7 @@ https://wordpress.org/
 
 		$installed_email = array(
 			'to'      => $email,
-			'subject' => __( 'New WordPress Site' ),
+			'subject' => __( 'New NuPress Site' ),
 			'message' => $message,
 			'headers' => '',
 		);

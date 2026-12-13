@@ -1550,7 +1550,7 @@ class WP_Site_Health {
 						'<p>%s</p>',
 						sprintf(
 							/* translators: 1: URL to Settings > General > WordPress Address, 2: URL to Settings > General > Site Address. */
-							__( 'You are accessing this website using HTTPS, but your <a href="%1$s">WordPress Address</a> and <a href="%2$s">Site Address</a> are not set up to use HTTPS by default.' ),
+							__( 'You are accessing this website using HTTPS, but your <a href="%1$s">NuPress Address</a> and <a href="%2$s">Site Address</a> are not set up to use HTTPS by default.' ),
 							WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-general.php' ) . '#siteurl' ),
 							WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-general.php' ) . '#home' )
 						)
@@ -1560,7 +1560,7 @@ class WP_Site_Health {
 						'<p>%s</p>',
 						sprintf(
 							/* translators: 1: URL to Settings > General > WordPress Address, 2: URL to Settings > General > Site Address. */
-							__( 'Your <a href="%1$s">WordPress Address</a> and <a href="%2$s">Site Address</a> are not set up to use HTTPS.' ),
+							__( 'Your <a href="%1$s">NuPress Address</a> and <a href="%2$s">Site Address</a> are not set up to use HTTPS.' ),
 							WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-general.php' ) . '#siteurl' ),
 							WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-general.php' ) . '#home' )
 						)
@@ -1579,7 +1579,7 @@ class WP_Site_Health {
 						'<p>%s</p>',
 						sprintf(
 							/* translators: 1: wp-config.php, 2: WP_HOME, 3: WP_SITEURL */
-							__( 'However, your WordPress Address is currently controlled by a PHP constant and therefore cannot be updated. You need to edit your %1$s and remove or update the definitions of %2$s and %3$s.' ),
+							__( 'However, your NuPress Address is currently controlled by a PHP constant and therefore cannot be updated. You need to edit your %1$s and remove or update the definitions of %2$s and %3$s.' ),
 							'<code>wp-config.php</code>',
 							'<code>WP_HOME</code>',
 							'<code>WP_SITEURL</code>'

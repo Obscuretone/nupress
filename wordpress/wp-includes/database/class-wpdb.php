@@ -38,7 +38,12 @@ class wpdb {
 	private $wp_instance_dependencies;
 
 	private function wp_instance_dependencies(): array {
-		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'EZSQL_ERROR', 'required_mysql_version' ) );
+		return $this->wp_instance_dependencies ??= array_fill_keys(
+			array( 'EZSQL_ERROR', 'required_mysql_version' ),
+			static function & ( $name ) {
+				return $GLOBALS[ $name ];
+			}
+		);
 	}
 
 

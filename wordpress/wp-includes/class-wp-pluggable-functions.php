@@ -2128,7 +2128,7 @@ class WP_Pluggable_Functions {
 
 		// If we don't have a name from the input headers.
 		if ( ! isset( $from_name ) ) {
-			$from_name = 'WordPress';
+			$from_name = 'NuPress';
 		}
 
 		/*

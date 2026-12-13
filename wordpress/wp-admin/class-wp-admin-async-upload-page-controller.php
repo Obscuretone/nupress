@@ -13,7 +13,8 @@ class WP_Admin_Async_Upload_Page_Controller {
 		private Closure $current_user_can,
 		private Closure $get_post,
 		private Closure $check_referer,
-		private Closure $upload
+		private Closure $upload,
+		private ?Closure $read_files = null
 	) {}
 
 	public function __invoke( &$post ): WP_Page_Response {
@@ -44,7 +45,7 @@ class WP_Admin_Async_Upload_Page_Controller {
 				return WP_Page_Response::for_view(
 					ABSPATH . 'views/wp-admin/async-upload-details.php',
 					compact( 'id', 'thumb_url', 'file', 'file_url', 'title' )
-				);
+				)->terminate_after_send();
 			case 2:
 				\add_filter( 'attachment_fields_to_edit', 'media_single_attachment_fields_to_edit', 10, 2 );
 				$body = \get_media_item(
@@ -60,7 +61,7 @@ class WP_Admin_Async_Upload_Page_Controller {
 				$body = \get_media_item( $id );
 				break;
 		}
-		return WP_Page_Response::for_view( ABSPATH . 'views/wp-admin/async-upload-result.php', array( 'body' => $body ) );
+		return WP_Page_Response::for_view( ABSPATH . 'views/wp-admin/async-upload-result.php', array( 'body' => $body ) )->terminate_after_send();
 	}
 
 	private function upload_attachment(): WP_Page_Response {
@@ -76,13 +77,14 @@ class WP_Admin_Async_Upload_Page_Controller {
 
 		$id = ($this->upload)( 'async-upload', $post_id );
 		if ( WP_Load_Functions::is_wp_error( $id ) ) {
+			$files = $this->read_files ? ($this->read_files)() : $this->files;
 			return WP_Page_Response::for_view(
 				ABSPATH . 'views/wp-admin/async-upload-error.php',
 				array(
-					'filename'      => $this->files['async-upload']['name'],
+					'filename'      => $files['async-upload']['name'],
 					'error_message' => $id->get_error_message(),
 				)
-			);
+			)->terminate_after_send();
 		}
 
 		if ( $this->request['short'] ) {

@@ -10,11 +10,9 @@
 require_once __DIR__ . '/admin.php';
 
 // Used in the HTML title tag.
-/* translators: Page title of the About WordPress page in the admin. */
-$title = _x( 'About', 'page title' );
+$title = _x( 'About NuPress', 'page title' );
 
-list( $display_version ) = explode( '-', WP_Functions_Functions::wp_get_wp_version() );
-$display_major_version   = '7.2';
+$display_major_version = '7.2';
 
 $release_notes_url = sprintf(
 	/* translators: %s: WordPress version number. */
@@ -34,12 +32,6 @@ $release_page_url = sprintf(
 	WP_Formatting_Functions::sanitize_title( $display_major_version )
 );
 
-$version_text = sprintf(
-	/* translators: %s: Version number. */
-	__( 'WordPress %s' ),
-	$display_version
-);
-
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
 $show_updates_link = isset( $_GET['updated'] ) && WP_Capabilities_Functions::current_user_can( 'update_core' );
@@ -47,7 +39,6 @@ $show_updates_link = isset( $_GET['updated'] ) && WP_Capabilities_Functions::cur
 $response = WP_Page_Response::for_view(
 	ABSPATH . 'views/wp-admin/about.php',
 	array(
-		'version_text'          => $version_text,
 		'display_major_version' => $display_major_version,
 		'release_page_url'      => $release_page_url,
 		'release_notes_url'     => $release_notes_url,

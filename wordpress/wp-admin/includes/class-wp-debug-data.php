@@ -33,8 +33,8 @@ class WP_Debug_Data {
 	 *
 	 * @return array The debug data for the site.
 	 */
-	public static function debug_data( ?callable $create_query = null, ?callable $create_imagick = null, ?callable $create_timezone = null, ?callable $create_datetime = null ) {
-		$create_query ??= array( WP_Query_Factory::class, 'create_network_query' );
+	public static function debug_data() {
+		$create_query = array( WP_Query_Factory::class, 'create_network_query' );
 
 		/*
 		 * Set up the array that holds all debug information.
@@ -55,8 +55,8 @@ class WP_Debug_Data {
 			'wp-mu-plugins'       => self::get_wp_mu_plugins(),
 			'wp-plugins-active'   => self::get_wp_plugins_active(),
 			'wp-plugins-inactive' => self::get_wp_plugins_inactive(),
-			'wp-media'            => self::get_wp_media( $create_imagick ),
-			'wp-server'           => self::get_wp_server( _wp_request_environment()->data( 'server' ), $create_timezone, $create_datetime ),
+			'wp-media'            => self::get_wp_media( null ),
+			'wp-server'           => self::get_wp_server( _wp_request_environment()->data( 'server' ), null, null ),
 			'wp-database'         => self::get_wp_database( _wp_current_database() ),
 			'wp-constants'        => self::get_wp_constants(),
 			'wp-filesystem'       => self::get_wp_filesystem(),

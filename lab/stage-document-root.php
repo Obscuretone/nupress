@@ -49,7 +49,7 @@ $asset_directories = [
 	'wp-admin/css', 'wp-admin/images', 'wp-admin/js',
 	'wp-includes/blocks', 'wp-includes/build', 'wp-includes/css',
 	'wp-includes/fonts', 'wp-includes/images', 'wp-includes/js',
-	'wp-content/languages', 'wp-content/plugins', 'wp-content/themes',
+	'wp-content/languages', 'wp-content/mu-plugins', 'wp-content/plugins', 'wp-content/themes',
 ];
 $asset_extensions = [
 	'avif', 'css', 'eot', 'gif', 'ico', 'jpeg', 'jpg', 'js', 'json', 'map',
@@ -58,7 +58,7 @@ $asset_extensions = [
 ];
 $count = 0;
 foreach ($asset_directories as $directory) {
-	if (! is_dir("$app/$directory")) {
+	if (! is_dir("$app/$directory") || is_link("$app/$directory")) {
 		continue;
 	}
 	$files = new RecursiveIteratorIterator(

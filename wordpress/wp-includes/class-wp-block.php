@@ -112,7 +112,7 @@ class WP_Block {
 	private $create_bindings_processor = array( self::class, 'get_block_bindings_processor' );
 
 	/** @var callable Factory for the child block list. */
-	private $create_list;
+	private $create_list = array( WP_Block_Factory::class, 'create_list' );
 
 	/**
 	 * Constructor.

@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <?php
 printf(
 	/* translators: %s: Documentation URL. */
-	__( 'WordPress offers you the ability to create a custom URL structure for your permalinks and archives. Custom URL structures can improve the aesthetics, usability, and forward-compatibility of your links. A <a href="%s">number of tags are available</a>, and here are some examples to get you started.' ),
+	__( 'NuPress offers you the ability to create a custom URL structure for your permalinks and archives. Custom URL structures can improve the aesthetics, usability, and forward-compatibility of your links. A <a href="%s">number of tags are available</a>, and here are some examples to get you started.' ),
 	__( 'https://wordpress.org/documentation/article/customize-permalinks/' )
 );
 ?>

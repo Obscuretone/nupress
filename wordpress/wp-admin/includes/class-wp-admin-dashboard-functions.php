@@ -1848,7 +1848,7 @@ class WP_Admin_Dashboard_Functions {
 			<div class="welcome-panel-header-image">
 				<?php echo file_get_contents( dirname( __DIR__ ) . '/images/dashboard-background.svg' ); ?>
 			</div>
-			<h2><?php _e( 'Welcome to WordPress!' ); ?></h2>
+			<h2><?php _e( 'Welcome to NuPress!' ); ?></h2>
 			<p>
 				<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'about.php' ) ); ?>">
 				<?php

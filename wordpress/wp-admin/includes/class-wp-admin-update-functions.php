@@ -114,7 +114,7 @@ class WP_Admin_Update_Functions {
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 			/* translators: %s: WordPress version. */
-			return sprintf( __( 'Version %s' ), \get_bloginfo( 'version', 'display' ) );
+			return sprintf( __( 'WordPress base %s' ), \get_bloginfo( 'version', 'display' ) );
 		}
 
 		$cur = WP_Admin_Update_Functions::get_preferred_from_update_core();
@@ -148,13 +148,13 @@ class WP_Admin_Update_Functions {
 					'<strong><a href="%s">%s</a></strong>',
 					WP_Link_Template_Functions::network_admin_url( 'update-core.php' ),
 					/* translators: %s: WordPress version. */
-					sprintf( __( 'Get Version %s' ), $cur->current )
+					sprintf( __( 'Upstream WordPress %s' ), $cur->current )
 				);
 
 			case 'latest':
 			default:
 				/* translators: %s: WordPress version. */
-				return sprintf( __( 'Version %s' ), \get_bloginfo( 'version', 'display' ) );
+				return sprintf( __( 'WordPress base %s' ), \get_bloginfo( 'version', 'display' ) );
 		}
 	}
 
@@ -183,16 +183,16 @@ class WP_Admin_Update_Functions {
 		if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 			$msg = sprintf(
 				/* translators: 1: URL to WordPress release notes, 2: New WordPress version, 3: URL to network admin, 4: Accessibility text. */
-				__( '<a href="%1$s">WordPress %2$s</a> is available! <a href="%3$s" aria-label="%4$s">Please update now</a>.' ),
+				__( '<a href="%1$s">WordPress %2$s</a> is available upstream. <a href="%3$s" aria-label="%4$s">View details</a>.' ),
 				$version_url,
 				$cur->current,
 				WP_Link_Template_Functions::network_admin_url( 'update-core.php' ),
-				esc_attr__( 'Please update WordPress now' )
+				esc_attr__( 'View upstream WordPress release details' )
 			);
 		} else {
 			$msg = sprintf(
 				/* translators: 1: URL to WordPress release notes, 2: New WordPress version. */
-				__( '<a href="%1$s">WordPress %2$s</a> is available! Please notify the site administrator.' ),
+				__( '<a href="%1$s">WordPress %2$s</a> is available upstream.' ),
 				$version_url,
 				$cur->current
 			);
@@ -217,7 +217,7 @@ class WP_Admin_Update_Functions {
 		}
 
 		/* translators: 1: Version number, 2: Theme name. */
-		$content = __( 'WordPress %1$s running %2$s theme.' );
+		$content = __( 'NuPress running the %2$s theme. Based on WordPress %1$s.' );
 
 		/**
 		 * Filters the text displayed in the 'At a Glance' dashboard widget.
@@ -240,7 +240,7 @@ class WP_Admin_Update_Functions {
 					'<a href="%s" class="button" aria-describedby="wp-version">%s</a>',
 					WP_Link_Template_Functions::network_admin_url( 'update-core.php' ),
 					/* translators: %s: WordPress version number, or 'Latest' string. */
-					sprintf( __( 'Update to %s' ), $cur->current ? $cur->current : __( 'Latest' ) )
+					sprintf( __( 'Upstream WordPress %s' ), $cur->current ? $cur->current : __( 'Latest' ) )
 				);
 			}
 		}

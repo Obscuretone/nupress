@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 ?>
 	<div class="wrap">
-	<h1><?php _e( 'WordPress Updates' ); ?></h1>
+	<h1><?php _e( 'NuPress Updates' ); ?></h1>
 	<p><?php _e( 'Updates may take several minutes to complete. If there is no feedback after 5 minutes, or if there are errors please refer to the Help section above.' ); ?></p>
 
 	<?php
@@ -33,7 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	echo '<h2 class="wp-current-version">';
 	/* translators: Current version of WordPress. */
-	printf( __( 'Current version: %s' ), WP_Formatting_Functions::esc_html( WP_Functions_Functions::wp_get_wp_version() ) );
+	printf( __( 'WordPress base version %s' ), WP_Formatting_Functions::esc_html( WP_Functions_Functions::wp_get_wp_version() ) );
 	echo '</h2>';
 
 	echo '<p class="update-last-checked">';
@@ -50,6 +50,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	echo '</p>';
 
 	if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
+		echo '<p>' . esc_html__( 'The core packages listed here come from WordPress.org. Installing one replaces NuPress files with WordPress files.' ) . '</p>';
 		\core_auto_updates_settings();
 		WP_Admin_Page_Update_Core_Functions::core_upgrade_preamble();
 	}

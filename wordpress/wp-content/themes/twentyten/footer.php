@@ -43,12 +43,12 @@
 				 */
 				do_action( 'twentyten_credits' );
 				?>
-				<a href="<?php echo esc_url( __( 'https://wordpress.org/', 'twentyten' ) ); ?>" class="imprint" title="<?php esc_attr_e( 'Semantic Personal Publishing Platform', 'twentyten' ); ?>">
+				<span class="imprint">
 					<?php
-					/* translators: %s: WordPress */
-					printf( __( 'Proudly powered by %s.', 'twentyten' ), 'WordPress' );
+					/* translators: %s: NuPress */
+					printf( __( 'Proudly powered by %s.', 'twentyten' ), 'NuPress' );
 					?>
-				</a>
+				</span>
 			</div><!-- #site-generator -->
 
 		</div><!-- #colophon -->

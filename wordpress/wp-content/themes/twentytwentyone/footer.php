@@ -63,9 +63,9 @@
 			<div class="powered-by">
 				<?php
 				printf(
-					/* translators: %s: WordPress. */
+					/* translators: %s: NuPress. */
 					esc_html__( 'Proudly powered by %s.', 'twentytwentyone' ),
-					'<a href="' . esc_url( __( 'https://wordpress.org/', 'twentytwentyone' ) ) . '">WordPress</a>'
+					'NuPress'
 				);
 				?>
 			</div><!-- .powered-by -->

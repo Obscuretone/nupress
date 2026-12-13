@@ -322,11 +322,11 @@ final class _WP_Editors {
 	public static function editor_settings( $editor_id, $set ) {
 		if ( empty( self::$first_init ) ) {
 			if ( \is_admin() ) {
-				WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( __CLASS__, 'editor_js' ), 50 );
+				WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( __CLASS__, 'editor_js' ), 50, 0 );
 				WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( __CLASS__, 'force_uncompressed_tinymce' ), 1 );
 				WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( __CLASS__, 'enqueue_scripts' ), 1 );
 			} else {
-				WP_Plugin_Functions::add_action( 'wp_print_footer_scripts', array( __CLASS__, 'editor_js' ), 50 );
+				WP_Plugin_Functions::add_action( 'wp_print_footer_scripts', array( __CLASS__, 'editor_js' ), 50, 0 );
 				WP_Plugin_Functions::add_action( 'wp_print_footer_scripts', array( __CLASS__, 'force_uncompressed_tinymce' ), 1 );
 				WP_Plugin_Functions::add_action( 'wp_print_footer_scripts', array( __CLASS__, 'enqueue_scripts' ), 1 );
 			}

@@ -3583,7 +3583,12 @@ class WP_General_Template_Functions {
 		 * @param string $type           The type of generator to output. Accepts 'html',
 		 *                               'xhtml', 'atom', 'rss2', 'rdf', 'comment', 'export'.
 		 */
-		echo apply_filters( 'the_generator', WP_General_Template_Functions::get_the_generator( $type ), $type ) . "\n";
+		$generator = WP_General_Template_Functions::get_the_generator( $type );
+		if ( 'html' === $type || 'xhtml' === $type ) {
+			$generator = str_replace( 'content="WordPress ', 'content="NuPress (WordPress base) ', $generator );
+		}
+
+		echo apply_filters( 'the_generator', $generator, $type ) . "\n";
 	}
 
 	/** @see get_the_generator() */

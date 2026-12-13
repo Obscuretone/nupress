@@ -167,9 +167,9 @@ class WP_Theme_JSON_Resolver {
 	 *
 	 * @return WP_Theme_JSON Entity that holds core data.
 	 */
-	public static function get_core_data( ?callable $create_theme_json = null, ?callable $create_theme_json_data = null ) {
-		$create_theme_json ??= array( WP_Theme_JSON_Factory::class, 'create' );
-		$create_theme_json_data ??= array( WP_Theme_JSON_Factory::class, 'create_data' );
+	public static function get_core_data() {
+		$create_theme_json = array( WP_Theme_JSON_Factory::class, 'create' );
+		$create_theme_json_data = array( WP_Theme_JSON_Factory::class, 'create_data' );
 
 		if ( null !== static::$core && static::has_same_registered_blocks( 'core' ) ) {
 			return static::$core;
@@ -258,9 +258,9 @@ class WP_Theme_JSON_Resolver {
 	 *
 	 * @phpstan-param array{} $deprecated
 	 */
-	public static function get_theme_data( $deprecated = array(), $options = array(), ?callable $create_theme_json = null, ?callable $create_theme_json_data = null ) {
-		$create_theme_json ??= array( WP_Theme_JSON_Factory::class, 'create' );
-		$create_theme_json_data ??= array( WP_Theme_JSON_Factory::class, 'create_data' );
+	public static function get_theme_data( $deprecated = array(), $options = array() ) {
+		$create_theme_json = array( WP_Theme_JSON_Factory::class, 'create' );
+		$create_theme_json_data = array( WP_Theme_JSON_Factory::class, 'create_data' );
 
 		if ( ! empty( $deprecated ) ) {
 			WP_Functions_Functions::_deprecated_argument( __METHOD__, '5.9.0' );
@@ -409,9 +409,9 @@ class WP_Theme_JSON_Resolver {
 	 *
 	 * @return WP_Theme_JSON
 	 */
-	public static function get_block_data( ?callable $create_theme_json = null, ?callable $create_theme_json_data = null ) {
-		$create_theme_json ??= array( WP_Theme_JSON_Factory::class, 'create' );
-		$create_theme_json_data ??= array( WP_Theme_JSON_Factory::class, 'create_data' );
+	public static function get_block_data() {
+		$create_theme_json = array( WP_Theme_JSON_Factory::class, 'create' );
+		$create_theme_json_data = array( WP_Theme_JSON_Factory::class, 'create_data' );
 
 		$registry = WP_Block_Type_Registry::get_instance();
 		$blocks   = $registry->get_all_registered();
@@ -498,8 +498,8 @@ class WP_Theme_JSON_Resolver {
 	 *                                     so it only fetches published posts.
 	 * @return array Custom Post Type for the user's origin config.
 	 */
-	public static function get_user_data_from_wp_global_styles( $theme, $create_post = false, $post_status_filter = array( 'publish' ), ?callable $create_query = null ) {
-		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+	public static function get_user_data_from_wp_global_styles( $theme, $create_post = false, $post_status_filter = array( 'publish' ) ) {
+		$create_query = array( WP_Query_Factory::class, 'create_post_query' );
 
 		if ( ! $theme instanceof WP_Theme ) {
 			$theme = \wp_get_theme();
@@ -565,9 +565,9 @@ class WP_Theme_JSON_Resolver {
 	 *
 	 * @return WP_Theme_JSON Entity that holds styles for user data.
 	 */
-	public static function get_user_data( ?callable $create_theme_json = null, ?callable $create_theme_json_data = null ) {
-		$create_theme_json ??= array( WP_Theme_JSON_Factory::class, 'create' );
-		$create_theme_json_data ??= array( WP_Theme_JSON_Factory::class, 'create_data' );
+	public static function get_user_data() {
+		$create_theme_json = array( WP_Theme_JSON_Factory::class, 'create' );
+		$create_theme_json_data = array( WP_Theme_JSON_Factory::class, 'create_data' );
 
 		if ( null !== static::$user && static::has_same_registered_blocks( 'user' ) ) {
 			return static::$user;
@@ -670,9 +670,9 @@ class WP_Theme_JSON_Resolver {
 	 *                       'custom' is used as default value as well as fallback value if the origin is unknown.
 	 * @return WP_Theme_JSON
 	 */
-	public static function get_merged_data( $origin = 'custom', ?callable $create_theme_json = null, ?callable $create_theme_json_data = null ) {
-		$create_theme_json ??= array( WP_Theme_JSON_Factory::class, 'create' );
-		$create_theme_json_data ??= array( WP_Theme_JSON_Factory::class, 'create_data' );
+	public static function get_merged_data( $origin = 'custom' ) {
+		$create_theme_json = array( WP_Theme_JSON_Factory::class, 'create' );
+		$create_theme_json_data = array( WP_Theme_JSON_Factory::class, 'create_data' );
 
 		if ( is_array( $origin ) ) {
 			WP_Functions_Functions::_deprecated_argument( __FUNCTION__, '5.9.0' );
@@ -696,15 +696,15 @@ class WP_Theme_JSON_Resolver {
 		}
 
 		$result = $create_theme_json();
-		$result->merge( static::get_core_data( $create_theme_json, $create_theme_json_data ) );
+		$result->merge( static::get_core_data() );
 		if ( 'default' !== $origin ) {
-			$result->merge( static::get_block_data( $create_theme_json, $create_theme_json_data ) );
+			$result->merge( static::get_block_data() );
 		}
 		if ( 'theme' === $origin || 'custom' === $origin ) {
-			$result->merge( static::get_theme_data( array(), array(), $create_theme_json, $create_theme_json_data ) );
+			$result->merge( static::get_theme_data() );
 		}
 		if ( 'custom' === $origin ) {
-			$result->merge( static::get_user_data( $create_theme_json, $create_theme_json_data ) );
+			$result->merge( static::get_user_data() );
 		}
 
 		static::$merged[ $origin ] = $result;
@@ -840,8 +840,8 @@ class WP_Theme_JSON_Resolver {
 	 * @param string $scope The scope or type of style variation to retrieve e.g. theme, block etc.
 	 * @return array The style variations defined by the theme.
 	 */
-	public static function get_style_variations( $scope = 'theme', ?callable $create_theme_json = null ) {
-		$create_theme_json ??= array( WP_Theme_JSON_Factory::class, 'create' );
+	public static function get_style_variations( $scope = 'theme' ) {
+		$create_theme_json = array( WP_Theme_JSON_Factory::class, 'create' );
 
 		$variation_files    = array();
 		$variations         = array();
@@ -962,8 +962,8 @@ class WP_Theme_JSON_Resolver {
 	 * @param WP_Theme_JSON $theme_json A theme json instance.
 	 * @return WP_Theme_JSON Theme merged with resolved paths, if any found.
 	 */
-	public static function resolve_theme_file_uris( $theme_json, ?callable $create_theme_json = null ) {
-		$create_theme_json ??= array( WP_Theme_JSON_Factory::class, 'create' );
+	public static function resolve_theme_file_uris( $theme_json ) {
+		$create_theme_json = array( WP_Theme_JSON_Factory::class, 'create' );
 
 		$resolved_urls = static::get_resolved_theme_uris( $theme_json );
 		if ( empty( $resolved_urls ) ) {

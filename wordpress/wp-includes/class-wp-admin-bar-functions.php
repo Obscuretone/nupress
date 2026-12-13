@@ -114,13 +114,13 @@ class WP_Admin_Bar_Functions {
 			 * Dashicons back-compat: the icon is part of the title, so that a plugin that replaces
 			 * the title with its own logo does not also get the WordPress logo.
 			 */
-			'title' => WP_Admin_Bar_Functions::_wp_admin_bar_icon( 'core-admin/wordpress' ) . '<span class="screen-reader-text">' .
+			'title' => WP_Admin_Bar_Functions::_wp_admin_bar_icon( 'core-admin/nupress' ) . '<span class="screen-reader-text">' .
 					/* translators: Hidden accessibility text. */
-					__( 'About WordPress' ) .
+					__( 'About NuPress' ) .
 				'</span>',
 			'href'  => $about_url,
 			'meta'  => array(
-				'menu_title' => __( 'About WordPress' ),
+				'menu_title' => __( 'About NuPress' ),
 			),
 		);
 
@@ -139,7 +139,7 @@ class WP_Admin_Bar_Functions {
 				array(
 					'parent' => 'wp-logo',
 					'id'     => 'about',
-					'title'  => __( 'About WordPress' ),
+					'title'  => __( 'About NuPress' ),
 					'href'   => $about_url,
 				)
 			);
@@ -641,7 +641,7 @@ class WP_Admin_Bar_Functions {
 		 */
 		$show_site_icons = apply_filters( 'wp_admin_bar_show_site_icons', true );
 
-		$default_blavatar = '<div class="blavatar">' . WP_Icons_Functions::wp_get_icon( 'core-admin/wordpress', array( 'size' => 16 ) ) . '</div>';
+		$default_blavatar = '<div class="blavatar">' . WP_Icons_Functions::wp_get_icon( 'core-admin/nupress', array( 'size' => 16 ) ) . '</div>';
 
 		foreach ( (array) $wp_admin_bar->user->blogs as $blog ) {
 			\switch_to_blog( $blog->userblog_id );
@@ -1380,7 +1380,7 @@ class WP_Admin_Bar_Functions {
 		 * @since 7.2.0
 		 * @access private
 		 *
-		 * @param string $icon_name Namespaced icon name, e.g. 'core-admin/wordpress'.
+		 * @param string $icon_name Namespaced icon name, e.g. 'core-admin/nupress'.
 		 * @return string Admin bar icon markup, or empty string if the icon is not found.
 		 */
 		function _wp_admin_bar_icon( $icon_name ) {

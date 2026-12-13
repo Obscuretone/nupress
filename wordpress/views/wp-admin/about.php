@@ -14,12 +14,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		<div class="about__header">
 			<div class="about__header-title">
-				<h1><?php echo WP_Formatting_Functions::esc_html( $version_text ); ?></h1>
+				<h1><?php esc_html_e( 'NuPress' ); ?></h1>
 			</div>
 		</div>
 
 		<nav class="about__header-navigation nav-tab-wrapper wp-clearfix" aria-label="<?php esc_attr_e( 'Secondary menu' ); ?>">
-			<a href="about.php" class="nav-tab nav-tab-active" aria-current="page"><?php _e( 'What&#8217;s New' ); ?></a>
+			<a href="about.php" class="nav-tab nav-tab-active" aria-current="page"><?php _e( 'WordPress Release Notes' ); ?></a>
 			<a href="credits.php" class="nav-tab"><?php _e( 'Credits' ); ?></a>
 			<a href="freedoms.php" class="nav-tab"><?php _e( 'Freedoms' ); ?></a>
 			<a href="privacy.php" class="nav-tab"><?php _e( 'Privacy' ); ?></a>
@@ -28,15 +28,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		<div class="about__section">
 			<div class="column is-left-padding-zero is-right-padding-zero">
-				<h2>
-					<?php
-					printf(
-						/* translators: %s: Version number. */
-						__( 'Welcome to WordPress %s' ),
-						$display_major_version
-					);
-					?>
-				</h2>
+				<h2><?php esc_html_e( 'Welcome to NuPress' ); ?></h2>
+				<p><?php esc_html_e( 'NuPress is a fork of WordPress 7.2. The notes below describe the upstream release.' ); ?></p>
 				<p class="is-subheading"><?php _e( 'WordPress 7.2 gives your words a fresh place to start. Ipsum, the new default theme, is a minimal blank canvas for blogging that&#8217;s ready to make your own. Text shadows and form styling in Global Styles add new ways to shape how your site looks, all without writing custom CSS. A new /random/ address invites readers to rediscover your archive, Notes now support emoji reactions, and refreshed icons in the admin bring more visual consistency across WordPress.' ); ?></p>
 			</div>
 		</div>

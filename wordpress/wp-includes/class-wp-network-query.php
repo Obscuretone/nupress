@@ -18,7 +18,7 @@
 class WP_Network_Query {
 
 	/** @var callable Provides the active database connection by reference. */
-	private $database;
+	private $database = '_wp_current_database';
 
 	/**
 	 * SQL for database query.

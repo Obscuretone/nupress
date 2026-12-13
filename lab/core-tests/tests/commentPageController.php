@@ -1,6 +1,27 @@
 <?php
 
 class Tests_Nupress_Comment_Page_Controller extends WP_UnitTestCase {
+	public function test_save_uses_the_referrer_after_edit_callbacks() {
+		$post = array( 'comment_ID' => 42, 'comment_post_ID' => 13, 'referredby' => 'original' );
+		$controller = new WP_Admin_Comment_Page_Controller(
+			array(),
+			$post,
+			'__return_true'(...),
+			'__return_null'(...),
+			'__return_true'(...),
+			static function () use ( &$post ) {
+				$post['referredby'] = 'filtered';
+				return 42;
+			},
+			static function () use ( &$post ) {
+				return $post;
+			}
+		);
+
+		$comment_id = null;
+		$this->assertSame( 'filtered#comment-42', $controller->save( $comment_id ) );
+	}
+
 	public function test_save_checks_nonce_before_editing_and_returns_the_comment_anchor() {
 		$calls      = array();
 		$controller = new WP_Admin_Comment_Page_Controller(

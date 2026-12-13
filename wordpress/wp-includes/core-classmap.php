@@ -558,7 +558,6 @@ return array(
 	'wp_network_gateway' => 'wp-includes/class-wp-network-gateway.php',
 	'wp_network_option_gateway' => 'wp-includes/class-wp-network-option-gateway.php',
 	'wp_network_query' => 'wp-includes/class-wp-network-query.php',
-	'wp_object_cache' => 'wp-includes/class-wp-object-cache.php',
 	'wp_object_factory' => 'wp-includes/class-wp-object-factory.php',
 	'wp_oembed' => 'wp-includes/class-wp-oembed.php',
 	'wp_oembed_controller' => 'wp-includes/class-wp-oembed-controller.php',

@@ -1,6 +1,27 @@
 <?php
 
 class Tests_Nupress_Async_Upload_Page_Controller extends WP_UnitTestCase {
+	public function test_upload_error_uses_filename_after_filter() {
+		$files = array( 'async-upload' => array( 'name' => 'original.jpg' ) );
+		$controller = new WP_Admin_Async_Upload_Page_Controller(
+			array(),
+			$files,
+			'__return_true'(...),
+			'__return_null'(...),
+			'__return_true'(...),
+			static function () use ( &$files ) {
+				$files['async-upload']['name'] = 'filtered.jpg';
+				return new WP_Error( 'upload_error', 'Fixture error' );
+			},
+			static function () use ( &$files ) {
+				return $files;
+			}
+		);
+
+		$post = null;
+		$this->assertStringContainsString( 'filtered.jpg', get_echo( $controller( $post )->send(...) ) );
+	}
+
 	public function test_short_upload_checks_nonce_and_uses_only_editable_parent() {
 		$calls      = array();
 		$controller = new WP_Admin_Async_Upload_Page_Controller(

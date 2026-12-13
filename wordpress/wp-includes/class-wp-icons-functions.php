@@ -138,6 +138,14 @@ class WP_Icons_Functions {
 			return;
 		}
 
+		WP_Icons_Functions::wp_register_icon(
+			'core-admin/nupress',
+			array(
+				'label'     => _x( 'NuPress', 'icon label' ),
+				'file_path' => $icons_directory . 'nupress.svg',
+			)
+		);
+
 		foreach ( $collection as $icon_name => $icon_data ) {
 			if (
 				empty( $icon_data['filePath'] )

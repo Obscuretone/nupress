@@ -27,12 +27,12 @@
 				the_privacy_policy_link( '', '<span role="separator" aria-hidden="true"></span>' );
 			}
 			?>
-			<a href="<?php echo esc_url( __( 'https://wordpress.org/', 'twentyfifteen' ) ); ?>" class="imprint">
+			<span class="imprint">
 				<?php
-				/* translators: %s: WordPress */
-				printf( __( 'Proudly powered by %s', 'twentyfifteen' ), 'WordPress' );
+				/* translators: %s: NuPress */
+				printf( __( 'Proudly powered by %s', 'twentyfifteen' ), 'NuPress' );
 				?>
-			</a>
+			</span>
 		</div><!-- .site-info -->
 	</footer><!-- .site-footer -->
 

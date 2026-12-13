@@ -24,7 +24,7 @@ class WP_Site_Query {
 	private $create_date_query = array( WP_Query_Factory::class, 'create_date_query' );
 
 	/** @var callable Provides the active database connection by reference. */
-	private $database;
+	private $database = '_wp_current_database';
 
 	/**
 	 * SQL for database query.

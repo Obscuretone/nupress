@@ -8,11 +8,13 @@
  * @subpackage Multisite
  */
 
-define( 'MS_FILES_REQUEST', true );
-define( 'SHORTINIT', true );
+if ( ! function_exists( 'did_action' ) || ! did_action( 'wp_loaded' ) ) {
+	define( 'MS_FILES_REQUEST', true );
+	define( 'SHORTINIT', true );
 
-/** Load WordPress Bootstrap */
-require_once dirname( __DIR__ ) . '/wp-load.php';
+	/** Load WordPress Bootstrap */
+	require_once dirname( __DIR__ ) . '/wp-load.php';
+}
 
 if ( ! WP_Load_Functions::is_multisite() ) {
 	die( 'Multisite support not enabled' );

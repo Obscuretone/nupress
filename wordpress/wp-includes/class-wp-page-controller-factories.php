@@ -44,7 +44,8 @@ final class WP_Page_Controller_Factories {
 				WP_Capabilities_Functions::current_user_can( ... ),
 				\get_post( ... ),
 				check_admin_referer( ... ),
-				\media_handle_upload( ... )
+				\media_handle_upload( ... ),
+				static fn () => $_FILES
 			),
 			'admin-authorize-application' => static fn () => new WP_Admin_Authorize_Application_Page_Controller(
 				check_admin_referer( ... ),
@@ -56,7 +57,8 @@ final class WP_Page_Controller_Factories {
 				check_admin_referer( ... ),
 				\get_comment( ... ),
 				WP_Capabilities_Functions::current_user_can( ... ),
-				\edit_comment( ... )
+				\edit_comment( ... ),
+				static fn () => $_POST
 			),
 			'admin-comments-list' => static fn () => new WP_Admin_Comments_List_Page_Controller( check_admin_referer( ... ) ),
 			'admin-customizer' => static fn () => new WP_Admin_Customizer_Page_Controller(),

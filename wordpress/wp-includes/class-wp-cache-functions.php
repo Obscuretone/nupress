@@ -525,6 +525,8 @@ class WP_Cache_Functions {
 			return WP_Cache_Functions::wp_cache_reset( $wp_object_cache );
 		}
 
-		class_exists( WP_Object_Cache::class );
+		if ( ! class_exists( WP_Object_Cache::class, false ) ) {
+			require_once __DIR__ . '/class-wp-object-cache.php';
+		}
 	}
 }

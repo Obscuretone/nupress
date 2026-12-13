@@ -26,13 +26,21 @@ test -n "$db_image"
 
 checkout() {
     if [ ! -d "$3/.git" ]; then
-        git -c advice.detachedHead=false clone --depth 1 --branch "$2" "$1" "$3"
+        if [ -e "$3" ]; then
+            printf 'The fixture checkout path already exists: %s\n' "$3" >&2
+            return 1
+        fi
+        (
+            staging=$(mktemp -d "$fixtures/upstream.XXXXXXXX")
+            trap 'if [ -d "$staging/checkout" ]; then rm -r "$staging/checkout"; fi; rmdir "$staging"' EXIT
+            git -c advice.detachedHead=false clone --depth 1 --branch "$2" "$1" "$staging/checkout"
+            test "$(git -C "$staging/checkout" rev-parse HEAD)" = "$4"
+            mv "$staging/checkout" "$3"
+        )
     fi
     test "$(git -C "$3" rev-parse HEAD)" = "$4"
     test -z "$(git -C "$3" status --porcelain)"
 }
-
-checkout https://github.com/WordPress/wordpress-develop.git 7.2.0 "$fixtures/wordpress-develop" 790d8bafc313b3d151e7bb8f0e87749a56c2038e
 
 wordpress_image=${WP_TEST_IMAGE:-$(wp_lab_docker build --quiet --target test-runtime ./lab)}
 test -n "$wordpress_image"
@@ -44,6 +52,7 @@ test -n "$wordpress_image"
     else
         flock 9
     fi
+    checkout https://github.com/WordPress/wordpress-develop.git 7.2.0 "$fixtures/wordpress-develop" 790d8bafc313b3d151e7bb8f0e87749a56c2038e
     if [ ! -f "$fixtures/composer-2.11.4.phar" ]; then
         curl -fsSL https://getcomposer.org/download/2.11.4/composer.phar -o "$fixtures/composer-2.11.4.phar.part"
         mv "$fixtures/composer-2.11.4.phar.part" "$fixtures/composer-2.11.4.phar"
@@ -104,7 +113,7 @@ fi
 
 # The URL validation tests need example.com to resolve without giving the suite Internet access.
 wp_lab_docker run --rm --network "$run" --user "$(id -u):$(id -g)" --cpus 2 \
-    -e WP_TEST_FIXTURE="$fixture" \
+    -e WP_TEST_FIXTURE="$fixture" -e XDG_CACHE_HOME=/tmp/nupress-test-cache \
     --add-host example.com:172.66.147.243 --add-host example.org:104.20.26.136 \
     --tmpfs /tmp:exec,size=1g --entrypoint /bin/sh \
     -v "$fixtures:/fixtures:ro" -v "$PWD/wordpress:/candidate:ro" \

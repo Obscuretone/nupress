@@ -42,7 +42,7 @@ class WP_Block_List implements Iterator, ArrayAccess, Countable {
 	protected $registry;
 
 	/** @var callable Factory for the lazy block instance. */
-	private $create_block;
+	private $create_block = array( WP_Block_Factory::class, 'create_block' );
 
 	/**
 	 * Constructor.

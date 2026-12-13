@@ -67,8 +67,8 @@ class WP_Navigation_Fallback {
 	 *
 	 * @return WP_Post|null the fallback Navigation Post or null.
 	 */
-	public static function get_fallback( ?callable $create_query = null ) {
-		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+	public static function get_fallback() {
+		$create_query = array( WP_Query_Factory::class, 'create_post_query' );
 
 		/**
 		 * Filters whether or not a fallback should be created.

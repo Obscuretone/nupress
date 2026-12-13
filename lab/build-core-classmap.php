@@ -119,6 +119,10 @@ foreach ( $definitions as $name => $entries ) {
 		continue;
 	}
 	list( $path, $reason, $parents ) = $entries[0];
+	if ( 'wp_object_cache' === $name ) {
+		// A site drop-in gets the first opportunity to define the cache class.
+		$reason = 'loaded after object-cache drop-ins';
+	}
 	if ( $reason ) {
 		$deferred[ $name ] = $reason;
 		continue;

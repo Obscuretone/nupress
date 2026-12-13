@@ -46816,7 +46816,7 @@ var wp;
       if (title && siteTitle) {
         const formattedTitle = (0, import_i18n31.sprintf)(
           /* translators: Admin document title. 1: Admin screen name, 2: Network or site name. */
-          (0, import_i18n31.__)("%1$s \u2039 %2$s \u2039 Editor \u2014 WordPress"),
+          (0, import_i18n31.__)("%1$s \u2039 %2$s \u2039 Editor \u2014 NuPress"),
           (0, import_html_entities.decodeEntities)(title),
           (0, import_html_entities.decodeEntities)(siteTitle)
         );

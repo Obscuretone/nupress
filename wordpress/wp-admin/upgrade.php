@@ -69,7 +69,7 @@ if ( isset( $required_php_extensions ) && is_array( $required_php_extensions ) )
 
 		$missing_extensions[] = sprintf(
 			/* translators: 1: URL to WordPress release notes, 2: WordPress version number, 3: The PHP extension name needed. */
-			__( 'You cannot upgrade because <a href="%1$s">WordPress %2$s</a> requires the %3$s PHP extension.' ),
+			__( 'You cannot upgrade because NuPress, based on <a href="%1$s">WordPress %2$s</a>, requires the %3$s PHP extension.' ),
 			$version_url,
 			$wp_version,
 			$extension
@@ -102,7 +102,7 @@ if ( ! $up_to_date && ( ! $php_compat || ! $mysql_compat ) ) {
 	if ( ! $mysql_compat && ! $php_compat ) {
 		$compatibility_message = sprintf(
 			/* translators: 1: URL to WordPress release notes, 2: WordPress version number, 3: Minimum required PHP version number, 4: Minimum required MySQL version number, 5: Current PHP version number, 6: Current MySQL version number. */
-			__( 'You cannot update because <a href="%1$s">WordPress %2$s</a> requires PHP version %3$s or higher and MySQL version %4$s or higher. You are running PHP version %5$s and MySQL version %6$s.' ),
+			__( 'You cannot update because NuPress, based on <a href="%1$s">WordPress %2$s</a>, requires PHP version %3$s or higher and MySQL version %4$s or higher. You are running PHP version %5$s and MySQL version %6$s.' ),
 			$version_url,
 			$wp_version,
 			$required_php_version,
@@ -113,7 +113,7 @@ if ( ! $up_to_date && ( ! $php_compat || ! $mysql_compat ) ) {
 	} elseif ( ! $php_compat ) {
 		$compatibility_message = sprintf(
 			/* translators: 1: URL to WordPress release notes, 2: WordPress version number, 3: Minimum required PHP version number, 4: Current PHP version number. */
-			__( 'You cannot update because <a href="%1$s">WordPress %2$s</a> requires PHP version %3$s or higher. You are running version %4$s.' ),
+			__( 'You cannot update because NuPress, based on <a href="%1$s">WordPress %2$s</a>, requires PHP version %3$s or higher. You are running version %4$s.' ),
 			$version_url,
 			$wp_version,
 			$required_php_version,
@@ -122,7 +122,7 @@ if ( ! $up_to_date && ( ! $php_compat || ! $mysql_compat ) ) {
 	} elseif ( ! $mysql_compat ) {
 		$compatibility_message = sprintf(
 			/* translators: 1: URL to WordPress release notes, 2: WordPress version number, 3: Minimum required MySQL version number, 4: Current MySQL version number. */
-			__( 'You cannot update because <a href="%1$s">WordPress %2$s</a> requires MySQL version %3$s or higher. You are running version %4$s.' ),
+			__( 'You cannot update because NuPress, based on <a href="%1$s">WordPress %2$s</a>, requires MySQL version %3$s or higher. You are running version %4$s.' ),
 			$version_url,
 			$wp_version,
 			$required_mysql_version,

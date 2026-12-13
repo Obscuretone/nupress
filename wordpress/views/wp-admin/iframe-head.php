@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 ?>
-<title><?php WP_General_Template_Functions::bloginfo( 'name' ); ?> &rsaquo; <?php echo $title; ?> &#8212; <?php _e( 'WordPress' ); ?></title>
+<title><?php WP_General_Template_Functions::bloginfo( 'name' ); ?> &rsaquo; <?php echo $title; ?> &#8212; <?php _e( 'NuPress' ); ?></title>
 	<?php
 WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'colors' );
 

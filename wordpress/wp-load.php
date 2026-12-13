@@ -60,6 +60,7 @@ if ( file_exists( ABSPATH . 'wp-config.php' ) ) {
 
 	define( 'WPINC', 'wp-includes' );
 	require_once ABSPATH . WPINC . '/version.php';
+	require ABSPATH . WPINC . '/check-php-version.php';
 	require_once ABSPATH . WPINC . '/compat.php';
 	require_once ABSPATH . WPINC . '/load.php';
 

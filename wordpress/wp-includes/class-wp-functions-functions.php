@@ -1130,7 +1130,7 @@ class WP_Functions_Functions {
 		 */
 		do_action( 'do_faviconico' );
 
-		wp_redirect( WP_General_Template_Functions::get_site_icon_url( 32, WP_Link_Template_Functions::includes_url( 'images/w-logo-gray-white-bg.png' ) ) );
+		wp_redirect( WP_General_Template_Functions::get_site_icon_url( 32, WP_Link_Template_Functions::includes_url( 'images/nupress-icon.png' ) ) );
 		exit;
 	}
 

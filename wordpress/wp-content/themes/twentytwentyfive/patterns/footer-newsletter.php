@@ -45,9 +45,9 @@
 			<p class="has-small-font-size">
 				<?php
 					printf(
-						/* translators: Designed with WordPress. %s: WordPress link. */
+						/* translators: Designed with NuPress. %s: NuPress. */
 						esc_html__( 'Designed with %s', 'twentytwentyfive' ),
-						'<a href="' . esc_url( __( 'https://wordpress.org', 'twentytwentyfive' ) ) . '" rel="nofollow">WordPress</a>'
+						'NuPress'
 					);
 					?>
 			</p>

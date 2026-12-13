@@ -964,10 +964,10 @@ class WP_Navigation_Block_Renderer {
 	 * @param WP_Block $block      The parsed block.
 	 * @return string Returns the navigation block markup.
 	 */
-	public static function render( $attributes, $content, $block, ?callable $create_processor = null, ?callable $create_query = null, ?callable $create_list = null ) {
-		$create_list ??= array( WP_Block_Factory::class, 'create_list' );
-		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
-		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+	public static function render( $attributes, $content, $block ) {
+		$create_list = array( WP_Block_Factory::class, 'create_list' );
+		$create_query = array( WP_Query_Factory::class, 'create_post_query' );
+		$create_processor = array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		/**
 		 * Deprecated:

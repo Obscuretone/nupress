@@ -21,8 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<table class="form-table" role="presentation">
 		<tr>
 			<th scope="row"><label for="dbname"><?php _e( 'Database Name' ); ?></label></th>
-			<td><input name="dbname" id="dbname" type="text" aria-describedby="dbname-desc" size="25" placeholder="wordpress"<?php echo $autofocus; ?> />
-			<p id="dbname-desc"><?php _e( 'The name of the database you want to use with WordPress.' ); ?></p></td>
+			<td><input name="dbname" id="dbname" type="text" aria-describedby="dbname-desc" size="25" placeholder="nupress"<?php echo $autofocus; ?> />
+			<p id="dbname-desc"><?php _e( 'The name of the database you want to use with NuPress.' ); ?></p></td>
 		</tr>
 		<tr>
 			<th scope="row"><label for="uname"><?php _e( 'Username' ); ?></label></th>
@@ -55,7 +55,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<tr>
 			<th scope="row"><label for="prefix"><?php _e( 'Table Prefix' ); ?></label></th>
 			<td><input name="prefix" id="prefix" type="text" aria-describedby="prefix-desc" value="wp_" size="25" />
-			<p id="prefix-desc"><?php _e( 'If you want to run multiple WordPress installations in a single database, change this.' ); ?></p></td>
+			<p id="prefix-desc"><?php _e( 'If you want to run multiple NuPress installations in a single database, change this.' ); ?></p></td>
 		</tr>
 	</table>
 		<?php

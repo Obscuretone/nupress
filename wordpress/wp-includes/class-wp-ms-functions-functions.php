@@ -1107,7 +1107,7 @@ Name: %3$s'
 				WP_Link_Template_Functions::home_url(),
 				WP_Link_Template_Functions::admin_url()
 			),
-			__( 'WordPress &rsaquo; Success' ),
+			__( 'NuPress &rsaquo; Success' ),
 			array( 'response' => 200 )
 		);
 	}

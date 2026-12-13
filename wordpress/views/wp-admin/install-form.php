@@ -118,6 +118,6 @@ if ( ! is_null( $error ) ) {
 			</td>
 		</tr>
 	</table>
-	<p class="step"><?php WP_Admin_Template_Functions::submit_button( __( 'Install WordPress' ), 'large', 'Submit', false, array( 'id' => 'submit' ) ); ?></p>
+	<p class="step"><?php WP_Admin_Template_Functions::submit_button( __( 'Install NuPress' ), 'large', 'Submit', false, array( 'id' => 'submit' ) ); ?></p>
 	<input type="hidden" name="language" value="<?php echo WP_Formatting_Functions::esc_attr( $language ); ?>" />
 </form>

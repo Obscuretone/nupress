@@ -60,3 +60,32 @@ replace_test_source(
 	"\$test_files[] = 'wp-includes/cache.php';",
 	"\$test_files[] = 'wp-includes/class-wp-cache-functions.php';"
 );
+
+// The rendered HTML generator uses NuPress branding. The getter and feed formats keep their upstream values.
+replace_test_source(
+	'tests/phpunit/tests/general/getTheGenerator.php',
+	'$expected = get_the_generator( \'xhtml\' ) . "\n";',
+	'$expected = sprintf( \'<meta name="generator" content="NuPress (WordPress base) %s" />\', get_bloginfo( \'version\' ) ) . "\n";',
+	2
+);
+replace_test_source(
+	'tests/phpunit/tests/general/getTheGenerator.php',
+	'$expected = get_the_generator( \'html\' ) . "\n";',
+	'$expected = sprintf( \'<meta name="generator" content="NuPress (WordPress base) %s">\', get_bloginfo( \'version\' ) ) . "\n";'
+);
+
+// Keep the upstream custom-icon cases and update only the expected fallback asset.
+replace_test_source(
+	'tests/phpunit/tests/general/template.php',
+	"includes_url( 'images/w-logo-gray-white-bg.svg' )",
+	"includes_url( 'images/nupress-icon.svg' )",
+	2
+);
+
+// The sender display name changes. These tests still check the address and port handling.
+replace_test_source(
+	'tests/phpunit/tests/pluggable/wpMail.php',
+	"\$expected = 'From: WordPress <wordpress@",
+	"\$expected = 'From: NuPress <wordpress@",
+	2
+);

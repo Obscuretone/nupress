@@ -9,6 +9,7 @@ require_once __DIR__ . '/render-page-view.php';
 
 class WP_Page_Response {
 	private ?Closure $after_send = null;
+	private bool $exit_on_direct_entry = false;
 
 	private function __construct(
 		private ?string $view,
@@ -37,6 +38,12 @@ class WP_Page_Response {
 		return $this;
 	}
 
+	/** Restores the exit used by the original page when it is included directly. */
+	public function terminate_after_send(): self {
+		$this->exit_on_direct_entry = true;
+		return $this;
+	}
+
 	/** Returns terminal responses to the dispatcher, or sends them on direct entry. */
 	public function finish( string $page_file, bool $exit_after_send = false ): self|int {
 		if ( defined( 'WP_PAGE_RESPONSE_TARGET' ) && WP_PAGE_RESPONSE_TARGET === $page_file ) {
@@ -44,7 +51,7 @@ class WP_Page_Response {
 		}
 
 		$this->send();
-		if ( $exit_after_send ) {
+		if ( $exit_after_send || $this->exit_on_direct_entry ) {
 			exit;
 		}
 

@@ -41,18 +41,18 @@ class WP_Admin_Page_Update_Core_Functions {
 			// Retrieve the major version number.
 			preg_match( '/^\d+.\d+/', $update->current, $update_major );
 			/* translators: %s: WordPress version. */
-			$submit = sprintf( __( 'Update to latest %s nightly' ), $update_major[0] );
+			$submit = sprintf( __( 'Replace NuPress with the latest WordPress %s nightly' ), $update_major[0] );
 		} else {
 			/* translators: %s: WordPress version. */
-			$submit = sprintf( __( 'Update to version %s' ), $version_string );
+			$submit = sprintf( __( 'Replace NuPress with WordPress %s' ), $version_string );
 		}
 
 		if ( 'development' === $update->response ) {
-			$message = __( 'You can update to the latest nightly build manually:' );
+			$message = __( 'You can download the latest upstream WordPress nightly build:' );
 		} else {
 			if ( $current ) {
 				/* translators: %s: WordPress version. */
-				$submit      = sprintf( __( 'Re-install version %s' ), $version_string );
+				$submit      = sprintf( __( 'Replace NuPress with WordPress %s' ), $version_string );
 				$form_action = 'update-core.php?action=do-core-reinstall';
 			} else {
 				$php_compat = version_compare( $php_version, $update->php_version, '>=' );
@@ -112,7 +112,7 @@ class WP_Admin_Page_Update_Core_Functions {
 				} else {
 					$message = sprintf(
 						/* translators: 1: Installed WordPress version number, 2: URL to WordPress release notes, 3: New WordPress version number, including locale if necessary. */
-						__( 'You can update from WordPress %1$s to <a href="%2$s">WordPress %3$s</a> manually:' ),
+						__( 'This NuPress installation is based on WordPress %1$s. <a href="%2$s">WordPress %3$s</a> is available upstream.' ),
 						$wp_version,
 						$version_url,
 						$version_string
@@ -503,7 +503,7 @@ class WP_Admin_Page_Update_Core_Functions {
 
 		if ( isset( $updates[0]->version ) && version_compare( $updates[0]->version, $wp_version, '>' ) ) {
 			echo '<h2 class="response">';
-			_e( 'An updated version of WordPress is available.' );
+			_e( 'A newer upstream WordPress release is available.' );
 			echo '</h2>';
 
 			$message = sprintf(
@@ -520,9 +520,9 @@ class WP_Admin_Page_Update_Core_Functions {
 				)
 			);
 		} elseif ( $is_development_version ) {
-			echo '<h2 class="response">' . __( 'You are using a development version of WordPress.' ) . '</h2>';
+			echo '<h2 class="response">' . __( 'This NuPress build uses a development version of WordPress as its base.' ) . '</h2>';
 		} else {
-			echo '<h2 class="response">' . __( 'You have the latest version of WordPress.' ) . '</h2>';
+			echo '<h2 class="response">' . __( 'Upstream WordPress releases' ) . '</h2>';
 		}
 
 		echo '<ul class="core-updates">';
@@ -540,7 +540,7 @@ class WP_Admin_Page_Update_Core_Functions {
 			list( $normalized_version ) = explode( '-', $wp_version );
 			echo '<p>' . sprintf(
 				/* translators: 1: URL to About screen, 2: WordPress version. */
-				__( '<a href="%1$s">Learn more about WordPress %2$s</a>.' ),
+				__( '<a href="%1$s">About NuPress and its WordPress %2$s base</a>.' ),
 				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::self_admin_url( 'about.php' ) ),
 				$normalized_version
 			) . '</p>';
@@ -555,7 +555,7 @@ class WP_Admin_Page_Update_Core_Functions {
 
 		if ( isset( $request_get['core-major-auto-updates-saved'] ) ) {
 			if ( 'enabled' === $request_get['core-major-auto-updates-saved'] ) {
-				$notice_text = __( 'Automatic updates for all WordPress versions have been enabled. Thank you!' );
+				$notice_text = __( 'Automatic core updates from WordPress.org are enabled. These updates can replace NuPress with WordPress.' );
 				WP_Functions_Functions::wp_admin_notice(
 					$notice_text,
 					array(
@@ -564,7 +564,7 @@ class WP_Admin_Page_Update_Core_Functions {
 					)
 				);
 			} elseif ( 'disabled' === $request_get['core-major-auto-updates-saved'] ) {
-				$notice_text = __( 'WordPress will only receive automatic security and maintenance releases from now on.' );
+				$notice_text = __( 'Automatic core updates are now limited to upstream WordPress maintenance and security releases.' );
 				WP_Functions_Functions::wp_admin_notice(
 					$notice_text,
 					array(
@@ -659,7 +659,7 @@ class WP_Admin_Page_Update_Core_Functions {
 			if ( $updater->is_vcs_checkout( ABSPATH ) ) {
 				_e( 'This site appears to be under version control. Automatic updates are disabled.' );
 			} elseif ( $upgrade_major ) {
-				_e( 'This site is automatically kept up to date with each new version of WordPress.' );
+				_e( 'Automatic core updates on this site can replace NuPress with new releases of WordPress.' );
 
 				if ( $can_set_update_option ) {
 					echo '<br />';
@@ -670,7 +670,7 @@ class WP_Admin_Page_Update_Core_Functions {
 					);
 				}
 			} elseif ( $upgrade_minor ) {
-				_e( 'This site is automatically kept up to date with maintenance and security releases of WordPress only.' );
+				_e( 'Automatic core updates on this site are limited to upstream WordPress maintenance and security releases.' );
 
 				if ( $can_set_update_option ) {
 					echo '<br />';

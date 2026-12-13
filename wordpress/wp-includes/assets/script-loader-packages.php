@@ -457,7 +457,7 @@
 				'import' => 'static'
 			)
 		),
-		'version' => '2db6ad6e54d1104df588'
+		'version' => '2db6ad6e54d1104df588-nupress.1'
 	),
 	'edit-widgets.js' => array(
 		'dependencies' => array(
@@ -549,7 +549,7 @@
 				'import' => 'static'
 			)
 		),
-		'version' => '39bb7ca3909797ba4ab3'
+		'version' => '39bb7ca3909797ba4ab3-nupress.1'
 	),
 	'element.js' => array(
 		'dependencies' => array(

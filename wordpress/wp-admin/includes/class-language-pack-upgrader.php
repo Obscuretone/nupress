@@ -60,10 +60,10 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 	 *                                    a Language_Pack_Upgrader instance, the method will bail to
 	 *                                    avoid recursion. Otherwise unused. Default false.
 	 */
-	public static function async_upgrade( $upgrader = false, ?callable $create_automatic_updater = null, ?callable $create_language_upgrader = null, ?callable $create_language_skin = null ) {
-		$create_automatic_updater ??= array( WP_Upgrader_Factory::class, 'create_automatic_updater' );
-		$create_language_upgrader ??= array( WP_Upgrader_Factory::class, 'create_language_upgrader' );
-		$create_language_skin ??= array( WP_Upgrader_Factory::class, 'create_language_skin' );
+	public static function async_upgrade( $upgrader = false ) {
+		$create_automatic_updater = array( WP_Upgrader_Factory::class, 'create_automatic_updater' );
+		$create_language_upgrader = array( WP_Upgrader_Factory::class, 'create_language_upgrader' );
+		$create_language_skin = array( WP_Upgrader_Factory::class, 'create_language_skin' );
 
 		// Avoid recursion.
 		if ( $upgrader && $upgrader instanceof Language_Pack_Upgrader ) {

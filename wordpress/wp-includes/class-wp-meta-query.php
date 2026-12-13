@@ -171,7 +171,7 @@ class WP_Meta_Query {
 	 * @param callable|null $database Optional. Supplies the database connection by reference.
 	 */
 	public function __construct( $meta_query = array(), ?callable $database = null ) {
-		$this->database = $database ?? '_wp_current_database';
+		$this->database = $database ?? $this->database;
 
 		if ( ! $meta_query ) {
 			return;
@@ -392,7 +392,8 @@ class WP_Meta_Query {
 	 * }
 	 */
 	public function get_sql( $type, $primary_table, $primary_id_column, $context = null ) {
-		$meta_table = \_get_meta_table( $type );
+		$wpdb       =& ( $this->database )();
+		$meta_table = WP_Metadata_Gateway::get_table( $wpdb, $type );
 		if ( ! $meta_table ) {
 			return false;
 		}

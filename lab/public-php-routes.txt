@@ -130,3 +130,4 @@
 /wp-signup.php wp-signup.php - factory:signup
 /wp-trackback.php wp-trackback.php - factory:trackback
 /xmlrpc.php xmlrpc.php - factory:xmlrpc
+/wp-includes/ms-files.php wp-includes/ms-files.php

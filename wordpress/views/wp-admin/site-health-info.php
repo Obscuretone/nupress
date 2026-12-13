@@ -28,7 +28,7 @@ WP_Functions_Functions::wp_admin_notice(
 	<p>
 		<?php
 			/* translators: %s: URL to Site Health Status page. */
-			printf( __( 'This page can show you every detail about the configuration of your WordPress website. For any improvements that could be made, see the <a href="%s">Site Health Status</a> page.' ), WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'site-health.php' ) ) );
+			printf( __( 'This page can show you every detail about the configuration of your NuPress website. For any improvements that could be made, see the <a href="%s">Site Health Status</a> page.' ), WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'site-health.php' ) ) );
 		?>
 	</p>
 	<p>

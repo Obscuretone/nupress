@@ -42,6 +42,8 @@ final class PageRouter
         $path = explode('?', $requestUri, 2)[0];
         if (preg_match('~^/[_0-9A-Za-z-]+(/wp-(?:admin|includes|content)/.*|/wp-[a-z-]+\.php)$~D', $path, $child)) {
             $path = $child[1];
+        } elseif (preg_match('~^/[_0-9A-Za-z-]+(/(?:index|xmlrpc)\.php)$~D', $path, $child)) {
+            $path = $child[1];
         }
 
         if (str_ends_with($path, '/') && isset($this->pages[$path . 'index.php'])) {
@@ -50,6 +52,11 @@ final class PageRouter
 
         if (isset($this->pages[$path])) {
             return $this->pages[$path];
+        }
+
+        // Let WordPress rewrite virtual legacy endpoints.
+        if (preg_match('~/(?:wp-(?:atom|rdf|rss|rss2|feed|commentsrss2|register)\.php\z|wp-app\.php(?:/.*)?\z)~D', $path)) {
+            return $this->pages['/index.php'];
         }
 
         if (preg_match('~^(/[^?]+?\.php)(/.*)?$~Di', $path, $parts)) {

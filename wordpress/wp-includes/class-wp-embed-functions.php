@@ -814,7 +814,7 @@ class WP_Embed_Functions {
 
 	/** @see the_embed_site_title() */
 	public static function the_embed_site_title(): void {
-		$fallback_icon_url = WP_Link_Template_Functions::includes_url( 'images/w-logo-gray-white-bg.svg' );
+		$fallback_icon_url = WP_Link_Template_Functions::includes_url( 'images/nupress-icon.svg' );
 		$site_icon_url     = WP_General_Template_Functions::get_site_icon_url( 32, $fallback_icon_url );
 
 		$icon_img = '';

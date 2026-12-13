@@ -4,7 +4,7 @@
  * Slug: twentytwentythree/footer-default
  * Categories: footer
  * Block Types: core/template-part/footer
- * Description: Footer with site title and powered by WordPress.
+ * Description: Footer with site title and powered by NuPress.
  *
  * @package WordPress
  * @subpackage Twenty_Twenty_Three
@@ -22,9 +22,9 @@
 		<p class="has-text-align-right">
 		<?php
 		printf(
-			/* Translators: WordPress link. */
+			/* Translators: NuPress product name. */
 			esc_html__( 'Proudly powered by %s', 'twentytwentythree' ),
-			'<a href="' . esc_url( __( 'https://wordpress.org', 'twentytwentythree' ) ) . '" rel="nofollow">WordPress</a>'
+			'NuPress'
 		)
 		?>
 		</p>

@@ -38,9 +38,7 @@
 						?>
 
 						<p class="powered-by-wordpress">
-							<a href="<?php echo esc_url( __( 'https://wordpress.org/', 'twentytwenty' ) ); ?>">
-								<?php _e( 'Powered by WordPress', 'twentytwenty' ); ?>
-							</a>
+							<?php esc_html_e( 'Powered by NuPress', 'twentytwenty' ); ?>
 						</p><!-- .powered-by-wordpress -->
 
 					</div><!-- .footer-credits -->

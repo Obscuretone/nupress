@@ -58,7 +58,7 @@ if ( $pending_new_admin_email ) {
 <?php
 if ( ! WP_Load_Functions::is_multisite() ) {
 	/* translators: Site tagline. */
-	$sample_tagline = __( 'Just another WordPress site' );
+	$sample_tagline = __( 'Just another NuPress site' );
 } else {
 	/* translators: %s: Network title. */
 	$sample_tagline = sprintf( __( 'Just another %s site' ), \get_network()->site_name );
@@ -216,7 +216,7 @@ if ( ! WP_Load_Functions::is_multisite() ) {
 	?>
 
 <tr>
-<th scope="row"><label for="siteurl"><?php _e( 'WordPress Address (URL)' ); ?></label></th>
+<th scope="row"><label for="siteurl"><?php _e( 'NuPress Address (URL)' ); ?></label></th>
 <td><input name="siteurl" type="url" id="siteurl" value="<?php WP_Option_Functions::form_option( 'siteurl' ); ?>"<?php WP_General_Template_Functions::disabled( defined( 'WP_SITEURL' ) ); ?> class="regular-text code<?php echo $wp_site_url_class; ?>" /></td>
 </tr>
 
@@ -228,7 +228,7 @@ if ( ! WP_Load_Functions::is_multisite() ) {
 		<?php
 		printf(
 			/* translators: %s: Documentation URL. */
-			__( 'Enter the same address here unless you <a href="%s">want your site home page to be different from your WordPress installation directory</a>.' ),
+			__( 'Enter the same address here unless you <a href="%s">want your site home page to be different from your NuPress installation directory</a>.' ),
 			__( 'https://developer.wordpress.org/advanced-administration/server/wordpress-in-directory/' )
 		);
 		?>

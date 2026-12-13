@@ -10,6 +10,8 @@ nupress is a private CMS fork based on the upstream WordPress 7.2 release. Each 
 
 ## Run the lab
 
+NuPress requires PHP 8.4 or newer. The lab pins its supported PHP 8.4 image and disables automatic cron spawning and file modifications. Scheduled jobs and core, plugin and theme upgrades require verification in a deployment that enables them.
+
 Run `./lab/bootstrap.sh` from the checkout, then `./lab/check.py`. On the Mac, the scripts use Docker Desktop and `docker compose`. On Defiant, they use the lab’s existing Docker sudo access. The lab also requires OpenSSL and Python 3.
 
 Open `http://127.0.0.1:8789/` on the host running the lab. To use the Defiant lab remotely, forward that port over SSH. The synthetic admin username is `lab-admin`, with its password in `.lab-secrets/admin-password` in the lab checkout.
@@ -43,6 +45,8 @@ WP_TEST_FIXTURE=legacy-charset ./lab/test-core.sh --fail-on-skipped \
 ```
 
 The full core runs report the upstream skip reasons. The regular suite still includes cases gated on unsupported HTML parser behavior, specific PHP or ImageMagick versions, and historical database behavior. Run `./lab/test-core.sh --verbose --group html-api-web-platform-tests` to audit the upstream HTML parser fixtures separately. The live `external-http` group needs Internet access and is excluded by the upstream configuration used in this offline lab. Record the full results and the strict fixture results before advancing a chapter branch.
+
+After the first core test run, `python3 -B lab/check-compatibility.py` checks old class signatures, cache drop-ins, serialized blocks and legacy entry points. With the lab already running, `bash lab/test-http-parity.sh` compares responses against stock WordPress and checks an upgraded multisite fixture through Apache. It uses its own temporary database and listeners. Staging includes ordinary CSS, JavaScript and other approved static files under `wp-content/mu-plugins`. Place assets inside the checkout for staging. Symlinked files, hidden files and PHP source are excluded from the public tree.
 
 ## Chapter 3 — Core autoloading
 
