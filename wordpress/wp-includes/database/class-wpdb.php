@@ -40,12 +40,13 @@ class wpdb {
 	private function wp_instance_dependencies(): array {
 		return $this->wp_instance_dependencies ??= array_fill_keys(
 			array( 'EZSQL_ERROR', 'required_mysql_version' ),
-			static function & ( $name ) {
-				return $GLOBALS[ $name ];
-			}
+			array( self::class, 'instance_global_reference' )
 		);
 	}
 
+	private static function &instance_global_reference( $name ) {
+		return $GLOBALS[ $name ];
+	}
 
 	/**
 	 * Whether to show SQL/DB errors.

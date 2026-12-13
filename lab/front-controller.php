@@ -29,10 +29,10 @@ if ( '' !== $_lab_route['path_info'] ) {
 }
 
 // Only an upgraded network with legacy file rewriting enabled owns these URLs.
-if ( 'index.php' === $_lab_route['page'] && preg_match( '~^/(?:[_0-9A-Za-z-]+/)?files/(.+)$~D', explode( '?', $_lab_request_uri, 2 )[0], $_lab_media ) ) {
+if ( 'index.php' === $_lab_route['page'] && preg_match( '~^(/(?:[_0-9A-Za-z-]+/)?)files/(.+)$~D', explode( '?', $_lab_request_uri, 2 )[0], $_lab_media ) ) {
 	require_once '/var/www/html/wp-load.php';
-	if ( is_multisite() && get_site_option( 'ms_files_rewriting' ) ) {
-		$_GET['file'] = rawurldecode( $_lab_media[1] );
+	if ( is_multisite() && ( get_site()->path ?? null ) === $_lab_media[1] && get_site_option( 'ms_files_rewriting' ) ) {
+		$_GET['file'] = rawurldecode( $_lab_media[2] );
 		require '/var/www/html/wp-includes/ms-files.php';
 		return;
 	}

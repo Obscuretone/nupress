@@ -153,6 +153,9 @@ if (!str_starts_with(DB_NAME, "nupress_http_") || !get_site_option("ms_files_rew
     throw new RuntimeException("Legacy network fixture required.");
 }
 add_filter("pre_wp_mail", "__return_true");
+$main_media=WP_CONTENT_DIR."/blogs.dir/1/files";
+mkdir($main_media,0755,true);
+file_put_contents("$main_media/root.txt","Main site media fixture");
 foreach (["child"=>"Fixture child", "other"=>"Other child"] as $slug=>$title) {
     $site_id=wpmu_create_blog("fixture.test","/$slug/",$title,1);
     if (is_wp_error($site_id)) { throw new RuntimeException($site_id->get_error_message()); }
@@ -209,5 +212,9 @@ test "$result" = 200
 test "$(cat "$site/media.txt")" = "Child media fixture"
 path=/other/files/fixture.txt
 test "$(http -o /dev/null -w '%{http_code}')" = 404
+path=/files/root.txt
+test "$(http --fail)" = "Main site media fixture"
+path=/unregistered/files/root.txt
+test "$(http)" != "Main site media fixture"
 printf '%s\n' 'PASS Apache child index, login, XML-RPC, legacy media and site isolation'
 WORDPRESS

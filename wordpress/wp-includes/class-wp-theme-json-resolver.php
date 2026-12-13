@@ -672,7 +672,6 @@ class WP_Theme_JSON_Resolver {
 	 */
 	public static function get_merged_data( $origin = 'custom' ) {
 		$create_theme_json = array( WP_Theme_JSON_Factory::class, 'create' );
-		$create_theme_json_data = array( WP_Theme_JSON_Factory::class, 'create_data' );
 
 		if ( is_array( $origin ) ) {
 			WP_Functions_Functions::_deprecated_argument( __FUNCTION__, '5.9.0' );
