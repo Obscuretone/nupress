@@ -1,5 +1,5 @@
 /index.php index.php
-/wp-activate.php wp-activate.php
+/wp-activate.php wp-activate.php - factory:activate
 /wp-admin/about.php wp-admin/about.php wp-admin/admin.php
 /wp-admin/admin-ajax.php wp-admin/admin-ajax.php
 /wp-admin/admin-post.php wp-admin/admin-post.php
@@ -121,12 +121,12 @@
 /wp-admin/widgets-form-blocks.php wp-admin/widgets-form-blocks.php
 /wp-admin/widgets-form.php wp-admin/widgets-form.php
 /wp-admin/widgets.php wp-admin/widgets.php wp-admin/admin.php
-/wp-comments-post.php wp-comments-post.php
+/wp-comments-post.php wp-comments-post.php - factory:comments-post
 /wp-cron.php wp-cron.php
 /wp-includes/js/tinymce/wp-tinymce.php wp-includes/js/tinymce/wp-tinymce.php
 /wp-links-opml.php wp-links-opml.php wp-load.php links-opml
 /wp-login.php wp-login.php
 /wp-mail.php wp-mail.php wp-load.php post-by-email
-/wp-signup.php wp-signup.php
-/wp-trackback.php wp-trackback.php
-/xmlrpc.php xmlrpc.php
+/wp-signup.php wp-signup.php - factory:signup
+/wp-trackback.php wp-trackback.php - factory:trackback
+/xmlrpc.php xmlrpc.php - factory:xmlrpc

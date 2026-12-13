@@ -295,6 +295,6 @@ $current_user = wp_get_current_user();
 $signup_needs_login = 'blog' === $active_signup && ! is_user_logged_in();
 $stage = $_POST['stage'] ?? 'default';
 
-$controller = new WP_Signup_Page_Controller( $_POST );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'signup', $_lab_page_factory ?? null )( $_POST );
 $response = $controller( $active_signup, $newblogname, $stage, $show_network_notice, $signup_needs_login );
 return $response->finish( __FILE__ );

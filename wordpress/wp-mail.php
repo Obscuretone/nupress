@@ -11,7 +11,7 @@
 require __DIR__ . '/wp-load.php';
 
 WP_Mail_Page_Controller::dispatch(
-	static fn ( $interval ) => new WP_Mail_Page_Controller( $interval, WP_Mail_Factory::create_pop3( ... ) ),
+	WP_Page_Controller_Factories::get( 'post-by-email' ),
 	$mailserver_url,
 	$controller
 );

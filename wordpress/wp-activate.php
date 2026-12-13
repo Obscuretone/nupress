@@ -23,13 +23,12 @@ $valid_error_codes = array( 'already_active', 'blog_taken' );
 list( $activate_path ) = explode( '?', WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) );
 $activate_cookie       = 'wp-activate-' . COOKIEHASH;
 
-$controller = new WP_Activate_Page_Controller(
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'activate', $_lab_page_factory ?? null )(
 	$_GET,
 	$_POST,
 	$_COOKIE,
 	$activate_cookie,
-	$activate_path,
-	\wpmu_activate_signup( ... )
+	$activate_path
 );
 $redirect_url = $controller( $valid_error_codes, $key, $result );
 if ( null !== $redirect_url ) {

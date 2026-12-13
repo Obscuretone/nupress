@@ -12,6 +12,12 @@ final class WP_Lab_Service_Container {
 		}
 		return $this->instances[ $id ] ??= ( $this->factories[ $id ] )();
 	}
+
+	public function for_page( string $path, string $id ): Closure {
+		return static function ( string $page ) use ( $path, $id ): ?Closure {
+			return $page === $path ? WP_Page_Controller_Factories::get( $id ) : null;
+		};
+	}
 }
 
 final class WP_Lab_Retired_Asset_Controller {
@@ -45,13 +51,13 @@ return new WP_Lab_Service_Container(
 			global $mailserver_url, $controller;
 
 			WP_Mail_Page_Controller::dispatch(
-				static fn ( $interval ) => new WP_Mail_Page_Controller( $interval, WP_Mail_Factory::create_pop3( ... ) ),
+				WP_Page_Controller_Factories::get( 'post-by-email' ),
 				$mailserver_url,
 				$controller
 			);
 		},
 		'links-opml' => static fn () => new WP_Lab_Opml_Controller(
-			new WP_Links_Opml_Page_Controller( $_GET, WP_Category_Functions::get_categories( ... ), get_bookmarks( ... ) ),
+			WP_Page_Controller_Factories::get( 'links-opml' )( $_GET ),
 			static fn () => WP_Page_Response::for_headers( array( 'Content-Type: text/xml; charset=' . get_option( 'blog_charset' ) ) )
 		),
 		'retired-scripts' => static fn () => new WP_Lab_Retired_Asset_Controller(

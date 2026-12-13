@@ -24,9 +24,13 @@ if ( '' !== $_lab_route['setup'] ) {
 	require_once '/var/www/html/' . $_lab_route['setup'];
 }
 if ( '' !== $_lab_route['service'] ) {
-	$_lab_controller = $_lab_services->get( $_lab_route['service'] );
-	$_lab_controller()?->send();
-	return;
+	if ( str_starts_with( $_lab_route['service'], 'factory:' ) ) {
+		$_lab_page_factory = $_lab_services->for_page( $_SERVER['SCRIPT_FILENAME'], substr( $_lab_route['service'], strlen( 'factory:' ) ) );
+	} else {
+		$_lab_controller = $_lab_services->get( $_lab_route['service'] );
+		$_lab_controller()?->send();
+		return;
+	}
 }
 unset( $_lab_route, $_lab_router, $_lab_services );
 

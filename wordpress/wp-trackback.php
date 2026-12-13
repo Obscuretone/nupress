@@ -37,10 +37,9 @@ function trackback_response( $error = 0, $error_message = '' ) {
 /** @global wpdb $wpdb WordPress database abstraction object. */
 global $wpdb, $posts;
 
-$controller = new WP_Trackback_Page_Controller(
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'trackback', $_lab_page_factory ?? null )(
 	$_GET,
 	$_POST,
-	$_SERVER['REQUEST_URI'],
-	WP_Page_Wp_Trackback_Functions::trackback_response( ... )
+	$_SERVER['REQUEST_URI']
 );
 $controller( $wpdb, $posts, $post_id );

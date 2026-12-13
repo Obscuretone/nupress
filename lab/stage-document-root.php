@@ -34,7 +34,7 @@ foreach ($routes as $route) {
 		|| ! preg_match('~^(?:[A-Za-z0-9-]+/)*[A-Za-z0-9-]+\.php$~D', $page)
         || ! is_file("$app/$page")
         || ($setup !== '' && $setup !== '-' && (! preg_match('~^(?:wp-load\.php|wp-admin/(?:(?:network|user)/)?admin\.php)$~D', $setup) || ! is_file("$app/$setup")))
-        || ($service !== '' && ! preg_match('~^[a-z0-9-]+$~D', $service))
+        || ($service !== '' && ! preg_match('~^(?:factory:)?[a-z0-9]+(?:-[a-z0-9]+)*$~D', $service))
 	) {
 		throw new RuntimeException("Invalid public route: $route");
 	}

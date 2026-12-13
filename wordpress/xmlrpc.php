@@ -28,10 +28,7 @@ $HTTP_RAW_POST_DATA = trim( $HTTP_RAW_POST_DATA );
 /** Include the bootstrap for setting up WordPress environment */
 require_once __DIR__ . '/wp-load.php';
 
-$controller = new WP_Xmlrpc_Page_Controller(
-	\get_option( ... ),
-	WP_XMLRPC_Factory::create_server( ... )
-);
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'xmlrpc', $_lab_page_factory ?? null )();
 
 if ( isset( $_GET['rsd'] ) ) { // https://cyber.harvard.edu/blogs/gems/tech/rsd.html
 	$response = $controller->discovery();

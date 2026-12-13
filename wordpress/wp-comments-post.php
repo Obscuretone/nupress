@@ -27,11 +27,7 @@ require __DIR__ . '/wp-load.php';
 
 WP_Functions_Functions::nocache_headers();
 
-$controller = new WP_Comments_Post_Page_Controller(
-	$_POST,
-	WP_Comment_Functions::wp_handle_comment_submission( ... ),
-	wp_get_current_user( ... )
-);
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'comments-post', $_lab_page_factory ?? null )( $_POST );
 $result = $controller( $comment, $user, $cookies_consent );
 if ( null !== $result ) {
 	wp_safe_redirect( $result['location'] );
