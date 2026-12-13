@@ -207,7 +207,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) || WP_Capabi
 	$help_sidebar_rollback
 );
 
-$controller = new WP_Admin_Update_Core_Page_Controller( check_admin_referer( ... ) );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-update-core', $_lab_page_factory ?? null )();
 
 if ( 'upgrade-core' === $action ) {
 	// Force an update check when requested.

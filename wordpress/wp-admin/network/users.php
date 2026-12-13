@@ -18,11 +18,7 @@ if ( isset( $_GET['action'] ) ) {
 	/** This action is documented in wp-admin/network/edit.php */
 	do_action( 'wpmuadminedit' );
 
-	$controller = new WP_Admin_Network_Users_Page_Controller(
-		check_admin_referer( ... ),
-		WP_Capabilities_Functions::current_user_can( ... ),
-		WP_User_Deletion_Transaction::delete_network_users( ... )
-	);
+	$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-network-users', $_lab_page_factory ?? null )();
 
 	$result = null;
 	switch ( $_GET['action'] ) {

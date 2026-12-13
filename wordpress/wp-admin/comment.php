@@ -52,14 +52,7 @@ if ( isset( $_REQUEST['c'] ) ) {
 	$comment    = null;
 }
 
-$controller = new WP_Admin_Comment_Page_Controller(
-	$_REQUEST,
-	$_POST,
-	check_admin_referer( ... ),
-	\get_comment( ... ),
-	WP_Capabilities_Functions::current_user_can( ... ),
-	\edit_comment( ... )
-);
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-comment', $_lab_page_factory ?? null )( $_REQUEST, $_POST );
 
 switch ( $action ) {
 

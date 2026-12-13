@@ -45,11 +45,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'upgrade_network' ) ) {
 }
 
 $action = $_GET['action'] ?? 'show';
-$controller = new WP_Admin_Network_Upgrade_Page_Controller(
-	$wp_db_version,
-	WP_MS_Site_Functions::get_sites( ... ),
-	WP_HTTP_Functions::wp_remote_get( ... )
-);
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-network-upgrade', $_lab_page_factory ?? null )( $wp_db_version );
 $response = $controller( $action, $_GET, $upgrade_error );
 $response->after_send( static function () use ( &$upgrade_error ) {
 	if ( null !== $upgrade_error ) {

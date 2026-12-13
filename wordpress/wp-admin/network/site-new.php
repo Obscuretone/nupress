@@ -33,11 +33,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'create_sites' ) ) {
 	'<p>' . __( '<a href="https://wordpress.org/support/forum/multisite/">Support forums</a>' ) . '</p>'
 );
 
-$controller = new WP_Admin_Network_Site_New_Page_Controller(
-	$_POST,
-	check_admin_referer( ... ),
-	WP_MS_Functions_Functions::wpmu_create_blog( ... )
-);
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-network-site-new', $_lab_page_factory ?? null )( $_POST );
 if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 	global $wpdb;
 

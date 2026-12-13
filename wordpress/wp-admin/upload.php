@@ -128,7 +128,7 @@ if ( ! empty( $_GET['message'] ) && isset( $messages[ $_GET['message'] ] ) ) {
 	$_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( array( 'message' ), $_SERVER['REQUEST_URI'] );
 }
 
-$controller = new WP_Admin_Media_Library_Page_Controller( check_admin_referer( ... ) );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-media-library', $_lab_page_factory ?? null )();
 $controller->select_mode( $_GET, $mode );
 
 if ( 'grid' === $mode ) {

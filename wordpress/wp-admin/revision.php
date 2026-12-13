@@ -30,13 +30,7 @@ if ( ! $revision_id ) {
 	$revision_id = $to;
 }
 
-$controller = new WP_Admin_Revision_Page_Controller(
-	$revision_id,
-	$action,
-	WP_Revision_Functions::wp_get_post_revision( ... ),
-	\get_post( ... ),
-	WP_Capabilities_Functions::current_user_can( ... )
-);
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-revision', $_lab_page_factory ?? null )( $revision_id, $action );
 $redirect = $controller( $post, $revision );
 
 if ( ! empty( $redirect ) ) {

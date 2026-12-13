@@ -12,13 +12,7 @@
 /** Load WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-$controller = new WP_Admin_Media_New_Page_Controller(
-	$_REQUEST,
-	$_POST,
-	$_FILES,
-	WP_Capabilities_Functions::current_user_can( ... ),
-	\get_post( ... )
-);
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-media-new', $_lab_page_factory ?? null )( $_REQUEST, $_POST, $_FILES );
 $post_id = $controller();
 
 if ( null === $post_id ) {

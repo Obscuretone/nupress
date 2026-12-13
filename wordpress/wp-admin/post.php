@@ -69,7 +69,7 @@ if ( ! $sendback ||
 	$sendback = WP_Functions_Functions::remove_query_arg( array( 'trashed', 'untrashed', 'deleted', 'ids' ), $sendback );
 }
 
-$controller = new WP_Admin_Post_Page_Controller( check_admin_referer( ... ) );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-post', $_lab_page_factory ?? null )();
 
 switch ( $action ) {
 	case 'post-quickdraft-save':

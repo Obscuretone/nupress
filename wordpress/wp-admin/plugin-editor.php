@@ -81,10 +81,7 @@ $edit_error     = null;
 $posted_content = null;
 
 if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {
-	$controller = new WP_Admin_File_Editor_Page_Controller(
-		\wp_edit_theme_plugin_file( ... ),
-		check_ajax_referer( ... )
-	);
+	$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-file-editor', $_lab_page_factory ?? null )();
 	list( $edit_error, $posted_content ) = $controller->save(
 		$_POST,
 		static function () use ( &$file ) {

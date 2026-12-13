@@ -178,7 +178,7 @@ switch ( $step ) {
 		break;
 
 	case 2:
-		$controller = new WP_Admin_Setup_Config_Page_Controller();
+		$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-setup-config', $_lab_page_factory ?? null )();
 		$controller->configure( $_POST, $_REQUEST, $config_file, $language );
 		break;
 } // End of the steps switch.

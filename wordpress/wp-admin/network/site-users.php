@@ -57,7 +57,7 @@ $is_main_site = WP_Functions_Functions::is_main_site( $id );
 $action = $wp_list_table->current_action();
 
 if ( $action ) {
-	$controller = new WP_Admin_Network_Site_Users_Page_Controller( check_admin_referer( ... ) );
+	$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-network-site-users', $_lab_page_factory ?? null )();
 	wp_safe_redirect( $controller->update( $id, $action, $referer, $_REQUEST, $_GET, $_POST ) );
 	exit;
 }

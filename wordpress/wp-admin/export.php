@@ -44,7 +44,7 @@ WP_Plugin_Functions::add_action( 'admin_head', 'export_add_js' );
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-$controller = new WP_Admin_Export_Page_Controller( \export_wp( ... ) );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-export', $_lab_page_factory ?? null )();
 if ( $controller->download( $_GET ) ) {
 	exit;
 }

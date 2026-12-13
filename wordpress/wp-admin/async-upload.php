@@ -31,13 +31,6 @@ if ( isset( $_REQUEST['action'] ) && 'upload-attachment' === $_REQUEST['action']
 	die( '0' );
 }
 
-$controller = new WP_Admin_Async_Upload_Page_Controller(
-	$_REQUEST,
-	$_FILES,
-	WP_Capabilities_Functions::current_user_can( ... ),
-	\get_post( ... ),
-	check_admin_referer( ... ),
-	\media_handle_upload( ... )
-);
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-async-upload', $_lab_page_factory ?? null )( $_REQUEST, $_FILES );
 $response = $controller( $post );
 return $response->finish( __FILE__ );

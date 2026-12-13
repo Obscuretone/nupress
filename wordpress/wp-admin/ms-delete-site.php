@@ -17,10 +17,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'delete_site' ) ) {
 	\wp_die( __( 'Sorry, you are not allowed to delete this site.' ) );
 }
 
-$controller = new WP_Admin_MS_Delete_Site_Page_Controller(
-	WP_Admin_MS_Functions::wpmu_delete_blog( ... ),
-	check_admin_referer( ... )
-);
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-ms-delete-site', $_lab_page_factory ?? null )();
 $controller->confirm_deletion( $_GET );
 
 $blog = WP_MS_Site_Functions::get_site();

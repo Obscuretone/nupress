@@ -60,7 +60,7 @@ if ( ! WP_Admin_MS_Functions::can_edit_network( $details->site_id ) ) {
 $is_main_site = WP_Functions_Functions::is_main_site( $id );
 
 if ( $action ) {
-	$controller = new WP_Admin_Network_Site_Themes_Page_Controller( check_admin_referer( ... ) );
+	$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-network-site-themes', $_lab_page_factory ?? null )();
 	wp_safe_redirect( $controller->update( $id, $action, $referer, $_GET, $_POST ) );
 	exit;
 }

@@ -20,11 +20,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'read' ) ) {
 $action = $_POST['action'] ?? 'splash';
 $blogs  = \get_blogs_of_user( $current_user->ID );
 
-$controller = new WP_Admin_My_Sites_Page_Controller(
-	check_admin_referer( ... ),
-	WP_MS_Site_Functions::get_site( ... ),
-	WP_User_Functions::update_user_meta( ... )
-);
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-my-sites', $_lab_page_factory ?? null )();
 $updated = $controller->update( $action, $_POST, $current_user );
 
 // Used in the HTML title tag.

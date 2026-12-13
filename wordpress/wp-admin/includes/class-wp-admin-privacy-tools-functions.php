@@ -54,7 +54,7 @@ class WP_Admin_Privacy_Tools_Functions {
 
 	/** @see _wp_personal_data_handle_actions() */
 	public static function _wp_personal_data_handle_actions( &$wp_request_post ) {
-		$controller = new WP_Admin_Privacy_Requests_Page_Controller( check_admin_referer( ... ) );
+		$controller = WP_Page_Controller_Factories::get( 'admin-privacy-requests' )();
 		$controller->handle( $wp_request_post );
 	}
 

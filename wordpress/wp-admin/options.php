@@ -54,7 +54,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( $capability ) ) {
 	);
 }
 
-$controller = new WP_Admin_Options_Page_Controller( check_admin_referer( ... ) );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-options', $_lab_page_factory ?? null )();
 $redirect = $controller->handle_admin_email( $_GET );
 if ( null !== $redirect ) {
 	wp_redirect( WP_Link_Template_Functions::admin_url( $redirect ) );

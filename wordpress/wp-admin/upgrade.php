@@ -25,7 +25,7 @@ WP_Option_Functions::delete_site_transient( 'update_core' );
 
 $step = $_GET['step'] ?? 0;
 
-$controller = new WP_Admin_Database_Upgrade_Page_Controller( wp_upgrade( ... ) );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-database-upgrade', $_lab_page_factory ?? null )();
 
 // Do it. No output.
 if ( 'upgrade_db' === $step ) {

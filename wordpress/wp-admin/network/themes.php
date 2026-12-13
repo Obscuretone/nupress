@@ -35,11 +35,7 @@ $_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( $temp_args, 
 $referer                = WP_Functions_Functions::remove_query_arg( $temp_args, \wp_get_referer() );
 
 if ( $action ) {
-	$controller = new WP_Admin_Network_Themes_Page_Controller(
-		check_admin_referer( ... ),
-		WP_Theme::network_enable_theme( ... ),
-		WP_Theme::network_disable_theme( ... )
-	);
+	$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-network-themes', $_lab_page_factory ?? null )();
 
 	switch ( $action ) {
 		case 'enable':

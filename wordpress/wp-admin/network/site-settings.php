@@ -19,10 +19,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'manage_sites' ) ) {
 
 $id = isset( $_REQUEST['id'] ) ? (int) $_REQUEST['id'] : 0;
 
-$controller = new WP_Admin_Network_Site_Settings_Page_Controller(
-	check_admin_referer( ... ),
-	WP_Settings_Transaction::save_site_settings( ... )
-);
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-network-site-settings', $_lab_page_factory ?? null )();
 $details = $controller->site( $id );
 $is_main_site = WP_Functions_Functions::is_main_site( $id );
 

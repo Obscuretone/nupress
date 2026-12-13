@@ -31,10 +31,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
 );
 
 if ( isset( $_REQUEST['action'] ) && 'add-user' === $_REQUEST['action'] ) {
-	$controller = new WP_Admin_Network_User_New_Page_Controller(
-		check_admin_referer( ... ),
-		\wpmu_validate_user_signup( ... )
-	);
+	$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-network-user-new', $_lab_page_factory ?? null )();
 	$redirect = $controller->create( $_POST, $add_user_errors );
 	if ( null !== $redirect ) {
 		wp_redirect( $redirect );

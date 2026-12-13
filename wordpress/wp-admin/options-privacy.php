@@ -47,7 +47,7 @@ $action = $_POST['action'] ?? '';
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/settings-privacy-screen/">Documentation on Privacy Settings</a>' ) . '</p>'
 );
 
-$controller = new WP_Admin_Privacy_Settings_Page_Controller( check_admin_referer( ... ), \wp_insert_post( ... ) );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-privacy-settings', $_lab_page_factory ?? null )();
 $redirect = $controller->update_policy( $action, $_POST );
 if ( null !== $redirect ) {
 	wp_redirect( $redirect );

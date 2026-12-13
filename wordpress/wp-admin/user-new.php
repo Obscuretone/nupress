@@ -35,7 +35,7 @@ if ( WP_Load_Functions::is_multisite() ) {
 	\add_filter( 'wpmu_signup_user_notification_email', 'admin_created_user_email' );
 }
 
-$controller = new WP_Admin_User_New_Page_Controller( check_admin_referer( ... ) );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-user-new', $_lab_page_factory ?? null )();
 if ( isset( $_REQUEST['action'] ) && 'adduser' === $_REQUEST['action'] ) {
 	wp_redirect( $controller->add_existing( $_REQUEST, $_POST, $blog_id ) );
 	exit;

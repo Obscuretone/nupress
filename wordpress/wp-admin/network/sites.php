@@ -58,11 +58,7 @@ if ( isset( $_GET['action'] ) ) {
 	/** This action is documented in wp-admin/network/edit.php */
 	do_action( 'wpmuadminedit' );
 
-	$controller = new WP_Admin_Network_Sites_Page_Controller(
-		\update_blog_status( ... ),
-		check_admin_referer( ... ),
-		WP_Admin_MS_Functions::wpmu_delete_blog( ... )
-	);
+	$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-network-sites', $_lab_page_factory ?? null )();
 
 	$manage_actions = $controller->confirmation_messages();
 

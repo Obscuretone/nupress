@@ -35,7 +35,7 @@ if ( ! WP_Admin_MS_Functions::can_edit_network( $details->site_id ) ) {
 $parsed_scheme = parse_url( $details->siteurl, PHP_URL_SCHEME );
 $is_main_site  = WP_Functions_Functions::is_main_site( $id );
 
-$controller = new WP_Admin_Network_Site_Info_Page_Controller( check_admin_referer( ... ) );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-network-site-info', $_lab_page_factory ?? null )();
 
 if ( isset( $_REQUEST['action'] ) && 'update-site' === $_REQUEST['action'] ) {
 	wp_redirect( $controller->save( $id, $details, $is_main_site, $parsed_scheme, $_POST ) );

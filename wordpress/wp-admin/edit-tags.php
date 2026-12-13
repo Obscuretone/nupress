@@ -75,7 +75,7 @@ if ( ! $referer ) { // For POST requests.
 	$referer = WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] );
 }
 $referer = WP_Functions_Functions::remove_query_arg( array( '_wp_http_referer', '_wpnonce', 'error', 'message', 'paged' ), $referer );
-$controller = new WP_Admin_Terms_List_Page_Controller( check_admin_referer( ... ) );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-terms-list', $_lab_page_factory ?? null )();
 if ( $controller->handle( $wp_list_table, $_REQUEST, $_POST, $tax, $taxonomy, $post_type, $referer, $location ) ) {
 	wp_redirect( $location );
 	exit;

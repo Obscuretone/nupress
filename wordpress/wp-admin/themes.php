@@ -17,7 +17,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && ! WP_Ca
 	);
 }
 
-$controller = new WP_Admin_Themes_Page_Controller( check_admin_referer( ... ) );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-themes', $_lab_page_factory ?? null )();
 $redirect = $controller->handle( $_GET );
 if ( null !== $redirect ) {
 	wp_redirect( $redirect );

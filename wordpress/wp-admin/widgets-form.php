@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$widgets_actions = new WP_Admin_Widgets_Action_Controller();
+$widgets_actions = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-widgets', $_lab_page_factory ?? null )();
 $widgets_access  = $widgets_actions->widgets_access();
 
 if ( 'on' === $widgets_access ) {

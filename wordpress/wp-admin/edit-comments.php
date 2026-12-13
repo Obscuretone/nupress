@@ -22,7 +22,7 @@ $pagenum       = $wp_list_table->get_pagenum();
 $doaction = $wp_list_table->current_action();
 
 if ( $doaction ) {
-	$controller = new WP_Admin_Comments_List_Page_Controller( check_admin_referer( ... ) );
+	$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-comments-list', $_lab_page_factory ?? null )();
 	wp_safe_redirect( $controller->bulk_action( $doaction, $_REQUEST, $comment_ids, $pagenum ) );
 	exit;
 } elseif ( ! empty( $_GET['_wp_http_referer'] ) ) {

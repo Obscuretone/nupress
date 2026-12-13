@@ -169,7 +169,7 @@ $response = WP_Page_Response::for_view(
 		'title'          => &$title,
 		'tab'            => &$tab,
 		'paged'          => $paged ?? null,
-		'load_favorites' => ( new WP_Admin_Theme_Install_Page_Controller() )->load_favorites( ... ),
+		'load_favorites' => ( WP_Page_Controller_Factories::for_page( __FILE__, 'admin-theme-install', $_lab_page_factory ?? null )() )->load_favorites( ... ),
 	)
 );
 return $response->finish( __FILE__ );

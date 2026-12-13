@@ -90,16 +90,7 @@ if ( $install_requested ) {
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 }
 
-$controller = new WP_Admin_Network_Setup_Page_Controller(
-	\network_domain_check( ... ),
-	WP_Admin_Network_Functions::get_clean_basedomain( ... ),
-	static function () {
-		install_network();
-	},
-	static function ( ...$args ) {
-		return \populate_network( ...$args );
-	}
-);
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-network-setup', $_lab_page_factory ?? null )();
 list( $show_configuration, $errors ) = $controller->setup( $install_requested, $_POST );
 
 $response = WP_Page_Response::for_view(

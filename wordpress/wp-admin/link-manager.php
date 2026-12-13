@@ -18,7 +18,7 @@ $wp_list_table = \_get_list_table( 'WP_Links_List_Table' );
 $doaction = $wp_list_table->current_action();
 
 if ( $doaction && isset( $_REQUEST['linkcheck'] ) ) {
-	$controller = new WP_Admin_Links_List_Page_Controller( check_admin_referer( ... ) );
+	$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-links-list', $_lab_page_factory ?? null )();
 	wp_redirect( $controller->bulk_action( $doaction, $_REQUEST ) );
 	exit;
 } elseif ( ! empty( $_GET['_wp_http_referer'] ) ) {

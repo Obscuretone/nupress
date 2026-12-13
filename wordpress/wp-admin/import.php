@@ -40,7 +40,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
 	$popular_importers = array();
 }
 
-$controller = new WP_Admin_Import_Page_Controller( \get_importers( ... ) );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-import', $_lab_page_factory ?? null )();
 $importer_id = $controller->redirect_importer( $_GET['invalid'] ?? '', $popular_importers );
 if ( null !== $importer_id ) {
 	wp_redirect( WP_Link_Template_Functions::admin_url( 'admin.php?import=' . $importer_id ) );

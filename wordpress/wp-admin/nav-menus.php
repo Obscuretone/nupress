@@ -60,7 +60,7 @@ $action = $_REQUEST['action'] ?? 'edit';
  */
 \_wp_expand_nav_menu_post_data();
 
-$controller = new WP_Admin_Nav_Menus_Page_Controller( check_admin_referer( ... ) );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-nav-menus', $_lab_page_factory ?? null )();
 
 switch ( $action ) {
 	case 'add-menu-item':

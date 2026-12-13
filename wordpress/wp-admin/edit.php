@@ -74,7 +74,7 @@ if ( 'post' !== $post_type ) {
 $doaction = $wp_list_table->current_action();
 
 if ( $doaction ) {
-	$controller = new WP_Admin_Posts_List_Page_Controller( check_admin_referer( ... ) );
+	$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-posts-list', $_lab_page_factory ?? null )();
 	wp_redirect( $controller->bulk_action( $doaction, $_REQUEST, $_GET, $parent_file, $pagenum, $post_new_file, $post_type ) );
 	exit;
 } elseif ( ! empty( $_REQUEST['_wp_http_referer'] ) ) {

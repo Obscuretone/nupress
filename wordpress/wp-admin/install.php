@@ -261,7 +261,7 @@ switch ( $step ) {
 		$scripts_to_print[] = 'user-profile';
 
 		WP_Admin_Page_Install_Functions::display_header();
-		$controller = new WP_Admin_Install_Page_Controller( display_setup_form( ... ), wp_install( ... ) );
+		$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-install', $_lab_page_factory ?? null )();
 		$controller->submit( $_POST, $wpdb, $loaded_language )?->send();
 		break;
 }

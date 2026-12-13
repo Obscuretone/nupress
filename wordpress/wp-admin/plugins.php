@@ -51,7 +51,7 @@ WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 WP_Plugin_Dependencies::initialize();
 
 if ( $action ) {
-	$controller = new WP_Admin_Plugins_Page_Controller( check_admin_referer( ... ) );
+	$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-plugins', $_lab_page_factory ?? null )();
 
 	switch ( $action ) {
 		case 'activate':

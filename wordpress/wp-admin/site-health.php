@@ -56,7 +56,7 @@ if ( ! class_exists( 'WP_Site_Health' ) ) {
 }
 
 if ( 'update_https' === $action ) {
-	( new WP_Admin_Site_Health_Action_Controller() )->update_https();
+	( WP_Page_Controller_Factories::for_page( __FILE__, 'admin-site-health', $_lab_page_factory ?? null )() )->update_https();
 	exit;
 }
 

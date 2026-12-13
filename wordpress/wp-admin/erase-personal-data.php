@@ -66,7 +66,7 @@ $privacy_policy_guide = '<p>' . sprintf(
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-$controller = new WP_Admin_Privacy_Requests_Page_Controller( check_admin_referer( ... ) );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-privacy-requests', $_lab_page_factory ?? null )();
 $controller->handle( $_POST );
 
 // Cleans up failed and expired requests before displaying the list table.

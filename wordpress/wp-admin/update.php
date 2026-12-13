@@ -24,7 +24,7 @@ if ( isset( $_GET['action'] ) ) {
 	$theme  = isset( $_REQUEST['theme'] ) ? urldecode( $_REQUEST['theme'] ) : '';
 	$action = $_REQUEST['action'] ?? '';
 
-	$controller = new WP_Admin_Update_Page_Controller( check_admin_referer( ... ) );
+	$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-update', $_lab_page_factory ?? null )();
 
 	if ( 'update-selected' === $action ) {
 		$plugins = $controller->bulk_selection( 'plugins', $_GET, $_POST );

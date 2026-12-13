@@ -9,10 +9,7 @@
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-$controller = new WP_Admin_Authorize_Application_Page_Controller(
-	check_admin_referer( ... ),
-	WP_Application_Passwords::create_new_application_password( ... )
-);
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-authorize-application', $_lab_page_factory ?? null )();
 list( $error, $new_password, $redirect ) = $controller->submit( $_POST );
 if ( $redirect ) {
 	// The callback can belong to a different domain.

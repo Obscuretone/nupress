@@ -116,7 +116,7 @@ if ( WP_Load_Functions::is_multisite()
  */
 global $wpdb;
 
-$controller = new WP_Admin_User_Edit_Page_Controller( IS_PROFILE_PAGE, check_admin_referer( ... ) );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-user-edit', $_lab_page_factory ?? null )( IS_PROFILE_PAGE );
 if ( $controller->handle_email_change( $wpdb, $current_user, $_GET ) ) {
 	exit;
 }

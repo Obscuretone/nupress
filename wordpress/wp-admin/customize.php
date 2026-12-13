@@ -26,7 +26,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
  */
 global $wp_scripts, $wp_customize;
 
-$controller = new WP_Admin_Customizer_Page_Controller();
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-customizer', $_lab_page_factory ?? null )();
 $controller->check_changeset( $wp_customize );
 $controller->configure_navigation( $wp_customize, $_REQUEST );
 

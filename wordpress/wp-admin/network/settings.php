@@ -21,11 +21,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'manage_network_options' ) )
 $title       = __( 'Network Settings' );
 $parent_file = 'settings.php';
 
-$controller = new WP_Admin_Network_Settings_Page_Controller(
-	$_POST,
-	check_admin_referer( ... ),
-	WP_Option_Functions::update_site_option( ... )
-);
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-network-settings', $_lab_page_factory ?? null )( $_POST );
 $redirect = $controller->update_admin_email( $_GET );
 if ( null !== $redirect ) {
 	wp_redirect( $redirect );

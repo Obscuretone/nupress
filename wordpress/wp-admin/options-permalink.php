@@ -103,7 +103,7 @@ $random_base   = is_string( $random_base ) ? $random_base : '';
 $structure_updated        = false;
 $htaccess_update_required = false;
 
-$controller = new WP_Admin_Permalink_Settings_Page_Controller( check_admin_referer( ... ) );
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-permalink-settings', $_lab_page_factory ?? null )();
 $controller->save(
 	$_POST,
 	$wp_rewrite,

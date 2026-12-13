@@ -32,14 +32,7 @@ if ( ! empty( $_POST['linkcheck'] ) ) {
 
 $this_file = WP_Link_Template_Functions::admin_url( 'link-manager.php' );
 
-$controller = new WP_Admin_Link_Page_Controller(
-	$action,
-	$this_file,
-	$_GET,
-	$_POST,
-	check_admin_referer( ... ),
-	add_link( ... )
-);
+$controller = WP_Page_Controller_Factories::for_page( __FILE__, 'admin-link', $_lab_page_factory ?? null )( $action, $this_file, $_GET, $_POST );
 $result = $controller( $link_id, $linkcheck ?? null );
 if ( null !== $result ) {
 	wp_redirect( $result['redirect'] );
