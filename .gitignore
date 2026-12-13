@@ -1,3 +1,4 @@
 /.env
 /.lab-secrets/
 /.lab-tests/
+/lab/vendor/

@@ -26,6 +26,6 @@ if [ ! -f .lab-secrets/admin-password ]; then
 fi
 
 wp_lab_compose config --quiet
-wp_lab_compose up -d --wait --wait-timeout 120
+wp_lab_compose up -d --build --wait --wait-timeout 120
 wp_lab_compose exec -T wordpress chown www-data:www-data /var/www/html/wp-content/uploads
 wp_lab_compose exec -T wordpress php /lab/install.php < .lab-secrets/admin-password

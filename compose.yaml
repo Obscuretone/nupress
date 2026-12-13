@@ -18,7 +18,8 @@ services:
       start_period: 15s
 
   wordpress:
-    image: wordpress:7.2.0-php8.4-apache@sha256:02455f508d81449410453411396cdaadf630c5f950c062af4bd195e8301a22e4
+    build:
+      context: ./lab
     env_file: .lab-secrets/wordpress.env
     depends_on:
       mysql:

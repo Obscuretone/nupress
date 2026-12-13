@@ -1,74 +1,65 @@
 <?php
 
-final class WP_Lab_Service_Container {
-	private array $instances = array();
+declare(strict_types=1);
 
-	/** @param array<string, Closure> $factories */
-	public function __construct( private array $factories ) {}
+use NuPress\Lab\Container;
+use NuPress\Lab\Http\FixedResponseHandler;
+use NuPress\Lab\OpmlController;
+use NuPress\Lab\PageRouter;
+use Nyholm\Psr7\Factory\Psr17Factory;
+use Nyholm\Psr7Server\ServerRequestCreator;
+use Psr\Http\Message\ServerRequestInterface;
 
-	public function get( string $id ): object {
-		if ( ! isset( $this->factories[ $id ] ) ) {
-			throw new InvalidArgumentException( "Unknown service: $id" );
-		}
-		return $this->instances[ $id ] ??= ( $this->factories[ $id ] )();
-	}
-
-	public function for_page( string $path, string $id ): Closure {
-		return static function ( string $page ) use ( $path, $id ): ?Closure {
-			return $page === $path ? WP_Page_Controller_Factories::get( $id ) : null;
-		};
-	}
-}
-
-final class WP_Lab_Retired_Asset_Controller {
-	public function __construct(
-		private Closure $create_response,
-		private string $view,
-		private string $message
-	) {}
-
-	public function __invoke(): WP_Page_Response {
-		return ( $this->create_response )( $this->view, array( 'message' => $this->message ) );
-	}
-}
-
-final class WP_Lab_Opml_Controller {
-	public function __construct( private WP_Links_Opml_Page_Controller $opml, private Closure $create_headers ) {}
-
-	public function __invoke(): WP_Page_Response {
-		( $this->create_headers )()->send();
-		return ( $this->opml )();
-	}
-}
-
-require_once '/lab/public-page-router.php';
+require_once '/opt/nupress-runtime/vendor/autoload.php';
 require_once '/var/www/html/wp-includes/class-wp-page-response.php';
 
-return new WP_Lab_Service_Container(
-	array(
-		'router' => static fn () => new WP_Lab_Page_Router(),
-		'post-by-email' => static fn () => static function (): void {
-			global $mailserver_url, $controller;
+return (static function (): Container {
+    $router = new PageRouter(file('/lab/public-php-routes.txt', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
+    $httpFactories = static function (): Psr17Factory {
+        static $factory = null;
+        return $factory ??= new Psr17Factory();
+    };
+    $fixedResponse = static function (int $status, string $contentType, string $body) use ($httpFactories): Closure {
+        return static function () use ($status, $contentType, $body, $httpFactories): FixedResponseHandler {
+            $http = $httpFactories();
+            return new FixedResponseHandler($http, $http, $status, $contentType, $body);
+        };
+    };
 
-			WP_Mail_Page_Controller::dispatch(
-				WP_Page_Controller_Factories::get( 'post-by-email' ),
-				$mailserver_url,
-				$controller
-			);
-		},
-		'links-opml' => static fn () => new WP_Lab_Opml_Controller(
-			WP_Page_Controller_Factories::get( 'links-opml' )( $_GET ),
-			static fn () => WP_Page_Response::for_headers( array( 'Content-Type: text/xml; charset=' . get_option( 'blog_charset' ) ) )
-		),
-		'retired-scripts' => static fn () => new WP_Lab_Retired_Asset_Controller(
-			WP_Page_Response::for_view( ... ),
-			'/var/www/html/views/wp-admin/asset-concatenation-gone.php',
-			'Scripts are no longer concatenated.'
-		),
-		'retired-styles' => static fn () => new WP_Lab_Retired_Asset_Controller(
-			WP_Page_Response::for_view( ... ),
-			'/var/www/html/views/wp-admin/asset-concatenation-gone.php',
-			'Styles are no longer concatenated.'
-		),
-	)
-);
+    $services = [
+        'router' => static fn (): PageRouter => $router,
+        'server-request' => static function () use ($httpFactories): ServerRequestInterface {
+            $factory = $httpFactories();
+            return (new ServerRequestCreator($factory, $factory, $factory, $factory))->fromGlobals();
+        },
+        'not-found' => $fixedResponse(
+            404,
+            'text/html; charset=UTF-8',
+            '<!doctype html><html lang="en"><title>Page not found</title><h1>Page not found</h1></html>'
+        ),
+        'retired-scripts' => $fixedResponse(410, 'text/plain; charset=UTF-8', 'Scripts are no longer concatenated.'),
+        'retired-styles' => $fixedResponse(410, 'text/plain; charset=UTF-8', 'Styles are no longer concatenated.'),
+        'post-by-email' => static fn (): Closure => static function (): void {
+            global $mailserver_url, $controller;
+
+            WP_Mail_Page_Controller::dispatch(
+                WP_Page_Controller_Factories::get('post-by-email'),
+                $mailserver_url,
+                $controller
+            );
+        },
+        'links-opml' => static fn (): OpmlController => new OpmlController(
+            WP_Page_Controller_Factories::get('links-opml')($_GET),
+            static fn (): WP_Page_Response => WP_Page_Response::for_headers(
+                ['Content-Type: text/xml; charset=' . get_option('blog_charset')]
+            )
+        ),
+    ];
+
+    foreach ($router->controllerServiceIds() as $id) {
+        $controller = substr($id, strlen('factory:'));
+        $services[$id] = static fn (): Closure => WP_Page_Controller_Factories::get($controller);
+    }
+
+    return new Container($services);
+})();
