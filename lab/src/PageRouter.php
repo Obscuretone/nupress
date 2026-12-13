@@ -55,7 +55,12 @@ final class PageRouter
         }
 
         // Let WordPress rewrite virtual legacy endpoints.
-        if (preg_match('~/(?:wp-(?:atom|rdf|rss|rss2|feed|commentsrss2|register)\.php\z|wp-app\.php(?:/.*)?\z)~D', $path)) {
+        if (
+            preg_match(
+                '~/(?:wp-(?:atom|rdf|rss|rss2|feed|commentsrss2|register)\.php\z|wp-app\.php(?:/.*)?\z)~D',
+                $path
+            )
+        ) {
             return $this->pages['/index.php'];
         }
 

@@ -55,6 +55,23 @@ The compatibility check uses your host's `php` executable (8.4 or newer) and the
 
 Development started in a Docker lab on a Linux server. During Chapter 16 we moved the checkout, database and uploads to a Mac. We verified Git refs and repository integrity, restored the database and uploads with fresh database credentials and salts, then reran the smoke checks and compared the site with stock WordPress.
 
-We then [moved application classes out of the WordPress root](https://github.com/Obscuretone/nupress/commit/9b539aa2ad) and [applied PHP-FIG contracts at the lab request boundary](https://github.com/Obscuretone/nupress/commit/38616996b8). The service container uses PSR-11, and the HTTP layer uses PSR-7 and PSR-15. Composer autoloads the lab's namespaced classes with PSR-4. Rebuild the runtime with `docker compose up -d --build wordpress` after changing its locked dependencies.
+## Chapter 17 outcome
 
-The [NuPress rebrand and compatibility fixes](https://github.com/Obscuretone/nupress/commit/1e1159aaab) updated the current product identity while keeping historical WordPress attribution and compatibility identifiers. Before publishing [the tested revision](https://github.com/Obscuretone/nupress/commit/c37ba83249f6d1e12a5a4953e1f8368c21b592dc), we ran 32,933 single-site tests and 33,818 multisite tests with zero failures. Both suites reported 86 warnings, with 78 skips in single-site and 81 in multisite. The strict matrix ran 968 tests with zero skips or failures.
+We chose to keep WordPress as the foundation for NuPress. Existing sites depend on its plugin and theme APIs, database schema, stored objects and public URLs. Keeping those contracts lets us change internal components one at a time and compare behavior against stock WordPress.
+
+We [moved application classes out of the WordPress root](https://github.com/Obscuretone/nupress/commit/9b539aa2ad), [adopted PHP-FIG interfaces in the lab runtime](https://github.com/Obscuretone/nupress/commit/38616996b8), and [fixed the compatibility problems found in review](https://github.com/Obscuretone/nupress/commit/1e1159aaab). The rebrand also kept historical WordPress attribution and identifiers that integrations rely on.
+
+The [published revision](https://github.com/Obscuretone/nupress/commit/c37ba83249f6d1e12a5a4953e1f8368c21b592dc) passed 32,933 single-site tests and 33,818 multisite tests with zero failures. Both suites reported 86 warnings, with 78 skips in single-site and 81 in multisite. The strict matrix ran 968 tests with zero skips or failures. The lab covers stock WordPress and the documented fixtures. Before migrating an existing site, rehearse the upgrade with a copy of its database, plugins, theme and uploads.
+
+## PHP-FIG standards
+
+The adopted [PHP-FIG standards](https://www.php-fig.org/psr/) are scoped to NuPress's lab runtime. WordPress compatibility code under `wordpress/` follows the [WordPress PHP Coding Standards](https://developer.wordpress.org/coding-standards/wordpress-coding-standards/php/) and retains its native bootstrap, hooks, cache and HTTP APIs.
+
+| Standard | Where NuPress uses it |
+| --- | --- |
+| PSR-1 and PSR-12 | Basic coding conventions and formatting for the classes in [`lab/src/`](../lab/src/) and the service definitions in [`lab/services.php`](../lab/services.php). |
+| PSR-4 | Composer maps `NuPress\Lab\` to `lab/src/` in [`lab/composer.json`](../lab/composer.json). The WordPress core class map still loads WordPress classes. |
+| PSR-11 | The [request container](../lab/src/Container.php) resolves named services and uses the standard exceptions for missing services and factory failures. |
+| PSR-7, PSR-15 and PSR-17 | The lab represents requests and responses with PSR-7 messages. [PSR-15 handlers](../lab/src/Http/FixedResponseHandler.php) use PSR-17 factories to build the lab's 404 and retired asset responses. |
+
+The [PHP-FIG contract check](../lab/check-psr.php) exercises autoloading, container lookup and exceptions, request creation, and handler output. Run it in the active lab with `docker compose exec -T wordpress php /lab/check-psr.php`. Run `phpcs --standard=PSR12 lab/src lab/services.php` with PHP_CodeSniffer to check the coding conventions. After changing the dependencies locked in [`lab/composer.lock`](../lab/composer.lock), rebuild the runtime with `docker compose up -d --build wordpress`.

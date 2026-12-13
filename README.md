@@ -19,7 +19,7 @@ Visit [http://127.0.0.1:8789/](http://127.0.0.1:8789/). The demo admin username 
 
 ## The refactor by chapter
 
-The checkpoint links mark the end of each implemented chapter in the repository's history.
+Each checkpoint links to the code or decision that completed the chapter.
 
 | Chapter | What we did in NuPress | Checkpoint |
 | --- | --- | --- |
@@ -39,7 +39,11 @@ The checkpoint links mark the end of each implemented chapter in the repository'
 | 14. Route URLs through a front controller | Dispatched public paths through a single entry point while preserving existing URLs and redirects such as `/wp-admin` to `/wp-admin/`. | [`57346ab5`](https://github.com/Obscuretone/nupress/commit/57346ab59b805c392e37622d217f705e679e470e) |
 | 15. Share common page dispatch | Centralized repeated admin setup and terminal responses while preserving the order in which page handlers sent headers and output. | [`6dc0246f`](https://github.com/Obscuretone/nupress/commit/6dc0246f6601a29a1ef9dc9b350856c29e162b52) |
 | 16. Compose dependencies in a container | Moved router and controller construction into named services. Controllers are resolved after the WordPress bootstrap they need. | [`4b085856`](https://github.com/Obscuretone/nupress/commit/4b0858566ee12ef3d21e9b72b83f16e18768bf49) |
-| 17. Review what to do next | The book closes with options for further improvement, including a possible framework migration. NuPress kept its WordPress foundation and followed up with [compatibility work and PHP-FIG adoption](docs/modernization.md#after-chapter-16). | Book conclusion |
+| 17. Decide what to do next | We kept WordPress as the foundation so existing sites could keep their plugins, themes and data. We cleaned up the source layout, adopted PHP-FIG standards in the lab runtime and tested compatibility before publishing. | [Chapter 17 decision](docs/modernization.md#chapter-17-outcome) |
+
+## PHP-FIG standards
+
+NuPress adopts PSR-1, PSR-4 and PSR-12 for its own lab classes, PSR-11 for the request container, and PSR-7, PSR-15 and PSR-17 for HTTP responses handled by the lab. The [standards and verification](docs/modernization.md#php-fig-standards) explain where each applies and how to check it.
 
 ## License
 
