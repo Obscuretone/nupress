@@ -17,7 +17,7 @@
  */
 
 require_once __DIR__ . '/wp-includes/class-wp-page-response.php';
-require_once __DIR__ . '/class-wp-page-wp-cron-functions.php';
+require_once __DIR__ . '/wp-includes/class-wp-page-wp-cron-functions.php';
 
 if ( ! WP_Page_Wp_Cron_Functions::begin_request( $_POST ) ) {
 	exit;

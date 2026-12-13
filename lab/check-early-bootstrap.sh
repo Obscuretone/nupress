@@ -49,6 +49,19 @@ if ( "HTTP/2" !== wp_get_server_protocol() || "posts" !== _n_noop( "post", "post
 printf '%s\n' 'PASS standalone bootstrap and translation helpers load.'
 
 php -d display_errors=stderr -r '
+register_shutdown_function( static function () {
+    if ( ! class_exists( "WP_Page_Wp_Cron_Functions", false ) || defined( "ABSPATH" ) ) {
+        fwrite( STDERR, "The cron request did not stop before bootstrap.\n" );
+        exit( 1 );
+    }
+} );
+$_POST = array( "fixture" => "cron" );
+require "/core/wp-cron.php";
+exit( 1 );
+'
+printf '%s\n' 'PASS direct cron POST loads its class and stops before bootstrap.'
+
+php -d display_errors=stderr -r '
 require "/core/wp-includes/autoload.php";
 if ( ! class_exists( "WP_Bookmark_Functions" ) || function_exists( "get_bookmarks" ) ) { exit( 1 ); }
 require "/core/wp-includes/bookmark.php";
